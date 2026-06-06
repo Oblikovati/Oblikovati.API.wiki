@@ -37,6 +37,8 @@ Types here are pure data — no dependency on the implementation, no methods tha
 - [type Electrical](<#Electrical>)
 - [type Environment](<#Environment>)
   - [func \(e Environment\) String\(\) string](<#Environment.String>)
+- [type ExchangeFormat](<#ExchangeFormat>)
+  - [func \(f ExchangeFormat\) IsMesh\(\) bool](<#ExchangeFormat.IsMesh>)
 - [type Geometric3DConstraintKind](<#Geometric3DConstraintKind>)
 - [type GeometricConstraintKind](<#GeometricConstraintKind>)
 - [type GraphicsColorBinding](<#GraphicsColorBinding>)
@@ -63,7 +65,18 @@ Types here are pure data — no dependency on the implementation, no methods tha
   - [func AllLightingStyleTypes\(\) \[\]LightingStyleTypeEnum](<#AllLightingStyleTypes>)
   - [func \(t LightingStyleTypeEnum\) IsValid\(\) bool](<#LightingStyleTypeEnum.IsValid>)
   - [func \(t LightingStyleTypeEnum\) String\(\) string](<#LightingStyleTypeEnum.String>)
+- [type LoftAreaStop](<#LoftAreaStop>)
+- [type LoftCondition](<#LoftCondition>)
+  - [func \(c LoftCondition\) CurvesViaAngle\(\) bool](<#LoftCondition.CurvesViaAngle>)
+  - [func \(c LoftCondition\) IsFaceContinuity\(\) bool](<#LoftCondition.IsFaceContinuity>)
+  - [func \(c LoftCondition\) IsFree\(\) bool](<#LoftCondition.IsFree>)
+  - [func \(c LoftCondition\) IsPointCondition\(\) bool](<#LoftCondition.IsPointCondition>)
+  - [func \(c LoftCondition\) IsSharp\(\) bool](<#LoftCondition.IsSharp>)
+  - [func \(c LoftCondition\) IsTangentToPlane\(\) bool](<#LoftCondition.IsTangentToPlane>)
+- [type LoftType](<#LoftType>)
 - [type Mechanical](<#Mechanical>)
+- [type MeshResolution](<#MeshResolution>)
+  - [func \(r MeshResolution\) Normalized\(\) MeshResolution](<#MeshResolution.Normalized>)
 - [type ParameterKind](<#ParameterKind>)
   - [func \(k ParameterKind\) Editable\(\) bool](<#ParameterKind.Editable>)
   - [func \(k ParameterKind\) String\(\) string](<#ParameterKind.String>)
@@ -432,6 +445,45 @@ func (e Environment) String() string
 ```
 
 String returns the environment's stable name.
+
+<a name="ExchangeFormat"></a>
+## type ExchangeFormat
+
+ExchangeFormat names a foreign file format the host can import from or export to. It is a pure value enum \(a stable wire string\); the parser/encoder lives in the GPL host, never here. STEP is reserved \(its translator ships separately, M17\-F02\).
+
+Example:
+
+```
+req := wire.ExportRequest{Path: "part.stl", Format: string(types.FormatSTL)}
+```
+
+```go
+type ExchangeFormat string
+```
+
+<a name="FormatSTL"></a>
+
+```go
+const (
+    // FormatSTL is the STL triangle-soup format (binary on export; binary or ASCII on import).
+    FormatSTL ExchangeFormat = "stl"
+    // FormatOBJ is the Wavefront OBJ format (v/f records).
+    FormatOBJ ExchangeFormat = "obj"
+    // Format3MF is the 3D Manufacturing Format (a ZIP container around a 3D-model XML part).
+    Format3MF ExchangeFormat = "3mf"
+    // FormatSTEP reserves the ISO 10303 B-rep format (translator ships separately, M17-F02).
+    FormatSTEP ExchangeFormat = "step"
+)
+```
+
+<a name="ExchangeFormat.IsMesh"></a>
+### func \(ExchangeFormat\) IsMesh
+
+```go
+func (f ExchangeFormat) IsMesh() bool
+```
+
+IsMesh reports whether the format is a faceted\-mesh format \(STL/OBJ/3MF\) — the set the mesh\-exchange translator handles. STEP is a B\-rep format \(a different translator\).
 
 <a name="Geometric3DConstraintKind"></a>
 ## type Geometric3DConstraintKind
@@ -859,6 +911,135 @@ func (t LightingStyleTypeEnum) String() string
 
 String returns the lighting\-style type's user\-facing name.
 
+<a name="LoftAreaStop"></a>
+## type LoftAreaStop
+
+LoftAreaStop is one control point of a loft area graph \(the kLoftWithAreaGraphSections mode\): at fractional position T along the loft \(0=start, 1=end\) the cross\-section's area is scaled by Scale \(1 = unchanged\). The graph is interpolated linearly between stops, so a stop set of \{\{0,1\},\{0.5,2\},\{1,1\}\} doubles the mid cross\-section's area — a barrel controlled by area.
+
+```go
+type LoftAreaStop struct {
+    T     float64 `json:"t"`
+    Scale float64 `json:"scale"`
+}
+```
+
+<a name="LoftCondition"></a>
+## type LoftCondition
+
+LoftCondition selects how a loft surface leaves the starting section \(or arrives at the ending section\) — the boundary tangency control that lets a loft curve away from a flat ruled blend. It mirrors the established loft\-condition set: a free \(natural\) end, an angled takeoff measured against the section's sketch plane, tangency/curvature continuity with adjacent faces, and the point\-section cases.
+
+This is the canonical, Apache\-2.0 definition; the GPL model aliases it \(model/feature.LoftCondition = types.LoftCondition\).
+
+```go
+type LoftCondition string
+```
+
+<a name="LoftFree"></a>
+
+```go
+const (
+    // LoftFree imposes no tangency: the surface ends naturally, so a two-section Free loft is
+    // ruled (a straight blend). Angle and impact are ignored.
+    LoftFree LoftCondition = "free"
+    // LoftAngle makes the surface leave the section at a fixed angle to the section's sketch
+    // plane, weighted by an impact (takeoff weight). This is the control that curves a
+    // two-section loft (e.g. a flared or necked transition).
+    LoftAngle LoftCondition = "angle"
+    // LoftDirection is an alias of LoftAngle (the angle/direction takeoff is one condition with
+    // two exposed names).
+    LoftDirection LoftCondition = "direction"
+    // LoftTangent makes the surface tangent to the faces adjacent to the section (requires the
+    // section to coincide with an existing body's edge).
+    LoftTangent LoftCondition = "tangent"
+    // LoftSmooth imposes curvature (G2) continuity with the adjacent faces.
+    LoftSmooth LoftCondition = "smooth"
+    // LoftSharpPoint ends the loft in a sharp point (a point section).
+    LoftSharpPoint LoftCondition = "sharp"
+    // LoftTangentToPlane makes the surface tangent to a plane at a point section.
+    LoftTangentToPlane LoftCondition = "tangent-to-plane"
+)
+```
+
+<a name="LoftCondition.CurvesViaAngle"></a>
+### func \(LoftCondition\) CurvesViaAngle
+
+```go
+func (c LoftCondition) CurvesViaAngle() bool
+```
+
+CurvesViaAngle reports whether the condition is the angle/direction takeoff — the case driven by an angle\-to\-plane and impact \(the others need adjacent faces or point sections\).
+
+<a name="LoftCondition.IsFaceContinuity"></a>
+### func \(LoftCondition\) IsFaceContinuity
+
+```go
+func (c LoftCondition) IsFaceContinuity() bool
+```
+
+IsFaceContinuity reports the conditions that continue an adjacent face's surface across the section edge: Tangent \(G1\) and Smooth \(G2\). They require the section to be a body face.
+
+<a name="LoftCondition.IsFree"></a>
+### func \(LoftCondition\) IsFree
+
+```go
+func (c LoftCondition) IsFree() bool
+```
+
+IsFree reports whether the condition leaves the end natural \(the zero value "" is treated as Free, so an unset condition keeps the ruled/natural blend\).
+
+<a name="LoftCondition.IsPointCondition"></a>
+### func \(LoftCondition\) IsPointCondition
+
+```go
+func (c LoftCondition) IsPointCondition() bool
+```
+
+IsPointCondition reports whether the condition applies to a point \(apex\) section.
+
+<a name="LoftCondition.IsSharp"></a>
+### func \(LoftCondition\) IsSharp
+
+```go
+func (c LoftCondition) IsSharp() bool
+```
+
+IsSharp reports the sharp\-point point\-section condition \(a straight cone apex\).
+
+<a name="LoftCondition.IsTangentToPlane"></a>
+### func \(LoftCondition\) IsTangentToPlane
+
+```go
+func (c LoftCondition) IsTangentToPlane() bool
+```
+
+IsTangentToPlane reports the tangent\-to\-plane point\-section condition \(a domed apex\).
+
+<a name="LoftType"></a>
+## type LoftType
+
+LoftType is the loft mode — a plain blend through the sections, or one additionally guided by rails / a centerline / area\-graph sections. It mirrors the established loft\-type set.
+
+This is the canonical, Apache\-2.0 definition; the GPL model derives it \(model/feature.LoftDefinition.LoftType\(\)\).
+
+```go
+type LoftType string
+```
+
+<a name="RegularLoft"></a>
+
+```go
+const (
+    // RegularLoft blends through the sections with no extra guides.
+    RegularLoft LoftType = "regular"
+    // LoftWithRails additionally constrains the surface to follow guide rails.
+    LoftWithRails LoftType = "rails"
+    // LoftWithCenterline sweeps the sections along a centerline (reserved).
+    LoftWithCenterline LoftType = "centerline"
+    // LoftWithAreaGraphSections places sections by an area graph along a centerline (reserved).
+    LoftWithAreaGraphSections LoftType = "area-graph"
+)
+```
+
 <a name="Mechanical"></a>
 ## type Mechanical
 
@@ -872,6 +1053,43 @@ type Mechanical struct {
     UltimateTensileStrength float64 `json:"ultimateTensileStrength" yaml:"ultimateTensileStrength"` // MPa
 }
 ```
+
+<a name="MeshResolution"></a>
+## type MeshResolution
+
+MeshResolution selects the tessellation density of an exported mesh: coarser \(low\) to finer \(high\). It maps in the host to chord/angle tolerances — higher resolution yields more triangles for curved bodies \(planar bodies are unaffected; they triangulate exactly\). The zero value "" is treated as Medium.
+
+Example:
+
+```
+req := wire.ExportRequest{Path: "p.stl", Format: "stl", Resolution: string(types.ResolutionHigh)}
+```
+
+```go
+type MeshResolution string
+```
+
+<a name="ResolutionLow"></a>
+
+```go
+const (
+    // ResolutionLow is a coarse preview density.
+    ResolutionLow MeshResolution = "low"
+    // ResolutionMedium is the default display density.
+    ResolutionMedium MeshResolution = "medium"
+    // ResolutionHigh is a fine print/CAM density.
+    ResolutionHigh MeshResolution = "high"
+)
+```
+
+<a name="MeshResolution.Normalized"></a>
+### func \(MeshResolution\) Normalized
+
+```go
+func (r MeshResolution) Normalized() MeshResolution
+```
+
+Normalized maps the zero value to Medium, leaving any explicit value unchanged, so callers can treat an unset resolution as the sensible default.
 
 <a name="ParameterKind"></a>
 ## type ParameterKind
@@ -1367,6 +1585,7 @@ Package contract's sketch interfaces are the in\-process Go view of a 2D sketch 
 - [type Light](<#Light>)
 - [type LightingStyle](<#LightingStyle>)
 - [type Material](<#Material>)
+- [type MeshTranslator](<#MeshTranslator>)
 - [type Parameter](<#Parameter>)
 - [type Profile](<#Profile>)
 - [type Profile3D](<#Profile3D>)
@@ -1565,6 +1784,30 @@ type Material interface {
 }
 ```
 
+<a name="MeshTranslator"></a>
+## type MeshTranslator
+
+MeshTranslator is the in\-process contract for a foreign\-mesh\-format translator: it reports which formats it can read/write so the host \(or an add\-in registering its own translator\) can route an import/export request to the right backend. The GPL implementation \(model/exchange\) satisfies it \(compile\-time asserted there\).
+
+The actual byte\-level translation crosses the wire as documents.import / documents.export \([oblikovati/api/wire](<https://pkg.go.dev/oblikovati/api/wire/>)\); this contract is the capability query that lets the host pick a translator without hard\-coding the format list.
+
+Example:
+
+```
+if t.CanImport(types.FormatSTL) { /* route an .stl through t */ }
+```
+
+```go
+type MeshTranslator interface {
+    // Formats lists every format this translator handles (in either direction).
+    Formats() []types.ExchangeFormat
+    // CanImport reports whether this translator can read the given format.
+    CanImport(format types.ExchangeFormat) bool
+    // CanExport reports whether this translator can write the given format.
+    CanExport(format types.ExchangeFormat) bool
+}
+```
+
 <a name="Parameter"></a>
 ## type Parameter
 
@@ -1749,11 +1992,15 @@ Every type here is plain data with stable JSON tags — no behavior, no dependen
 - [type EnvironmentPresetListResult](<#EnvironmentPresetListResult>)
 - [type EnvironmentView](<#EnvironmentView>)
 - [type ExecuteCommandArgs](<#ExecuteCommandArgs>)
+- [type ExportRequest](<#ExportRequest>)
+- [type ExportResponse](<#ExportResponse>)
 - [type FeatureInfo](<#FeatureInfo>)
 - [type FeatureKindInfo](<#FeatureKindInfo>)
 - [type GraphicsColorMapper](<#GraphicsColorMapper>)
 - [type GraphicsNode](<#GraphicsNode>)
 - [type GraphicsPrimitive](<#GraphicsPrimitive>)
+- [type ImportRequest](<#ImportRequest>)
+- [type ImportResponse](<#ImportResponse>)
 - [type IncludeSketch2DArgs](<#IncludeSketch2DArgs>)
 - [type IncludeSketch3DArgs](<#IncludeSketch3DArgs>)
 - [type IncludeSketch3DResult](<#IncludeSketch3DResult>)
@@ -1853,6 +2100,8 @@ const (
     MethodDocumentsActivate = "documents.activate"
     MethodDocumentsClose    = "documents.close"
     MethodDocumentsCloseAll = "documents.closeAll"
+    MethodDocumentsImport   = "documents.import"
+    MethodDocumentsExport   = "documents.export"
 
     MethodParametersList = "parameters.list"
     MethodParametersGet  = "parameters.get"
@@ -2284,11 +2533,15 @@ type AddSketchEntityArgs struct {
     StartAngle  string    `json:"startAngle,omitempty"`
     EndAngle    string    `json:"endAngle,omitempty"`
 
-    // Closed marks a spline a closed loop (spline kinds only).
+    // Closed marks a spline or a polyline a closed loop (spline and polyline kinds). A
+    // closed polyline joins its last point back to its first, yielding one closed profile.
     Closed bool `json:"closed,omitempty"`
 
     // Sides is the edge count for the polygon kind (≥ 3); Width is a unit-bearing slot
-    // width. These belong to the composite kinds (rectangle/slot/polygon).
+    // width. These belong to the composite kinds (rectangle/slot/polygon/polyline). The
+    // polyline kind connects arbitrary Points with shared-endpoint lines (Closed ⇒ a
+    // closed profile) — the way to author a non-regular outline (an L-bracket, a custom
+    // extrusion section) over the API.
     Sides int    `json:"sides,omitempty"`
     Width string `json:"width,omitempty"`
 
@@ -2392,6 +2645,8 @@ type AddSketchPatternResult struct {
 
 AddTextArgs is the request of [MethodSketchAddText](<#MethodCommandsList>): place Text anchored at Anchor \(\[x,y\] cm\), with a unit\-bearing Height, an optional unit\-bearing Rotation \(CCW about the anchor\), and a Justify \("left" | "center" | "right"\).
 
+Font, when set, switches addText from a text ANNOTATION to real GEOMETRY: the host renders the string's true\-type/opentype glyph outlines \(from the .ttf/.otf at this host\-side path\) into closed sketch profiles — laid out along the baseline at Height \(one em\) — so the text can be extruded/embossed. A letter's counter \(the hole in A/O/B\) becomes a profile hole.
+
 ```go
 type AddTextArgs struct {
     SketchIndex int       `json:"sketchIndex"`
@@ -2400,6 +2655,7 @@ type AddTextArgs struct {
     Height      string    `json:"height"`
     Rotation    string    `json:"rotation,omitempty"`
     Justify     string    `json:"justify,omitempty"`
+    Font        string    `json:"font,omitempty"` // host-side .ttf/.otf path ⇒ emit glyph geometry
 }
 ```
 
@@ -2956,6 +3212,31 @@ type ExecuteCommandArgs struct {
 }
 ```
 
+<a name="ExportRequest"></a>
+## type ExportRequest
+
+ExportRequest is the request of [MethodDocumentsExport](<#MethodCommandsList>): write the active part's bodies to Path in Format at the given tessellation Resolution \(an [oblikovati/api/types.MeshResolution](<https://pkg.go.dev/oblikovati/api/types/#MeshResolution>) string; "" ⇒ medium\).
+
+```go
+type ExportRequest struct {
+    Path       string `json:"path"`
+    Format     string `json:"format"`
+    Resolution string `json:"resolution,omitempty"`
+}
+```
+
+<a name="ExportResponse"></a>
+## type ExportResponse
+
+ExportResponse is the reply of [MethodDocumentsExport](<#MethodCommandsList>): the total triangle count written and any non\-fatal warnings.
+
+```go
+type ExportResponse struct {
+    TriangleCount int      `json:"triangleCount"`
+    Warnings      []string `json:"warnings,omitempty"`
+}
+```
+
 <a name="FeatureInfo"></a>
 ## type FeatureInfo
 
@@ -3045,6 +3326,32 @@ type GraphicsPrimitive struct {
     Opacity       float32              `json:"opacity,omitempty"`
     OnTop         bool                 `json:"onTop,omitempty"`
     DepthPriority int                  `json:"depthPriority,omitempty"`
+}
+```
+
+<a name="ImportRequest"></a>
+## type ImportRequest
+
+ImportRequest is the request of [MethodDocumentsImport](<#MethodCommandsList>): read the file at Path \(interpreted as Format — an [oblikovati/api/types.ExchangeFormat](<https://pkg.go.dev/oblikovati/api/types/#ExchangeFormat>) string\) into the active part as an imported\-body feature. Options carries free\-form translator knobs \(e.g. "weldTolerance"\); unknown keys are ignored.
+
+```go
+type ImportRequest struct {
+    Path    string            `json:"path"`
+    Format  string            `json:"format"`
+    Options map[string]string `json:"options,omitempty"`
+}
+```
+
+<a name="ImportResponse"></a>
+## type ImportResponse
+
+ImportResponse is the reply of [MethodDocumentsImport](<#MethodCommandsList>): how many bodies were imported, whether the \(first\) body came in as a watertight solid \(vs an open surface body\), and any non\-fatal warnings \(non\-manifold edges, dropped attributes\).
+
+```go
+type ImportResponse struct {
+    BodyCount int      `json:"bodyCount"`
+    Solid     bool     `json:"solid"`
+    Warnings  []string `json:"warnings,omitempty"`
 }
 ```
 
@@ -4183,6 +4490,8 @@ This is the out\-of\-runtime path: an add\-in links only the Apache\-2.0 /api mo
 - [type Documents](<#Documents>)
   - [func \(d Documents\) Activate\(id uint64\) \(wire.OKResult, error\)](<#Documents.Activate>)
   - [func \(d Documents\) Create\(args wire.CreateDocumentArgs\) \(wire.DocumentInfo, error\)](<#Documents.Create>)
+  - [func \(d Documents\) Export\(req wire.ExportRequest\) \(wire.ExportResponse, error\)](<#Documents.Export>)
+  - [func \(d Documents\) Import\(req wire.ImportRequest\) \(wire.ImportResponse, error\)](<#Documents.Import>)
   - [func \(d Documents\) List\(\) \(wire.ListDocumentsResult, error\)](<#Documents.List>)
 - [type Environment](<#Environment>)
   - [func \(e Environment\) Get\(\) \(wire.EnvironmentView, error\)](<#Environment.Get>)
@@ -5007,6 +5316,36 @@ func (d Documents) Create(args wire.CreateDocumentArgs) (wire.DocumentInfo, erro
 ```
 
 Create makes a new document of the given kind active and returns it.
+
+<a name="Documents.Export"></a>
+### func \(Documents\) Export
+
+```go
+func (d Documents) Export(req wire.ExportRequest) (wire.ExportResponse, error)
+```
+
+Export writes the active part's bodies to a foreign mesh file at the requested resolution, returning the triangle count written and any warnings.
+
+Example:
+
+```
+resp, err := c.Documents().Export(wire.ExportRequest{Path: "p.stl", Format: "stl", Resolution: "high"})
+```
+
+<a name="Documents.Import"></a>
+### func \(Documents\) Import
+
+```go
+func (d Documents) Import(req wire.ImportRequest) (wire.ImportResponse, error)
+```
+
+Import reads a foreign mesh file \(STL/OBJ/3MF\) into the active part as an imported\-body feature, returning how many bodies came in, whether the first is a watertight solid, and any warnings.
+
+Example:
+
+```
+resp, err := c.Documents().Import(wire.ImportRequest{Path: "bolt.stl", Format: "stl"})
+```
 
 <a name="Documents.List"></a>
 ### func \(Documents\) List
