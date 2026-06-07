@@ -1957,6 +1957,7 @@ Every type here is plain data with stable JSON tags — no behavior, no dependen
 - [type AssignMaterialArgs](<#AssignMaterialArgs>)
 - [type AutoDimensionResult](<#AutoDimensionResult>)
 - [type BodyTopology](<#BodyTopology>)
+- [type CameraView](<#CameraView>)
 - [type ClientGraphicsInfo](<#ClientGraphicsInfo>)
 - [type CloseAllDocumentsArgs](<#CloseAllDocumentsArgs>)
 - [type CloseDocumentArgs](<#CloseDocumentArgs>)
@@ -1984,6 +1985,7 @@ Every type here is plain data with stable JSON tags — no behavior, no dependen
 - [type DriveDimensionArgs](<#DriveDimensionArgs>)
 - [type DriveSketch3DDimensionArgs](<#DriveSketch3DDimensionArgs>)
 - [type DuplicateAssetArgs](<#DuplicateAssetArgs>)
+- [type EditCommittedEvent](<#EditCommittedEvent>)
 - [type EditSketch3DResult](<#EditSketch3DResult>)
 - [type EditSketchResult](<#EditSketchResult>)
 - [type EnumerateEntities3DResult](<#EnumerateEntities3DResult>)
@@ -2004,6 +2006,7 @@ Every type here is plain data with stable JSON tags — no behavior, no dependen
 - [type IncludeSketch2DArgs](<#IncludeSketch2DArgs>)
 - [type IncludeSketch3DArgs](<#IncludeSketch3DArgs>)
 - [type IncludeSketch3DResult](<#IncludeSketch3DResult>)
+- [type InteractionState](<#InteractionState>)
 - [type LightInfo](<#LightInfo>)
 - [type LightListResult](<#LightListResult>)
 - [type LightingStyleInfo](<#LightingStyleInfo>)
@@ -2051,6 +2054,7 @@ Every type here is plain data with stable JSON tags — no behavior, no dependen
 - [type RibbonPanelInfo](<#RibbonPanelInfo>)
 - [type RibbonTabInfo](<#RibbonTabInfo>)
 - [type SelectionResult](<#SelectionResult>)
+- [type SetCameraArgs](<#SetCameraArgs>)
 - [type SetClientGraphicsArgs](<#SetClientGraphicsArgs>)
 - [type SetClientGraphicsResult](<#SetClientGraphicsResult>)
 - [type SetClientGraphicsVisibleArgs](<#SetClientGraphicsVisibleArgs>)
@@ -2074,6 +2078,7 @@ Every type here is plain data with stable JSON tags — no behavior, no dependen
 - [type ThemeSummary](<#ThemeSummary>)
 - [type ThemeView](<#ThemeView>)
 - [type TopologyRef](<#TopologyRef>)
+- [type TransactionBeginArgs](<#TransactionBeginArgs>)
 - [type Transform3DArgs](<#Transform3DArgs>)
 - [type Transform3DResult](<#Transform3DResult>)
 - [type TransformSketchArgs](<#TransformSketchArgs>)
@@ -2184,6 +2189,9 @@ const (
     MethodViewGetShadows = "view.getShadows"
     MethodViewSetShadows = "view.setShadows"
 
+    MethodViewGetCamera = "view.getCamera"
+    MethodViewSetCamera = "view.setCamera"
+
     MethodLightingGetStyle   = "lighting.getStyle"
     MethodLightingSetStyle   = "lighting.setStyle"
     MethodLightingListStyles = "lighting.listStyles"
@@ -2221,8 +2229,20 @@ const (
     MethodTransactionUndo  = "transaction.undo"
     MethodTransactionRedo  = "transaction.redo"
     MethodTransactionState = "transaction.state"
+    MethodTransactionBegin = "transaction.begin"
+    MethodTransactionEnd   = "transaction.end"
+
+    MethodInteractionState = "interaction.state"
 
     MethodLogsTail = "logs.tail"
+)
+```
+
+<a name="EventEditCommitted"></a>Push\-event type tags. These name host→add\-in events delivered to the add\-in's Notify entry point \(ADR\-0016\), not callable request/response methods — there is no client method for them; an add\-in matches on the event's "type" field. See the DTOs in this package \(e.g. [EditCommittedEvent](<#EditCommittedEvent>)\).
+
+```go
+const (
+    EventEditCommitted = "edit.committed"
 )
 ```
 
@@ -2738,6 +2758,24 @@ type BodyTopology struct {
 }
 ```
 
+<a name="CameraView"></a>
+## type CameraView
+
+CameraView is the JSON shape of the viewport's camera as a look\-at frame: the eye position, the target it looks at, the up vector, and the vertical field of view in radians. It is the response of [MethodViewGetCamera](<#MethodCommandsList>) and [MethodViewSetCamera](<#MethodCommandsList>).
+
+The look\-at form is the host\-native representation \(lossless round\-trip with the renderer's camera\). A collaboration add\-in that wants a position\+orientation form \(e.g. for slerp during presenter\-follow, see the oblikovati\-meeting ADR\-0003\) derives the rotation from eye→target and up on its own side.
+
+Eye, Target and Up are \[x, y, z\] in document/model units.
+
+```go
+type CameraView struct {
+    Eye    [3]float64 `json:"eye"`
+    Target [3]float64 `json:"target"`
+    Up     [3]float64 `json:"up"`
+    FOV    float64    `json:"fov"`
+}
+```
+
 <a name="ClientGraphicsInfo"></a>
 ## type ClientGraphicsInfo
 
@@ -3117,6 +3155,26 @@ type DuplicateAssetArgs struct {
 }
 ```
 
+<a name="EditCommittedEvent"></a>
+## type EditCommittedEvent
+
+EditCommittedEvent is the JSON shape of an [EventEditCommitted](<#EventEditCommitted>) push event: a model mutation that was committed on a document, expressed as the very wire request that produced it. The host delivers it to an add\-in's Notify entry point \(ADR\-0016\); there is no request/response method and no client call — an add\-in matches on Type.
+
+It is the basis for operational replication in a collaboration session \(oblikovati\-meeting ADR\-0004\): a remote add\-in can replay the edit by dispatching Method with Args through its own client, since the payload is the same frozen contract.
+
+Method is a method\-name constant from this package \(e.g. [MethodParametersSet](<#MethodCommandsList>)\); Args is that method's request DTO, left raw so the receiver decodes it with the matching type. Document is the affected document's id.
+
+NOTE \(v1 scope\): only edits that arrive through the host's method router are emitted. Edits performed directly in the host UI are not yet captured — a known gap tracked in oblikovati\-meeting ADR\-0004.
+
+```go
+type EditCommittedEvent struct {
+    Type     string          `json:"type"` // always EventEditCommitted
+    Document uint64          `json:"document"`
+    Method   string          `json:"method"`
+    Args     json.RawMessage `json:"args,omitempty"`
+}
+```
+
 <a name="EditSketch3DResult"></a>
 ## type EditSketch3DResult
 
@@ -3389,6 +3447,24 @@ IncludeSketch3DResult is the response of [MethodSketch3DInclude](<#MethodCommand
 type IncludeSketch3DResult struct {
     Created []uint64 `json:"created,omitempty"`
     Healthy bool     `json:"healthy"`
+}
+```
+
+<a name="InteractionState"></a>
+## type InteractionState
+
+InteractionState is the JSON shape of the host's current interaction status — whether the local user is mid\-action — the response of [MethodInteractionState](<#MethodCommandsList>).
+
+It exists so a collaboration add\-in can gate incoming remote edits: applying a remote mutation while the local user is dragging a handle or running a tool risks a race in the host's recompute/undo state, so the add\-in buffers remote operations while Busy is true \(oblikovati\-meeting ADR\-0005\).
+
+Busy is the single predicate add\-ins should branch on \(true when an interactive tool or command is active, or an explicit transaction is open\). ActiveCommand/ActiveTool name what is running, for diagnostics/UI; they are empty when nothing is active.
+
+```go
+type InteractionState struct {
+    Busy          bool   `json:"busy"`
+    ActiveCommand string `json:"activeCommand,omitempty"`
+    ActiveTool    string `json:"activeTool,omitempty"`
+    InTransaction bool   `json:"inTransaction"`
 }
 ```
 
@@ -3987,6 +4063,20 @@ type SelectionResult struct {
 }
 ```
 
+<a name="SetCameraArgs"></a>
+## type SetCameraArgs
+
+SetCameraArgs is the request of [MethodViewSetCamera](<#MethodCommandsList>): the camera frame to apply to the viewport. Same fields as [CameraView](<#CameraView>) \(kept a distinct type so the request and response evolve independently, mirroring [SetDisplayModeArgs](<#SetDisplayModeArgs>) vs [DisplayModeView](<#DisplayModeView>)\).
+
+```go
+type SetCameraArgs struct {
+    Eye    [3]float64 `json:"eye"`
+    Target [3]float64 `json:"target"`
+    Up     [3]float64 `json:"up"`
+    FOV    float64    `json:"fov"`
+}
+```
+
 <a name="SetClientGraphicsArgs"></a>
 ## type SetClientGraphicsArgs
 
@@ -4305,6 +4395,19 @@ type TopologyRef struct {
 }
 ```
 
+<a name="TransactionBeginArgs"></a>
+## type TransactionBeginArgs
+
+TransactionBeginArgs is the request of [MethodTransactionBegin](<#MethodCommandsList>): open a bounded transaction that coalesces every edit recorded until the matching [MethodTransactionEnd](<#MethodCommandsList>) into a single undo step. Label names that step \(for the undo menu/tooltip\). Begin/End nest; only the outermost End commits the group. Begin returns [OKResult](<#OKResult>); End returns the resulting [UndoState](<#UndoState>).
+
+A collaboration add\-in drains its buffer of remote operations inside one Begin/End so the whole batch is one team\-shared undo step \(oblikovati\-meeting ADR\-0005\).
+
+```go
+type TransactionBeginArgs struct {
+    Label string `json:"label,omitempty"`
+}
+```
+
 <a name="Transform3DArgs"></a>
 ## type Transform3DArgs
 
@@ -4438,6 +4541,7 @@ This is the out\-of\-runtime path: an add\-in links only the Apache\-2.0 /api mo
   - [func \(c \*Client\) Environment\(\) Environment](<#Client.Environment>)
   - [func \(c \*Client\) Features\(\) Features](<#Client.Features>)
   - [func \(c \*Client\) Graphics\(\) Graphics](<#Client.Graphics>)
+  - [func \(c \*Client\) Interaction\(\) Interaction](<#Client.Interaction>)
   - [func \(c \*Client\) Lighting\(\) Lighting](<#Client.Lighting>)
   - [func \(c \*Client\) Materials\(\) Materials](<#Client.Materials>)
   - [func \(c \*Client\) Model\(\) Model](<#Client.Model>)
@@ -4515,6 +4619,8 @@ This is the out\-of\-runtime path: an add\-in links only the Apache\-2.0 /api mo
   - [func \(g Graphics\) List\(\) \(wire.ListClientGraphicsResult, error\)](<#Graphics.List>)
   - [func \(g Graphics\) Set\(args wire.SetClientGraphicsArgs\) \(wire.SetClientGraphicsResult, error\)](<#Graphics.Set>)
   - [func \(g Graphics\) SetVisible\(clientID string, visible bool\) error](<#Graphics.SetVisible>)
+- [type Interaction](<#Interaction>)
+  - [func \(i Interaction\) State\(\) \(wire.InteractionState, error\)](<#Interaction.State>)
 - [type InteractionGraphics](<#InteractionGraphics>)
   - [func \(i InteractionGraphics\) Clear\(\) error](<#InteractionGraphics.Clear>)
   - [func \(i InteractionGraphics\) Update\(lane types.GraphicsLane, nodes \[\]wire.GraphicsNode\) error](<#InteractionGraphics.Update>)
@@ -4667,12 +4773,16 @@ This is the out\-of\-runtime path: an add\-in links only the Apache\-2.0 /api mo
   - [func \(t Theme\) Active\(\) \(wire.ThemeView, error\)](<#Theme.Active>)
   - [func \(t Theme\) List\(\) \(wire.ListThemesResult, error\)](<#Theme.List>)
 - [type Transactions](<#Transactions>)
+  - [func \(t Transactions\) Begin\(label string\) \(wire.OKResult, error\)](<#Transactions.Begin>)
+  - [func \(t Transactions\) End\(\) \(wire.UndoState, error\)](<#Transactions.End>)
   - [func \(t Transactions\) Redo\(\) \(wire.UndoState, error\)](<#Transactions.Redo>)
   - [func \(t Transactions\) State\(\) \(wire.UndoState, error\)](<#Transactions.State>)
   - [func \(t Transactions\) Undo\(\) \(wire.UndoState, error\)](<#Transactions.Undo>)
 - [type View](<#View>)
+  - [func \(v View\) Camera\(\) \(wire.CameraView, error\)](<#View.Camera>)
   - [func \(v View\) DisplayMode\(\) \(wire.DisplayModeView, error\)](<#View.DisplayMode>)
   - [func \(v View\) ListDisplayModes\(\) \(wire.ListDisplayModesResult, error\)](<#View.ListDisplayModes>)
+  - [func \(v View\) SetCamera\(a wire.SetCameraArgs\) \(wire.CameraView, error\)](<#View.SetCamera>)
   - [func \(v View\) SetDisplayMode\(mode types.DisplayModeEnum\) \(wire.DisplayModeView, error\)](<#View.SetDisplayMode>)
   - [func \(v View\) SetShadows\(s wire.ShadowSettings\) \(wire.ShadowSettings, error\)](<#View.SetShadows>)
   - [func \(v View\) Shadows\(\) \(wire.ShadowSettings, error\)](<#View.Shadows>)
@@ -4842,6 +4952,15 @@ func (c *Client) Graphics() Graphics
 ```
 
 Graphics returns the client\-graphics group.
+
+<a name="Client.Interaction"></a>
+### func \(\*Client\) Interaction
+
+```go
+func (c *Client) Interaction() Interaction
+```
+
+Interaction returns the interaction\-status operation group.
 
 <a name="Client.Lighting"></a>
 ### func \(\*Client\) Lighting
@@ -5579,6 +5698,30 @@ func (g Graphics) SetVisible(clientID string, visible bool) error
 ```
 
 SetVisible toggles a group's visibility without resubmitting its geometry.
+
+<a name="Interaction"></a>
+## type Interaction
+
+Interaction is the operation group for the host's current interaction status: whether the local user is mid\-action. A collaboration add\-in queries it to gate incoming remote edits — buffering them while the local user is busy \(oblikovati\-meeting ADR\-0005\).
+
+```go
+type Interaction struct {
+    // contains filtered or unexported fields
+}
+```
+
+<a name="Interaction.State"></a>
+### func \(Interaction\) State
+
+```go
+func (i Interaction) State() (wire.InteractionState, error)
+```
+
+State reports whether an interactive tool/command is active or a transaction is open.
+
+```
+if st, _ := client.Interaction().State(); st.Busy { /* buffer remote edits */ }
+```
 
 <a name="InteractionGraphics"></a>
 ## type InteractionGraphics
@@ -6984,6 +7127,30 @@ type Transactions struct {
 }
 ```
 
+<a name="Transactions.Begin"></a>
+### func \(Transactions\) Begin
+
+```go
+func (t Transactions) Begin(label string) (wire.OKResult, error)
+```
+
+Begin opens a bounded transaction: every edit recorded until the matching End is coalesced into a single undo step named label. Begin/End nest; only the outermost End commits the group. Use it to make a batch of operations one team\-shared undo step.
+
+```
+client.Transactions().Begin("apply remote batch")
+// … several edits …
+client.Transactions().End()
+```
+
+<a name="Transactions.End"></a>
+### func \(Transactions\) End
+
+```go
+func (t Transactions) End() (wire.UndoState, error)
+```
+
+End closes the innermost open transaction and returns the resulting undo/redo state.
+
 <a name="Transactions.Redo"></a>
 ### func \(Transactions\) Redo
 
@@ -7022,6 +7189,20 @@ type View struct {
 }
 ```
 
+<a name="View.Camera"></a>
+### func \(View\) Camera
+
+```go
+func (v View) Camera() (wire.CameraView, error)
+```
+
+Camera returns the viewport's current camera as a look\-at frame \(eye/target/up/fov\).
+
+```
+cam, _ := client.View().Camera()
+// follow a presenter: lerp eye/target toward cam, then SetCamera.
+```
+
 <a name="View.DisplayMode"></a>
 ### func \(View\) DisplayMode
 
@@ -7044,6 +7225,19 @@ func (v View) ListDisplayModes() (wire.ListDisplayModesResult, error)
 ```
 
 ListDisplayModes returns every selectable display mode, flagging the active one.
+
+<a name="View.SetCamera"></a>
+### func \(View\) SetCamera
+
+```go
+func (v View) SetCamera(a wire.SetCameraArgs) (wire.CameraView, error)
+```
+
+SetCamera moves the viewport camera to the given look\-at frame and returns the resulting camera \(the host may normalize Up or clamp FOV\).
+
+```
+client.View().SetCamera(wire.SetCameraArgs{Eye: e, Target: t, Up: u, FOV: f})
+```
 
 <a name="View.SetDisplayMode"></a>
 ### func \(View\) SetDisplayMode
