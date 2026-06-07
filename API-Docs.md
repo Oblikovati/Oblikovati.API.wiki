@@ -4416,7 +4416,7 @@ type WorkPlaneInfo struct {
 import "oblikovati/api/client"
 ```
 
-Package client is the typed automation client add\-ins use to drive a running Oblikovati host. It marshals [oblikovati/api/wire](<https://pkg.go.dev/oblikovati/api/wire/>) DTOs onto a caller\-supplied [Transport](<#Transport>) \(the add\-in backs it with the host's C\-ABI ObkHostCall — see add\-in/include/oblikovati\_addin.h\) and unmarshals the replies.
+Package client is the typed automation client add\-ins use to drive a running Oblikovati host. It marshals [oblikovati/api/wire](<https://pkg.go.dev/oblikovati/api/wire/>) DTOs onto a caller\-supplied \[Transport\] \(the add\-in backs it with the host's C\-ABI ObkHostCall — see add\-in/include/oblikovati\_addin.h\) and unmarshals the replies.
 
 This is the out\-of\-runtime path: an add\-in links only the Apache\-2.0 /api module and never the GPL implementation, so a closed\-source add\-in stays decoupled from /source both legally and at the ABI \(the only thing crossing the boundary is JSON, per ADR\-0016\).
 
@@ -4428,8 +4428,9 @@ This is the out\-of\-runtime path: an add\-in links only the Apache\-2.0 /api mo
   - [func \(a Appearances\) Get\(id string\) \(wire.AppearanceInfo, error\)](<#Appearances.Get>)
   - [func \(a Appearances\) List\(\) \(wire.ListAppearancesResult, error\)](<#Appearances.List>)
   - [func \(a Appearances\) Update\(info wire.AppearanceInfo\) \(wire.AppearanceInfo, error\)](<#Appearances.Update>)
+- [type Caller](<#Caller>)
 - [type Client](<#Client>)
-  - [func New\(t Transport\) \*Client](<#New>)
+  - [func New\(t Caller\) \*Client](<#New>)
   - [func \(c \*Client\) Appearances\(\) Appearances](<#Client.Appearances>)
   - [func \(c \*Client\) Commands\(\) Commands](<#Client.Commands>)
   - [func \(c \*Client\) Diagnostics\(\) Diagnostics](<#Client.Diagnostics>)
@@ -4493,6 +4494,8 @@ This is the out\-of\-runtime path: an add\-in links only the Apache\-2.0 /api mo
   - [func \(d Documents\) Export\(req wire.ExportRequest\) \(wire.ExportResponse, error\)](<#Documents.Export>)
   - [func \(d Documents\) Import\(req wire.ImportRequest\) \(wire.ImportResponse, error\)](<#Documents.Import>)
   - [func \(d Documents\) List\(\) \(wire.ListDocumentsResult, error\)](<#Documents.List>)
+- [type EllipticalArc](<#EllipticalArc>)
+- [type EllipticalArc3D](<#EllipticalArc3D>)
 - [type Environment](<#Environment>)
   - [func \(e Environment\) Get\(\) \(wire.EnvironmentView, error\)](<#Environment.Get>)
   - [func \(e Environment\) ListPresets\(\) \(wire.EnvironmentPresetListResult, error\)](<#Environment.ListPresets>)
@@ -4550,7 +4553,7 @@ This is the out\-of\-runtime path: an add\-in links only the Apache\-2.0 /api mo
   - [func \(s Sketch\) AddCircleByCenterRadius\(index int, center \[\]float64, radius string, construction bool\) \(wire.AddSketchEntityResult, error\)](<#Sketch.AddCircleByCenterRadius>)
   - [func \(s Sketch\) AddCircleByThreePoints\(index int, a, b, c \[\]float64, construction bool\) \(wire.AddSketchEntityResult, error\)](<#Sketch.AddCircleByThreePoints>)
   - [func \(s Sketch\) AddEllipse\(index int, center, axis \[\]float64, majorR, minorR string, construction bool\) \(wire.AddSketchEntityResult, error\)](<#Sketch.AddEllipse>)
-  - [func \(s Sketch\) AddEllipticalArc\(index int, center, axis \[\]float64, majorR, minorR, startAngle, endAngle string, construction bool\) \(wire.AddSketchEntityResult, error\)](<#Sketch.AddEllipticalArc>)
+  - [func \(s Sketch\) AddEllipticalArc\(index int, spec EllipticalArc\) \(wire.AddSketchEntityResult, error\)](<#Sketch.AddEllipticalArc>)
   - [func \(s Sketch\) AddEntity\(args wire.AddSketchEntityArgs\) \(wire.AddSketchEntityResult, error\)](<#Sketch.AddEntity>)
   - [func \(s Sketch\) AddEquationCurve\(index int, xExpr, yExpr string, t0, t1 float64\) \(wire.AddSketchEntityResult, error\)](<#Sketch.AddEquationCurve>)
   - [func \(s Sketch\) AddFillRegion\(index int, seed \[\]float64, style string\) \(wire.AddEntityIDResult, error\)](<#Sketch.AddFillRegion>)
@@ -4591,7 +4594,7 @@ This is the out\-of\-runtime path: an add\-in links only the Apache\-2.0 /api mo
   - [func \(s Sketch\) Rectangle\(args wire.SketchRectangleArgs\) \(wire.SketchRectangleResult, error\)](<#Sketch.Rectangle>)
   - [func \(s Sketch\) Rotate\(index int, entities \[\]uint64, center \[\]float64, angle string\) \(wire.TransformSketchResult, error\)](<#Sketch.Rotate>)
   - [func \(s Sketch\) SetColor\(index int, color string\) \(wire.SketchInfo, error\)](<#Sketch.SetColor>)
-  - [func \(s Sketch\) SetDeferUpdates\(index int, defer\_ bool\) \(wire.SketchInfo, error\)](<#Sketch.SetDeferUpdates>)
+  - [func \(s Sketch\) SetDeferUpdates\(index int, deferred bool\) \(wire.SketchInfo, error\)](<#Sketch.SetDeferUpdates>)
   - [func \(s Sketch\) SetLineType\(index int, lineType types.SketchLineType\) \(wire.SketchInfo, error\)](<#Sketch.SetLineType>)
   - [func \(s Sketch\) SetLineWeight\(index int, weight string\) \(wire.SketchInfo, error\)](<#Sketch.SetLineWeight>)
   - [func \(s Sketch\) SetName\(index int, name string\) \(wire.SketchInfo, error\)](<#Sketch.SetName>)
@@ -4606,7 +4609,7 @@ This is the out\-of\-runtime path: an add\-in links only the Apache\-2.0 /api mo
   - [func \(s Sketch3D\) AddConstraint\(args wire.AddSketch3DConstraintArgs\) \(wire.AddSketch3DConstraintResult, error\)](<#Sketch3D.AddConstraint>)
   - [func \(s Sketch3D\) AddDimension\(args wire.AddSketch3DDimensionArgs\) \(wire.AddSketch3DDimensionResult, error\)](<#Sketch3D.AddDimension>)
   - [func \(s Sketch3D\) AddEllipse\(index int, center, axis, majorAxis \[\]float64, majorR, minorR string, construction bool\) \(wire.AddSketch3DEntityResult, error\)](<#Sketch3D.AddEllipse>)
-  - [func \(s Sketch3D\) AddEllipticalArc\(index int, center, axis, majorAxis \[\]float64, majorR, minorR, startAngle, sweepAngle string, construction bool\) \(wire.AddSketch3DEntityResult, error\)](<#Sketch3D.AddEllipticalArc>)
+  - [func \(s Sketch3D\) AddEllipticalArc\(index int, spec EllipticalArc3D\) \(wire.AddSketch3DEntityResult, error\)](<#Sketch3D.AddEllipticalArc>)
   - [func \(s Sketch3D\) AddEntity\(args wire.AddSketch3DEntityArgs\) \(wire.AddSketch3DEntityResult, error\)](<#Sketch3D.AddEntity>)
   - [func \(s Sketch3D\) AddEquationCurve\(index int, xExpr, yExpr, zExpr string, t0, t1 float64\) \(wire.AddSketch3DEntityResult, error\)](<#Sketch3D.AddEquationCurve>)
   - [func \(s Sketch3D\) AddFixedSpline\(index int, points \[\]\[\]float64, closed bool\) \(wire.AddSketch3DEntityResult, error\)](<#Sketch3D.AddFixedSpline>)
@@ -4652,7 +4655,7 @@ This is the out\-of\-runtime path: an add\-in links only the Apache\-2.0 /api mo
   - [func \(s Sketch3D\) Radius\(index int, circle uint64, value string\) \(wire.AddSketch3DDimensionResult, error\)](<#Sketch3D.Radius>)
   - [func \(s Sketch3D\) Rotate\(index int, entities \[\]uint64, center, axis \[\]float64, angle string\) \(wire.Transform3DResult, error\)](<#Sketch3D.Rotate>)
   - [func \(s Sketch3D\) SetColor\(index int, color string\) \(wire.Sketch3DInfo, error\)](<#Sketch3D.SetColor>)
-  - [func \(s Sketch3D\) SetDeferUpdates\(index int, defer\_ bool\) \(wire.Sketch3DInfo, error\)](<#Sketch3D.SetDeferUpdates>)
+  - [func \(s Sketch3D\) SetDeferUpdates\(index int, deferred bool\) \(wire.Sketch3DInfo, error\)](<#Sketch3D.SetDeferUpdates>)
   - [func \(s Sketch3D\) SetDimensionsVisible\(index int, visible bool\) \(wire.Sketch3DInfo, error\)](<#Sketch3D.SetDimensionsVisible>)
   - [func \(s Sketch3D\) SetName\(index int, name string\) \(wire.Sketch3DInfo, error\)](<#Sketch3D.SetName>)
   - [func \(s Sketch3D\) SetProperty\(index int, property, value string\) \(wire.Sketch3DInfo, error\)](<#Sketch3D.SetProperty>)
@@ -4667,7 +4670,6 @@ This is the out\-of\-runtime path: an add\-in links only the Apache\-2.0 /api mo
   - [func \(t Transactions\) Redo\(\) \(wire.UndoState, error\)](<#Transactions.Redo>)
   - [func \(t Transactions\) State\(\) \(wire.UndoState, error\)](<#Transactions.State>)
   - [func \(t Transactions\) Undo\(\) \(wire.UndoState, error\)](<#Transactions.Undo>)
-- [type Transport](<#Transport>)
 - [type View](<#View>)
   - [func \(v View\) DisplayMode\(\) \(wire.DisplayModeView, error\)](<#View.DisplayMode>)
   - [func \(v View\) ListDisplayModes\(\) \(wire.ListDisplayModesResult, error\)](<#View.ListDisplayModes>)
@@ -4747,10 +4749,21 @@ func (a Appearances) Update(info wire.AppearanceInfo) (wire.AppearanceInfo, erro
 
 Update writes the editable fields of an appearance \(by its id\) and returns the result.
 
+<a name="Caller"></a>
+## type Caller
+
+Caller is the one dependency a client has on the host: send a JSON method request and get the JSON reply \(or an error\) — i.e. the transport. An add\-in backs it with the host's C\-ABI ObkHostCall callback \(see add\-in/include/oblikovati\_addin.h\); tests back it with a fake. The method strings are the [oblikovati/api/wire](<https://pkg.go.dev/oblikovati/api/wire/>) constants.
+
+```go
+type Caller interface {
+    Call(method string, req []byte) ([]byte, error)
+}
+```
+
 <a name="Client"></a>
 ## type Client
 
-Client is a typed façade over a [Transport](<#Transport>): each method marshals a wire request, calls the host, and unmarshals the wire reply, so add\-ins program against Go types instead of hand\-rolling JSON. Reach the operation groups via [Client.Documents](<#Client.Documents>), [Client.Parameters](<#Client.Parameters>), [Client.Model](<#Client.Model>), [Client.Sketch](<#Client.Sketch>), [Client.Features](<#Client.Features>), [Client.Commands](<#Client.Commands>), [Client.Theme](<#Client.Theme>), [Client.Appearances](<#Client.Appearances>), [Client.Materials](<#Client.Materials>).
+Client is a typed façade over a [Caller](<#Caller>): each method marshals a wire request, calls the host, and unmarshals the wire reply, so add\-ins program against Go types instead of hand\-rolling JSON. Reach the operation groups via [Client.Documents](<#Client.Documents>), [Client.Parameters](<#Client.Parameters>), [Client.Model](<#Client.Model>), [Client.Sketch](<#Client.Sketch>), [Client.Features](<#Client.Features>), [Client.Commands](<#Client.Commands>), [Client.Theme](<#Client.Theme>), [Client.Appearances](<#Client.Appearances>), [Client.Materials](<#Client.Materials>).
 
 ```go
 type Client struct {
@@ -4762,7 +4775,7 @@ type Client struct {
 ### func New
 
 ```go
-func New(t Transport) *Client
+func New(t Caller) *Client
 ```
 
 New wraps a transport. Calls on a Client with a nil transport fail with a clear error rather than panicking, so a half\-wired add\-in is diagnosable.
@@ -5356,6 +5369,34 @@ func (d Documents) List() (wire.ListDocumentsResult, error)
 
 List returns every open document and which one is active.
 
+<a name="EllipticalArc"></a>
+## type EllipticalArc
+
+EllipticalArc is the shape of a 2D elliptical arc for [Sketch.AddEllipticalArc](<#Sketch.AddEllipticalArc>): a center \[x,y\] \(cm\) and major\-axis direction \[x,y\], unit\-bearing major/minor radii \("20 mm"\), and unit\-bearing start/end angles \("0 deg", "90 deg"\) in the ellipse's major/minor frame. Grouped into a struct so the call stays under the parameter limit and reads by field at the call site.
+
+```go
+type EllipticalArc struct {
+    Center, Axis             []float64
+    MajorRadius, MinorRadius string
+    StartAngle, EndAngle     string
+    Construction             bool
+}
+```
+
+<a name="EllipticalArc3D"></a>
+## type EllipticalArc3D
+
+EllipticalArc3D is the shape of a 3D elliptical arc for [Sketch3D.AddEllipticalArc](<#Sketch3D.AddEllipticalArc>): a center \[x,y,z\] \(cm\), plane normal Axis \[x,y,z\] \(empty ⇒ \+Z\), in\-plane MajorAxis direction \(empty ⇒ \+X\), unit\-bearing major/minor radii, and unit\-bearing start/sweep angles spanning StartAngle..StartAngle\+SweepAngle. Grouped into a struct so the call stays under the parameter limit and reads by field at the call site.
+
+```go
+type EllipticalArc3D struct {
+    Center, Axis, MajorAxis  []float64
+    MajorRadius, MinorRadius string
+    StartAngle, SweepAngle   string
+    Construction             bool
+}
+```
+
 <a name="Environment"></a>
 ## type Environment
 
@@ -5910,10 +5951,10 @@ AddEllipse adds a full ellipse from a center \[x,y\] \(cm\), a major\-axis direc
 ### func \(Sketch\) AddEllipticalArc
 
 ```go
-func (s Sketch) AddEllipticalArc(index int, center, axis []float64, majorR, minorR, startAngle, endAngle string, construction bool) (wire.AddSketchEntityResult, error)
+func (s Sketch) AddEllipticalArc(index int, spec EllipticalArc) (wire.AddSketchEntityResult, error)
 ```
 
-AddEllipticalArc adds an elliptical arc bounded by unit\-bearing start/end angles \("0 deg", "90 deg"\) measured in the ellipse's major/minor frame.
+AddEllipticalArc adds an elliptical arc described by spec.
 
 <a name="Sketch.AddEntity"></a>
 ### func \(Sketch\) AddEntity
@@ -6279,7 +6320,7 @@ SetColor overrides the sketch's color \(empty ⇒ inherit the document default\)
 ### func \(Sketch\) SetDeferUpdates
 
 ```go
-func (s Sketch) SetDeferUpdates(index int, defer_ bool) (wire.SketchInfo, error)
+func (s Sketch) SetDeferUpdates(index int, deferred bool) (wire.SketchInfo, error)
 ```
 
 SetDeferUpdates toggles whether the sketch batches edits \(solving on resume\).
@@ -6416,10 +6457,10 @@ AddEllipse adds a full ellipse from a center \[x,y,z\] \(cm\), a plane normal ax
 ### func \(Sketch3D\) AddEllipticalArc
 
 ```go
-func (s Sketch3D) AddEllipticalArc(index int, center, axis, majorAxis []float64, majorR, minorR, startAngle, sweepAngle string, construction bool) (wire.AddSketch3DEntityResult, error)
+func (s Sketch3D) AddEllipticalArc(index int, spec EllipticalArc3D) (wire.AddSketch3DEntityResult, error)
 ```
 
-AddEllipticalArc adds a bounded ellipse spanning startAngle..startAngle\+sweepAngle \(unit\-bearing angles\).
+AddEllipticalArc adds a bounded ellipse described by spec.
 
 <a name="Sketch3D.AddEntity"></a>
 ### func \(Sketch3D\) AddEntity
@@ -6830,7 +6871,7 @@ SetColor overrides the 3D sketch's color \(empty ⇒ inherit the document defaul
 ### func \(Sketch3D\) SetDeferUpdates
 
 ```go
-func (s Sketch3D) SetDeferUpdates(index int, defer_ bool) (wire.Sketch3DInfo, error)
+func (s Sketch3D) SetDeferUpdates(index int, deferred bool) (wire.Sketch3DInfo, error)
 ```
 
 SetDeferUpdates toggles whether the 3D sketch batches edits \(solving on resume\).
@@ -6969,17 +7010,6 @@ func (t Transactions) Undo() (wire.UndoState, error)
 ```
 
 Undo moves the active document's cursor back one transaction event and returns the resulting state \(what undo/redo can do next\).
-
-<a name="Transport"></a>
-## type Transport
-
-Transport is the one dependency a client has on the host: send a JSON method request and get the JSON reply \(or an error\). An add\-in backs it with the host's C\-ABI ObkHostCall callback \(see add\-in/include/oblikovati\_addin.h\); tests back it with a fake. The method strings are the [oblikovati/api/wire](<https://pkg.go.dev/oblikovati/api/wire/>) constants.
-
-```go
-type Transport interface {
-    Call(method string, req []byte) ([]byte, error)
-}
-```
 
 <a name="View"></a>
 ## type View
