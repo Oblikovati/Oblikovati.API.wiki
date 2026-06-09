@@ -95,11 +95,19 @@ Types here are pure data — no dependency on the implementation, no methods tha
 - [type SketchEntityKind](<#SketchEntityKind>)
 - [type SketchLineType](<#SketchLineType>)
 - [type SketchPatternKind](<#SketchPatternKind>)
+- [type SketchTextStyle](<#SketchTextStyle>)
+- [type TextHorizontalAlign](<#TextHorizontalAlign>)
+- [type TextVerticalAlign](<#TextVerticalAlign>)
 - [type ThemeKind](<#ThemeKind>)
   - [func \(k ThemeKind\) Editable\(\) bool](<#ThemeKind.Editable>)
 - [type ThemeToken](<#ThemeToken>)
   - [func AllThemeTokens\(\) \[\]ThemeToken](<#AllThemeTokens>)
 - [type Thermal](<#Thermal>)
+- [type ViewLayout](<#ViewLayout>)
+  - [func AllViewLayouts\(\) \[\]ViewLayout](<#AllViewLayouts>)
+  - [func \(l ViewLayout\) IsValid\(\) bool](<#ViewLayout.IsValid>)
+  - [func \(l ViewLayout\) String\(\) string](<#ViewLayout.String>)
+  - [func \(l ViewLayout\) Tiles\(\) int](<#ViewLayout.Tiles>)
 - [type WorkPlaneKind](<#WorkPlaneKind>)
 
 
@@ -1407,6 +1415,64 @@ const (
 )
 ```
 
+<a name="SketchTextStyle"></a>
+## type SketchTextStyle
+
+SketchTextStyle is the renderable description of a sketch text entity: the content plus the type\-setting parameters MCAD apps split across a text box \+ text style \(font Family, FontSize in cm, the character Height in cm that scales the glyph em, the Rotation about the anchor in radians CCW, and horizontal/vertical alignment\). It is the value carried by the wire DTOs and the typed client so an add\-in can author/edit text without re\-deriving the field set.
+
+Example: SketchTextStyle\{Content: "PART A", Family: "Liberation Sans", FontSize: 0.5, Height: 0.5, HAlign: TextAlignCenter, VAlign: TextAlignBaseline\}.
+
+```go
+type SketchTextStyle struct {
+    Content  string              `json:"content"`
+    Family   string              `json:"family,omitempty"`   // font family ("" ⇒ document default)
+    FontSize float64             `json:"fontSize,omitempty"` // cm; 0 ⇒ track Height
+    Height   float64             `json:"height"`             // character (em) height in cm
+    Rotation float64             `json:"rotation,omitempty"` // radians CCW about the anchor
+    HAlign   TextHorizontalAlign `json:"hAlign,omitempty"`
+    VAlign   TextVerticalAlign   `json:"vAlign,omitempty"`
+}
+```
+
+<a name="TextHorizontalAlign"></a>
+## type TextHorizontalAlign
+
+TextHorizontalAlign is how sketch text is positioned horizontally about its anchor point \(left/center/right, the standard MCAD horizontal text alignments\). String values are frozen — they appear in the .obk document and on the wire.
+
+```go
+type TextHorizontalAlign string
+```
+
+<a name="TextAlignLeft"></a>
+
+```go
+const (
+    TextAlignLeft   TextHorizontalAlign = "left"
+    TextAlignCenter TextHorizontalAlign = "center"
+    TextAlignRight  TextHorizontalAlign = "right"
+)
+```
+
+<a name="TextVerticalAlign"></a>
+## type TextVerticalAlign
+
+TextVerticalAlign is how sketch text is positioned vertically about its anchor point \(baseline/lower/middle/upper, the standard MCAD vertical text alignments\). Baseline keeps the text's baseline on the anchor; the others measure from the text's cap box. String values are frozen.
+
+```go
+type TextVerticalAlign string
+```
+
+<a name="TextAlignBaseline"></a>
+
+```go
+const (
+    TextAlignBaseline TextVerticalAlign = "baseline" // baseline on the anchor (sketch-text default)
+    TextAlignLower    TextVerticalAlign = "lower"    // text below the anchor
+    TextAlignMiddle   TextVerticalAlign = "middle"   // cap box centred on the anchor
+    TextAlignUpper    TextVerticalAlign = "upper"    // text above the anchor
+)
+```
+
 <a name="ThemeKind"></a>
 ## type ThemeKind
 
@@ -1484,6 +1550,9 @@ const (
     TokenDimensionDriving ThemeToken = "viewport.dimension_driving"
     TokenDimensionDriven  ThemeToken = "viewport.dimension_driven"
     TokenSnapGlyph        ThemeToken = "viewport.snap_glyph"
+    // TokenViewportActiveBorder is the outline drawn around the focused view tile in a
+    // split (multi-view) layout, so the user can tell which view is active.
+    TokenViewportActiveBorder ThemeToken = "viewport.active_border"
 )
 ```
 
@@ -1531,6 +1600,68 @@ type Thermal struct {
     SpecificHeat   float64 `json:"specificHeat" yaml:"specificHeat"`     // J/(kg·K)
 }
 ```
+
+<a name="ViewLayout"></a>
+## type ViewLayout
+
+ViewLayout is how a document's open views are tiled in the viewport — how many views are shown at once and in what arrangement. A document always has at least one view; the layout decides how many of them render simultaneously \(many MCAD apps show views in separate windows; we tile them in one viewport\). This is the canonical Apache\-2.0 definition; the GPL implementation aliases it and maps it onto the tiled renderer.
+
+```go
+type ViewLayout int32
+```
+
+<a name="LayoutSingle"></a>
+
+```go
+const (
+    // LayoutSingle — one view fills the viewport (the default).
+    LayoutSingle ViewLayout = 0
+    // LayoutTwoH — two views side by side (a vertical split: left | right).
+    LayoutTwoH ViewLayout = 1
+    // LayoutTwoV — two views stacked (a horizontal split: top / bottom).
+    LayoutTwoV ViewLayout = 2
+    // LayoutThree — three views (one large + two stacked beside it).
+    LayoutThree ViewLayout = 3
+    // LayoutFour — four views in a 2×2 grid (quad view).
+    LayoutFour ViewLayout = 4
+)
+```
+
+<a name="AllViewLayouts"></a>
+### func AllViewLayouts
+
+```go
+func AllViewLayouts() []ViewLayout
+```
+
+AllViewLayouts returns every layout in menu order — the source list for a layout picker.
+
+<a name="ViewLayout.IsValid"></a>
+### func \(ViewLayout\) IsValid
+
+```go
+func (l ViewLayout) IsValid() bool
+```
+
+IsValid reports whether l is a defined layout.
+
+<a name="ViewLayout.String"></a>
+### func \(ViewLayout\) String
+
+```go
+func (l ViewLayout) String() string
+```
+
+String returns the layout's stable, user\-facing name.
+
+<a name="ViewLayout.Tiles"></a>
+### func \(ViewLayout\) Tiles
+
+```go
+func (l ViewLayout) Tiles() int
+```
+
+Tiles is how many views the layout renders at once \(1–4\).
 
 <a name="WorkPlaneKind"></a>
 ## type WorkPlaneKind
@@ -1928,6 +2059,7 @@ Every type here is plain data with stable JSON tags — no behavior, no dependen
 
 - [Constants](<#constants>)
 - [type ActivateDocumentArgs](<#ActivateDocumentArgs>)
+- [type ActivateViewArgs](<#ActivateViewArgs>)
 - [type AddConstraintArgs](<#AddConstraintArgs>)
 - [type AddConstraintResult](<#AddConstraintResult>)
 - [type AddDimensionArgs](<#AddDimensionArgs>)
@@ -1951,6 +2083,7 @@ Every type here is plain data with stable JSON tags — no behavior, no dependen
 - [type AddSketchPatternArgs](<#AddSketchPatternArgs>)
 - [type AddSketchPatternResult](<#AddSketchPatternResult>)
 - [type AddTextArgs](<#AddTextArgs>)
+- [type AddViewArgs](<#AddViewArgs>)
 - [type AppearanceInfo](<#AppearanceInfo>)
 - [type AssetRefArgs](<#AssetRefArgs>)
 - [type AssignAppearanceArgs](<#AssignAppearanceArgs>)
@@ -1958,10 +2091,13 @@ Every type here is plain data with stable JSON tags — no behavior, no dependen
 - [type AutoDimensionResult](<#AutoDimensionResult>)
 - [type BodyTopology](<#BodyTopology>)
 - [type CameraView](<#CameraView>)
+- [type CaptureViewportArgs](<#CaptureViewportArgs>)
+- [type CaptureViewportResult](<#CaptureViewportResult>)
 - [type ClientGraphicsInfo](<#ClientGraphicsInfo>)
 - [type CloseAllDocumentsArgs](<#CloseAllDocumentsArgs>)
 - [type CloseDocumentArgs](<#CloseDocumentArgs>)
 - [type CloseDocumentsResult](<#CloseDocumentsResult>)
+- [type CloseViewArgs](<#CloseViewArgs>)
 - [type CommandInfo](<#CommandInfo>)
 - [type Constraint3DInfo](<#Constraint3DInfo>)
 - [type ConstraintInfo](<#ConstraintInfo>)
@@ -1988,6 +2124,7 @@ Every type here is plain data with stable JSON tags — no behavior, no dependen
 - [type EditCommittedEvent](<#EditCommittedEvent>)
 - [type EditSketch3DResult](<#EditSketch3DResult>)
 - [type EditSketchResult](<#EditSketchResult>)
+- [type EditTextArgs](<#EditTextArgs>)
 - [type EnumerateEntities3DResult](<#EnumerateEntities3DResult>)
 - [type EnumerateEntitiesResult](<#EnumerateEntitiesResult>)
 - [type EnvironmentPresetInfo](<#EnvironmentPresetInfo>)
@@ -1998,6 +2135,9 @@ Every type here is plain data with stable JSON tags — no behavior, no dependen
 - [type ExportResponse](<#ExportResponse>)
 - [type FeatureInfo](<#FeatureInfo>)
 - [type FeatureKindInfo](<#FeatureKindInfo>)
+- [type FontFace](<#FontFace>)
+- [type GetCameraArgs](<#GetCameraArgs>)
+- [type GetTextArgs](<#GetTextArgs>)
 - [type GraphicsColorMapper](<#GraphicsColorMapper>)
 - [type GraphicsNode](<#GraphicsNode>)
 - [type GraphicsPrimitive](<#GraphicsPrimitive>)
@@ -2007,6 +2147,7 @@ Every type here is plain data with stable JSON tags — no behavior, no dependen
 - [type IncludeSketch3DArgs](<#IncludeSketch3DArgs>)
 - [type IncludeSketch3DResult](<#IncludeSketch3DResult>)
 - [type InteractionState](<#InteractionState>)
+- [type LayoutResult](<#LayoutResult>)
 - [type LightInfo](<#LightInfo>)
 - [type LightListResult](<#LightListResult>)
 - [type LightingStyleInfo](<#LightingStyleInfo>)
@@ -2022,6 +2163,7 @@ Every type here is plain data with stable JSON tags — no behavior, no dependen
 - [type ListDisplayModesResult](<#ListDisplayModesResult>)
 - [type ListDocumentsResult](<#ListDocumentsResult>)
 - [type ListFeatureKindsResult](<#ListFeatureKindsResult>)
+- [type ListFontsResult](<#ListFontsResult>)
 - [type ListMaterialsResult](<#ListMaterialsResult>)
 - [type ListParametersResult](<#ListParametersResult>)
 - [type ListPaths3DResult](<#ListPaths3DResult>)
@@ -2031,13 +2173,17 @@ Every type here is plain data with stable JSON tags — no behavior, no dependen
 - [type ListSketches3DResult](<#ListSketches3DResult>)
 - [type ListSketchesResult](<#ListSketchesResult>)
 - [type ListThemesResult](<#ListThemesResult>)
+- [type ListViewsArgs](<#ListViewsArgs>)
+- [type ListViewsResult](<#ListViewsResult>)
 - [type ListWorkPlanesResult](<#ListWorkPlanesResult>)
 - [type LoadEnvironmentImageArgs](<#LoadEnvironmentImageArgs>)
 - [type LogRecord](<#LogRecord>)
 - [type LogsResult](<#LogsResult>)
 - [type LogsTailArgs](<#LogsTailArgs>)
 - [type MaterialInfo](<#MaterialInfo>)
+- [type MeshColorsResult](<#MeshColorsResult>)
 - [type ModelTreeResult](<#ModelTreeResult>)
+- [type NormalDebugResult](<#NormalDebugResult>)
 - [type OKResult](<#OKResult>)
 - [type OffsetSketchArgs](<#OffsetSketchArgs>)
 - [type OffsetSketchResult](<#OffsetSketchResult>)
@@ -2050,20 +2196,30 @@ Every type here is plain data with stable JSON tags — no behavior, no dependen
 - [type ProjectGeometryArgs](<#ProjectGeometryArgs>)
 - [type ProjectGeometryResult](<#ProjectGeometryResult>)
 - [type ReferenceKeysResult](<#ReferenceKeysResult>)
+- [type RenameViewArgs](<#RenameViewArgs>)
 - [type RibbonControlInfo](<#RibbonControlInfo>)
 - [type RibbonPanelInfo](<#RibbonPanelInfo>)
 - [type RibbonTabInfo](<#RibbonTabInfo>)
+- [type ScriptRunArgs](<#ScriptRunArgs>)
+- [type ScriptRunResult](<#ScriptRunResult>)
 - [type SelectionResult](<#SelectionResult>)
 - [type SetCameraArgs](<#SetCameraArgs>)
 - [type SetClientGraphicsArgs](<#SetClientGraphicsArgs>)
 - [type SetClientGraphicsResult](<#SetClientGraphicsResult>)
 - [type SetClientGraphicsVisibleArgs](<#SetClientGraphicsVisibleArgs>)
+- [type SetCommandStateArgs](<#SetCommandStateArgs>)
 - [type SetDisplayModeArgs](<#SetDisplayModeArgs>)
 - [type SetEnvironmentArgs](<#SetEnvironmentArgs>)
+- [type SetLayoutArgs](<#SetLayoutArgs>)
 - [type SetLightArgs](<#SetLightArgs>)
 - [type SetLightingStyleArgs](<#SetLightingStyleArgs>)
+- [type SetMeshColorsArgs](<#SetMeshColorsArgs>)
+- [type SetNormalDebugArgs](<#SetNormalDebugArgs>)
+- [type SetNoticeArgs](<#SetNoticeArgs>)
 - [type SetSketch3DPropertyArgs](<#SetSketch3DPropertyArgs>)
 - [type SetSketchPropertyArgs](<#SetSketchPropertyArgs>)
+- [type SetTextFontArgs](<#SetTextFontArgs>)
+- [type SetTextFontResult](<#SetTextFontResult>)
 - [type ShadowSettings](<#ShadowSettings>)
 - [type Sketch3DArgs](<#Sketch3DArgs>)
 - [type Sketch3DEntityInfo](<#Sketch3DEntityInfo>)
@@ -2073,6 +2229,7 @@ Every type here is plain data with stable JSON tags — no behavior, no dependen
 - [type SketchInfo](<#SketchInfo>)
 - [type SketchRectangleArgs](<#SketchRectangleArgs>)
 - [type SketchRectangleResult](<#SketchRectangleResult>)
+- [type SketchTextResult](<#SketchTextResult>)
 - [type SolveSketch3DResult](<#SolveSketch3DResult>)
 - [type SolveSketchResult](<#SolveSketchResult>)
 - [type ThemeSummary](<#ThemeSummary>)
@@ -2085,6 +2242,7 @@ Every type here is plain data with stable JSON tags — no behavior, no dependen
 - [type TransformSketchResult](<#TransformSketchResult>)
 - [type UndoState](<#UndoState>)
 - [type UpdateInteractionGraphicsArgs](<#UpdateInteractionGraphicsArgs>)
+- [type ViewInfo](<#ViewInfo>)
 - [type WorkPlaneInfo](<#WorkPlaneInfo>)
 
 
@@ -2094,9 +2252,10 @@ Every type here is plain data with stable JSON tags — no behavior, no dependen
 
 ```go
 const (
-    MethodCommandsList    = "commands.list"
-    MethodCommandsExecute = "commands.execute"
-    MethodCommandsCreate  = "commands.create"
+    MethodCommandsList     = "commands.list"
+    MethodCommandsExecute  = "commands.execute"
+    MethodCommandsCreate   = "commands.create"
+    MethodCommandsSetState = "commands.setState"
 
     MethodRibbonList = "ribbon.list"
 
@@ -2146,6 +2305,9 @@ const (
     MethodSketchAddImage         = "sketch.addImage"
     MethodSketchAddFillRegion    = "sketch.addFillRegion"
     MethodSketchAddText          = "sketch.addText"
+    MethodSketchEditText         = "sketch.editText"
+    MethodSketchGetText          = "sketch.getText"
+    MethodSketchSetTextFont      = "sketch.setTextFont"
     MethodSketchAutoDimension    = "sketch.autoDimension"
     MethodSketchProject          = "sketch.project"
 
@@ -2182,6 +2344,8 @@ const (
     MethodThemeActive = "theme.active"
     MethodThemeList   = "theme.list"
 
+    MethodFontsList = "fonts.list"
+
     MethodViewGetDisplayMode   = "view.getDisplayMode"
     MethodViewSetDisplayMode   = "view.setDisplayMode"
     MethodViewListDisplayModes = "view.listDisplayModes"
@@ -2191,6 +2355,18 @@ const (
 
     MethodViewGetCamera = "view.getCamera"
     MethodViewSetCamera = "view.setCamera"
+
+    MethodViewportCapture        = "viewport.capture"
+    MethodViewportSetNormalDebug = "viewport.setNormalDebug"
+    MethodViewportSetMeshColors  = "viewport.setMeshColors"
+
+    MethodViewsList      = "views.list"
+    MethodViewsAdd       = "views.add"
+    MethodViewsActivate  = "views.activate"
+    MethodViewsClose     = "views.close"
+    MethodViewsRename    = "views.rename"
+    MethodViewsGetLayout = "views.getLayout"
+    MethodViewsSetLayout = "views.setLayout"
 
     MethodLightingGetStyle   = "lighting.getStyle"
     MethodLightingSetStyle   = "lighting.setStyle"
@@ -2232,7 +2408,10 @@ const (
     MethodTransactionBegin = "transaction.begin"
     MethodTransactionEnd   = "transaction.end"
 
-    MethodInteractionState = "interaction.state"
+    MethodInteractionState     = "interaction.state"
+    MethodInteractionSetNotice = "interaction.setNotice"
+
+    MethodScriptRun = "scripts.run"
 
     MethodLogsTail = "logs.tail"
 )
@@ -2254,6 +2433,18 @@ ActivateDocumentArgs is the request of [MethodDocumentsActivate](<#MethodCommand
 ```go
 type ActivateDocumentArgs struct {
     ID uint64 `json:"id"`
+}
+```
+
+<a name="ActivateViewArgs"></a>
+## type ActivateViewArgs
+
+ActivateViewArgs is the request of [MethodViewsActivate](<#MethodCommandsList>): make the indexed view active.
+
+```go
+type ActivateViewArgs struct {
+    Document uint64 `json:"document,omitempty"`
+    Index    int    `json:"index"`
 }
 ```
 
@@ -2663,9 +2854,9 @@ type AddSketchPatternResult struct {
 <a name="AddTextArgs"></a>
 ## type AddTextArgs
 
-AddTextArgs is the request of [MethodSketchAddText](<#MethodCommandsList>): place Text anchored at Anchor \(\[x,y\] cm\), with a unit\-bearing Height, an optional unit\-bearing Rotation \(CCW about the anchor\), and a Justify \("left" | "center" | "right"\).
+AddTextArgs is the request of [MethodSketchAddText](<#MethodCommandsList>): place Text anchored at Anchor \(\[x,y\] cm\), with a unit\-bearing Height, an optional unit\-bearing Rotation \(CCW about the anchor\), Justify \(horizontal: "left" | "center" | "right"\), VJustify \(vertical: "baseline" | "lower" | "middle" | "upper"\), and an optional Font family name and unit\-bearing FontSize.
 
-Font, when set, switches addText from a text ANNOTATION to real GEOMETRY: the host renders the string's true\-type/opentype glyph outlines \(from the .ttf/.otf at this host\-side path\) into closed sketch profiles — laid out along the baseline at Height \(one em\) — so the text can be extruded/embossed. A letter's counter \(the hole in A/O/B\) becomes a profile hole.
+The created entity is a single sketch TEXT entity \(not baked line geometry\): it keeps the content \+ font and DERIVES its glyph outlines on demand, so editing the text re\-derives the geometry and an emboss that references the text recomputes from it — nothing is baked into the document. A letter's counter \(the hole in A/O/B\) becomes a profile hole.
 
 ```go
 type AddTextArgs struct {
@@ -2674,8 +2865,23 @@ type AddTextArgs struct {
     Text        string    `json:"text"`
     Height      string    `json:"height"`
     Rotation    string    `json:"rotation,omitempty"`
-    Justify     string    `json:"justify,omitempty"`
-    Font        string    `json:"font,omitempty"` // host-side .ttf/.otf path ⇒ emit glyph geometry
+    Justify     string    `json:"justify,omitempty"`  // horizontal alignment
+    VJustify    string    `json:"vJustify,omitempty"` // vertical alignment
+    Font        string    `json:"font,omitempty"`     // font family name ("" ⇒ document default)
+    FontSize    string    `json:"fontSize,omitempty"` // unit-bearing; "" ⇒ track Height
+}
+```
+
+<a name="AddViewArgs"></a>
+## type AddViewArgs
+
+AddViewArgs is the request of [MethodViewsAdd](<#MethodCommandsList>): create a new view of a document \(adds to the document's view collection\). When CopyActiveCamera is set the new view starts at the active view's camera; otherwise it gets a default framed camera. The new view becomes active.
+
+```go
+type AddViewArgs struct {
+    Document         uint64 `json:"document,omitempty"`
+    Name             string `json:"name,omitempty"`
+    CopyActiveCamera bool   `json:"copyActiveCamera,omitempty"`
 }
 ```
 
@@ -2776,6 +2982,30 @@ type CameraView struct {
 }
 ```
 
+<a name="CaptureViewportArgs"></a>
+## type CaptureViewportArgs
+
+CaptureViewportArgs is the request of [MethodViewportCapture](<#MethodCommandsList>): write the active document's viewport framebuffer to a PNG at Path \(empty ⇒ a default temp location\). The capture reflects the NEXT rendered frame, so the host writes the file asynchronously and the caller reads it once written.
+
+```go
+type CaptureViewportArgs struct {
+    Path string `json:"path,omitempty"`
+}
+```
+
+<a name="CaptureViewportResult"></a>
+## type CaptureViewportResult
+
+CaptureViewportResult is the reply of [MethodViewportCapture](<#MethodCommandsList>): the PNG path the host will write and the viewport's pixel size. The file appears within a frame of the call \(poll Path / its mtime\).
+
+```go
+type CaptureViewportResult struct {
+    Path   string `json:"path"`
+    Width  int    `json:"width"`
+    Height int    `json:"height"`
+}
+```
+
 <a name="ClientGraphicsInfo"></a>
 ## type ClientGraphicsInfo
 
@@ -2822,6 +3052,18 @@ CloseDocumentsResult is the response of [MethodDocumentsClose](<#MethodCommandsL
 ```go
 type CloseDocumentsResult struct {
     Closed int `json:"closed"`
+}
+```
+
+<a name="CloseViewArgs"></a>
+## type CloseViewArgs
+
+CloseViewArgs is the request of [MethodViewsClose](<#MethodCommandsList>): remove the indexed view. Closing the last remaining view of a document is refused \(a document always has ≥1 view\).
+
+```go
+type CloseViewArgs struct {
+    Document uint64 `json:"document,omitempty"`
+    Index    int    `json:"index"`
 }
 ```
 
@@ -3199,6 +3441,25 @@ type EditSketchResult struct {
 }
 ```
 
+<a name="EditTextArgs"></a>
+## type EditTextArgs
+
+EditTextArgs is the request of [MethodSketchEditText](<#MethodCommandsList>): edit the existing sketch text entity EntityID in sketch SketchIndex. Only the non\-empty/non\-nil fields are applied \(a partial edit\), so an add\-in can change just the content or just the font. Height and FontSize are unit\-bearing; Justify/VJustify use the AddTextArgs vocabularies.
+
+```go
+type EditTextArgs struct {
+    SketchIndex int     `json:"sketchIndex"`
+    EntityID    uint64  `json:"entityId"`
+    Text        *string `json:"text,omitempty"`
+    Height      string  `json:"height,omitempty"`
+    Rotation    string  `json:"rotation,omitempty"`
+    Justify     string  `json:"justify,omitempty"`
+    VJustify    string  `json:"vJustify,omitempty"`
+    Font        string  `json:"font,omitempty"`
+    FontSize    string  `json:"fontSize,omitempty"`
+}
+```
+
 <a name="EnumerateEntities3DResult"></a>
 ## type EnumerateEntities3DResult
 
@@ -3320,6 +3581,43 @@ type FeatureKindInfo struct {
     Kind    string          `json:"kind"`
     Summary string          `json:"summary"`
     Schema  json.RawMessage `json:"schema"`
+}
+```
+
+<a name="FontFace"></a>
+## type FontFace
+
+FontFace is one selectable font in the picker: a family \+ style, its Source \("embedded" for an application\-bundled face, "system" for a host\-installed one\), and — for a system face — the file Path whose bytes are embedded into the document when it is chosen \(ADR\-0031\).
+
+```go
+type FontFace struct {
+    Family string `json:"family"`
+    Style  string `json:"style,omitempty"`
+    Source string `json:"source"`         // "embedded" | "system"
+    Path   string `json:"path,omitempty"` // system fonts only: the file to embed on select
+}
+```
+
+<a name="GetCameraArgs"></a>
+## type GetCameraArgs
+
+GetCameraArgs is the request of [MethodViewGetCamera](<#MethodCommandsList>): which document's active\-view camera to read. Document is optional and defaults to the active document \(so a no\-arg call reads the active document's active view, as before camera became per\-view\).
+
+```go
+type GetCameraArgs struct {
+    Document uint64 `json:"document,omitempty"` // 0 ⇒ active document; reads that document's active view
+}
+```
+
+<a name="GetTextArgs"></a>
+## type GetTextArgs
+
+GetTextArgs is the request of [MethodSketchGetText](<#MethodCommandsList>): read back the style of sketch text entity EntityID in sketch SketchIndex.
+
+```go
+type GetTextArgs struct {
+    SketchIndex int    `json:"sketchIndex"`
+    EntityID    uint64 `json:"entityId"`
 }
 ```
 
@@ -3465,6 +3763,18 @@ type InteractionState struct {
     ActiveCommand string `json:"activeCommand,omitempty"`
     ActiveTool    string `json:"activeTool,omitempty"`
     InTransaction bool   `json:"inTransaction"`
+}
+```
+
+<a name="LayoutResult"></a>
+## type LayoutResult
+
+LayoutResult is the response of [MethodViewsGetLayout](<#MethodCommandsList>) / [MethodViewsSetLayout](<#MethodCommandsList>): the document's current tiling layout.
+
+```go
+type LayoutResult struct {
+    Document uint64           `json:"document,omitempty"`
+    Layout   types.ViewLayout `json:"layout"`
 }
 ```
 
@@ -3653,6 +3963,17 @@ type ListFeatureKindsResult struct {
 }
 ```
 
+<a name="ListFontsResult"></a>
+## type ListFontsResult
+
+ListFontsResult is the response of [MethodFontsList](<#MethodCommandsList>): every face the picker can offer — the application's bundled faces plus the fonts installed on the host.
+
+```go
+type ListFontsResult struct {
+    Faces []FontFace `json:"faces"`
+}
+```
+
 <a name="ListMaterialsResult"></a>
 ## type ListMaterialsResult
 
@@ -3753,6 +4074,30 @@ type ListThemesResult struct {
 }
 ```
 
+<a name="ListViewsArgs"></a>
+## type ListViewsArgs
+
+ListViewsArgs is the request of [MethodViewsList](<#MethodCommandsList>): which document to enumerate.
+
+```go
+type ListViewsArgs struct {
+    Document uint64 `json:"document,omitempty"` // 0 ⇒ active document
+}
+```
+
+<a name="ListViewsResult"></a>
+## type ListViewsResult
+
+ListViewsResult is the response of [MethodViewsList](<#MethodCommandsList>): every view of a document, which one is active, and the current tiling layout.
+
+```go
+type ListViewsResult struct {
+    Views       []ViewInfo       `json:"views"`
+    ActiveIndex int              `json:"activeIndex"`
+    Layout      types.ViewLayout `json:"layout"`
+}
+```
+
 <a name="ListWorkPlanesResult"></a>
 ## type ListWorkPlanesResult
 
@@ -3844,6 +4189,18 @@ type MaterialInfo struct {
 }
 ```
 
+<a name="MeshColorsResult"></a>
+## type MeshColorsResult
+
+MeshColorsResult is the reply of [MethodViewportSetMeshColors](<#MethodCommandsList>): the resulting state.
+
+```go
+type MeshColorsResult struct {
+    On          bool `json:"on"`
+    PerTriangle bool `json:"perTriangle"`
+}
+```
+
 <a name="ModelTreeResult"></a>
 ## type ModelTreeResult
 
@@ -3856,6 +4213,17 @@ type ModelTreeResult struct {
     Sketches   int           `json:"sketches"`
     Features   []FeatureInfo `json:"features"`
     Bodies     int           `json:"bodies"`
+}
+```
+
+<a name="NormalDebugResult"></a>
+## type NormalDebugResult
+
+NormalDebugResult is the reply of [MethodViewportSetNormalDebug](<#MethodCommandsList>): the resulting state.
+
+```go
+type NormalDebugResult struct {
+    On bool `json:"on"`
 }
 ```
 
@@ -4014,6 +4382,19 @@ type ReferenceKeysResult struct {
 }
 ```
 
+<a name="RenameViewArgs"></a>
+## type RenameViewArgs
+
+RenameViewArgs is the request of [MethodViewsRename](<#MethodCommandsList>): set the indexed view's name.
+
+```go
+type RenameViewArgs struct {
+    Document uint64 `json:"document,omitempty"`
+    Index    int    `json:"index"`
+    Name     string `json:"name"`
+}
+```
+
 <a name="RibbonControlInfo"></a>
 ## type RibbonControlInfo
 
@@ -4050,6 +4431,36 @@ type RibbonTabInfo struct {
 }
 ```
 
+<a name="ScriptRunArgs"></a>
+## type ScriptRunArgs
+
+ScriptRunArgs is the request of [MethodScriptRun](<#MethodCommandsList>): a whole Lua program to run against the live model in one call, instead of issuing N separate method calls. The host runs it in the same sandboxed runtime the GUI Script Console and the CLI use \(ADR\-0028\), so the script reaches the model only through this same wire surface.
+
+An MCP/LLM client uses this to submit a complete automation program \(build a sketch, extrude it, set parameters\) atomically from its side, reading the script's print\(\) output and any error back in [ScriptRunResult](<#ScriptRunResult>).
+
+WallMs is an optional per\-run wall\-clock budget in milliseconds \(0 ⇒ the host default\); the host caps it so a runaway script can never hang the session.
+
+```go
+type ScriptRunArgs struct {
+    Source string `json:"source"`
+    WallMs int    `json:"wallMs,omitempty"`
+}
+```
+
+<a name="ScriptRunResult"></a>
+## type ScriptRunResult
+
+ScriptRunResult is the response of [MethodScriptRun](<#MethodCommandsList>). The method succeeds at the transport level even when the \*script\* fails: a syntax/runtime error, quota breach, or cancellation is reported in Error \(empty on success\) alongside whatever Output the script printed before it stopped — so a caller always gets both the output and the failure reason rather than an opaque transport error.
+
+```go
+type ScriptRunResult struct {
+    Output     string `json:"output"`          // captured print() output
+    Error      string `json:"error,omitempty"` // script failure message; empty on success
+    DurationMs int64  `json:"durationMs"`      // wall-clock spent running
+    Ops        uint64 `json:"ops,omitempty"`   // opcodes executed (best-effort; metrics)
+}
+```
+
 <a name="SelectionResult"></a>
 ## type SelectionResult
 
@@ -4066,10 +4477,12 @@ type SelectionResult struct {
 <a name="SetCameraArgs"></a>
 ## type SetCameraArgs
 
-SetCameraArgs is the request of [MethodViewSetCamera](<#MethodCommandsList>): the camera frame to apply to the viewport. Same fields as [CameraView](<#CameraView>) \(kept a distinct type so the request and response evolve independently, mirroring [SetDisplayModeArgs](<#SetDisplayModeArgs>) vs [DisplayModeView](<#DisplayModeView>)\).
+SetCameraArgs is the request of [MethodViewSetCamera](<#MethodCommandsList>): the camera frame to apply, plus optional addressing of which document it applies to. Camera state is per\-view \(a document owns a Views collection, each view owns a camera\); the frame is applied to the addressed document's active view \(Document 0 ⇒ the active document\). To target a non\-active view, activate it first \([MethodViewsActivate](<#MethodCommandsList>)\); every view's camera is also readable via [MethodViewsList](<#MethodCommandsList>). The frame fields mirror [CameraView](<#CameraView>) \(a distinct type so request and response evolve independently, like [SetDisplayModeArgs](<#SetDisplayModeArgs>) vs [DisplayModeView](<#DisplayModeView>)\).
 
 ```go
 type SetCameraArgs struct {
+    Document uint64 `json:"document,omitempty"` // 0 ⇒ active document; applies to that document's active view
+
     Eye    [3]float64 `json:"eye"`
     Target [3]float64 `json:"target"`
     Up     [3]float64 `json:"up"`
@@ -4116,6 +4529,20 @@ type SetClientGraphicsVisibleArgs struct {
 }
 ```
 
+<a name="SetCommandStateArgs"></a>
+## type SetCommandStateArgs
+
+SetCommandStateArgs is the request of [MethodCommandsSetState](<#MethodCommandsList>): an add\-in updating one of its own commands' live ribbon state. Active toggles the button's pressed/highlighted look \(rendered in the accent color\), so a stateful control like a presenter or follow toggle reads on/off at a glance. DisplayName, when non\-empty, relabels the button \(e.g. "Presenter" → "Presenting"\) — leave it empty to keep the current label. Enabled, when non\-nil, greys the button out \(false\) or restores it \(true\) — e.g. a collaboration add\-in disabling its presenter/follow controls until the user joins a session; nil leaves the enabled state unchanged.
+
+```go
+type SetCommandStateArgs struct {
+    ID          string `json:"id"`
+    Active      bool   `json:"active"`
+    Enabled     *bool  `json:"enabled,omitempty"`
+    DisplayName string `json:"displayName,omitempty"`
+}
+```
+
 <a name="SetDisplayModeArgs"></a>
 ## type SetDisplayModeArgs
 
@@ -4138,6 +4565,18 @@ type SetEnvironmentArgs struct {
     Rotation  float64 `json:"rotation"`
     Intensity float64 `json:"intensity"`
     ShowImage bool    `json:"showImage"`
+}
+```
+
+<a name="SetLayoutArgs"></a>
+## type SetLayoutArgs
+
+SetLayoutArgs is the request of [MethodViewsSetLayout](<#MethodCommandsList>): how to tile the document's views.
+
+```go
+type SetLayoutArgs struct {
+    Document uint64           `json:"document,omitempty"`
+    Layout   types.ViewLayout `json:"layout"`
 }
 ```
 
@@ -4164,6 +4603,40 @@ type SetLightingStyleArgs struct {
 }
 ```
 
+<a name="SetMeshColorsArgs"></a>
+## type SetMeshColorsArgs
+
+SetMeshColorsArgs is the request of [MethodViewportSetMeshColors](<#MethodCommandsList>): turn the mesh\-debug\-colors render On or off — every B\-rep face \(or every TRIANGLE when PerTriangle\) is painted a distinct, index\- derived color, so a captured region maps back to a face/triangle index in the mesh data.
+
+```go
+type SetMeshColorsArgs struct {
+    On          bool `json:"on"`
+    PerTriangle bool `json:"perTriangle,omitempty"`
+}
+```
+
+<a name="SetNormalDebugArgs"></a>
+## type SetNormalDebugArgs
+
+SetNormalDebugArgs is the request of [MethodViewportSetNormalDebug](<#MethodCommandsList>): turn the viewport's normal\-debug render On or off — shaded triangles draw front\-facing GREEN and back\-facing RED, so winding / flipped\-normal defects \(hidden by normal two\-sided shading\) are obvious in a capture.
+
+```go
+type SetNormalDebugArgs struct {
+    On bool `json:"on"`
+}
+```
+
+<a name="SetNoticeArgs"></a>
+## type SetNoticeArgs
+
+SetNoticeArgs is the request of [MethodInteractionSetNotice](<#MethodCommandsList>): a short, transient user\-facing message for the host status bar. An add\-in uses it to surface state the user would otherwise not see — e.g. a collaboration add\-in reporting connection progress or a connection failure \(oblikovati\-meeting\). The host clears the notice on the next user input, so it is for transient status, not persistent UI.
+
+```go
+type SetNoticeArgs struct {
+    Message string `json:"message"`
+}
+```
+
 <a name="SetSketch3DPropertyArgs"></a>
 ## type SetSketch3DPropertyArgs
 
@@ -4187,6 +4660,32 @@ type SetSketchPropertyArgs struct {
     SketchIndex int    `json:"sketchIndex"`
     Property    string `json:"property"`
     Value       string `json:"value"`
+}
+```
+
+<a name="SetTextFontArgs"></a>
+## type SetTextFontArgs
+
+SetTextFontArgs is the request of [MethodSketchSetTextFont](<#MethodCommandsList>): choose the font of the sketch TEXT entity EntityID in sketch SketchIndex. Provide Path for a host font \(its bytes are embedded into the document\) OR Family for a bundled face \(recorded without bytes\); if both are set, Path wins. The font becomes a document resource the text/emboss resolves by, so the document is self\-contained \(ADR\-0031\).
+
+```go
+type SetTextFontArgs struct {
+    SketchIndex int    `json:"sketchIndex"`
+    EntityID    uint64 `json:"entityId"`
+    Family      string `json:"family,omitempty"`
+    Path        string `json:"path,omitempty"`
+}
+```
+
+<a name="SetTextFontResult"></a>
+## type SetTextFontResult
+
+SetTextFontResult reports the document resource UUID the text now cites and the resolved family name \(for the picker's label\).
+
+```go
+type SetTextFontResult struct {
+    Resource string `json:"resource"`
+    Family   string `json:"family"`
 }
 ```
 
@@ -4323,6 +4822,18 @@ SketchRectangleResult is the response of [MethodSketchRectangle](<#MethodCommand
 type SketchRectangleResult struct {
     SketchIndex int `json:"sketchIndex"`
     Profiles    int `json:"profiles"`
+}
+```
+
+<a name="SketchTextResult"></a>
+## type SketchTextResult
+
+SketchTextResult is the response of [MethodSketchGetText](<#MethodCommandsList>) \(and of [MethodSketchEditText](<#MethodCommandsList>)\): the entity id plus its resolved text style.
+
+```go
+type SketchTextResult struct {
+    EntityID uint64                `json:"entityId"`
+    Style    types.SketchTextStyle `json:"style"`
 }
 ```
 
@@ -4496,6 +5007,20 @@ type UpdateInteractionGraphicsArgs struct {
 }
 ```
 
+<a name="ViewInfo"></a>
+## type ViewInfo
+
+ViewInfo is the JSON shape of one view: its index in the document's collection, its name, whether it is the active view, and its camera frame.
+
+```go
+type ViewInfo struct {
+    Index  int        `json:"index"`
+    Name   string     `json:"name"`
+    Active bool       `json:"active"`
+    Camera CameraView `json:"camera"`
+}
+```
+
 <a name="WorkPlaneInfo"></a>
 ## type WorkPlaneInfo
 
@@ -4540,6 +5065,7 @@ This is the out\-of\-runtime path: an add\-in links only the Apache\-2.0 /api mo
   - [func \(c \*Client\) Documents\(\) Documents](<#Client.Documents>)
   - [func \(c \*Client\) Environment\(\) Environment](<#Client.Environment>)
   - [func \(c \*Client\) Features\(\) Features](<#Client.Features>)
+  - [func \(c \*Client\) Fonts\(\) Fonts](<#Client.Fonts>)
   - [func \(c \*Client\) Graphics\(\) Graphics](<#Client.Graphics>)
   - [func \(c \*Client\) Interaction\(\) Interaction](<#Client.Interaction>)
   - [func \(c \*Client\) Lighting\(\) Lighting](<#Client.Lighting>)
@@ -4547,16 +5073,19 @@ This is the out\-of\-runtime path: an add\-in links only the Apache\-2.0 /api mo
   - [func \(c \*Client\) Model\(\) Model](<#Client.Model>)
   - [func \(c \*Client\) Parameters\(\) Parameters](<#Client.Parameters>)
   - [func \(c \*Client\) Ribbon\(\) Ribbon](<#Client.Ribbon>)
+  - [func \(c \*Client\) Scripts\(\) Scripts](<#Client.Scripts>)
   - [func \(c \*Client\) Sketch\(\) Sketch](<#Client.Sketch>)
   - [func \(c \*Client\) Sketch3D\(\) Sketch3D](<#Client.Sketch3D>)
   - [func \(c \*Client\) Theme\(\) Theme](<#Client.Theme>)
   - [func \(c \*Client\) Transactions\(\) Transactions](<#Client.Transactions>)
   - [func \(c \*Client\) View\(\) View](<#Client.View>)
+  - [func \(c \*Client\) Views\(\) Views](<#Client.Views>)
   - [func \(c \*Client\) WorkPlanes\(\) WorkPlanes](<#Client.WorkPlanes>)
 - [type Commands](<#Commands>)
   - [func \(cm Commands\) Create\(args wire.CreateCommandArgs\) \(wire.OKResult, error\)](<#Commands.Create>)
   - [func \(cm Commands\) Execute\(id string\) \(wire.OKResult, error\)](<#Commands.Execute>)
   - [func \(cm Commands\) List\(\) \(wire.ListCommandsResult, error\)](<#Commands.List>)
+  - [func \(cm Commands\) SetState\(args wire.SetCommandStateArgs\) \(wire.OKResult, error\)](<#Commands.SetState>)
 - [type Constrain](<#Constrain>)
   - [func \(g Constrain\) Add\(kind types.GeometricConstraintKind, entities ...uint64\) \(wire.AddConstraintResult, error\)](<#Constrain.Add>)
   - [func \(g Constrain\) Coincident\(p1, p2 uint64\) \(wire.AddConstraintResult, error\)](<#Constrain.Coincident>)
@@ -4608,6 +5137,8 @@ This is the out\-of\-runtime path: an add\-in links only the Apache\-2.0 /api mo
 - [type Features](<#Features>)
   - [func \(f Features\) Add\(args wire.AddFeatureArgs\) \(json.RawMessage, error\)](<#Features.Add>)
   - [func \(f Features\) List\(\) \(wire.ListFeatureKindsResult, error\)](<#Features.List>)
+- [type Fonts](<#Fonts>)
+  - [func \(f Fonts\) List\(\) \(wire.ListFontsResult, error\)](<#Fonts.List>)
 - [type Graphics](<#Graphics>)
   - [func \(g Graphics\) AddHeatmap\(clientID string, coords \[\]float64, indices \[\]int, scalars \[\]float64, mapper wire.GraphicsColorMapper\) \(wire.SetClientGraphicsResult, error\)](<#Graphics.AddHeatmap>)
   - [func \(g Graphics\) AddLabel\(clientID, text string, anchor \[\]float64, color \[\]float32\) \(wire.SetClientGraphicsResult, error\)](<#Graphics.AddLabel>)
@@ -4620,6 +5151,7 @@ This is the out\-of\-runtime path: an add\-in links only the Apache\-2.0 /api mo
   - [func \(g Graphics\) Set\(args wire.SetClientGraphicsArgs\) \(wire.SetClientGraphicsResult, error\)](<#Graphics.Set>)
   - [func \(g Graphics\) SetVisible\(clientID string, visible bool\) error](<#Graphics.SetVisible>)
 - [type Interaction](<#Interaction>)
+  - [func \(i Interaction\) SetNotice\(message string\) \(wire.OKResult, error\)](<#Interaction.SetNotice>)
   - [func \(i Interaction\) State\(\) \(wire.InteractionState, error\)](<#Interaction.State>)
 - [type InteractionGraphics](<#InteractionGraphics>)
   - [func \(i InteractionGraphics\) Clear\(\) error](<#InteractionGraphics.Clear>)
@@ -4652,6 +5184,8 @@ This is the out\-of\-runtime path: an add\-in links only the Apache\-2.0 /api mo
   - [func \(p Pattern\) Rectangular\(entities \[\]uint64, count1, count2 int, spacing1, spacing2 string\) \(wire.AddSketchPatternResult, error\)](<#Pattern.Rectangular>)
 - [type Ribbon](<#Ribbon>)
   - [func \(rb Ribbon\) List\(\) \(wire.ListRibbonResult, error\)](<#Ribbon.List>)
+- [type Scripts](<#Scripts>)
+  - [func \(s Scripts\) Run\(source string, wallMs int\) \(wire.ScriptRunResult, error\)](<#Scripts.Run>)
 - [type Sketch](<#Sketch>)
   - [func \(s Sketch\) AddArcByCenterStartEnd\(index int, center, start, end \[\]float64, ccw, construction bool\) \(wire.AddSketchEntityResult, error\)](<#Sketch.AddArcByCenterStartEnd>)
   - [func \(s Sketch\) AddArcByThreePoints\(index int, a, b, c \[\]float64, construction bool\) \(wire.AddSketchEntityResult, error\)](<#Sketch.AddArcByThreePoints>)
@@ -4674,6 +5208,7 @@ This is the out\-of\-runtime path: an add\-in links only the Apache\-2.0 /api mo
   - [func \(s Sketch\) AddSlot\(index int, c0, c1 \[\]float64, width string, construction bool\) \(wire.AddSketchEntityResult, error\)](<#Sketch.AddSlot>)
   - [func \(s Sketch\) AddSpline\(index int, variant string, points \[\]\[\]float64, closed, construction bool\) \(wire.AddSketchEntityResult, error\)](<#Sketch.AddSpline>)
   - [func \(s Sketch\) AddText\(index int, anchor \[\]float64, text, height, rotation, justify string\) \(wire.AddEntityIDResult, error\)](<#Sketch.AddText>)
+  - [func \(s Sketch\) AddTextWith\(args wire.AddTextArgs\) \(wire.AddEntityIDResult, error\)](<#Sketch.AddTextWith>)
   - [func \(s Sketch\) AutoDimension\(index int\) \(wire.AutoDimensionResult, error\)](<#Sketch.AutoDimension>)
   - [func \(s Sketch\) Constrain\(index int\) Constrain](<#Sketch.Constrain>)
   - [func \(s Sketch\) ConstraintStatus\(index int\) \(wire.ConstraintStatusResult, error\)](<#Sketch.ConstraintStatus>)
@@ -4684,10 +5219,12 @@ This is the out\-of\-runtime path: an add\-in links only the Apache\-2.0 /api mo
   - [func \(s Sketch\) Dimension\(index int\) Dimension](<#Sketch.Dimension>)
   - [func \(s Sketch\) Dimensions\(index int\) \(wire.ListDimensionsResult, error\)](<#Sketch.Dimensions>)
   - [func \(s Sketch\) Edit\(index int\) \(wire.EditSketchResult, error\)](<#Sketch.Edit>)
+  - [func \(s Sketch\) EditText\(args wire.EditTextArgs\) \(wire.SketchTextResult, error\)](<#Sketch.EditText>)
   - [func \(s Sketch\) Entities\(index int\) \(wire.EnumerateEntitiesResult, error\)](<#Sketch.Entities>)
   - [func \(s Sketch\) ExitEdit\(index int\) \(wire.EditSketchResult, error\)](<#Sketch.ExitEdit>)
   - [func \(s Sketch\) Extend\(index int, line uint64, pick \[\]float64\) \(wire.TransformSketchResult, error\)](<#Sketch.Extend>)
   - [func \(s Sketch\) Get\(index int\) \(wire.SketchInfo, error\)](<#Sketch.Get>)
+  - [func \(s Sketch\) GetText\(index int, entity uint64\) \(wire.SketchTextResult, error\)](<#Sketch.GetText>)
   - [func \(s Sketch\) Include\(index int, refs \[\]string\) \(wire.ProjectGeometryResult, error\)](<#Sketch.Include>)
   - [func \(s Sketch\) List\(\) \(wire.ListSketchesResult, error\)](<#Sketch.List>)
   - [func \(s Sketch\) Mirror\(index int, entities \[\]uint64, mirrorLine uint64\) \(wire.TransformSketchResult, error\)](<#Sketch.Mirror>)
@@ -4705,6 +5242,7 @@ This is the out\-of\-runtime path: an add\-in links only the Apache\-2.0 /api mo
   - [func \(s Sketch\) SetLineWeight\(index int, weight string\) \(wire.SketchInfo, error\)](<#Sketch.SetLineWeight>)
   - [func \(s Sketch\) SetName\(index int, name string\) \(wire.SketchInfo, error\)](<#Sketch.SetName>)
   - [func \(s Sketch\) SetProperty\(index int, property, value string\) \(wire.SketchInfo, error\)](<#Sketch.SetProperty>)
+  - [func \(s Sketch\) SetTextFont\(args wire.SetTextFontArgs\) \(wire.SetTextFontResult, error\)](<#Sketch.SetTextFont>)
   - [func \(s Sketch\) SetVisible\(index int, visible bool\) \(wire.SketchInfo, error\)](<#Sketch.SetVisible>)
   - [func \(s Sketch\) Solve\(index int\) \(wire.SolveSketchResult, error\)](<#Sketch.Solve>)
   - [func \(s Sketch\) Split\(index int, line uint64, pick \[\]float64\) \(wire.TransformSketchResult, error\)](<#Sketch.Split>)
@@ -4780,12 +5318,23 @@ This is the out\-of\-runtime path: an add\-in links only the Apache\-2.0 /api mo
   - [func \(t Transactions\) Undo\(\) \(wire.UndoState, error\)](<#Transactions.Undo>)
 - [type View](<#View>)
   - [func \(v View\) Camera\(\) \(wire.CameraView, error\)](<#View.Camera>)
+  - [func \(v View\) Capture\(a wire.CaptureViewportArgs\) \(wire.CaptureViewportResult, error\)](<#View.Capture>)
   - [func \(v View\) DisplayMode\(\) \(wire.DisplayModeView, error\)](<#View.DisplayMode>)
   - [func \(v View\) ListDisplayModes\(\) \(wire.ListDisplayModesResult, error\)](<#View.ListDisplayModes>)
   - [func \(v View\) SetCamera\(a wire.SetCameraArgs\) \(wire.CameraView, error\)](<#View.SetCamera>)
   - [func \(v View\) SetDisplayMode\(mode types.DisplayModeEnum\) \(wire.DisplayModeView, error\)](<#View.SetDisplayMode>)
+  - [func \(v View\) SetMeshColors\(a wire.SetMeshColorsArgs\) \(wire.MeshColorsResult, error\)](<#View.SetMeshColors>)
+  - [func \(v View\) SetNormalDebug\(a wire.SetNormalDebugArgs\) \(wire.NormalDebugResult, error\)](<#View.SetNormalDebug>)
   - [func \(v View\) SetShadows\(s wire.ShadowSettings\) \(wire.ShadowSettings, error\)](<#View.SetShadows>)
   - [func \(v View\) Shadows\(\) \(wire.ShadowSettings, error\)](<#View.Shadows>)
+- [type Views](<#Views>)
+  - [func \(v Views\) Activate\(args wire.ActivateViewArgs\) \(wire.ListViewsResult, error\)](<#Views.Activate>)
+  - [func \(v Views\) Add\(args wire.AddViewArgs\) \(wire.ViewInfo, error\)](<#Views.Add>)
+  - [func \(v Views\) Close\(args wire.CloseViewArgs\) \(wire.ListViewsResult, error\)](<#Views.Close>)
+  - [func \(v Views\) Layout\(document uint64\) \(wire.LayoutResult, error\)](<#Views.Layout>)
+  - [func \(v Views\) List\(document uint64\) \(wire.ListViewsResult, error\)](<#Views.List>)
+  - [func \(v Views\) Rename\(args wire.RenameViewArgs\) \(wire.ViewInfo, error\)](<#Views.Rename>)
+  - [func \(v Views\) SetLayout\(args wire.SetLayoutArgs\) \(wire.LayoutResult, error\)](<#Views.SetLayout>)
 - [type WorkPlanes](<#WorkPlanes>)
   - [func \(w WorkPlanes\) Create\(args wire.CreateWorkPlaneArgs\) \(wire.CreateWorkPlaneResult, error\)](<#WorkPlanes.Create>)
   - [func \(w WorkPlanes\) Fixed\(origin, xAxis, yAxis \[\]float64\) \(wire.CreateWorkPlaneResult, error\)](<#WorkPlanes.Fixed>)
@@ -4944,6 +5493,15 @@ func (c *Client) Features() Features
 
 Features returns the feature operation group.
 
+<a name="Client.Fonts"></a>
+### func \(\*Client\) Fonts
+
+```go
+func (c *Client) Fonts() Fonts
+```
+
+Fonts returns the font operation group.
+
 <a name="Client.Graphics"></a>
 ### func \(\*Client\) Graphics
 
@@ -5007,6 +5565,15 @@ func (c *Client) Ribbon() Ribbon
 
 Ribbon returns the ribbon operation group.
 
+<a name="Client.Scripts"></a>
+### func \(\*Client\) Scripts
+
+```go
+func (c *Client) Scripts() Scripts
+```
+
+Scripts returns the scripting operation group.
+
 <a name="Client.Sketch"></a>
 ### func \(\*Client\) Sketch
 
@@ -5051,6 +5618,15 @@ func (c *Client) View() View
 ```
 
 View returns the viewport operation group.
+
+<a name="Client.Views"></a>
+### func \(\*Client\) Views
+
+```go
+func (c *Client) Views() Views
+```
+
+Views returns the view\-collection operation group.
 
 <a name="Client.WorkPlanes"></a>
 ### func \(\*Client\) WorkPlanes
@@ -5098,6 +5674,19 @@ func (cm Commands) List() (wire.ListCommandsResult, error)
 ```
 
 List returns every registered command and whether it can run now.
+
+<a name="Commands.SetState"></a>
+### func \(Commands\) SetState
+
+```go
+func (cm Commands) SetState(args wire.SetCommandStateArgs) (wire.OKResult, error)
+```
+
+SetState updates a command's live ribbon state: Active toggles its highlighted \(accent\) look, and a non\-empty DisplayName relabels it. Use it for stateful add\-in controls.
+
+```
+client.Commands().SetState(wire.SetCommandStateArgs{ID: id, Active: true, DisplayName: "Presenting"})
+```
 
 <a name="Constrain"></a>
 ## type Constrain
@@ -5596,6 +6185,30 @@ func (f Features) List() (wire.ListFeatureKindsResult, error)
 
 List returns every feature operation Add can create, each with its args schema.
 
+<a name="Fonts"></a>
+## type Fonts
+
+Fonts is the font operation group: it lists the faces a text/emboss can use — the host's bundled faces plus the OS\-installed fonts \(ADR\-0031\).
+
+```go
+type Fonts struct {
+    // contains filtered or unexported fields
+}
+```
+
+<a name="Fonts.List"></a>
+### func \(Fonts\) List
+
+```go
+func (f Fonts) List() (wire.ListFontsResult, error)
+```
+
+List returns every selectable face \(bundled "embedded" \+ host "system"\); a system face carries the file path whose bytes are embedded into the document when it is chosen.
+
+```
+faces, _ := client.Fonts().List()
+```
+
 <a name="Graphics"></a>
 ## type Graphics
 
@@ -5708,6 +6321,19 @@ Interaction is the operation group for the host's current interaction status: wh
 type Interaction struct {
     // contains filtered or unexported fields
 }
+```
+
+<a name="Interaction.SetNotice"></a>
+### func \(Interaction\) SetNotice
+
+```go
+func (i Interaction) SetNotice(message string) (wire.OKResult, error)
+```
+
+SetNotice shows a short, transient message in the host status bar \(the host clears it on the next user input\). An add\-in uses it to surface state the user can't otherwise see — e.g. connection progress or failure.
+
+```
+client.Interaction().SetNotice("Meeting: connection failed")
 ```
 
 <a name="Interaction.State"></a>
@@ -6025,6 +6651,31 @@ func (rb Ribbon) List() (wire.ListRibbonResult, error)
 
 List returns the ribbon currently shown for the active document \(ZeroDoc when none is open\), with its tabs, panels, and controls — the discovery surface for inserting add\-in buttons.
 
+<a name="Scripts"></a>
+## type Scripts
+
+Scripts is the operation group for running a Lua program against the live model in one call \(the sandboxed runtime of ADR\-0028\). An MCP/LLM client uses it to submit a whole automation program instead of issuing many individual method calls.
+
+```go
+type Scripts struct {
+    // contains filtered or unexported fields
+}
+```
+
+<a name="Scripts.Run"></a>
+### func \(Scripts\) Run
+
+```go
+func (s Scripts) Run(source string, wallMs int) (wire.ScriptRunResult, error)
+```
+
+Run executes a Lua source against the host and returns its captured output, any script error \(reported in the result, not as a transport error\), and timing. wallMs is an optional per\-run wall\-clock budget in milliseconds \(0 ⇒ the host default\).
+
+```
+res, _ := client.Scripts().Run(`oblikovati.documents.create{ type="part" }`, 0)
+if res.Error != "" { log.Print(res.Error) }
+```
+
 <a name="Sketch"></a>
 ## type Sketch
 
@@ -6225,6 +6876,15 @@ func (s Sketch) AddText(index int, anchor []float64, text, height, rotation, jus
 
 AddText places sketch text at anchor \(\[x,y\] cm\) with a unit\-bearing height; rotation and justify \("left"|"center"|"right"\) are optional.
 
+<a name="Sketch.AddTextWith"></a>
+### func \(Sketch\) AddTextWith
+
+```go
+func (s Sketch) AddTextWith(args wire.AddTextArgs) (wire.AddEntityIDResult, error)
+```
+
+AddTextWith places sketch text with the full field set \(font family/size \+ vertical alignment\), so the text can be embossed/extruded by reference.
+
 <a name="Sketch.AutoDimension"></a>
 ### func \(Sketch\) AutoDimension
 
@@ -6315,6 +6975,15 @@ func (s Sketch) Edit(index int) (wire.EditSketchResult, error)
 
 Edit opens the sketch for geometry editing \(enters edit mode\).
 
+<a name="Sketch.EditText"></a>
+### func \(Sketch\) EditText
+
+```go
+func (s Sketch) EditText(args wire.EditTextArgs) (wire.SketchTextResult, error)
+```
+
+EditText applies a partial edit to an existing sketch text entity \(only the set fields\), returning the entity's resolved style. Editing re\-derives the text's geometry, so any emboss referencing it recomputes.
+
 <a name="Sketch.Entities"></a>
 ### func \(Sketch\) Entities
 
@@ -6350,6 +7019,15 @@ func (s Sketch) Get(index int) (wire.SketchInfo, error)
 ```
 
 Get returns a single sketch's info by index.
+
+<a name="Sketch.GetText"></a>
+### func \(Sketch\) GetText
+
+```go
+func (s Sketch) GetText(index int, entity uint64) (wire.SketchTextResult, error)
+```
+
+GetText reads back a sketch text entity's style.
 
 <a name="Sketch.Include"></a>
 ### func \(Sketch\) Include
@@ -6503,6 +7181,15 @@ func (s Sketch) SetProperty(index int, property, value string) (wire.SketchInfo,
 ```
 
 SetProperty sets one of the sketch's scalar properties and returns the updated info. Prefer the typed helpers below; this is the escape hatch.
+
+<a name="Sketch.SetTextFont"></a>
+### func \(Sketch\) SetTextFont
+
+```go
+func (s Sketch) SetTextFont(args wire.SetTextFontArgs) (wire.SetTextFontResult, error)
+```
+
+SetTextFont sets the font of the sketch text entity entityID: pass a system font file path \(its bytes are embedded into the document\) or a bundled face family. The font becomes a document resource the text/emboss resolves by, so the document stays self\-contained \(ADR\-0031\).
 
 <a name="Sketch.SetVisible"></a>
 ### func \(Sketch\) SetVisible
@@ -7203,6 +7890,20 @@ cam, _ := client.View().Camera()
 // follow a presenter: lerp eye/target toward cam, then SetCamera.
 ```
 
+<a name="View.Capture"></a>
+### func \(View\) Capture
+
+```go
+func (v View) Capture(a wire.CaptureViewportArgs) (wire.CaptureViewportResult, error)
+```
+
+Capture writes the viewport framebuffer to a PNG and returns its path and pixel size. The host writes the file on the next rendered frame, so read the returned Path after a short delay.
+
+```
+r, _ := client.View().Capture(wire.CaptureViewportArgs{Path: "/tmp/shot.png"})
+// poll r.Path until it exists, then load the image.
+```
+
 <a name="View.DisplayMode"></a>
 ### func \(View\) DisplayMode
 
@@ -7252,6 +7953,32 @@ SetDisplayMode switches the viewport to mode, returning the resulting mode and l
 client.View().SetDisplayMode(types.WireframeWithHiddenEdgesRendering)
 ```
 
+<a name="View.SetMeshColors"></a>
+### func \(View\) SetMeshColors
+
+```go
+func (v View) SetMeshColors(a wire.SetMeshColorsArgs) (wire.MeshColorsResult, error)
+```
+
+SetMeshColors turns the mesh\-debug\-colors render on/off \(each B\-rep face — or each triangle when PerTriangle — a distinct color\), so a capture maps a region back to a primitive index in the mesh.
+
+```
+client.View().SetMeshColors(wire.SetMeshColorsArgs{On: true, PerTriangle: true})
+```
+
+<a name="View.SetNormalDebug"></a>
+### func \(View\) SetNormalDebug
+
+```go
+func (v View) SetNormalDebug(a wire.SetNormalDebugArgs) (wire.NormalDebugResult, error)
+```
+
+SetNormalDebug turns the viewport's normal\-debug render on/off \(front\-facing green, back\-facing red\) so a capture reveals winding/flipped\-normal defects.
+
+```
+client.View().SetNormalDebug(wire.SetNormalDebugArgs{On: true})
+```
+
 <a name="View.SetShadows"></a>
 ### func \(View\) SetShadows
 
@@ -7269,6 +7996,84 @@ func (v View) Shadows() (wire.ShadowSettings, error)
 ```
 
 Shadows returns the viewport's current shadow settings.
+
+<a name="Views"></a>
+## type Views
+
+Views is the per\-document view\-collection operation group: a document owns a set of views \(the document's view collection\), each with its own camera, tiled per a layout. Use it to enumerate, add, activate, close, and rename views, and to choose the tiling layout. A Document field of 0 in any request targets the active document.
+
+```go
+type Views struct {
+    // contains filtered or unexported fields
+}
+```
+
+<a name="Views.Activate"></a>
+### func \(Views\) Activate
+
+```go
+func (v Views) Activate(args wire.ActivateViewArgs) (wire.ListViewsResult, error)
+```
+
+Activate makes the indexed view of a document the active view.
+
+<a name="Views.Add"></a>
+### func \(Views\) Add
+
+```go
+func (v Views) Add(args wire.AddViewArgs) (wire.ViewInfo, error)
+```
+
+Add creates a new view of a document and makes it active, returning the new view.
+
+<a name="Views.Close"></a>
+### func \(Views\) Close
+
+```go
+func (v Views) Close(args wire.CloseViewArgs) (wire.ListViewsResult, error)
+```
+
+Close removes the indexed view; closing the last view of a document is refused.
+
+<a name="Views.Layout"></a>
+### func \(Views\) Layout
+
+```go
+func (v Views) Layout(document uint64) (wire.LayoutResult, error)
+```
+
+Layout returns a document's current tiling layout.
+
+<a name="Views.List"></a>
+### func \(Views\) List
+
+```go
+func (v Views) List(document uint64) (wire.ListViewsResult, error)
+```
+
+List enumerates a document's views \(document 0 = active\), with the active index and layout.
+
+```
+vs, _ := client.Views().List(0)
+```
+
+<a name="Views.Rename"></a>
+### func \(Views\) Rename
+
+```go
+func (v Views) Rename(args wire.RenameViewArgs) (wire.ViewInfo, error)
+```
+
+Rename sets the indexed view's name.
+
+<a name="Views.SetLayout"></a>
+### func \(Views\) SetLayout
+
+```go
+func (v Views) SetLayout(args wire.SetLayoutArgs) (wire.LayoutResult, error)
+```
+
+SetLayout chooses how a document's views are tiled.
 
 <a name="WorkPlanes"></a>
 ## type WorkPlanes
