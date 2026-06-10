@@ -2195,11 +2195,14 @@ Every type here is plain data with stable JSON tags — no behavior, no dependen
 - [type ProfileInfo](<#ProfileInfo>)
 - [type ProjectGeometryArgs](<#ProjectGeometryArgs>)
 - [type ProjectGeometryResult](<#ProjectGeometryResult>)
+- [type RedefineWorkPlaneArgs](<#RedefineWorkPlaneArgs>)
+- [type RedefineWorkPlaneResult](<#RedefineWorkPlaneResult>)
 - [type ReferenceKeysResult](<#ReferenceKeysResult>)
 - [type RenameViewArgs](<#RenameViewArgs>)
 - [type RibbonControlInfo](<#RibbonControlInfo>)
 - [type RibbonPanelInfo](<#RibbonPanelInfo>)
 - [type RibbonTabInfo](<#RibbonTabInfo>)
+- [type ScalarEdit](<#ScalarEdit>)
 - [type ScriptRunArgs](<#ScriptRunArgs>)
 - [type ScriptRunResult](<#ScriptRunResult>)
 - [type SelectionResult](<#SelectionResult>)
@@ -2230,6 +2233,7 @@ Every type here is plain data with stable JSON tags — no behavior, no dependen
 - [type SketchRectangleArgs](<#SketchRectangleArgs>)
 - [type SketchRectangleResult](<#SketchRectangleResult>)
 - [type SketchTextResult](<#SketchTextResult>)
+- [type SlotRepick](<#SlotRepick>)
 - [type SolveSketch3DResult](<#SolveSketch3DResult>)
 - [type SolveSketchResult](<#SolveSketchResult>)
 - [type ThemeSummary](<#ThemeSummary>)
@@ -2244,6 +2248,8 @@ Every type here is plain data with stable JSON tags — no behavior, no dependen
 - [type UpdateInteractionGraphicsArgs](<#UpdateInteractionGraphicsArgs>)
 - [type ViewInfo](<#ViewInfo>)
 - [type WorkPlaneInfo](<#WorkPlaneInfo>)
+- [type WorkPlaneRefSlot](<#WorkPlaneRefSlot>)
+- [type WorkPlaneScalar](<#WorkPlaneScalar>)
 
 
 ## Constants
@@ -2338,8 +2344,9 @@ const (
     MethodFeaturesList = "features.list"
     MethodFeaturesAdd  = "features.add"
 
-    MethodWorkPlanesList   = "workPlanes.list"
-    MethodWorkPlanesCreate = "workPlanes.create"
+    MethodWorkPlanesList     = "workPlanes.list"
+    MethodWorkPlanesCreate   = "workPlanes.create"
+    MethodWorkPlanesRedefine = "workPlanes.redefine"
 
     MethodThemeActive = "theme.active"
     MethodThemeList   = "theme.list"
@@ -4371,6 +4378,30 @@ type ProjectGeometryResult struct {
 }
 ```
 
+<a name="RedefineWorkPlaneArgs"></a>
+## type RedefineWorkPlaneArgs
+
+RedefineWorkPlaneArgs is the request of [MethodWorkPlanesRedefine](<#MethodCommandsList>): edit a placed user work plane in place. Index selects the plane \(its position in List\). Scalars sets editable distances/angles; Repick re\-points reference slots at new geometry. Both are optional and applied together, then the part recomputes.
+
+```go
+type RedefineWorkPlaneArgs struct {
+    Index   int          `json:"index"`
+    Scalars []ScalarEdit `json:"scalars,omitempty"`
+    Repick  []SlotRepick `json:"repick,omitempty"`
+}
+```
+
+<a name="RedefineWorkPlaneResult"></a>
+## type RedefineWorkPlaneResult
+
+RedefineWorkPlaneResult is the response of [MethodWorkPlanesRedefine](<#MethodCommandsList>): the plane's refreshed info \(new geometry/health and its still\-editable scalars/slots\). An unsatisfiable edit reports healthy=false rather than failing the call.
+
+```go
+type RedefineWorkPlaneResult struct {
+    Plane WorkPlaneInfo `json:"plane"`
+}
+```
+
 <a name="ReferenceKeysResult"></a>
 ## type ReferenceKeysResult
 
@@ -4428,6 +4459,18 @@ RibbonTabInfo is one tab within a ribbon and its panels.
 type RibbonTabInfo struct {
     Name   string            `json:"name"`
     Panels []RibbonPanelInfo `json:"panels,omitempty"`
+}
+```
+
+<a name="ScalarEdit"></a>
+## type ScalarEdit
+
+ScalarEdit sets the work plane's scalar at slot Index to a unit\-bearing Value \("30 mm", "60 deg"\) — the index comes from [WorkPlaneScalar](<#WorkPlaneScalar>).
+
+```go
+type ScalarEdit struct {
+    Index int    `json:"index"`
+    Value string `json:"value"`
 }
 ```
 
@@ -4837,6 +4880,18 @@ type SketchTextResult struct {
 }
 ```
 
+<a name="SlotRepick"></a>
+## type SlotRepick
+
+SlotRepick re\-points the work plane's reference Slot at a new reference Ref — an origin constant \(types.WorkRefXYPlane …\), a ref returned by List, or a face key. Slot is the [WorkPlaneRefSlot](<#WorkPlaneRefSlot>) index.
+
+```go
+type SlotRepick struct {
+    Slot int    `json:"slot"`
+    Ref  string `json:"ref"`
+}
+```
+
 <a name="SolveSketch3DResult"></a>
 ## type SolveSketch3DResult
 
@@ -5024,17 +5079,47 @@ type ViewInfo struct {
 <a name="WorkPlaneInfo"></a>
 ## type WorkPlaneInfo
 
-WorkPlaneInfo is one row of [MethodWorkPlanesList](<#MethodCommandsList>): a datum plane's identity and current geometry \(origin and unit normal, in model units\), whether it is one of the origin coordinate\-system planes, and its health.
+WorkPlaneInfo is one row of [MethodWorkPlanesList](<#MethodCommandsList>): a datum plane's identity and current geometry \(origin and unit normal, in model units\), whether it is one of the origin coordinate\-system planes, its health, its constructor Kind, and — for a user plane — the editable inputs [MethodWorkPlanesRedefine](<#MethodCommandsList>) accepts \(its scalars and its re\-pickable reference slots\). Origin planes report no scalars/slots \(not redefinable\).
 
 ```go
 type WorkPlaneInfo struct {
-    Index    int       `json:"index"`
-    Name     string    `json:"name"`
-    Ref      string    `json:"ref"`
-    Origin   []float64 `json:"origin"`
-    Normal   []float64 `json:"normal"`
-    IsOrigin bool      `json:"isOrigin"`
-    Healthy  bool      `json:"healthy"`
+    Index    int                `json:"index"`
+    Name     string             `json:"name"`
+    Ref      string             `json:"ref"`
+    Origin   []float64          `json:"origin"`
+    Normal   []float64          `json:"normal"`
+    IsOrigin bool               `json:"isOrigin"`
+    Healthy  bool               `json:"healthy"`
+    Kind     string             `json:"kind,omitempty"`    // a types.WorkPlaneKind value
+    Scalars  []WorkPlaneScalar  `json:"scalars,omitempty"` // editable distance/angle inputs
+    Slots    []WorkPlaneRefSlot `json:"slots,omitempty"`   // re-pickable reference inputs
+}
+```
+
+<a name="WorkPlaneRefSlot"></a>
+## type WorkPlaneRefSlot
+
+WorkPlaneRefSlot describes one re\-pickable reference of a work plane: its slot Index, Label, and Kind — "plane" | "axis" | "point" | "face" — so a client knows what reference string a [SlotRepick](<#SlotRepick>) for this slot accepts \(an origin constant, a List ref, or a face key\).
+
+```go
+type WorkPlaneRefSlot struct {
+    Index int    `json:"index"`
+    Label string `json:"label"`
+    Kind  string `json:"kind"`
+}
+```
+
+<a name="WorkPlaneScalar"></a>
+## type WorkPlaneScalar
+
+WorkPlaneScalar describes one editable scalar of a work plane \(offset distance, line\-plane angle\): its slot Index, Label, the Unit its value is shown in \("mm", "deg", …\), and the current Value in that unit. A redefine sets it via [ScalarEdit](<#ScalarEdit>) keyed on Index.
+
+```go
+type WorkPlaneScalar struct {
+    Index int     `json:"index"`
+    Label string  `json:"label"`
+    Unit  string  `json:"unit,omitempty"`
+    Value float64 `json:"value"`
 }
 ```
 
@@ -5346,6 +5431,9 @@ This is the out\-of\-runtime path: an add\-in links only the Apache\-2.0 /api mo
   - [func \(w WorkPlanes\) PlaneAndPoint\(base, point string\) \(wire.CreateWorkPlaneResult, error\)](<#WorkPlanes.PlaneAndPoint>)
   - [func \(w WorkPlanes\) PlaneAndTangent\(base, face string\) \(wire.CreateWorkPlaneResult, error\)](<#WorkPlanes.PlaneAndTangent>)
   - [func \(w WorkPlanes\) PointAndTangent\(point, face string\) \(wire.CreateWorkPlaneResult, error\)](<#WorkPlanes.PointAndTangent>)
+  - [func \(w WorkPlanes\) Redefine\(args wire.RedefineWorkPlaneArgs\) \(wire.RedefineWorkPlaneResult, error\)](<#WorkPlanes.Redefine>)
+  - [func \(w WorkPlanes\) Repick\(index, slot int, ref string\) \(wire.RedefineWorkPlaneResult, error\)](<#WorkPlanes.Repick>)
+  - [func \(w WorkPlanes\) SetScalar\(index, scalar int, value string\) \(wire.RedefineWorkPlaneResult, error\)](<#WorkPlanes.SetScalar>)
   - [func \(w WorkPlanes\) ThreePoints\(p1, p2, p3 string\) \(wire.CreateWorkPlaneResult, error\)](<#WorkPlanes.ThreePoints>)
   - [func \(w WorkPlanes\) TorusMidPlane\(face string\) \(wire.CreateWorkPlaneResult, error\)](<#WorkPlanes.TorusMidPlane>)
   - [func \(w WorkPlanes\) TwoLines\(line1, line2 string\) \(wire.CreateWorkPlaneResult, error\)](<#WorkPlanes.TwoLines>)
@@ -8175,6 +8263,33 @@ func (w WorkPlanes) PointAndTangent(point, face string) (wire.CreateWorkPlaneRes
 ```
 
 PointAndTangent adds the tangent plane of a surface \(face\) at a point on it.
+
+<a name="WorkPlanes.Redefine"></a>
+### func \(WorkPlanes\) Redefine
+
+```go
+func (w WorkPlanes) Redefine(args wire.RedefineWorkPlaneArgs) (wire.RedefineWorkPlaneResult, error)
+```
+
+Redefine edits a placed user work plane in place: set editable scalars and/or re\-point reference slots, discovered from the plane's List entry \(its Scalars and Slots\). Returns the plane's refreshed info.
+
+<a name="WorkPlanes.Repick"></a>
+### func \(WorkPlanes\) Repick
+
+```go
+func (w WorkPlanes) Repick(index, slot int, ref string) (wire.RedefineWorkPlaneResult, error)
+```
+
+Repick redefines plane index by re\-pointing its reference slot at ref \(an origin constant, a List ref, or a face key\) — the common single\-reference redefine.
+
+<a name="WorkPlanes.SetScalar"></a>
+### func \(WorkPlanes\) SetScalar
+
+```go
+func (w WorkPlanes) SetScalar(index, scalar int, value string) (wire.RedefineWorkPlaneResult, error)
+```
+
+SetScalar redefines plane index's scalar slot to a unit\-bearing value \("30 mm", "60 deg"\) — the common single\-value redefine \(an offset distance or a line\-plane angle\).
 
 <a name="WorkPlanes.ThreePoints"></a>
 ### func \(WorkPlanes\) ThreePoints
