@@ -9659,6 +9659,7 @@ Every type here is plain data with stable JSON tags — no behavior, no dependen
 - [type SetEnvironmentArgs](<#SetEnvironmentArgs>)
 - [type SetFeatureSuppressedArgs](<#SetFeatureSuppressedArgs>)
 - [type SetFlexibleArgs](<#SetFlexibleArgs>)
+- [type SetFlexibleChildArgs](<#SetFlexibleChildArgs>)
 - [type SetFlexibleOccurrenceArgs](<#SetFlexibleOccurrenceArgs>)
 - [type SetFreeformLevelArgs](<#SetFreeformLevelArgs>)
 - [type SetImposedMotionArgs](<#SetImposedMotionArgs>)
@@ -9983,7 +9984,8 @@ const (
     MethodAssemblyTransform         = "assembly.transform"
     MethodAssemblyGround            = "assembly.ground"
     MethodAssemblySuppress          = "assembly.suppress"
-    MethodAssemblySetFlexible       = "assembly.setFlexible" // M12-F06
+    MethodAssemblySetFlexible       = "assembly.setFlexible"      // M12-F06
+    MethodAssemblySetFlexibleChild  = "assembly.setFlexibleChild" // M12-F06 independent solve
     MethodAssemblyReplace           = "assembly.replace"
     MethodAssemblyRemove            = "assembly.remove"
 
@@ -17368,6 +17370,19 @@ type SetFlexibleArgs struct {
 }
 ```
 
+<a name="SetFlexibleChildArgs"></a>
+## type SetFlexibleChildArgs
+
+SetFlexibleChildArgs is the request of [MethodAssemblySetFlexibleChild](<#MethodCommandsList>) \(M12\-F06\): position the child component named Child within the flexible subassembly occurrence Occurrence, independently of the subassembly's other placements. Transform is the child's row\-major 4×4 placement in the subassembly's space.
+
+```go
+type SetFlexibleChildArgs struct {
+    Occurrence uint64       `json:"occurrence"`
+    Child      string       `json:"child"`
+    Transform  types.Matrix `json:"transform"`
+}
+```
+
 <a name="SetFlexibleOccurrenceArgs"></a>
 ## type SetFlexibleOccurrenceArgs
 
@@ -18715,6 +18730,7 @@ This is the out\-of\-runtime path: an add\-in links only the Apache\-2.0 /api mo
   - [func \(a Assembly\) Remove\(id uint64\) \(wire.OccurrencesResult, error\)](<#Assembly.Remove>)
   - [func \(a Assembly\) Replace\(id, document uint64\) \(wire.OccurrenceResult, error\)](<#Assembly.Replace>)
   - [func \(a Assembly\) SetFlexible\(id uint64, flexible bool\) \(wire.OccurrenceResult, error\)](<#Assembly.SetFlexible>)
+  - [func \(a Assembly\) SetFlexibleChild\(args wire.SetFlexibleChildArgs\) \(wire.OccurrenceResult, error\)](<#Assembly.SetFlexibleChild>)
   - [func \(a Assembly\) ShrinkwrapCreate\(args wire.ShrinkwrapCreateArgs\) \(wire.FeatureDetailResult, error\)](<#Assembly.ShrinkwrapCreate>)
   - [func \(a Assembly\) Substitute\(args wire.SubstituteComponentsArgs\) \(wire.OccurrenceResult, error\)](<#Assembly.Substitute>)
   - [func \(a Assembly\) Suppress\(id uint64, suppressed bool\) \(wire.OccurrenceResult, error\)](<#Assembly.Suppress>)
@@ -19775,6 +19791,17 @@ func (a Assembly) SetFlexible(id uint64, flexible bool) (wire.OccurrenceResult, 
 SetFlexible marks a subassembly occurrence flexible \(it solves independently per placement\) or rigid, e.g. SetFlexible\(id, true\).
 
 mcp:tool set\_flexible\_occurrence mcp:summary Mark a subassembly occurrence \(id\) flexible \(flexible:true — its components solve independently per placement of the shared definition\) or rigid. Mutually exclusive with adaptive; only a subassembly occurrence can be flexible \(M12\-F06\).
+
+<a name="Assembly.SetFlexibleChild"></a>
+### func \(Assembly\) SetFlexibleChild
+
+```go
+func (a Assembly) SetFlexibleChild(args wire.SetFlexibleChildArgs) (wire.OccurrenceResult, error)
+```
+
+SetFlexibleChild positions a child component within a flexible subassembly occurrence independently of the subassembly's other placements \(M12\-F06 independent solve\), e.g. SetFlexibleChild\(wire.SetFlexibleChildArgs\{Occurrence: id, Child: "arm:1", Transform: m\}\).
+
+mcp:tool set\_flexible\_child mcp:summary Position a child component \(child: its instance name\) within a flexible subassembly occurrence \(occurrence id\) to a row\-major 4×4 transform \(16 cells\) — independently of the subassembly's other placements. The occurrence must be flexible. Returns the occurrence's refreshed info. mcp:input setFlexibleChildArg
 
 <a name="Assembly.ShrinkwrapCreate"></a>
 ### func \(Assembly\) ShrinkwrapCreate
