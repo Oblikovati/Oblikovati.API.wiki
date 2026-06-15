@@ -9332,6 +9332,7 @@ Every type here is plain data with stable JSON tags — no behavior, no dependen
 - [type BOMViewArgs](<#BOMViewArgs>)
 - [type BOMViewResult](<#BOMViewResult>)
 - [type BalloonTipClickedEvent](<#BalloonTipClickedEvent>)
+- [type BatchPlacement](<#BatchPlacement>)
 - [type BatchSaveArgs](<#BatchSaveArgs>)
 - [type BatchSaveItem](<#BatchSaveItem>)
 - [type BatchSaveItemResult](<#BatchSaveItemResult>)
@@ -9682,6 +9683,8 @@ Every type here is plain data with stable JSON tags — no behavior, no dependen
 - [type PartOptionsView](<#PartOptionsView>)
 - [type Path3DInfo](<#Path3DInfo>)
 - [type PlaceByDefinitionArgs](<#PlaceByDefinitionArgs>)
+- [type PlaceByDefinitionBatchArgs](<#PlaceByDefinitionBatchArgs>)
+- [type PlaceByDefinitionBatchResult](<#PlaceByDefinitionBatchResult>)
 - [type PlaceOccurrenceArgs](<#PlaceOccurrenceArgs>)
 - [type PositionalInfo](<#PositionalInfo>)
 - [type PositionalResult](<#PositionalResult>)
@@ -10080,16 +10083,17 @@ const (
     // Assembly occurrences (M11-F01/F02, Oblikovati#728): read the active assembly's
     // occurrence tree and place/transform/ground/suppress/replace/remove components.
     // Occurrences are addressed by session id (the ids the occurrence push events carry).
-    MethodAssemblyOccurrences       = "assembly.occurrences"
-    MethodAssemblyPlace             = "assembly.place"
-    MethodAssemblyPlaceByDefinition = "assembly.placeByDefinition"
-    MethodAssemblyTransform         = "assembly.transform"
-    MethodAssemblyGround            = "assembly.ground"
-    MethodAssemblySuppress          = "assembly.suppress"
-    MethodAssemblySetFlexible       = "assembly.setFlexible"      // M12-F06
-    MethodAssemblySetFlexibleChild  = "assembly.setFlexibleChild" // M12-F06 independent solve
-    MethodAssemblyReplace           = "assembly.replace"
-    MethodAssemblyRemove            = "assembly.remove"
+    MethodAssemblyOccurrences            = "assembly.occurrences"
+    MethodAssemblyPlace                  = "assembly.place"
+    MethodAssemblyPlaceByDefinition      = "assembly.placeByDefinition"
+    MethodAssemblyPlaceByDefinitionBatch = "assembly.placeByDefinitionBatch"
+    MethodAssemblyTransform              = "assembly.transform"
+    MethodAssemblyGround                 = "assembly.ground"
+    MethodAssemblySuppress               = "assembly.suppress"
+    MethodAssemblySetFlexible            = "assembly.setFlexible"      // M12-F06
+    MethodAssemblySetFlexibleChild       = "assembly.setFlexibleChild" // M12-F06 independent solve
+    MethodAssemblyReplace                = "assembly.replace"
+    MethodAssemblyRemove                 = "assembly.remove"
 
     // Assembly replication (M11-F04, Oblikovati#729): replicate placed components —
     // pattern (circular/rectangular), mirror across a plane, independent copy, and
@@ -11855,6 +11859,18 @@ BalloonTipClickedEvent is the push event \(type [EventBalloonTipClicked](<#Event
 type BalloonTipClickedEvent struct {
     Type string `json:"type"` // always EventBalloonTipClicked
     ID   string `json:"id"`
+}
+```
+
+<a name="BatchPlacement"></a>
+## type BatchPlacement
+
+BatchPlacement is one entry of a [PlaceByDefinitionBatchArgs](<#PlaceByDefinitionBatchArgs>): the new occurrence's Name and its Transform \(a 4×4 placement in the assembly's space\).
+
+```go
+type BatchPlacement struct {
+    Name      string       `json:"name"`
+    Transform types.Matrix `json:"transform"`
 }
 ```
 
@@ -16471,6 +16487,29 @@ type PlaceByDefinitionArgs struct {
 }
 ```
 
+<a name="PlaceByDefinitionBatchArgs"></a>
+## type PlaceByDefinitionBatchArgs
+
+PlaceByDefinitionBatchArgs is the request of [MethodAssemblyPlaceByDefinitionBatch](<#MethodCommandsList>): place MANY instances of the component Source already instances, in one call. Placing copies one at a time bumps the assembly's geometry version per call, so a live host recomputes/re\-tessellates per placement — batching collapses that to a single recompute, the difference between minutes and seconds for a large \(e.g. 10k\-fastener\) assembly.
+
+```go
+type PlaceByDefinitionBatchArgs struct {
+    Source     uint64           `json:"source"`
+    Placements []BatchPlacement `json:"placements"`
+}
+```
+
+<a name="PlaceByDefinitionBatchResult"></a>
+## type PlaceByDefinitionBatchResult
+
+PlaceByDefinitionBatchResult is the response of [MethodAssemblyPlaceByDefinitionBatch](<#MethodCommandsList>): the new occurrences in placement order.
+
+```go
+type PlaceByDefinitionBatchResult struct {
+    Occurrences []OccurrenceInfo `json:"occurrences"`
+}
+```
+
 <a name="PlaceOccurrenceArgs"></a>
 ## type PlaceOccurrenceArgs
 
@@ -18830,6 +18869,7 @@ This is the out\-of\-runtime path: an add\-in links only the Apache\-2.0 /api mo
   - [func \(a Assembly\) PatternCreate\(args wire.CreatePatternArgs\) \(wire.NewOccurrencesResult, error\)](<#Assembly.PatternCreate>)
   - [func \(a Assembly\) Place\(args wire.PlaceOccurrenceArgs\) \(wire.OccurrenceResult, error\)](<#Assembly.Place>)
   - [func \(a Assembly\) PlaceByDefinition\(args wire.PlaceByDefinitionArgs\) \(wire.OccurrenceResult, error\)](<#Assembly.PlaceByDefinition>)
+  - [func \(a Assembly\) PlaceByDefinitionBatch\(args wire.PlaceByDefinitionBatchArgs\) \(wire.PlaceByDefinitionBatchResult, error\)](<#Assembly.PlaceByDefinitionBatch>)
   - [func \(a Assembly\) Remove\(id uint64\) \(wire.OccurrencesResult, error\)](<#Assembly.Remove>)
   - [func \(a Assembly\) Replace\(id, document uint64\) \(wire.OccurrenceResult, error\)](<#Assembly.Replace>)
   - [func \(a Assembly\) SetFlexible\(id uint64, flexible bool\) \(wire.OccurrenceResult, error\)](<#Assembly.SetFlexible>)
@@ -19861,6 +19901,17 @@ func (a Assembly) PlaceByDefinition(args wire.PlaceByDefinitionArgs) (wire.Occur
 PlaceByDefinition places another instance of the component that the source occurrence already instances, e.g. PlaceByDefinition\(wire.PlaceByDefinitionArgs\{Source: occID, Name: "pin:2", Transform: t\}\).
 
 mcp:tool place\_component\_copy mcp:summary Place another instance of the component an existing occurrence \(source: its id\) already instances, under name at a 16\-cell row\-major transform — reuses the shared component definition without re\-resolving a document. mcp:input placeComponentCopyArg
+
+<a name="Assembly.PlaceByDefinitionBatch"></a>
+### func \(Assembly\) PlaceByDefinitionBatch
+
+```go
+func (a Assembly) PlaceByDefinitionBatch(args wire.PlaceByDefinitionBatchArgs) (wire.PlaceByDefinitionBatchResult, error)
+```
+
+PlaceByDefinitionBatch places many instances of the component an existing occurrence already instances, in ONE call, e.g. PlaceByDefinitionBatch\(wire.PlaceByDefinitionBatchArgs\{Source: occID, Placements: \[\]wire.BatchPlacement\{\{Name: "pin:2", Transform: t2\}, \{Name: "pin:3", Transform: t3\}\}\}\). For a large assembly this is far faster than PlaceByDefinition in a loop: a live host recomputes once for the whole batch instead of once per copy.
+
+mcp:tool place\_component\_copies mcp:summary Place MANY instances of the component an existing occurrence \(source: its id\) already instances, in one call — placements is a list of \{name, transform \(16\-cell row\-major\)\}. Far faster than place\_component\_copy per copy for a large assembly \(one recompute, not one per placement\). Returns the new occurrences in order. mcp:input placeComponentCopiesArg
 
 <a name="Assembly.Remove"></a>
 ### func \(Assembly\) Remove
