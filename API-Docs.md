@@ -89,6 +89,9 @@ Types here are pure data — no dependency on the implementation, no methods tha
 - [type ButtonStyle](<#ButtonStyle>)
   - [func \(s ButtonStyle\) ShowsIcon\(\) bool](<#ButtonStyle.ShowsIcon>)
   - [func \(s ButtonStyle\) String\(\) string](<#ButtonStyle.String>)
+- [type ChamferType](<#ChamferType>)
+  - [func ParseChamferType\(s string\) \(ChamferType, bool\)](<#ParseChamferType>)
+  - [func \(t ChamferType\) String\(\) string](<#ChamferType.String>)
 - [type ConstraintInferenceKind](<#ConstraintInferenceKind>)
   - [func ParseConstraintInferenceKind\(s string\) \(ConstraintInferenceKind, bool\)](<#ParseConstraintInferenceKind>)
   - [func \(k ConstraintInferenceKind\) String\(\) string](<#ConstraintInferenceKind.String>)
@@ -1513,6 +1516,46 @@ func (s ButtonStyle) String() string
 ```
 
 String returns the style's stable name.
+
+<a name="ChamferType"></a>
+## type ChamferType
+
+ChamferType discriminates how an edge chamfer's setback is specified \(parity: ChamferDefinitionType\): an equal distance on both faces, a distance on one face plus the chamfer\-face angle, or two independent distances \(asymmetric\). The numeric values are frozen at the reference API's ids and must never be renumbered.
+
+```go
+type ChamferType int32
+```
+
+<a name="ChamferDistance"></a>
+
+```go
+const (
+    // ChamferDistance — equal setback distance along both adjacent faces.
+    ChamferDistance ChamferType = 26881
+    // ChamferDistanceAndAngle — a distance on the first face and the chamfer-face angle.
+    ChamferDistanceAndAngle ChamferType = 26882
+    // ChamferTwoDistances — independent setback distances on each adjacent face (asymmetric).
+    ChamferTwoDistances ChamferType = 26883
+)
+```
+
+<a name="ParseChamferType"></a>
+### func ParseChamferType
+
+```go
+func ParseChamferType(s string) (ChamferType, bool)
+```
+
+ParseChamferType resolves a wire spelling back to its type.
+
+<a name="ChamferType.String"></a>
+### func \(ChamferType\) String
+
+```go
+func (t ChamferType) String() string
+```
+
+String returns the chamfer type's wire spelling.
 
 <a name="ConstraintInferenceKind"></a>
 ## type ConstraintInferenceKind
