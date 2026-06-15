@@ -317,6 +317,9 @@ Types here are pure data — no dependency on the implementation, no methods tha
 - [type ReferenceStatus](<#ReferenceStatus>)
   - [func ParseReferenceStatus\(s string\) \(ReferenceStatus, bool\)](<#ParseReferenceStatus>)
   - [func \(s ReferenceStatus\) String\(\) string](<#ReferenceStatus.String>)
+- [type RepresentationKind](<#RepresentationKind>)
+  - [func \(k RepresentationKind\) IsValid\(\) bool](<#RepresentationKind.IsValid>)
+  - [func \(k RepresentationKind\) String\(\) string](<#RepresentationKind.String>)
 - [type Rgba](<#Rgba>)
   - [func ParseHex\(s string\) \(Rgba, error\)](<#ParseHex>)
   - [func \(c Rgba\) Array\(\) \[4\]float32](<#Rgba.Array>)
@@ -325,6 +328,7 @@ Types here are pure data — no dependency on the implementation, no methods tha
   - [func \(k RibbonKey\) Valid\(\) bool](<#RibbonKey.Valid>)
 - [type ScreenQuadrant](<#ScreenQuadrant>)
   - [func \(q ScreenQuadrant\) String\(\) string](<#ScreenQuadrant.String>)
+- [type SectionPlane](<#SectionPlane>)
 - [type ShadowDirectionEnum](<#ShadowDirectionEnum>)
   - [func AllShadowDirections\(\) \[\]ShadowDirectionEnum](<#AllShadowDirections>)
   - [func \(d ShadowDirectionEnum\) IsValid\(\) bool](<#ShadowDirectionEnum.IsValid>)
@@ -4682,6 +4686,48 @@ func (s ReferenceStatus) String() string
 
 String returns the reference status's wire spelling.
 
+<a name="RepresentationKind"></a>
+## type RepresentationKind
+
+RepresentationKind discriminates the three representation families.
+
+```go
+type RepresentationKind uint32
+```
+
+<a name="RepresentationUnknown"></a>
+
+```go
+const (
+    // RepresentationUnknown is the zero value: an unresolved or not-yet-typed representation.
+    RepresentationUnknown RepresentationKind = 0
+    // RepresentationDesignView overrides visibility, appearance, section planes, and the camera.
+    RepresentationDesignView RepresentationKind = 1
+    // RepresentationPositional overrides constraint/joint values (and per-occurrence flexibility).
+    RepresentationPositional RepresentationKind = 2
+    // RepresentationLevelOfDetail suppresses occurrences for performance on large assemblies.
+    RepresentationLevelOfDetail RepresentationKind = 3
+)
+```
+
+<a name="RepresentationKind.IsValid"></a>
+### func \(RepresentationKind\) IsValid
+
+```go
+func (k RepresentationKind) IsValid() bool
+```
+
+IsValid reports whether k names a real representation family \(not unknown\).
+
+<a name="RepresentationKind.String"></a>
+### func \(RepresentationKind\) String
+
+```go
+func (k RepresentationKind) String() string
+```
+
+String returns a stable lowercase name. The value, not this name, is the persisted identity.
+
 <a name="Rgba"></a>
 ## type Rgba
 
@@ -4799,6 +4845,19 @@ func (q ScreenQuadrant) String() string
 ```
 
 String returns the quadrant's stable compass name.
+
+<a name="SectionPlane"></a>
+## type SectionPlane
+
+SectionPlane is a clipping plane carried by a design\-view representation: a point on the plane and a normal. When the representation is active the half\-space on the normal side is clipped away \(Flipped swaps which side is removed\), revealing the model's interior.
+
+```go
+type SectionPlane struct {
+    Origin  Point  `json:"origin"`
+    Normal  Vector `json:"normal"`
+    Flipped bool   `json:"flipped,omitempty"`
+}
+```
 
 <a name="ShadowDirectionEnum"></a>
 ## type ShadowDirectionEnum
@@ -6674,6 +6733,9 @@ Package contract's sketch interfaces are the in\-process Go view of a 2D sketch 
 - [type ComponentOccurrences](<#ComponentOccurrences>)
 - [type Cone](<#Cone>)
 - [type ConstraintLimits](<#ConstraintLimits>)
+- [type ContactSet](<#ContactSet>)
+- [type ContactSets](<#ContactSets>)
+- [type ContactSolver](<#ContactSolver>)
 - [type Curve](<#Curve>)
 - [type Curve2d](<#Curve2d>)
 - [type Curve2dEvaluator](<#Curve2dEvaluator>)
@@ -6685,6 +6747,8 @@ Package contract's sketch interfaces are the in\-process Go view of a 2D sketch 
 - [type DSJointDefinition](<#DSJointDefinition>)
 - [type DSJoints](<#DSJoints>)
 - [type DerivedAssemblyComponent](<#DerivedAssemblyComponent>)
+- [type DesignViewRepresentation](<#DesignViewRepresentation>)
+- [type DesignViewRepresentations](<#DesignViewRepresentations>)
 - [type Document](<#Document>)
 - [type DocumentInterest](<#DocumentInterest>)
 - [type DocumentInterests](<#DocumentInterests>)
@@ -6706,7 +6770,11 @@ Package contract's sketch interfaces are the in\-process Go view of a 2D sketch 
 - [type HelicalCurveDefinition](<#HelicalCurveDefinition>)
 - [type Helix](<#Helix>)
 - [type InsertConstraint](<#InsertConstraint>)
+- [type InterferenceResult](<#InterferenceResult>)
+- [type InterferenceResults](<#InterferenceResults>)
 - [type JointLimits](<#JointLimits>)
+- [type LevelOfDetailRepresentation](<#LevelOfDetailRepresentation>)
+- [type LevelOfDetailRepresentations](<#LevelOfDetailRepresentations>)
 - [type Light](<#Light>)
 - [type LightingStyle](<#LightingStyle>)
 - [type Line](<#Line>)
@@ -6716,6 +6784,8 @@ Package contract's sketch interfaces are the in\-process Go view of a 2D sketch 
 - [type MateConstraint](<#MateConstraint>)
 - [type Material](<#Material>)
 - [type MeshTranslator](<#MeshTranslator>)
+- [type ModelState](<#ModelState>)
+- [type ModelStates](<#ModelStates>)
 - [type NameValueMap](<#NameValueMap>)
 - [type ObjectCollection](<#ObjectCollection>)
 - [type ObjectCollectionByVariant](<#ObjectCollectionByVariant>)
@@ -6727,10 +6797,14 @@ Package contract's sketch interfaces are the in\-process Go view of a 2D sketch 
 - [type Plane](<#Plane>)
 - [type Polyline2d](<#Polyline2d>)
 - [type Polyline3d](<#Polyline3d>)
+- [type PositionalRepresentation](<#PositionalRepresentation>)
+- [type PositionalRepresentations](<#PositionalRepresentations>)
 - [type Profile](<#Profile>)
 - [type Profile3D](<#Profile3D>)
 - [type ReferencedFileDescriptor](<#ReferencedFileDescriptor>)
 - [type RegionProperties](<#RegionProperties>)
+- [type Representation](<#Representation>)
+- [type RepresentationsManager](<#RepresentationsManager>)
 - [type RotateRotateConstraint](<#RotateRotateConstraint>)
 - [type RotateTranslateConstraint](<#RotateTranslateConstraint>)
 - [type SaveOptions](<#SaveOptions>)
@@ -7281,6 +7355,50 @@ type ConstraintLimits interface {
 }
 ```
 
+<a name="ContactSet"></a>
+## type ContactSet
+
+ContactSet is a named group of occurrences that resist interpenetration: when the contact solver is enabled, dragging a member stops at contact with another member.
+
+```go
+type ContactSet interface {
+    // ID is the contact set's session id.
+    ID() uint64
+    // Name is the contact set's display name.
+    Name() string
+    // MemberCount returns the number of occurrences in the set.
+    MemberCount() int
+}
+```
+
+<a name="ContactSets"></a>
+## type ContactSets
+
+ContactSets is an assembly's contact\-set collection \(host: assembly.ContactSets\).
+
+```go
+type ContactSets interface {
+    // Count returns the number of contact sets.
+    Count() int
+    // Item returns the contact set at index i, or nil when out of range.
+    Item(i int) ContactSet
+}
+```
+
+<a name="ContactSolver"></a>
+## type ContactSolver
+
+ContactSolver reports whether contact enforcement is enabled and how many sets it governs — the reference API's ActiveContactSolver toggle.
+
+```go
+type ContactSolver interface {
+    // Enabled reports whether contact is enforced during a drag.
+    Enabled() bool
+    // SetCount returns the number of contact sets the solver governs.
+    SetCount() int
+}
+```
+
 <a name="Curve"></a>
 ## type Curve
 
@@ -7503,6 +7621,33 @@ type DerivedAssemblyComponent interface {
     // BreakLink freezes the current derived geometry and severs the source link, so
     // the part keeps the result without further updates.
     BreakLink() error
+}
+```
+
+<a name="DesignViewRepresentation"></a>
+## type DesignViewRepresentation
+
+DesignViewRepresentation overrides visibility, appearance, section planes, and the camera.
+
+```go
+type DesignViewRepresentation interface {
+    Representation
+    // SectionPlanes returns the representation's section/clipping planes.
+    SectionPlanes() []types.SectionPlane
+}
+```
+
+<a name="DesignViewRepresentations"></a>
+## type DesignViewRepresentations
+
+DesignViewRepresentations / PositionalRepresentations / LevelOfDetailRepresentations are the per\-family collections in creation order \(host: assembly.Representations\).
+
+```go
+type DesignViewRepresentations interface {
+    // Count returns the number of design-view representations.
+    Count() int
+    // Item returns the representation at index i (0-based), or nil when out of range.
+    Item(i int) DesignViewRepresentation
 }
 ```
 
@@ -7959,6 +8104,37 @@ type InsertConstraint interface {
 }
 ```
 
+<a name="InterferenceResult"></a>
+## type InterferenceResult
+
+InterferenceResult is one overlapping pair from a static interference analysis: the two occurrences and the volume \(and a representative point\) of their overlap.
+
+```go
+type InterferenceResult interface {
+    // OccurrenceA / OccurrenceB are the session ids of the two interfering occurrences.
+    OccurrenceA() uint64
+    OccurrenceB() uint64
+    // Volume is the overlap volume (cubic centimetres).
+    Volume() float64
+}
+```
+
+<a name="InterferenceResults"></a>
+## type InterferenceResults
+
+InterferenceResults is the outcome of an interference analysis: the interfering pairs and the total overlap volume.
+
+```go
+type InterferenceResults interface {
+    // Count returns the number of interfering pairs found.
+    Count() int
+    // Item returns the i-th interference result, or nil when out of range.
+    Item(i int) InterferenceResult
+    // TotalVolume is the sum of every pair's overlap volume.
+    TotalVolume() float64
+}
+```
+
 <a name="JointLimits"></a>
 ## type JointLimits
 
@@ -7974,6 +8150,31 @@ type JointLimits interface {
     AngularMinimum() (float64, bool)
     // AngularMaximum returns the upper angular bound (radians) and whether it is set.
     AngularMaximum() (float64, bool)
+}
+```
+
+<a name="LevelOfDetailRepresentation"></a>
+## type LevelOfDetailRepresentation
+
+LevelOfDetailRepresentation suppresses occurrences for performance on large assemblies.
+
+```go
+type LevelOfDetailRepresentation interface {
+    Representation
+    // SuppressedCount returns the number of occurrences the representation suppresses.
+    SuppressedCount() int
+}
+```
+
+<a name="LevelOfDetailRepresentations"></a>
+## type LevelOfDetailRepresentations
+
+DesignViewRepresentations / PositionalRepresentations / LevelOfDetailRepresentations are the per\-family collections in creation order \(host: assembly.Representations\).
+
+```go
+type LevelOfDetailRepresentations interface {
+    Count() int
+    Item(i int) LevelOfDetailRepresentation
 }
 ```
 
@@ -8167,6 +8368,41 @@ type MeshTranslator interface {
 }
 ```
 
+<a name="ModelState"></a>
+## type ModelState
+
+ModelState is a named tuple selecting one representation of each family — the single switch users flip. An empty family name means "leave that family's active representation unchanged".
+
+```go
+type ModelState interface {
+    // ID is the model state's session id.
+    ID() uint64
+    // Name is the model state's display name.
+    Name() string
+    // DesignViewName / PositionalName / LevelOfDetailName are the selected representations'
+    // names (empty when the family is left unchanged).
+    DesignViewName() string
+    PositionalName() string
+    LevelOfDetailName() string
+    // Active reports whether this model state is the active one.
+    Active() bool
+}
+```
+
+<a name="ModelStates"></a>
+## type ModelStates
+
+ModelStates is the assembly's model\-state collection \(host: assembly.ModelStateSet\).
+
+```go
+type ModelStates interface {
+    // Count returns the number of model states.
+    Count() int
+    // Item returns the model state at index i, or nil when out of range.
+    Item(i int) ModelState
+}
+```
+
 <a name="NameValueMap"></a>
 ## type NameValueMap
 
@@ -8357,6 +8593,31 @@ type Polyline3d interface {
 }
 ```
 
+<a name="PositionalRepresentation"></a>
+## type PositionalRepresentation
+
+PositionalRepresentation overrides constraint/joint values \(and per\-occurrence flexibility\); activating it re\-solves the assembly to the alternate position.
+
+```go
+type PositionalRepresentation interface {
+    Representation
+    // OverrideCount returns the number of constraint/joint value overrides it carries.
+    OverrideCount() int
+}
+```
+
+<a name="PositionalRepresentations"></a>
+## type PositionalRepresentations
+
+DesignViewRepresentations / PositionalRepresentations / LevelOfDetailRepresentations are the per\-family collections in creation order \(host: assembly.Representations\).
+
+```go
+type PositionalRepresentations interface {
+    Count() int
+    Item(i int) PositionalRepresentation
+}
+```
+
 <a name="Profile"></a>
 ## type Profile
 
@@ -8429,6 +8690,40 @@ type RegionProperties interface {
     // RotationAngle is the CCW angle in radians from the sketch X axis to the
     // first principal axis.
     RotationAngle() float64
+}
+```
+
+<a name="Representation"></a>
+## type Representation
+
+Representation is the identity common to every representation family: a session id, a display name, its kind, and whether it is the active representation of its family.
+
+```go
+type Representation interface {
+    // ID is the representation's session id, unique within its family's collection.
+    ID() uint64
+    // Name is the representation's display name (e.g. "Exploded").
+    Name() string
+    // Kind is the representation family.
+    Kind() types.RepresentationKind
+    // Active reports whether this is the active representation of its family.
+    Active() bool
+}
+```
+
+<a name="RepresentationsManager"></a>
+## type RepresentationsManager
+
+RepresentationsManager is the assembly's representation hub: the three family collections plus the model states \(the reference API's RepresentationsManager\).
+
+```go
+type RepresentationsManager interface {
+    // DesignViews / Positionals / LevelsOfDetail return the three family collections.
+    DesignViews() DesignViewRepresentations
+    Positionals() PositionalRepresentations
+    LevelsOfDetail() LevelOfDetailRepresentations
+    // ModelStates returns the model-state collection.
+    ModelStates() ModelStates
 }
 ```
 
@@ -8885,6 +9180,7 @@ Every type here is plain data with stable JSON tags — no behavior, no dependen
 - [type AddProxyCutFeatureArgs](<#AddProxyCutFeatureArgs>)
 - [type AddRotateRotateArgs](<#AddRotateRotateArgs>)
 - [type AddRotateTranslateArgs](<#AddRotateTranslateArgs>)
+- [type AddSectionArgs](<#AddSectionArgs>)
 - [type AddSketch3DConstraintArgs](<#AddSketch3DConstraintArgs>)
 - [type AddSketch3DConstraintResult](<#AddSketch3DConstraintResult>)
 - [type AddSketch3DDimensionArgs](<#AddSketch3DDimensionArgs>)
@@ -8907,6 +9203,7 @@ Every type here is plain data with stable JSON tags — no behavior, no dependen
 - [type AddTransitionalArgs](<#AddTransitionalArgs>)
 - [type AddTranslateTranslateArgs](<#AddTranslateTranslateArgs>)
 - [type AddViewArgs](<#AddViewArgs>)
+- [type AnalyzeInterferenceArgs](<#AnalyzeInterferenceArgs>)
 - [type AppearanceInfo](<#AppearanceInfo>)
 - [type ApplicationApiVersionResult](<#ApplicationApiVersionResult>)
 - [type AppliedConstraintInference](<#AppliedConstraintInference>)
@@ -8980,6 +9277,7 @@ Every type here is plain data with stable JSON tags — no behavior, no dependen
 - [type CallAddInAutomationArgs](<#CallAddInAutomationArgs>)
 - [type CallAddInAutomationResult](<#CallAddInAutomationResult>)
 - [type CameraView](<#CameraView>)
+- [type CaptureRepArgs](<#CaptureRepArgs>)
 - [type CaptureViewportArgs](<#CaptureViewportArgs>)
 - [type CaptureViewportResult](<#CaptureViewportResult>)
 - [type CaptureWindowArgs](<#CaptureWindowArgs>)
@@ -9004,6 +9302,14 @@ Every type here is plain data with stable JSON tags — no behavior, no dependen
 - [type ConstraintResult](<#ConstraintResult>)
 - [type ConstraintStatusResult](<#ConstraintStatusResult>)
 - [type ConstraintsResult](<#ConstraintsResult>)
+- [type ContactMemberArgs](<#ContactMemberArgs>)
+- [type ContactSetInfo](<#ContactSetInfo>)
+- [type ContactSetRef](<#ContactSetRef>)
+- [type ContactSetResult](<#ContactSetResult>)
+- [type ContactSetsResult](<#ContactSetsResult>)
+- [type ContactSolverEnableArgs](<#ContactSolverEnableArgs>)
+- [type ContactSolverInfo](<#ContactSolverInfo>)
+- [type ContactSolverResult](<#ContactSolverResult>)
 - [type ContextMenuItemSpec](<#ContextMenuItemSpec>)
 - [type ConvexityEdgesArgs](<#ConvexityEdgesArgs>)
 - [type ConvexityEdgesResult](<#ConvexityEdgesResult>)
@@ -9011,7 +9317,9 @@ Every type here is plain data with stable JSON tags — no behavior, no dependen
 - [type CreaseFreeformEdgesArgs](<#CreaseFreeformEdgesArgs>)
 - [type CreateBlockDefinitionArgs](<#CreateBlockDefinitionArgs>)
 - [type CreateCommandArgs](<#CreateCommandArgs>)
+- [type CreateContactSetArgs](<#CreateContactSetArgs>)
 - [type CreateDocumentArgs](<#CreateDocumentArgs>)
+- [type CreateModelStateArgs](<#CreateModelStateArgs>)
 - [type CreatePatternArgs](<#CreatePatternArgs>)
 - [type CreatePrimitiveArgs](<#CreatePrimitiveArgs>)
 - [type CreateSketch3DArgs](<#CreateSketch3DArgs>)
@@ -9045,6 +9353,9 @@ Every type here is plain data with stable JSON tags — no behavior, no dependen
 - [type DerivedParameterTableDeleteArgs](<#DerivedParameterTableDeleteArgs>)
 - [type DerivedParameterTableInfo](<#DerivedParameterTableInfo>)
 - [type DerivedParameterTableSetLinkedArgs](<#DerivedParameterTableSetLinkedArgs>)
+- [type DesignViewInfo](<#DesignViewInfo>)
+- [type DesignViewResult](<#DesignViewResult>)
+- [type DesignViewsResult](<#DesignViewsResult>)
 - [type Dimension3DInfo](<#Dimension3DInfo>)
 - [type DimensionInfo](<#DimensionInfo>)
 - [type DisplayHelpArgs](<#DisplayHelpArgs>)
@@ -9131,6 +9442,8 @@ Every type here is plain data with stable JSON tags — no behavior, no dependen
 - [type IncludeSketch3DResult](<#IncludeSketch3DResult>)
 - [type InferenceOptionsView](<#InferenceOptionsView>)
 - [type InteractionState](<#InteractionState>)
+- [type InterferenceResultInfo](<#InterferenceResultInfo>)
+- [type InterferenceResultsResult](<#InterferenceResultsResult>)
 - [type IsPointInsideArgs](<#IsPointInsideArgs>)
 - [type IsPointInsideResult](<#IsPointInsideResult>)
 - [type JointEventPayload](<#JointEventPayload>)
@@ -9139,6 +9452,9 @@ Every type here is plain data with stable JSON tags — no behavior, no dependen
 - [type KeyedObjectRef](<#KeyedObjectRef>)
 - [type KeyedObjectRefList](<#KeyedObjectRefList>)
 - [type KeymapExport](<#KeymapExport>)
+- [type LODInfo](<#LODInfo>)
+- [type LODResult](<#LODResult>)
+- [type LODsResult](<#LODsResult>)
 - [type LanguageInfoResult](<#LanguageInfoResult>)
 - [type LayoutResult](<#LayoutResult>)
 - [type LightInfo](<#LightInfo>)
@@ -9217,6 +9533,9 @@ Every type here is plain data with stable JSON tags — no behavior, no dependen
 - [type MiniToolbarSpec](<#MiniToolbarSpec>)
 - [type MirrorComponentsArgs](<#MirrorComponentsArgs>)
 - [type MirrorIntoPartArgs](<#MirrorIntoPartArgs>)
+- [type ModelStateInfo](<#ModelStateInfo>)
+- [type ModelStateResult](<#ModelStateResult>)
+- [type ModelStatesResult](<#ModelStatesResult>)
 - [type ModelTreeResult](<#ModelTreeResult>)
 - [type MoveFreeformVerticesArgs](<#MoveFreeformVerticesArgs>)
 - [type NameValueEntry](<#NameValueEntry>)
@@ -9262,6 +9581,9 @@ Every type here is plain data with stable JSON tags — no behavior, no dependen
 - [type Path3DInfo](<#Path3DInfo>)
 - [type PlaceByDefinitionArgs](<#PlaceByDefinitionArgs>)
 - [type PlaceOccurrenceArgs](<#PlaceOccurrenceArgs>)
+- [type PositionalInfo](<#PositionalInfo>)
+- [type PositionalResult](<#PositionalResult>)
+- [type PositionalsResult](<#PositionalsResult>)
 - [type ProblemEntityInfo](<#ProblemEntityInfo>)
 - [type Profile3DInfo](<#Profile3DInfo>)
 - [type ProfileInfo](<#ProfileInfo>)
@@ -9291,8 +9613,11 @@ Every type here is plain data with stable JSON tags — no behavior, no dependen
 - [type RenameViewArgs](<#RenameViewArgs>)
 - [type RenameWorkSurfaceArgs](<#RenameWorkSurfaceArgs>)
 - [type ReorderFeatureArgs](<#ReorderFeatureArgs>)
+- [type RepRef](<#RepRef>)
 - [type ReplaceFileReferenceArgs](<#ReplaceFileReferenceArgs>)
 - [type ReplaceOccurrenceArgs](<#ReplaceOccurrenceArgs>)
+- [type RepresentationEventPayload](<#RepresentationEventPayload>)
+- [type RepresentationInfo](<#RepresentationInfo>)
 - [type ResetBindingArgs](<#ResetBindingArgs>)
 - [type ResolveThreadArgs](<#ResolveThreadArgs>)
 - [type RibbonControlInfo](<#RibbonControlInfo>)
@@ -9314,6 +9639,7 @@ Every type here is plain data with stable JSON tags — no behavior, no dependen
 - [type SelectionResult](<#SelectionResult>)
 - [type SetAddInLoadBehaviorArgs](<#SetAddInLoadBehaviorArgs>)
 - [type SetAliasArgs](<#SetAliasArgs>)
+- [type SetAppearanceArgs](<#SetAppearanceArgs>)
 - [type SetAssemblyFeaturesSuppressedArgs](<#SetAssemblyFeaturesSuppressedArgs>)
 - [type SetAssemblyParticipantPathsArgs](<#SetAssemblyParticipantPathsArgs>)
 - [type SetAssemblyParticipantsArgs](<#SetAssemblyParticipantsArgs>)
@@ -9332,6 +9658,8 @@ Every type here is plain data with stable JSON tags — no behavior, no dependen
 - [type SetEndOfFeaturesArgs](<#SetEndOfFeaturesArgs>)
 - [type SetEnvironmentArgs](<#SetEnvironmentArgs>)
 - [type SetFeatureSuppressedArgs](<#SetFeatureSuppressedArgs>)
+- [type SetFlexibleArgs](<#SetFlexibleArgs>)
+- [type SetFlexibleOccurrenceArgs](<#SetFlexibleOccurrenceArgs>)
 - [type SetFreeformLevelArgs](<#SetFreeformLevelArgs>)
 - [type SetImposedMotionArgs](<#SetImposedMotionArgs>)
 - [type SetJointFlipArgs](<#SetJointFlipArgs>)
@@ -9346,14 +9674,17 @@ Every type here is plain data with stable JSON tags — no behavior, no dependen
 - [type SetNormalDebugArgs](<#SetNormalDebugArgs>)
 - [type SetNoticeArgs](<#SetNoticeArgs>)
 - [type SetObjectVisibilityArgs](<#SetObjectVisibilityArgs>)
+- [type SetPositionalOverrideArgs](<#SetPositionalOverrideArgs>)
 - [type SetPropertyArgs](<#SetPropertyArgs>)
 - [type SetSketch3DPropertyArgs](<#SetSketch3DPropertyArgs>)
 - [type SetSketchCustomLineTypeArgs](<#SetSketchCustomLineTypeArgs>)
 - [type SetSketchPropertyArgs](<#SetSketchPropertyArgs>)
 - [type SetSplineHandleArgs](<#SetSplineHandleArgs>)
 - [type SetStatusTextArgs](<#SetStatusTextArgs>)
+- [type SetSuppressedArgs](<#SetSuppressedArgs>)
 - [type SetTextFontArgs](<#SetTextFontArgs>)
 - [type SetTextFontResult](<#SetTextFontResult>)
+- [type SetVisibilityArgs](<#SetVisibilityArgs>)
 - [type SetWorkSurfaceVisibleArgs](<#SetWorkSurfaceVisibleArgs>)
 - [type ShadowSettings](<#ShadowSettings>)
 - [type ShowBalloonTipArgs](<#ShowBalloonTipArgs>)
@@ -9652,6 +9983,7 @@ const (
     MethodAssemblyTransform         = "assembly.transform"
     MethodAssemblyGround            = "assembly.ground"
     MethodAssemblySuppress          = "assembly.suppress"
+    MethodAssemblySetFlexible       = "assembly.setFlexible" // M12-F06
     MethodAssemblyReplace           = "assembly.replace"
     MethodAssemblyRemove            = "assembly.remove"
 
@@ -9733,6 +10065,47 @@ const (
     // range, re-solving each step, to animate the assembly (kinematic motion study) with an
     // optional collision-stop.
     MethodAssemblyDrivePreview = "assemblyDrive.preview"
+
+    // Assembly representations (M12-F04, Oblikovati#361/#367): the three override-layer
+    // families — design-view, positional, level-of-detail — plus model states selecting one
+    // of each. Capture snapshots the current scene; activate applies a representation.
+    MethodDesignRepsCapture       = "designReps.capture"
+    MethodDesignRepsActivate      = "designReps.activate"
+    MethodDesignRepsList          = "designReps.list"
+    MethodDesignRepsDelete        = "designReps.delete"
+    MethodDesignRepsSetVisibility = "designReps.setVisibility"
+    MethodDesignRepsSetAppearance = "designReps.setAppearance"
+    MethodDesignRepsAddSection    = "designReps.addSection"
+
+    MethodPositionalRepsCapture     = "positionalReps.capture"
+    MethodPositionalRepsActivate    = "positionalReps.activate"
+    MethodPositionalRepsList        = "positionalReps.list"
+    MethodPositionalRepsDelete      = "positionalReps.delete"
+    MethodPositionalRepsSetOverride = "positionalReps.setOverride"
+    MethodPositionalRepsSetFlexible = "positionalReps.setFlexible"
+
+    MethodLODRepsCapture       = "lodReps.capture"
+    MethodLODRepsActivate      = "lodReps.activate"
+    MethodLODRepsList          = "lodReps.list"
+    MethodLODRepsDelete        = "lodReps.delete"
+    MethodLODRepsSetSuppressed = "lodReps.setSuppressed"
+
+    MethodModelStatesCreate   = "modelStates.create"
+    MethodModelStatesActivate = "modelStates.activate"
+    MethodModelStatesList     = "modelStates.list"
+    MethodModelStatesDelete   = "modelStates.delete"
+
+    // Assembly contact & interference (M12-F05, Oblikovati#362/#368): contact sets (resist
+    // interpenetration when dragged), the contact-solver toggle, and static interference
+    // analysis (overlapping volumes between occurrences).
+    MethodContactSetsCreate       = "contactSets.create"
+    MethodContactSetsList         = "contactSets.list"
+    MethodContactSetsDelete       = "contactSets.delete"
+    MethodContactSetsAddMember    = "contactSets.addMember"
+    MethodContactSetsRemoveMember = "contactSets.removeMember"
+    MethodContactSolverSetEnabled = "contactSolver.setEnabled"
+    MethodContactSolverStatus     = "contactSolver.status"
+    MethodInterferenceAnalyze     = "interference.analyze"
 
     MethodWorkPlanesList     = "workPlanes.list"
     MethodWorkPlanesCreate   = "workPlanes.create"
@@ -10069,6 +10442,11 @@ const (
     // combined solve raises).
     EventAssemblyJointAdded   = "assemblyJoints.added"
     EventAssemblyJointDeleted = "assemblyJoints.deleted"
+
+    // Representation/model-state events (M12-F04, Oblikovati#361/#367).
+    EventRepresentationCaptured  = "representations.captured"
+    EventRepresentationActivated = "representations.activated"
+    EventModelStateActivated     = "modelStates.activated"
 )
 ```
 
@@ -10573,6 +10951,18 @@ type AddRotateTranslateArgs struct {
 }
 ```
 
+<a name="AddSectionArgs"></a>
+## type AddSectionArgs
+
+AddSectionArgs adds a section/clipping plane to a design\-view representation.
+
+```go
+type AddSectionArgs struct {
+    Rep   uint64             `json:"rep"`
+    Plane types.SectionPlane `json:"plane"`
+}
+```
+
 <a name="AddSketch3DConstraintArgs"></a>
 ## type AddSketch3DConstraintArgs
 
@@ -10992,6 +11382,17 @@ type AddViewArgs struct {
     Document         uint64 `json:"document,omitempty"`
     Name             string `json:"name,omitempty"`
     CopyActiveCamera bool   `json:"copyActiveCamera,omitempty"`
+}
+```
+
+<a name="AnalyzeInterferenceArgs"></a>
+## type AnalyzeInterferenceArgs
+
+AnalyzeInterferenceArgs requests a static interference analysis. Occurrences optionally restricts the analysis to a subset \(by id\); empty analyses every pair in the active assembly.
+
+```go
+type AnalyzeInterferenceArgs struct {
+    Occurrences []uint64 `json:"occurrences,omitempty"`
 }
 ```
 
@@ -11962,6 +12363,17 @@ type CameraView struct {
 }
 ```
 
+<a name="CaptureRepArgs"></a>
+## type CaptureRepArgs
+
+CaptureRepArgs captures the current scene state into a new representation of its family.
+
+```go
+type CaptureRepArgs struct {
+    Name string `json:"name"`
+}
+```
+
 <a name="CaptureViewportArgs"></a>
 ## type CaptureViewportArgs
 
@@ -12279,6 +12691,98 @@ type ConstraintsResult struct {
 }
 ```
 
+<a name="ContactMemberArgs"></a>
+## type ContactMemberArgs
+
+ContactMemberArgs adds or removes an occurrence to/from a contact set.
+
+```go
+type ContactMemberArgs struct {
+    Set        uint64 `json:"set"`
+    Occurrence uint64 `json:"occurrence"`
+}
+```
+
+<a name="ContactSetInfo"></a>
+## type ContactSetInfo
+
+ContactSetInfo is one contact set: its id, name, and member occurrence ids.
+
+```go
+type ContactSetInfo struct {
+    ID      uint64   `json:"id"`
+    Name    string   `json:"name"`
+    Members []uint64 `json:"members,omitempty"`
+}
+```
+
+<a name="ContactSetRef"></a>
+## type ContactSetRef
+
+ContactSetRef names a contact set by id \(the request of delete\).
+
+```go
+type ContactSetRef struct {
+    ID uint64 `json:"id"`
+}
+```
+
+<a name="ContactSetResult"></a>
+## type ContactSetResult
+
+Result envelopes.
+
+```go
+type ContactSetResult struct {
+    ContactSet ContactSetInfo `json:"contactSet"`
+}
+```
+
+<a name="ContactSetsResult"></a>
+## type ContactSetsResult
+
+Result envelopes.
+
+```go
+type ContactSetsResult struct {
+    ContactSets []ContactSetInfo `json:"contactSets"`
+}
+```
+
+<a name="ContactSolverEnableArgs"></a>
+## type ContactSolverEnableArgs
+
+ContactSolverEnableArgs enables or disables the contact solver.
+
+```go
+type ContactSolverEnableArgs struct {
+    Enabled bool `json:"enabled"`
+}
+```
+
+<a name="ContactSolverInfo"></a>
+## type ContactSolverInfo
+
+ContactSolverInfo is the contact solver's state: whether it is enabled and how many sets it governs.
+
+```go
+type ContactSolverInfo struct {
+    Enabled  bool `json:"enabled"`
+    SetCount int  `json:"setCount,omitempty"`
+}
+```
+
+<a name="ContactSolverResult"></a>
+## type ContactSolverResult
+
+Result envelopes.
+
+```go
+type ContactSolverResult struct {
+    Solver ContactSolverInfo `json:"solver"`
+}
+```
+
 <a name="ContextMenuItemSpec"></a>
 ## type ContextMenuItemSpec
 
@@ -12379,6 +12883,17 @@ type CreateCommandArgs struct {
 }
 ```
 
+<a name="CreateContactSetArgs"></a>
+## type CreateContactSetArgs
+
+CreateContactSetArgs creates a new contact set named Name.
+
+```go
+type CreateContactSetArgs struct {
+    Name string `json:"name"`
+}
+```
+
 <a name="CreateDocumentArgs"></a>
 ## type CreateDocumentArgs
 
@@ -12389,6 +12904,20 @@ type CreateDocumentArgs struct {
     Type    string `json:"type"`
     Name    string `json:"name"`
     SubType string `json:"subType,omitempty"`
+}
+```
+
+<a name="CreateModelStateArgs"></a>
+## type CreateModelStateArgs
+
+CreateModelStateArgs creates a model state selecting one representation of each family by name \(an empty family name leaves that family unchanged on activate\).
+
+```go
+type CreateModelStateArgs struct {
+    Name          string `json:"name"`
+    DesignView    string `json:"designView,omitempty"`
+    Positional    string `json:"positional,omitempty"`
+    LevelOfDetail string `json:"levelOfDetail,omitempty"`
 }
 ```
 
@@ -12828,6 +13357,43 @@ DerivedParameterTableSetLinkedArgs is the request of [MethodParametersDerivedTab
 type DerivedParameterTableSetLinkedArgs struct {
     ID     int      `json:"id"`
     Linked []string `json:"linked,omitempty"`
+}
+```
+
+<a name="DesignViewInfo"></a>
+## type DesignViewInfo
+
+DesignViewInfo is one design\-view representation: its identity, the count of hidden occurrences and appearance overrides, its section planes, and the captured camera \(if any\).
+
+```go
+type DesignViewInfo struct {
+    RepresentationInfo
+    HiddenCount     int                  `json:"hiddenCount,omitempty"`
+    AppearanceCount int                  `json:"appearanceCount,omitempty"`
+    SectionPlanes   []types.SectionPlane `json:"sectionPlanes,omitempty"`
+    Camera          *CameraView          `json:"camera,omitempty"`
+}
+```
+
+<a name="DesignViewResult"></a>
+## type DesignViewResult
+
+Result envelopes.
+
+```go
+type DesignViewResult struct {
+    Representation DesignViewInfo `json:"representation"`
+}
+```
+
+<a name="DesignViewsResult"></a>
+## type DesignViewsResult
+
+Result envelopes.
+
+```go
+type DesignViewsResult struct {
+    Representations []DesignViewInfo `json:"representations"`
 }
 ```
 
@@ -14033,6 +14599,32 @@ type InteractionState struct {
 }
 ```
 
+<a name="InterferenceResultInfo"></a>
+## type InterferenceResultInfo
+
+InterferenceResultInfo is one overlapping pair: the two occurrence ids, the overlap volume \(cm³\), and a representative point inside the overlap.
+
+```go
+type InterferenceResultInfo struct {
+    OccurrenceA uint64      `json:"occurrenceA"`
+    OccurrenceB uint64      `json:"occurrenceB"`
+    Volume      float64     `json:"volume"`
+    Center      types.Point `json:"center"`
+}
+```
+
+<a name="InterferenceResultsResult"></a>
+## type InterferenceResultsResult
+
+Result envelopes.
+
+```go
+type InterferenceResultsResult struct {
+    Results     []InterferenceResultInfo `json:"results"`
+    TotalVolume float64                  `json:"totalVolume,omitempty"`
+}
+```
+
 <a name="IsPointInsideArgs"></a>
 ## type IsPointInsideArgs
 
@@ -14142,6 +14734,40 @@ KeymapExport is the response of [MethodKeymapExport](<#MethodCommandsList>) and 
 type KeymapExport struct {
     Chords  map[string]string `json:"chords,omitempty"`
     Aliases map[string]string `json:"aliases,omitempty"`
+}
+```
+
+<a name="LODInfo"></a>
+## type LODInfo
+
+LODInfo is one level\-of\-detail representation: its identity and the count of suppressed occurrences.
+
+```go
+type LODInfo struct {
+    RepresentationInfo
+    SuppressedCount int `json:"suppressedCount,omitempty"`
+}
+```
+
+<a name="LODResult"></a>
+## type LODResult
+
+Result envelopes.
+
+```go
+type LODResult struct {
+    Representation LODInfo `json:"representation"`
+}
+```
+
+<a name="LODsResult"></a>
+## type LODsResult
+
+Result envelopes.
+
+```go
+type LODsResult struct {
+    Representations []LODInfo `json:"representations"`
 }
 ```
 
@@ -15114,6 +15740,44 @@ type MirrorIntoPartArgs struct {
 }
 ```
 
+<a name="ModelStateInfo"></a>
+## type ModelStateInfo
+
+ModelStateInfo is one model state: its identity and the names of the representation it selects in each family \(empty ⇒ that family is left unchanged on activate\).
+
+```go
+type ModelStateInfo struct {
+    ID            uint64 `json:"id"`
+    Name          string `json:"name"`
+    DesignView    string `json:"designView,omitempty"`
+    Positional    string `json:"positional,omitempty"`
+    LevelOfDetail string `json:"levelOfDetail,omitempty"`
+    Active        bool   `json:"active,omitempty"`
+}
+```
+
+<a name="ModelStateResult"></a>
+## type ModelStateResult
+
+Result envelopes.
+
+```go
+type ModelStateResult struct {
+    ModelState ModelStateInfo `json:"modelState"`
+}
+```
+
+<a name="ModelStatesResult"></a>
+## type ModelStatesResult
+
+Result envelopes.
+
+```go
+type ModelStatesResult struct {
+    ModelStates []ModelStateInfo `json:"modelStates"`
+}
+```
+
 <a name="ModelTreeResult"></a>
 ## type ModelTreeResult
 
@@ -15261,6 +15925,7 @@ type OccurrenceInfo struct {
     Suppressed bool             `json:"suppressed,omitempty"`
     Grounded   bool             `json:"grounded,omitempty"`
     Adaptive   bool             `json:"adaptive,omitempty"`
+    Flexible   bool             `json:"flexible,omitempty"` // subassembly solves independently per placement (M12-F06)
     Substitute bool             `json:"substitute,omitempty"`
     Children   []OccurrenceInfo `json:"children,omitempty"`
 }
@@ -15715,6 +16380,40 @@ type PlaceOccurrenceArgs struct {
 }
 ```
 
+<a name="PositionalInfo"></a>
+## type PositionalInfo
+
+PositionalInfo is one positional representation: its identity and the count of constraint/ joint value overrides it carries.
+
+```go
+type PositionalInfo struct {
+    RepresentationInfo
+    OverrideCount int `json:"overrideCount,omitempty"`
+}
+```
+
+<a name="PositionalResult"></a>
+## type PositionalResult
+
+Result envelopes.
+
+```go
+type PositionalResult struct {
+    Representation PositionalInfo `json:"representation"`
+}
+```
+
+<a name="PositionalsResult"></a>
+## type PositionalsResult
+
+Result envelopes.
+
+```go
+type PositionalsResult struct {
+    Representations []PositionalInfo `json:"representations"`
+}
+```
+
 <a name="ProblemEntityInfo"></a>
 ## type ProblemEntityInfo
 
@@ -16086,6 +16785,17 @@ type ReorderFeatureArgs struct {
 }
 ```
 
+<a name="RepRef"></a>
+## type RepRef
+
+RepRef names a representation \(or model state\) by id — the request of activate/delete.
+
+```go
+type RepRef struct {
+    ID uint64 `json:"id"`
+}
+```
+
 <a name="ReplaceFileReferenceArgs"></a>
 ## type ReplaceFileReferenceArgs
 
@@ -16108,6 +16818,33 @@ ReplaceOccurrenceArgs is the request of [MethodAssemblyReplace](<#MethodCommands
 type ReplaceOccurrenceArgs struct {
     ID       uint64 `json:"id"`
     Document uint64 `json:"document"`
+}
+```
+
+<a name="RepresentationEventPayload"></a>
+## type RepresentationEventPayload
+
+RepresentationEventPayload is the relayed body of a representation/model\-state event: the kind \("designView"/"positional"/"levelOfDetail"/"modelState"\), the id, and the name.
+
+```go
+type RepresentationEventPayload struct {
+    Kind string `json:"kind"`
+    ID   uint64 `json:"id"`
+    Name string `json:"name"`
+}
+```
+
+<a name="RepresentationInfo"></a>
+## type RepresentationInfo
+
+RepresentationInfo is the identity row common to every representation family.
+
+```go
+type RepresentationInfo struct {
+    ID     uint64 `json:"id"`
+    Name   string `json:"name"`
+    Kind   string `json:"kind"`
+    Active bool   `json:"active,omitempty"`
 }
 ```
 
@@ -16381,6 +17118,19 @@ type SetAliasArgs struct {
 }
 ```
 
+<a name="SetAppearanceArgs"></a>
+## type SetAppearanceArgs
+
+SetAppearanceArgs overrides an occurrence's appearance within a design\-view representation \(an empty AppearanceID clears the override\).
+
+```go
+type SetAppearanceArgs struct {
+    Rep          uint64 `json:"rep"`
+    Occurrence   uint64 `json:"occurrence"`
+    AppearanceID string `json:"appearanceId,omitempty"`
+}
+```
+
 <a name="SetAssemblyFeaturesSuppressedArgs"></a>
 ## type SetAssemblyFeaturesSuppressedArgs
 
@@ -16605,6 +17355,31 @@ type SetFeatureSuppressedArgs struct {
 }
 ```
 
+<a name="SetFlexibleArgs"></a>
+## type SetFlexibleArgs
+
+SetFlexibleArgs sets a subassembly occurrence's flexibility within a positional representation.
+
+```go
+type SetFlexibleArgs struct {
+    Rep        uint64 `json:"rep"`
+    Occurrence uint64 `json:"occurrence"`
+    Flexible   bool   `json:"flexible"`
+}
+```
+
+<a name="SetFlexibleOccurrenceArgs"></a>
+## type SetFlexibleOccurrenceArgs
+
+SetFlexibleOccurrenceArgs is the request of [MethodAssemblySetFlexible](<#MethodCommandsList>) \(M12\-F06\): mark the subassembly occurrence with id ID flexible \(Flexible=true\) so it solves its components independently per placement, or rigid. Mutually exclusive with adaptive; only a subassembly occurrence can be flexible.
+
+```go
+type SetFlexibleOccurrenceArgs struct {
+    ID       uint64 `json:"id"`
+    Flexible bool   `json:"flexible"`
+}
+```
+
 <a name="SetFreeformLevelArgs"></a>
 ## type SetFreeformLevelArgs
 
@@ -16770,6 +17545,20 @@ type SetObjectVisibilityArgs struct {
 }
 ```
 
+<a name="SetPositionalOverrideArgs"></a>
+## type SetPositionalOverrideArgs
+
+SetPositionalOverrideArgs overrides a constraint's or joint's value within a positional representation \(IsJoint selects which relationship id space the id is in\).
+
+```go
+type SetPositionalOverrideArgs struct {
+    Rep          uint64  `json:"rep"`
+    Relationship uint64  `json:"relationship"`
+    IsJoint      bool    `json:"isJoint,omitempty"`
+    Value        float64 `json:"value"`
+}
+```
+
 <a name="SetPropertyArgs"></a>
 ## type SetPropertyArgs
 
@@ -16851,6 +17640,19 @@ type SetStatusTextArgs struct {
 }
 ```
 
+<a name="SetSuppressedArgs"></a>
+## type SetSuppressedArgs
+
+SetSuppressedArgs suppresses or restores an occurrence within a level\-of\-detail representation.
+
+```go
+type SetSuppressedArgs struct {
+    Rep        uint64 `json:"rep"`
+    Occurrence uint64 `json:"occurrence"`
+    Suppressed bool   `json:"suppressed"`
+}
+```
+
 <a name="SetTextFontArgs"></a>
 ## type SetTextFontArgs
 
@@ -16874,6 +17676,19 @@ SetTextFontResult reports the document resource UUID the text now cites and the 
 type SetTextFontResult struct {
     Resource string `json:"resource"`
     Family   string `json:"family"`
+}
+```
+
+<a name="SetVisibilityArgs"></a>
+## type SetVisibilityArgs
+
+SetVisibilityArgs hides or shows an occurrence within a design\-view representation.
+
+```go
+type SetVisibilityArgs struct {
+    Rep        uint64 `json:"rep"`
+    Occurrence uint64 `json:"occurrence"`
+    Visible    bool   `json:"visible"`
 }
 ```
 
@@ -17899,6 +18714,7 @@ This is the out\-of\-runtime path: an add\-in links only the Apache\-2.0 /api mo
   - [func \(a Assembly\) PlaceByDefinition\(args wire.PlaceByDefinitionArgs\) \(wire.OccurrenceResult, error\)](<#Assembly.PlaceByDefinition>)
   - [func \(a Assembly\) Remove\(id uint64\) \(wire.OccurrencesResult, error\)](<#Assembly.Remove>)
   - [func \(a Assembly\) Replace\(id, document uint64\) \(wire.OccurrenceResult, error\)](<#Assembly.Replace>)
+  - [func \(a Assembly\) SetFlexible\(id uint64, flexible bool\) \(wire.OccurrenceResult, error\)](<#Assembly.SetFlexible>)
   - [func \(a Assembly\) ShrinkwrapCreate\(args wire.ShrinkwrapCreateArgs\) \(wire.FeatureDetailResult, error\)](<#Assembly.ShrinkwrapCreate>)
   - [func \(a Assembly\) Substitute\(args wire.SubstituteComponentsArgs\) \(wire.OccurrenceResult, error\)](<#Assembly.Substitute>)
   - [func \(a Assembly\) Suppress\(id uint64, suppressed bool\) \(wire.OccurrenceResult, error\)](<#Assembly.Suppress>)
@@ -17989,7 +18805,10 @@ This is the out\-of\-runtime path: an add\-in links only the Apache\-2.0 /api mo
   - [func \(c \*Client\) Browser\(\) Browser](<#Client.Browser>)
   - [func \(c \*Client\) ClientApplications\(\) ClientApplications](<#Client.ClientApplications>)
   - [func \(c \*Client\) Commands\(\) Commands](<#Client.Commands>)
+  - [func \(c \*Client\) ContactSets\(\) ContactSets](<#Client.ContactSets>)
+  - [func \(c \*Client\) ContactSolver\(\) ContactSolver](<#Client.ContactSolver>)
   - [func \(c \*Client\) DSJoints\(\) DSJoints](<#Client.DSJoints>)
+  - [func \(c \*Client\) DesignReps\(\) DesignReps](<#Client.DesignReps>)
   - [func \(c \*Client\) Diagnostics\(\) Diagnostics](<#Client.Diagnostics>)
   - [func \(c \*Client\) Dialogs\(\) Dialogs](<#Client.Dialogs>)
   - [func \(c \*Client\) DockableWindows\(\) DockableWindows](<#Client.DockableWindows>)
@@ -18002,15 +18821,19 @@ This is the out\-of\-runtime path: an add\-in links only the Apache\-2.0 /api mo
   - [func \(c \*Client\) Graphics\(\) Graphics](<#Client.Graphics>)
   - [func \(c \*Client\) Help\(\) Help](<#Client.Help>)
   - [func \(c \*Client\) Interaction\(\) Interaction](<#Client.Interaction>)
+  - [func \(c \*Client\) Interference\(\) Interference](<#Client.Interference>)
   - [func \(c \*Client\) Keymap\(\) Keymap](<#Client.Keymap>)
+  - [func \(c \*Client\) LODReps\(\) LODReps](<#Client.LODReps>)
   - [func \(c \*Client\) Lighting\(\) Lighting](<#Client.Lighting>)
   - [func \(c \*Client\) Manipulators\(\) Manipulators](<#Client.Manipulators>)
   - [func \(c \*Client\) Materials\(\) Materials](<#Client.Materials>)
   - [func \(c \*Client\) Messages\(\) Messages](<#Client.Messages>)
   - [func \(c \*Client\) MiniToolbars\(\) MiniToolbars](<#Client.MiniToolbars>)
   - [func \(c \*Client\) Model\(\) Model](<#Client.Model>)
+  - [func \(c \*Client\) ModelStates\(\) ModelStates](<#Client.ModelStates>)
   - [func \(c \*Client\) Options\(\) Options](<#Client.Options>)
   - [func \(c \*Client\) Parameters\(\) Parameters](<#Client.Parameters>)
+  - [func \(c \*Client\) PositionalReps\(\) PositionalReps](<#Client.PositionalReps>)
   - [func \(c \*Client\) Progress\(\) Progress](<#Client.Progress>)
   - [func \(c \*Client\) Ribbon\(\) Ribbon](<#Client.Ribbon>)
   - [func \(c \*Client\) Scripts\(\) Scripts](<#Client.Scripts>)
@@ -18059,11 +18882,28 @@ This is the out\-of\-runtime path: an add\-in links only the Apache\-2.0 /api mo
   - [func \(g Constrain\) PointOnLine\(point, line uint64\) \(wire.AddConstraintResult, error\)](<#Constrain.PointOnLine>)
   - [func \(g Constrain\) Tangent\(line, curve uint64\) \(wire.AddConstraintResult, error\)](<#Constrain.Tangent>)
   - [func \(g Constrain\) Vertical\(p1, p2 uint64\) \(wire.AddConstraintResult, error\)](<#Constrain.Vertical>)
+- [type ContactSets](<#ContactSets>)
+  - [func \(cs ContactSets\) AddMember\(args wire.ContactMemberArgs\) \(wire.ContactSetResult, error\)](<#ContactSets.AddMember>)
+  - [func \(cs ContactSets\) Create\(name string\) \(wire.ContactSetResult, error\)](<#ContactSets.Create>)
+  - [func \(cs ContactSets\) Delete\(id uint64\) \(wire.ContactSetsResult, error\)](<#ContactSets.Delete>)
+  - [func \(cs ContactSets\) List\(\) \(wire.ContactSetsResult, error\)](<#ContactSets.List>)
+  - [func \(cs ContactSets\) RemoveMember\(args wire.ContactMemberArgs\) \(wire.ContactSetResult, error\)](<#ContactSets.RemoveMember>)
+- [type ContactSolver](<#ContactSolver>)
+  - [func \(s ContactSolver\) SetEnabled\(enabled bool\) \(wire.ContactSolverResult, error\)](<#ContactSolver.SetEnabled>)
+  - [func \(s ContactSolver\) Status\(\) \(wire.ContactSolverResult, error\)](<#ContactSolver.Status>)
 - [type DSJoints](<#DSJoints>)
   - [func \(d DSJoints\) Add\(args wire.AddDSJointArgs\) \(wire.DSJointResult, error\)](<#DSJoints.Add>)
   - [func \(d DSJoints\) Delete\(id uint64\) \(wire.DSJointsResult, error\)](<#DSJoints.Delete>)
   - [func \(d DSJoints\) List\(\) \(wire.DSJointsResult, error\)](<#DSJoints.List>)
   - [func \(d DSJoints\) SetImposedMotion\(args wire.SetImposedMotionArgs\) \(wire.DSJointResult, error\)](<#DSJoints.SetImposedMotion>)
+- [type DesignReps](<#DesignReps>)
+  - [func \(d DesignReps\) Activate\(id uint64\) \(wire.DesignViewResult, error\)](<#DesignReps.Activate>)
+  - [func \(d DesignReps\) AddSection\(args wire.AddSectionArgs\) \(wire.DesignViewResult, error\)](<#DesignReps.AddSection>)
+  - [func \(d DesignReps\) Capture\(name string\) \(wire.DesignViewResult, error\)](<#DesignReps.Capture>)
+  - [func \(d DesignReps\) Delete\(id uint64\) \(wire.DesignViewsResult, error\)](<#DesignReps.Delete>)
+  - [func \(d DesignReps\) List\(\) \(wire.DesignViewsResult, error\)](<#DesignReps.List>)
+  - [func \(d DesignReps\) SetAppearance\(args wire.SetAppearanceArgs\) \(wire.DesignViewResult, error\)](<#DesignReps.SetAppearance>)
+  - [func \(d DesignReps\) SetVisibility\(args wire.SetVisibilityArgs\) \(wire.DesignViewResult, error\)](<#DesignReps.SetVisibility>)
 - [type Diagnostics](<#Diagnostics>)
   - [func \(d Diagnostics\) Tail\(sinceSeq uint64, level string, max int\) \(wire.LogsResult, error\)](<#Diagnostics.Tail>)
 - [type Dialogs](<#Dialogs>)
@@ -18172,6 +19012,8 @@ This is the out\-of\-runtime path: an add\-in links only the Apache\-2.0 /api mo
 - [type InteractionGraphics](<#InteractionGraphics>)
   - [func \(i InteractionGraphics\) Clear\(\) error](<#InteractionGraphics.Clear>)
   - [func \(i InteractionGraphics\) Update\(lane types.GraphicsLane, nodes \[\]wire.GraphicsNode\) error](<#InteractionGraphics.Update>)
+- [type Interference](<#Interference>)
+  - [func \(i Interference\) Analyze\(args wire.AnalyzeInterferenceArgs\) \(wire.InterferenceResultsResult, error\)](<#Interference.Analyze>)
 - [type Keymap](<#Keymap>)
   - [func \(k Keymap\) Export\(\) \(wire.KeymapExport, error\)](<#Keymap.Export>)
   - [func \(k Keymap\) Import\(exp wire.KeymapExport\) \(wire.OKResult, error\)](<#Keymap.Import>)
@@ -18180,6 +19022,12 @@ This is the out\-of\-runtime path: an add\-in links only the Apache\-2.0 /api mo
   - [func \(k Keymap\) ResetAll\(\) \(wire.OKResult, error\)](<#Keymap.ResetAll>)
   - [func \(k Keymap\) SetAlias\(actionID types.ActionID, alias string\) \(wire.OKResult, error\)](<#Keymap.SetAlias>)
   - [func \(k Keymap\) SetChord\(actionID types.ActionID, chord types.KeyChord\) \(wire.OKResult, error\)](<#Keymap.SetChord>)
+- [type LODReps](<#LODReps>)
+  - [func \(l LODReps\) Activate\(id uint64\) \(wire.LODResult, error\)](<#LODReps.Activate>)
+  - [func \(l LODReps\) Capture\(name string\) \(wire.LODResult, error\)](<#LODReps.Capture>)
+  - [func \(l LODReps\) Delete\(id uint64\) \(wire.LODsResult, error\)](<#LODReps.Delete>)
+  - [func \(l LODReps\) List\(\) \(wire.LODsResult, error\)](<#LODReps.List>)
+  - [func \(l LODReps\) SetSuppressed\(args wire.SetSuppressedArgs\) \(wire.LODResult, error\)](<#LODReps.SetSuppressed>)
 - [type Lighting](<#Lighting>)
   - [func \(l Lighting\) AddLight\(def types.LightDefinitionTypeEnum\) \(wire.LightInfo, error\)](<#Lighting.AddLight>)
   - [func \(l Lighting\) Lights\(\) \(wire.LightListResult, error\)](<#Lighting.Lights>)
@@ -18216,6 +19064,11 @@ This is the out\-of\-runtime path: an add\-in links only the Apache\-2.0 /api mo
   - [func \(m Model\) ReferenceKeys\(\) \(wire.ReferenceKeysResult, error\)](<#Model.ReferenceKeys>)
   - [func \(m Model\) Selection\(\) \(wire.SelectionResult, error\)](<#Model.Selection>)
   - [func \(m Model\) Tree\(\) \(wire.ModelTreeResult, error\)](<#Model.Tree>)
+- [type ModelStates](<#ModelStates>)
+  - [func \(m ModelStates\) Activate\(id uint64\) \(wire.ModelStateResult, error\)](<#ModelStates.Activate>)
+  - [func \(m ModelStates\) Create\(args wire.CreateModelStateArgs\) \(wire.ModelStateResult, error\)](<#ModelStates.Create>)
+  - [func \(m ModelStates\) Delete\(id uint64\) \(wire.ModelStatesResult, error\)](<#ModelStates.Delete>)
+  - [func \(m ModelStates\) List\(\) \(wire.ModelStatesResult, error\)](<#ModelStates.List>)
 - [type NameValueMap](<#NameValueMap>)
   - [func \(m \*NameValueMap\) Clear\(\)](<#NameValueMap.Clear>)
   - [func \(m \*NameValueMap\) Count\(\) int](<#NameValueMap.Count>)
@@ -18293,6 +19146,13 @@ This is the out\-of\-runtime path: an add\-in links only the Apache\-2.0 /api mo
 - [type Pattern](<#Pattern>)
   - [func \(p Pattern\) Circular\(entities \[\]uint64, center \[\]float64, count int, angle string\) \(wire.AddSketchPatternResult, error\)](<#Pattern.Circular>)
   - [func \(p Pattern\) Rectangular\(entities \[\]uint64, count1, count2 int, spacing1, spacing2 string\) \(wire.AddSketchPatternResult, error\)](<#Pattern.Rectangular>)
+- [type PositionalReps](<#PositionalReps>)
+  - [func \(p PositionalReps\) Activate\(id uint64\) \(wire.PositionalResult, error\)](<#PositionalReps.Activate>)
+  - [func \(p PositionalReps\) Capture\(name string\) \(wire.PositionalResult, error\)](<#PositionalReps.Capture>)
+  - [func \(p PositionalReps\) Delete\(id uint64\) \(wire.PositionalsResult, error\)](<#PositionalReps.Delete>)
+  - [func \(p PositionalReps\) List\(\) \(wire.PositionalsResult, error\)](<#PositionalReps.List>)
+  - [func \(p PositionalReps\) SetFlexible\(args wire.SetFlexibleArgs\) \(wire.PositionalResult, error\)](<#PositionalReps.SetFlexible>)
+  - [func \(p PositionalReps\) SetOverride\(args wire.SetPositionalOverrideArgs\) \(wire.PositionalResult, error\)](<#PositionalReps.SetOverride>)
 - [type Progress](<#Progress>)
   - [func \(p Progress\) Begin\(steps int, message string\) \(wire.BeginProgressResult, error\)](<#Progress.Begin>)
   - [func \(p Progress\) End\(id int\) \(wire.OKResult, error\)](<#Progress.End>)
@@ -18904,6 +19764,17 @@ func (a Assembly) Replace(id, document uint64) (wire.OccurrenceResult, error)
 Replace swaps the occurrence's component for the one held by the open document \(by id\), keeping the occurrence's id/name/transform/state, e.g. Replace\(occID, docID\).
 
 mcp:tool replace\_occurrence mcp:summary Swap the component of an occurrence \(id\) for the one held by an open document \(document: its id\), keeping the occurrence's id, name, transform, and state — the replace\-component operation.
+
+<a name="Assembly.SetFlexible"></a>
+### func \(Assembly\) SetFlexible
+
+```go
+func (a Assembly) SetFlexible(id uint64, flexible bool) (wire.OccurrenceResult, error)
+```
+
+SetFlexible marks a subassembly occurrence flexible \(it solves independently per placement\) or rigid, e.g. SetFlexible\(id, true\).
+
+mcp:tool set\_flexible\_occurrence mcp:summary Mark a subassembly occurrence \(id\) flexible \(flexible:true — its components solve independently per placement of the shared definition\) or rigid. Mutually exclusive with adaptive; only a subassembly occurrence can be flexible \(M12\-F06\).
 
 <a name="Assembly.ShrinkwrapCreate"></a>
 ### func \(Assembly\) ShrinkwrapCreate
@@ -19876,6 +20747,24 @@ func (c *Client) Commands() Commands
 
 Commands returns the command operation group.
 
+<a name="Client.ContactSets"></a>
+### func \(\*Client\) ContactSets
+
+```go
+func (c *Client) ContactSets() ContactSets
+```
+
+ContactSets returns the contact\-set operation group.
+
+<a name="Client.ContactSolver"></a>
+### func \(\*Client\) ContactSolver
+
+```go
+func (c *Client) ContactSolver() ContactSolver
+```
+
+ContactSolver returns the contact\-solver operation group.
+
 <a name="Client.DSJoints"></a>
 ### func \(\*Client\) DSJoints
 
@@ -19884,6 +20773,15 @@ func (c *Client) DSJoints() DSJoints
 ```
 
 DSJoints returns the DS\-joint operation group.
+
+<a name="Client.DesignReps"></a>
+### func \(\*Client\) DesignReps
+
+```go
+func (c *Client) DesignReps() DesignReps
+```
+
+DesignReps returns the design\-view representation group.
 
 <a name="Client.Diagnostics"></a>
 ### func \(\*Client\) Diagnostics
@@ -19993,6 +20891,15 @@ func (c *Client) Interaction() Interaction
 
 Interaction returns the interaction\-status operation group.
 
+<a name="Client.Interference"></a>
+### func \(\*Client\) Interference
+
+```go
+func (c *Client) Interference() Interference
+```
+
+Interference returns the interference\-analysis operation group.
+
 <a name="Client.Keymap"></a>
 ### func \(\*Client\) Keymap
 
@@ -20001,6 +20908,15 @@ func (c *Client) Keymap() Keymap
 ```
 
 Keymap returns the keyboard\-customization operation group.
+
+<a name="Client.LODReps"></a>
+### func \(\*Client\) LODReps
+
+```go
+func (c *Client) LODReps() LODReps
+```
+
+LODReps returns the level\-of\-detail representation group.
 
 <a name="Client.Lighting"></a>
 ### func \(\*Client\) Lighting
@@ -20056,6 +20972,15 @@ func (c *Client) Model() Model
 
 Model returns the model\-inspection operation group.
 
+<a name="Client.ModelStates"></a>
+### func \(\*Client\) ModelStates
+
+```go
+func (c *Client) ModelStates() ModelStates
+```
+
+ModelStates returns the model\-state group.
+
 <a name="Client.Options"></a>
 ### func \(\*Client\) Options
 
@@ -20073,6 +20998,15 @@ func (c *Client) Parameters() Parameters
 ```
 
 Parameters returns the parameter operation group.
+
+<a name="Client.PositionalReps"></a>
+### func \(\*Client\) PositionalReps
+
+```go
+func (c *Client) PositionalReps() PositionalReps
+```
+
+PositionalReps returns the positional representation group.
 
 <a name="Client.Progress"></a>
 ### func \(\*Client\) Progress
@@ -20541,6 +21475,105 @@ func (g Constrain) Vertical(p1, p2 uint64) (wire.AddConstraintResult, error)
 
 
 
+<a name="ContactSets"></a>
+## type ContactSets
+
+ContactSets is the contact\-set operation group.
+
+```go
+type ContactSets struct {
+    // contains filtered or unexported fields
+}
+```
+
+<a name="ContactSets.AddMember"></a>
+### func \(ContactSets\) AddMember
+
+```go
+func (cs ContactSets) AddMember(args wire.ContactMemberArgs) (wire.ContactSetResult, error)
+```
+
+AddMember adds an occurrence to a contact set.
+
+mcp:tool add\_contact\_member mcp:summary Add an occurrence \(by id\) to a contact set \(set id\). Returns the updated set.
+
+<a name="ContactSets.Create"></a>
+### func \(ContactSets\) Create
+
+```go
+func (cs ContactSets) Create(name string) (wire.ContactSetResult, error)
+```
+
+Create adds a new contact set named name.
+
+mcp:tool create\_contact\_set mcp:summary Create a contact set \(a group of occurrences that resist interpenetration when the contact solver is on\). Returns the set.
+
+<a name="ContactSets.Delete"></a>
+### func \(ContactSets\) Delete
+
+```go
+func (cs ContactSets) Delete(id uint64) (wire.ContactSetsResult, error)
+```
+
+Delete removes a contact set and returns the remaining sets.
+
+mcp:tool delete\_contact\_set mcp:summary Delete a contact set \(id\). Returns the remaining sets.
+
+<a name="ContactSets.List"></a>
+### func \(ContactSets\) List
+
+```go
+func (cs ContactSets) List() (wire.ContactSetsResult, error)
+```
+
+List returns the assembly's contact sets.
+
+mcp:tool list\_contact\_sets mcp:summary List the assembly's contact sets: each with id, name, and member occurrence ids.
+
+<a name="ContactSets.RemoveMember"></a>
+### func \(ContactSets\) RemoveMember
+
+```go
+func (cs ContactSets) RemoveMember(args wire.ContactMemberArgs) (wire.ContactSetResult, error)
+```
+
+RemoveMember removes an occurrence from a contact set.
+
+mcp:tool remove\_contact\_member mcp:summary Remove an occurrence \(by id\) from a contact set \(set id\). Returns the updated set.
+
+<a name="ContactSolver"></a>
+## type ContactSolver
+
+ContactSolver is the contact\-solver toggle group.
+
+```go
+type ContactSolver struct {
+    // contains filtered or unexported fields
+}
+```
+
+<a name="ContactSolver.SetEnabled"></a>
+### func \(ContactSolver\) SetEnabled
+
+```go
+func (s ContactSolver) SetEnabled(enabled bool) (wire.ContactSolverResult, error)
+```
+
+SetEnabled enables or disables contact enforcement during a drag.
+
+mcp:tool set\_contact\_solver mcp:summary Enable \(enabled:true\) or disable the contact solver — whether dragging a contact\-set member stops at contact with another. Returns the solver state.
+
+<a name="ContactSolver.Status"></a>
+### func \(ContactSolver\) Status
+
+```go
+func (s ContactSolver) Status() (wire.ContactSolverResult, error)
+```
+
+Status returns whether the contact solver is enabled and how many sets it governs.
+
+mcp:tool contact\_solver\_status mcp:summary Report the contact solver's state: enabled flag and the number of contact sets.
+
 <a name="DSJoints"></a>
 ## type DSJoints
 
@@ -20595,6 +21628,94 @@ func (d DSJoints) SetImposedMotion(args wire.SetImposedMotionArgs) (wire.DSJoint
 SetImposedMotion sets the imposed motion of a DS joint's DOF, e.g. SetImposedMotion\(wire.SetImposedMotionArgs\{ID: id, DOFIndex: 0, ImposedMotion: "locked"\}\).
 
 mcp:tool set\_ds\_joint\_imposed\_motion mcp:summary Set a DS joint DOF's imposed motion \(free|driven|locked\) and value \(cm or radians\) by dofIndex. Locked removes that DOF from the solve. Returns the updated joint.
+
+<a name="DesignReps"></a>
+## type DesignReps
+
+DesignReps is the design\-view representation group \(visibility/appearance/section/camera\).
+
+```go
+type DesignReps struct {
+    // contains filtered or unexported fields
+}
+```
+
+<a name="DesignReps.Activate"></a>
+### func \(DesignReps\) Activate
+
+```go
+func (d DesignReps) Activate(id uint64) (wire.DesignViewResult, error)
+```
+
+Activate applies a design\-view representation's overrides to the scene.
+
+mcp:tool activate\_design\_view mcp:summary Activate a design\-view representation \(id\) — apply its visibility/appearance/section/camera overrides to the scene. Returns the activated representation.
+
+<a name="DesignReps.AddSection"></a>
+### func \(DesignReps\) AddSection
+
+```go
+func (d DesignReps) AddSection(args wire.AddSectionArgs) (wire.DesignViewResult, error)
+```
+
+AddSection adds a section/clipping plane to a design\-view representation.
+
+mcp:tool add\_design\_view\_section mcp:summary Add a section/clipping plane \(origin \+ normal, optional flipped\) to a design\-view representation. Returns the updated representation.
+
+<a name="DesignReps.Capture"></a>
+### func \(DesignReps\) Capture
+
+```go
+func (d DesignReps) Capture(name string) (wire.DesignViewResult, error)
+```
+
+Capture snapshots the current visibility, appearance, sections, and camera into a new design\-view representation.
+
+mcp:tool capture\_design\_view mcp:summary Capture the current scene's visibility/appearance/section/camera state into a new named design\-view representation. Returns the representation.
+
+<a name="DesignReps.Delete"></a>
+### func \(DesignReps\) Delete
+
+```go
+func (d DesignReps) Delete(id uint64) (wire.DesignViewsResult, error)
+```
+
+Delete removes a design\-view representation and returns the remaining set.
+
+mcp:tool delete\_design\_view mcp:summary Delete a design\-view representation \(id\). Returns the remaining set.
+
+<a name="DesignReps.List"></a>
+### func \(DesignReps\) List
+
+```go
+func (d DesignReps) List() (wire.DesignViewsResult, error)
+```
+
+List returns the assembly's design\-view representations in creation order.
+
+mcp:tool list\_design\_views mcp:summary List the assembly's design\-view representations: each with id, name, active flag, hidden/appearance\-override counts, section planes, and captured camera.
+
+<a name="DesignReps.SetAppearance"></a>
+### func \(DesignReps\) SetAppearance
+
+```go
+func (d DesignReps) SetAppearance(args wire.SetAppearanceArgs) (wire.DesignViewResult, error)
+```
+
+SetAppearance overrides \(or clears\) an occurrence's appearance within a design\-view representation.
+
+mcp:tool set\_design\_view\_appearance mcp:summary Override an occurrence's appearance \(appearanceId; empty clears\) within a design\-view representation. Returns the updated representation.
+
+<a name="DesignReps.SetVisibility"></a>
+### func \(DesignReps\) SetVisibility
+
+```go
+func (d DesignReps) SetVisibility(args wire.SetVisibilityArgs) (wire.DesignViewResult, error)
+```
+
+SetVisibility hides or shows an occurrence within a design\-view representation.
+
+mcp:tool set\_design\_view\_visibility mcp:summary Hide or show an occurrence \(by id\) within a design\-view representation \(rep id\). Returns the updated representation.
 
 <a name="Diagnostics"></a>
 ## type Diagnostics
@@ -21843,6 +22964,28 @@ Update replaces the nodes of one interaction lane \(overlay draws on top of the 
 
 mcp:tool update\_interaction\_graphics mcp:summary Set the transient interaction\-graphics overlay \(a short\-lived preview/highlight pass, replaced each call\).
 
+<a name="Interference"></a>
+## type Interference
+
+Interference is the static interference\-analysis group.
+
+```go
+type Interference struct {
+    // contains filtered or unexported fields
+}
+```
+
+<a name="Interference.Analyze"></a>
+### func \(Interference\) Analyze
+
+```go
+func (i Interference) Analyze(args wire.AnalyzeInterferenceArgs) (wire.InterferenceResultsResult, error)
+```
+
+Analyze runs a static interference analysis and returns the overlapping pairs and volumes, e.g. Analyze\(wire.AnalyzeInterferenceArgs\{\}\) for the whole assembly.
+
+mcp:tool analyze\_interference mcp:summary Run a static interference analysis over the active assembly \(or the occurrences subset\). Returns each overlapping pair \(occurrence ids \+ overlap volume \+ a representative point\) and the total overlap volume.
+
 <a name="Keymap"></a>
 ## type Keymap
 
@@ -21934,6 +23077,72 @@ client.Keymap().SetChord("Feature.Extrude", types.KeyChord{Key: "E", Ctrl: true}
 ```
 
 mcp:tool keymap\_set\_chord mcp:summary Rebinds a command's keyboard shortcut.
+
+<a name="LODReps"></a>
+## type LODReps
+
+LODReps is the level\-of\-detail representation group \(occurrence suppression\).
+
+```go
+type LODReps struct {
+    // contains filtered or unexported fields
+}
+```
+
+<a name="LODReps.Activate"></a>
+### func \(LODReps\) Activate
+
+```go
+func (l LODReps) Activate(id uint64) (wire.LODResult, error)
+```
+
+Activate applies a level\-of\-detail representation's suppression set.
+
+mcp:tool activate\_lod mcp:summary Activate a level\-of\-detail representation \(id\) — apply its occurrence\-suppression set. Returns the representation.
+
+<a name="LODReps.Capture"></a>
+### func \(LODReps\) Capture
+
+```go
+func (l LODReps) Capture(name string) (wire.LODResult, error)
+```
+
+Capture snapshots the current suppression state into a new level\-of\-detail representation.
+
+mcp:tool capture\_lod mcp:summary Capture the current occurrence\-suppression state into a new named level\-of\-detail representation. Returns the representation.
+
+<a name="LODReps.Delete"></a>
+### func \(LODReps\) Delete
+
+```go
+func (l LODReps) Delete(id uint64) (wire.LODsResult, error)
+```
+
+Delete removes a level\-of\-detail representation and returns the remaining set.
+
+mcp:tool delete\_lod mcp:summary Delete a level\-of\-detail representation \(id\). Returns the remaining set.
+
+<a name="LODReps.List"></a>
+### func \(LODReps\) List
+
+```go
+func (l LODReps) List() (wire.LODsResult, error)
+```
+
+List returns the assembly's level\-of\-detail representations in creation order.
+
+mcp:tool list\_lods mcp:summary List the assembly's level\-of\-detail representations: each with id, name, active flag, and suppressed\-occurrence count.
+
+<a name="LODReps.SetSuppressed"></a>
+### func \(LODReps\) SetSuppressed
+
+```go
+func (l LODReps) SetSuppressed(args wire.SetSuppressedArgs) (wire.LODResult, error)
+```
+
+SetSuppressed suppresses or restores an occurrence within a level\-of\-detail representation.
+
+mcp:tool set\_lod\_suppressed mcp:summary Suppress or restore an occurrence \(by id\) within a level\-of\-detail representation. Returns the updated representation.
 
 <a name="Lighting"></a>
 ## type Lighting
@@ -22349,6 +23558,61 @@ func (m Model) Tree() (wire.ModelTreeResult, error)
 Tree returns a read\-only snapshot of the active part's structure.
 
 mcp:tool get\_model\_tree mcp:summary Read the active part's structure: parameters, sketches, features, body count.
+
+<a name="ModelStates"></a>
+## type ModelStates
+
+ModelStates is the model\-state group — a model state selects one representation of each family and activating it switches all three together.
+
+```go
+type ModelStates struct {
+    // contains filtered or unexported fields
+}
+```
+
+<a name="ModelStates.Activate"></a>
+### func \(ModelStates\) Activate
+
+```go
+func (m ModelStates) Activate(id uint64) (wire.ModelStateResult, error)
+```
+
+Activate switches the assembly to a model state — activating its three representations together.
+
+mcp:tool activate\_model\_state mcp:summary Activate a model state \(id\) — switch the assembly's design\-view, positional, and level\-of\-detail representations together. Returns the model state.
+
+<a name="ModelStates.Create"></a>
+### func \(ModelStates\) Create
+
+```go
+func (m ModelStates) Create(args wire.CreateModelStateArgs) (wire.ModelStateResult, error)
+```
+
+Create makes a model state selecting one representation of each family by name.
+
+mcp:tool create\_model\_state mcp:summary Create a model state selecting one representation of each family by name \(designView/positional/levelOfDetail; empty leaves a family unchanged\). Returns the model state.
+
+<a name="ModelStates.Delete"></a>
+### func \(ModelStates\) Delete
+
+```go
+func (m ModelStates) Delete(id uint64) (wire.ModelStatesResult, error)
+```
+
+Delete removes a model state and returns the remaining set.
+
+mcp:tool delete\_model\_state mcp:summary Delete a model state \(id\). Returns the remaining set.
+
+<a name="ModelStates.List"></a>
+### func \(ModelStates\) List
+
+```go
+func (m ModelStates) List() (wire.ModelStatesResult, error)
+```
+
+List returns the assembly's model states in creation order.
+
+mcp:tool list\_model\_states mcp:summary List the assembly's model states: each with id, name, the selected representation names, and active flag.
 
 <a name="NameValueMap"></a>
 ## type NameValueMap
@@ -23126,6 +24390,83 @@ func (p Pattern) Rectangular(entities []uint64, count1, count2 int, spacing1, sp
 Rectangular duplicates the seed entities on a count1×count2 grid stepped by the unit\-bearing spacings along the default axes; returns the created copy ids.
 
 mcp:tool add\_sketch\_pattern mcp:summary Pattern selected entities: \{sketchIndex, kind:"rectangular"|"circular", entities, …\} with counts and spacing/angle expressions.
+
+<a name="PositionalReps"></a>
+## type PositionalReps
+
+PositionalReps is the positional representation group \(constraint/joint value overrides\).
+
+```go
+type PositionalReps struct {
+    // contains filtered or unexported fields
+}
+```
+
+<a name="PositionalReps.Activate"></a>
+### func \(PositionalReps\) Activate
+
+```go
+func (p PositionalReps) Activate(id uint64) (wire.PositionalResult, error)
+```
+
+Activate applies a positional representation's value overrides and re\-solves the assembly.
+
+mcp:tool activate\_positional mcp:summary Activate a positional representation \(id\) — apply its constraint/joint value overrides and re\-solve the assembly to that position. Returns the representation.
+
+<a name="PositionalReps.Capture"></a>
+### func \(PositionalReps\) Capture
+
+```go
+func (p PositionalReps) Capture(name string) (wire.PositionalResult, error)
+```
+
+Capture snapshots the current constraint/joint values into a new positional representation.
+
+mcp:tool capture\_positional mcp:summary Capture the current constraint/joint values into a new named positional representation. Returns the representation.
+
+<a name="PositionalReps.Delete"></a>
+### func \(PositionalReps\) Delete
+
+```go
+func (p PositionalReps) Delete(id uint64) (wire.PositionalsResult, error)
+```
+
+Delete removes a positional representation and returns the remaining set.
+
+mcp:tool delete\_positional mcp:summary Delete a positional representation \(id\). Returns the remaining set.
+
+<a name="PositionalReps.List"></a>
+### func \(PositionalReps\) List
+
+```go
+func (p PositionalReps) List() (wire.PositionalsResult, error)
+```
+
+List returns the assembly's positional representations in creation order.
+
+mcp:tool list\_positionals mcp:summary List the assembly's positional representations: each with id, name, active flag, and override count.
+
+<a name="PositionalReps.SetFlexible"></a>
+### func \(PositionalReps\) SetFlexible
+
+```go
+func (p PositionalReps) SetFlexible(args wire.SetFlexibleArgs) (wire.PositionalResult, error)
+```
+
+SetFlexible sets a subassembly occurrence's flexibility within a positional representation.
+
+mcp:tool set\_positional\_flexible mcp:summary Set a subassembly occurrence's flexibility within a positional representation. Returns the updated representation.
+
+<a name="PositionalReps.SetOverride"></a>
+### func \(PositionalReps\) SetOverride
+
+```go
+func (p PositionalReps) SetOverride(args wire.SetPositionalOverrideArgs) (wire.PositionalResult, error)
+```
+
+SetOverride overrides a constraint's or joint's value within a positional representation.
+
+mcp:tool set\_positional\_override mcp:summary Override a constraint's \(or joint's, isJoint:true\) value within a positional representation. Returns the updated representation.
 
 <a name="Progress"></a>
 ## type Progress
