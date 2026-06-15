@@ -21660,7 +21660,7 @@ func (d DesignReps) AddSection(args wire.AddSectionArgs) (wire.DesignViewResult,
 
 AddSection adds a section/clipping plane to a design\-view representation.
 
-mcp:tool add\_design\_view\_section mcp:summary Add a section/clipping plane \(origin \+ normal, optional flipped\) to a design\-view representation. Returns the updated representation.
+mcp:tool add\_design\_view\_section mcp:input addSectionArg mcp:summary Add a section/clipping plane \(origin \+ normal as \[x,y,z\], optional flipped\) to a design\-view representation. Returns the updated representation.
 
 <a name="DesignReps.Capture"></a>
 ### func \(DesignReps\) Capture
