@@ -217,6 +217,12 @@ Types here are pure data — no dependency on the implementation, no methods tha
 - [type FilletType](<#FilletType>)
   - [func ParseFilletType\(s string\) \(FilletType, bool\)](<#ParseFilletType>)
   - [func \(t FilletType\) String\(\) string](<#FilletType.String>)
+- [type FlatPatternEdgeType](<#FlatPatternEdgeType>)
+  - [func ParseFlatPatternEdgeType\(s string\) \(FlatPatternEdgeType, bool\)](<#ParseFlatPatternEdgeType>)
+  - [func \(e FlatPatternEdgeType\) String\(\) string](<#FlatPatternEdgeType.String>)
+- [type FlatPatternFaceType](<#FlatPatternFaceType>)
+  - [func ParseFlatPatternFaceType\(s string\) \(FlatPatternFaceType, bool\)](<#ParseFlatPatternFaceType>)
+  - [func \(f FlatPatternFaceType\) String\(\) string](<#FlatPatternFaceType.String>)
 - [type Geometric3DConstraintKind](<#Geometric3DConstraintKind>)
 - [type GeometricCharacteristic](<#GeometricCharacteristic>)
   - [func ParseGeometricCharacteristic\(s string\) \(GeometricCharacteristic, bool\)](<#ParseGeometricCharacteristic>)
@@ -3471,6 +3477,89 @@ func (t FilletType) String() string
 ```
 
 String returns the fillet type's wire spelling.
+
+<a name="FlatPatternEdgeType"></a>
+## type FlatPatternEdgeType
+
+FlatPatternEdgeType classifies an edge of the developed flat for manufacturing and drawing: a fold line where the sheet bends up or down, or a tangent line where a curved wall met the flat tangentially. Outer\-profile \(cut\) edges carry no flat\-pattern type.
+
+```go
+type FlatPatternEdgeType int32
+```
+
+<a name="BendUpFlatPatternEdge"></a>
+
+```go
+const (
+    // BendUpFlatPatternEdge is a fold line whose bend lifts the material toward the front
+    // (top) face when the flat is refolded.
+    BendUpFlatPatternEdge FlatPatternEdgeType = iota
+    // BendDownFlatPatternEdge is a fold line whose bend lifts the material toward the back.
+    BendDownFlatPatternEdge
+    // TangentFlatPatternEdge is the tangent line where a rolled/curved wall meets the flat.
+    TangentFlatPatternEdge
+)
+```
+
+<a name="ParseFlatPatternEdgeType"></a>
+### func ParseFlatPatternEdgeType
+
+```go
+func ParseFlatPatternEdgeType(s string) (FlatPatternEdgeType, bool)
+```
+
+ParseFlatPatternEdgeType resolves a wire spelling back to its edge type.
+
+<a name="FlatPatternEdgeType.String"></a>
+### func \(FlatPatternEdgeType\) String
+
+```go
+func (e FlatPatternEdgeType) String() string
+```
+
+String returns the edge type's wire spelling.
+
+<a name="FlatPatternFaceType"></a>
+## type FlatPatternFaceType
+
+FlatPatternFaceType classifies a face of the developed flat: the front \(top\) face the orientation presents, the back \(bottom\) face, a detail face, or unknown.
+
+```go
+type FlatPatternFaceType int32
+```
+
+<a name="UnknownFlatPatternFace"></a>
+
+```go
+const (
+    // UnknownFlatPatternFace is a face the flat pattern does not classify.
+    UnknownFlatPatternFace FlatPatternFaceType = iota
+    // FrontFlatPatternFace is the top face the active orientation presents.
+    FrontFlatPatternFace
+    // BackFlatPatternFace is the bottom face.
+    BackFlatPatternFace
+    // DetailFlatPatternFace is a face carrying punch/relief detail.
+    DetailFlatPatternFace
+)
+```
+
+<a name="ParseFlatPatternFaceType"></a>
+### func ParseFlatPatternFaceType
+
+```go
+func ParseFlatPatternFaceType(s string) (FlatPatternFaceType, bool)
+```
+
+ParseFlatPatternFaceType resolves a wire spelling back to its face type.
+
+<a name="FlatPatternFaceType.String"></a>
+### func \(FlatPatternFaceType\) String
+
+```go
+func (f FlatPatternFaceType) String() string
+```
+
+String returns the face type's wire spelling.
 
 <a name="Geometric3DConstraintKind"></a>
 ## type Geometric3DConstraintKind
@@ -11667,6 +11756,8 @@ Every type here is plain data with stable JSON tags — no behavior, no dependen
 - [type DriveSettingsDTO](<#DriveSettingsDTO>)
 - [type DriveSketch3DDimensionArgs](<#DriveSketch3DDimensionArgs>)
 - [type DuplicateAssetArgs](<#DuplicateAssetArgs>)
+- [type EdgesOfTypeArgs](<#EdgesOfTypeArgs>)
+- [type EdgesResult](<#EdgesResult>)
 - [type EditAssemblyFeatureArgs](<#EditAssemblyFeatureArgs>)
 - [type EditCommittedEvent](<#EditCommittedEvent>)
 - [type EditFeatureArgs](<#EditFeatureArgs>)
@@ -11691,6 +11782,7 @@ Every type here is plain data with stable JSON tags — no behavior, no dependen
 - [type ExpressionListInfo](<#ExpressionListInfo>)
 - [type FaceFacetsArgs](<#FaceFacetsArgs>)
 - [type FaceShellInfo](<#FaceShellInfo>)
+- [type FacesResult](<#FacesResult>)
 - [type FacetSetResult](<#FacetSetResult>)
 - [type FacetTolerancesResult](<#FacetTolerancesResult>)
 - [type FeatureDetail](<#FeatureDetail>)
@@ -11709,6 +11801,8 @@ Every type here is plain data with stable JSON tags — no behavior, no dependen
 - [type FindUsingRayArgs](<#FindUsingRayArgs>)
 - [type FindUsingRayResult](<#FindUsingRayResult>)
 - [type FlatBendLineInfo](<#FlatBendLineInfo>)
+- [type FlatEdgeInfo](<#FlatEdgeInfo>)
+- [type FlatFaceInfo](<#FlatFaceInfo>)
 - [type FlatPatternInfo](<#FlatPatternInfo>)
 - [type FlatPatternOrientationInfo](<#FlatPatternOrientationInfo>)
 - [type FontFace](<#FontFace>)
@@ -12301,6 +12395,11 @@ const (
     MethodFlatPatternAddOrientation      = "flatPattern.addOrientation"
     MethodFlatPatternActivateOrientation = "flatPattern.activateOrientation"
     MethodFlatPatternDeleteOrientation   = "flatPattern.deleteOrientation"
+    // Flat-pattern edge/face classification (M13-F05, Oblikovati#635): the bend-up/bend-down
+    // fold lines and the front/back faces of the developed flat — the manufacturing/drawing
+    // classification of the flat's topology (the DXF layer-mapping input).
+    MethodFlatPatternEdgesOfType = "flatPattern.edgesOfType"
+    MethodFlatPatternFaces       = "flatPattern.faces"
 
     // Thread table query + designation resolution (M09-F01 PBI-101, #325):
     // one source of truth for thread data across tapping and drawings.
@@ -16345,6 +16444,28 @@ type DuplicateAssetArgs struct {
 }
 ```
 
+<a name="EdgesOfTypeArgs"></a>
+## type EdgesOfTypeArgs
+
+EdgesOfTypeArgs filters the flat's classified edges to a single type \("bendUp", "bendDown" or "tangent"\); an empty Type returns all classified edges.
+
+```go
+type EdgesOfTypeArgs struct {
+    Type string `json:"type,omitempty"`
+}
+```
+
+<a name="EdgesResult"></a>
+## type EdgesResult
+
+EdgesResult is the reply of edgesOfType: the matching classified edges.
+
+```go
+type EdgesResult struct {
+    Edges []FlatEdgeInfo `json:"edges"`
+}
+```
+
 <a name="EditAssemblyFeatureArgs"></a>
 ## type EditAssemblyFeatureArgs
 
@@ -16671,6 +16792,17 @@ type FaceShellInfo struct {
 }
 ```
 
+<a name="FacesResult"></a>
+## type FacesResult
+
+FacesResult is the reply of faces: the developed flat's classified faces \(front and back\).
+
+```go
+type FacesResult struct {
+    Faces []FlatFaceInfo `json:"faces"`
+}
+```
+
 <a name="FacetSetResult"></a>
 ## type FacetSetResult
 
@@ -16924,6 +17056,32 @@ type FlatBendLineInfo struct {
     Start types.Point2d `json:"start"`
     End   types.Point2d `json:"end"`
     Angle float64       `json:"angle"`
+}
+```
+
+<a name="FlatEdgeInfo"></a>
+## type FlatEdgeInfo
+
+FlatEdgeInfo is one classified edge of the developed flat: the fold/tangent line segment \(in flat 2D, database units cm\) and its type, plus the bend angle for a fold line.
+
+```go
+type FlatEdgeInfo struct {
+    Start types.Point2d `json:"start"`
+    End   types.Point2d `json:"end"`
+    Type  string        `json:"type"`
+    Angle float64       `json:"angle,omitempty"`
+}
+```
+
+<a name="FlatFaceInfo"></a>
+## type FlatFaceInfo
+
+FlatFaceInfo is one classified flat face: its type \("front"/"back"/…\) and developed area \(cm²\).
+
+```go
+type FlatFaceInfo struct {
+    Type string  `json:"type"`
+    Area float64 `json:"area"`
 }
 ```
 
@@ -22114,6 +22272,8 @@ This is the out\-of\-runtime path: an add\-in links only the Apache\-2.0 /api mo
   - [func \(f FlatPattern\) ActivateOrientation\(args wire.ActivateOrientationArgs\) \(wire.OrientationResult, error\)](<#FlatPattern.ActivateOrientation>)
   - [func \(f FlatPattern\) AddOrientation\(args wire.AddOrientationArgs\) \(wire.OrientationResult, error\)](<#FlatPattern.AddOrientation>)
   - [func \(f FlatPattern\) DeleteOrientation\(args wire.DeleteOrientationArgs\) \(wire.OrientationsResult, error\)](<#FlatPattern.DeleteOrientation>)
+  - [func \(f FlatPattern\) EdgesOfType\(args wire.EdgesOfTypeArgs\) \(wire.EdgesResult, error\)](<#FlatPattern.EdgesOfType>)
+  - [func \(f FlatPattern\) Faces\(\) \(wire.FacesResult, error\)](<#FlatPattern.Faces>)
   - [func \(f FlatPattern\) ListOrientations\(\) \(wire.OrientationsResult, error\)](<#FlatPattern.ListOrientations>)
 - [type Fonts](<#Fonts>)
   - [func \(f Fonts\) List\(\) \(wire.ListFontsResult, error\)](<#Fonts.List>)
@@ -26043,6 +26203,28 @@ func (f FlatPattern) DeleteOrientation(args wire.DeleteOrientationArgs) (wire.Or
 DeleteOrientation removes the named orientation \(the default orientation cannot be deleted\).
 
 mcp:tool flat\_pattern\_delete\_orientation mcp:summary Delete a flat\-pattern orientation by name \(the default orientation cannot be deleted\).
+
+<a name="FlatPattern.EdgesOfType"></a>
+### func \(FlatPattern\) EdgesOfType
+
+```go
+func (f FlatPattern) EdgesOfType(args wire.EdgesOfTypeArgs) (wire.EdgesResult, error)
+```
+
+EdgesOfType returns the developed flat's classified fold/tangent edges, optionally filtered to one type \(bendUp/bendDown/tangent\).
+
+mcp:tool flat\_pattern\_edges\_of\_type mcp:summary List the developed flat's classified edges \(bend\-up/bend\-down fold lines, tangent lines\), optionally filtered to one type — the bend layer of a flat\-pattern drawing/export.
+
+<a name="FlatPattern.Faces"></a>
+### func \(FlatPattern\) Faces
+
+```go
+func (f FlatPattern) Faces() (wire.FacesResult, error)
+```
+
+Faces returns the developed flat's classified faces \(front/back\) with their areas.
+
+mcp:tool flat\_pattern\_faces mcp:summary Report the developed flat's classified faces — the front \(top\) and back \(bottom\) faces and their developed areas.
 
 <a name="FlatPattern.ListOrientations"></a>
 ### func \(FlatPattern\) ListOrientations
