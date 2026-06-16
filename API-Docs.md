@@ -164,6 +164,9 @@ Types here are pure data — no dependency on the implementation, no methods tha
 - [type FileLocationType](<#FileLocationType>)
   - [func ParseFileLocationType\(s string\) \(FileLocationType, bool\)](<#ParseFileLocationType>)
   - [func \(l FileLocationType\) String\(\) string](<#FileLocationType.String>)
+- [type FilletCornerType](<#FilletCornerType>)
+  - [func ParseFilletCornerType\(s string\) \(FilletCornerType, bool\)](<#ParseFilletCornerType>)
+  - [func \(t FilletCornerType\) String\(\) string](<#FilletCornerType.String>)
 - [type FilletType](<#FilletType>)
   - [func ParseFilletType\(s string\) \(FilletType, bool\)](<#ParseFilletType>)
   - [func \(t FilletType\) String\(\) string](<#FilletType.String>)
@@ -2684,6 +2687,50 @@ func (l FileLocationType) String() string
 ```
 
 String returns the location type's wire spelling.
+
+<a name="FilletCornerType"></a>
+## type FilletCornerType
+
+FilletCornerType selects how an edge fillet treats a corner where two filleted edges meet at a vertex whose third edge stays sharp \(the two rolling\-ball cylinders cannot be joined by a single sphere unless that third edge is also rounded\). It is an Oblikovati extension with no reference\-API equivalent, so the numeric block below is OURS \(chosen clear of the frozen reference blocks above\) — but, once shipped, it is equally frozen: never renumber.
+
+- FilletCornerMiter — the two cylinders mutually trim along their intersection seam \(a crease\); the geometrically exact rolling\-ball result for rounding only two of a corner's three edges.
+- FilletCornerSetback — a spherical corner patch tangent to the three faces, set back from the sharp edge by a small planar setback face \(a smoothed corner; not the exact rolling\-ball form\).
+- FilletCornerRound — round the corner fully into a single sphere octant by also rolling over the third edge \(the true 3\-edge blend; the corner becomes G1\-smooth all round\).
+
+```go
+type FilletCornerType int32
+```
+
+<a name="FilletCornerMiter"></a>
+
+```go
+const (
+    // FilletCornerMiter is the default: a crease seam where the two cylinders mutually trim.
+    FilletCornerMiter FilletCornerType = 200001
+    // FilletCornerSetback is a spherical patch set back from the sharp edge by a planar face.
+    FilletCornerSetback FilletCornerType = 200002
+    // FilletCornerRound rounds the corner fully into a sphere octant (rolls over the third edge).
+    FilletCornerRound FilletCornerType = 200003
+)
+```
+
+<a name="ParseFilletCornerType"></a>
+### func ParseFilletCornerType
+
+```go
+func ParseFilletCornerType(s string) (FilletCornerType, bool)
+```
+
+ParseFilletCornerType resolves a wire spelling back to its corner type.
+
+<a name="FilletCornerType.String"></a>
+### func \(FilletCornerType\) String
+
+```go
+func (t FilletCornerType) String() string
+```
+
+String returns the corner type's wire spelling.
 
 <a name="FilletType"></a>
 ## type FilletType
@@ -10671,12 +10718,13 @@ type AddAssemblyFeatureArgs struct {
 <a name="AddAssemblyFilletArgs"></a>
 ## type AddAssemblyFilletArgs
 
-AddAssemblyFilletArgs is the request of [MethodAssemblyFeaturesAddFillet](<#MethodCommandsList>): round the given component Edges to constant Radius \(document units\) on every participant.
+AddAssemblyFilletArgs is the request of [MethodAssemblyFeaturesAddFillet](<#MethodCommandsList>): round the given component Edges to constant Radius \(document units\) on every participant. CornerType selects how a vertex where two filleted edges meet \(third edge sharp\) is treated — a \[types.FilletCornerType\] wire spelling \("miter" | "setback" | "round"\); empty defaults to "miter".
 
 ```go
 type AddAssemblyFilletArgs struct {
-    Edges  []AssemblyEdgeRef `json:"edges"`
-    Radius float64           `json:"radius"`
+    Edges      []AssemblyEdgeRef `json:"edges"`
+    Radius     float64           `json:"radius"`
+    CornerType string            `json:"cornerType,omitempty"`
 }
 ```
 
