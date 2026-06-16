@@ -11472,6 +11472,8 @@ Every type here is plain data with stable JSON tags — no behavior, no dependen
 - [type BeginProgressResult](<#BeginProgressResult>)
 - [type BendAllowanceArgs](<#BendAllowanceArgs>)
 - [type BendAllowanceResult](<#BendAllowanceResult>)
+- [type BendInfo](<#BendInfo>)
+- [type BendsResult](<#BendsResult>)
 - [type BindTransientKeyArgs](<#BindTransientKeyArgs>)
 - [type BindTransientKeyResult](<#BindTransientKeyResult>)
 - [type BindingInfo](<#BindingInfo>)
@@ -12230,6 +12232,11 @@ const (
     MethodSheetMetalGetStyle      = "sheetMetal.getStyle"
     MethodSheetMetalSetStyle      = "sheetMetal.setStyle"
     MethodSheetMetalBendAllowance = "sheetMetal.bendAllowance"
+    // bends reports the part's bend lineage (M13-F04, Oblikovati#377): every bend the
+    // wall/bend features introduced, with the unfold values (allowance/deduction) the flat
+    // pattern develops it by. This is the flat pattern's prerequisite — the architecture
+    // requires every bend to record its unfold parameters.
+    MethodSheetMetalBends = "sheetMetal.bends"
 
     // Thread table query + designation resolution (M09-F01 PBI-101, #325):
     // one source of truth for thread data across tapping and drawings.
@@ -14216,6 +14223,34 @@ BendAllowanceResult reports the computed bend allowance \(developed arc length, 
 type BendAllowanceResult struct {
     BendAllowance float64 `json:"bendAllowance"`
     BendDeduction float64 `json:"bendDeduction"`
+}
+```
+
+<a name="BendInfo"></a>
+## type BendInfo
+
+BendInfo is one bend in the part's bend lineage \(M13\-F04\): the feature that introduced it and the unfold values the flat pattern develops it by. Angle is in degrees; the lengths \(radius/thickness/allowance/deduction\) are in database units \(cm\), matching the rest of the sheet\-metal surface. The allowance is the developed neutral\-axis arc length the flat must include; the deduction is the setback subtracted from outside flange lengths. Together they let an add\-in predict the flat extents before the flat is built.
+
+```go
+type BendInfo struct {
+    Feature   string  `json:"feature"`
+    Angle     float64 `json:"angle"`
+    Radius    float64 `json:"radius"`
+    Thickness float64 `json:"thickness"`
+    Allowance float64 `json:"allowance"`
+    Deduction float64 `json:"deduction"`
+}
+```
+
+<a name="BendsResult"></a>
+## type BendsResult
+
+BendsResult is the reply of bends: every bend in the folded part, in creation order, plus the summed bend allowance \(the total developed length the flat adds for all bends\).
+
+```go
+type BendsResult struct {
+    Bends          []BendInfo `json:"bends"`
+    TotalAllowance float64    `json:"totalAllowance"`
 }
 ```
 
@@ -22080,6 +22115,7 @@ This is the out\-of\-runtime path: an add\-in links only the Apache\-2.0 /api mo
   - [func \(s Scripts\) Run\(source string, wallMs int\) \(wire.ScriptRunResult, error\)](<#Scripts.Run>)
 - [type SheetMetal](<#SheetMetal>)
   - [func \(s SheetMetal\) BendAllowance\(args wire.BendAllowanceArgs\) \(wire.BendAllowanceResult, error\)](<#SheetMetal.BendAllowance>)
+  - [func \(s SheetMetal\) Bends\(\) \(wire.BendsResult, error\)](<#SheetMetal.Bends>)
   - [func \(s SheetMetal\) GetStyle\(\) \(wire.SheetMetalStyleResult, error\)](<#SheetMetal.GetStyle>)
   - [func \(s SheetMetal\) SetStyle\(args wire.SetSheetMetalStyleArgs\) \(wire.SheetMetalStyleResult, error\)](<#SheetMetal.SetStyle>)
 - [type Sketch](<#Sketch>)
@@ -27805,6 +27841,17 @@ func (s SheetMetal) BendAllowance(args wire.BendAllowanceArgs) (wire.BendAllowan
 BendAllowance previews the developed flat length of one bend under the active rule.
 
 mcp:tool sheet\_metal\_bend\_allowance mcp:summary Preview the developed flat length \(bend allowance\) and bend deduction of a single bend at a given angle \(and optional radius\) under the active sheet\-metal unfold method.
+
+<a name="SheetMetal.Bends"></a>
+### func \(SheetMetal\) Bends
+
+```go
+func (s SheetMetal) Bends() (wire.BendsResult, error)
+```
+
+Bends reports the folded part's bend lineage — every bend the wall/bend features introduced, with the unfold values the flat pattern develops it by — and the total developed length added by all bends. It is the flat pattern's prerequisite.
+
+mcp:tool sheet\_metal\_bends mcp:summary List the bends in the active sheet\-metal part \(feature, angle, radius, bend allowance and deduction per bend, plus the summed allowance\) — the bend lineage the flat pattern develops from.
 
 <a name="SheetMetal.GetStyle"></a>
 ### func \(SheetMetal\) GetStyle
