@@ -11521,6 +11521,7 @@ Every type here is plain data with stable JSON tags — no behavior, no dependen
 - [type AddAssemblyRevolveArgs](<#AddAssemblyRevolveArgs>)
 - [type AddAssemblySweepArgs](<#AddAssemblySweepArgs>)
 - [type AddAttachmentArgs](<#AddAttachmentArgs>)
+- [type AddCenterlineArgs](<#AddCenterlineArgs>)
 - [type AddConstraintArgs](<#AddConstraintArgs>)
 - [type AddConstraintResult](<#AddConstraintResult>)
 - [type AddCustomArgs](<#AddCustomArgs>)
@@ -11655,6 +11656,8 @@ Every type here is plain data with stable JSON tags — no behavior, no dependen
 - [type CaptureViewportResult](<#CaptureViewportResult>)
 - [type CaptureWindowArgs](<#CaptureWindowArgs>)
 - [type CaptureWindowResult](<#CaptureWindowResult>)
+- [type CenterlineInfo](<#CenterlineInfo>)
+- [type CenterlinesResult](<#CenterlinesResult>)
 - [type ClientApplicationInfo](<#ClientApplicationInfo>)
 - [type ClientGraphicsInfo](<#ClientGraphicsInfo>)
 - [type ClientOperationEvent](<#ClientOperationEvent>)
@@ -11717,6 +11720,7 @@ Every type here is plain data with stable JSON tags — no behavior, no dependen
 - [type DeleteAssemblyConstraintArgs](<#DeleteAssemblyConstraintArgs>)
 - [type DeleteBlockDefinitionArgs](<#DeleteBlockDefinitionArgs>)
 - [type DeleteBrowserPaneArgs](<#DeleteBrowserPaneArgs>)
+- [type DeleteCenterlineArgs](<#DeleteCenterlineArgs>)
 - [type DeleteClientGraphicsArgs](<#DeleteClientGraphicsArgs>)
 - [type DeleteConstraintArgs](<#DeleteConstraintArgs>)
 - [type DeleteDSJointArgs](<#DeleteDSJointArgs>)
@@ -12425,6 +12429,12 @@ const (
     // pattern and in drawing views.
     MethodFlatPatternListBendOrder = "flatPattern.listBendOrder"
     MethodFlatPatternSetBendOrder  = "flatPattern.setBendOrder"
+    // Cosmetic centerlines (M13-F06, Oblikovati#809): annotation lines drawn on the flat
+    // pattern (e.g. a hole-pattern centerline) for manufacturing reference. They persist and
+    // appear on the flat and in drawing views.
+    MethodFlatPatternAddCenterline    = "flatPattern.addCenterline"
+    MethodFlatPatternListCenterlines  = "flatPattern.listCenterlines"
+    MethodFlatPatternDeleteCenterline = "flatPattern.deleteCenterline"
 
     // Thread table query + designation resolution (M09-F01 PBI-101, #325):
     // one source of truth for thread data across tapping and drawings.
@@ -13179,6 +13189,18 @@ type AddAttachmentArgs struct {
     Name         string               `json:"name"`
     Kind         types.AttachmentKind `json:"kind"`
     FullFileName string               `json:"fullFileName"`
+}
+```
+
+<a name="AddCenterlineArgs"></a>
+## type AddCenterlineArgs
+
+AddCenterlineArgs adds a cosmetic centerline from Start to End in flat 2D coordinates.
+
+```go
+type AddCenterlineArgs struct {
+    Start types.Point2d `json:"start"`
+    End   types.Point2d `json:"end"`
 }
 ```
 
@@ -15092,6 +15114,30 @@ type CaptureWindowResult struct {
 }
 ```
 
+<a name="CenterlineInfo"></a>
+## type CenterlineInfo
+
+CenterlineInfo is one cosmetic centerline on the flat: its index and the line segment \(start→end\) in flat 2D coordinates \(database units, cm\).
+
+```go
+type CenterlineInfo struct {
+    Index int           `json:"index"`
+    Start types.Point2d `json:"start"`
+    End   types.Point2d `json:"end"`
+}
+```
+
+<a name="CenterlinesResult"></a>
+## type CenterlinesResult
+
+CenterlinesResult is the reply of addCenterline/listCenterlines/deleteCenterline: the flat's cosmetic centerlines.
+
+```go
+type CenterlinesResult struct {
+    Centerlines []CenterlineInfo `json:"centerlines"`
+}
+```
+
 <a name="ClientApplicationInfo"></a>
 ## type ClientApplicationInfo
 
@@ -15931,6 +15977,17 @@ DeleteBrowserPaneArgs is the request of [MethodBrowserDeletePane](<#MethodComman
 ```go
 type DeleteBrowserPaneArgs struct {
     ID string `json:"id"`
+}
+```
+
+<a name="DeleteCenterlineArgs"></a>
+## type DeleteCenterlineArgs
+
+DeleteCenterlineArgs removes the cosmetic centerline at Index.
+
+```go
+type DeleteCenterlineArgs struct {
+    Index int `json:"index"`
 }
 ```
 
@@ -22414,12 +22471,15 @@ This is the out\-of\-runtime path: an add\-in links only the Apache\-2.0 /api mo
   - [func \(f Files\) ReplaceReference\(args wire.ReplaceFileReferenceArgs\) \(wire.FileReferenceInfo, error\)](<#Files.ReplaceReference>)
 - [type FlatPattern](<#FlatPattern>)
   - [func \(f FlatPattern\) ActivateOrientation\(args wire.ActivateOrientationArgs\) \(wire.OrientationResult, error\)](<#FlatPattern.ActivateOrientation>)
+  - [func \(f FlatPattern\) AddCenterline\(args wire.AddCenterlineArgs\) \(wire.CenterlinesResult, error\)](<#FlatPattern.AddCenterline>)
   - [func \(f FlatPattern\) AddOrientation\(args wire.AddOrientationArgs\) \(wire.OrientationResult, error\)](<#FlatPattern.AddOrientation>)
+  - [func \(f FlatPattern\) DeleteCenterline\(args wire.DeleteCenterlineArgs\) \(wire.CenterlinesResult, error\)](<#FlatPattern.DeleteCenterline>)
   - [func \(f FlatPattern\) DeleteOrientation\(args wire.DeleteOrientationArgs\) \(wire.OrientationsResult, error\)](<#FlatPattern.DeleteOrientation>)
   - [func \(f FlatPattern\) EdgesOfType\(args wire.EdgesOfTypeArgs\) \(wire.EdgesResult, error\)](<#FlatPattern.EdgesOfType>)
   - [func \(f FlatPattern\) Faces\(\) \(wire.FacesResult, error\)](<#FlatPattern.Faces>)
   - [func \(f FlatPattern\) GetSettings\(\) \(wire.SettingsResult, error\)](<#FlatPattern.GetSettings>)
   - [func \(f FlatPattern\) ListBendOrder\(\) \(wire.BendOrderResult, error\)](<#FlatPattern.ListBendOrder>)
+  - [func \(f FlatPattern\) ListCenterlines\(\) \(wire.CenterlinesResult, error\)](<#FlatPattern.ListCenterlines>)
   - [func \(f FlatPattern\) ListOrientations\(\) \(wire.OrientationsResult, error\)](<#FlatPattern.ListOrientations>)
   - [func \(f FlatPattern\) ListPlates\(\) \(wire.PlatesResult, error\)](<#FlatPattern.ListPlates>)
   - [func \(f FlatPattern\) MapEntity\(args wire.MapEntityArgs\) \(wire.MapEntityResult, error\)](<#FlatPattern.MapEntity>)
@@ -26332,6 +26392,17 @@ ActivateOrientation makes the named orientation current \(it frames the flat and
 
 mcp:tool flat\_pattern\_activate\_orientation mcp:summary Activate a flat\-pattern orientation by name; it frames the flat for export/drawing and drives the reported length/width.
 
+<a name="FlatPattern.AddCenterline"></a>
+### func \(FlatPattern\) AddCenterline
+
+```go
+func (f FlatPattern) AddCenterline(args wire.AddCenterlineArgs) (wire.CenterlinesResult, error)
+```
+
+AddCenterline adds a cosmetic centerline \(a manufacturing annotation line\) to the flat.
+
+mcp:tool flat\_pattern\_add\_centerline mcp:summary Add a cosmetic centerline \(an annotation line from start to end, in flat 2D coordinates\) to the flat pattern. Returns all centerlines.
+
 <a name="FlatPattern.AddOrientation"></a>
 ### func \(FlatPattern\) AddOrientation
 
@@ -26342,6 +26413,17 @@ func (f FlatPattern) AddOrientation(args wire.AddOrientationArgs) (wire.Orientat
 AddOrientation creates a named orientation \(optionally activating it\).
 
 mcp:tool flat\_pattern\_add\_orientation mcp:summary Add a named flat\-pattern orientation \(alignment type horizontal|vertical, alignment rotation in degrees, optional alignment\-axis reference key, flip flags\); set activate to make it current.
+
+<a name="FlatPattern.DeleteCenterline"></a>
+### func \(FlatPattern\) DeleteCenterline
+
+```go
+func (f FlatPattern) DeleteCenterline(args wire.DeleteCenterlineArgs) (wire.CenterlinesResult, error)
+```
+
+DeleteCenterline removes the cosmetic centerline at the given index.
+
+mcp:tool flat\_pattern\_delete\_centerline mcp:summary Delete the flat pattern's cosmetic centerline at the given index. Returns the remaining centerlines.
 
 <a name="FlatPattern.DeleteOrientation"></a>
 ### func \(FlatPattern\) DeleteOrientation
@@ -26397,6 +26479,17 @@ func (f FlatPattern) ListBendOrder() (wire.BendOrderResult, error)
 ListBendOrder returns the part's bends in their press\-brake sequence \(each with its 1\-based order, angle and radius\).
 
 mcp:tool flat\_pattern\_list\_bend\_order mcp:summary List the sheet\-metal part's bends in press\-brake sequence order \(feature, 1\-based order, angle, radius\) — the bend\-order annotation shown on the flat pattern.
+
+<a name="FlatPattern.ListCenterlines"></a>
+### func \(FlatPattern\) ListCenterlines
+
+```go
+func (f FlatPattern) ListCenterlines() (wire.CenterlinesResult, error)
+```
+
+ListCenterlines returns the flat's cosmetic centerlines.
+
+mcp:tool flat\_pattern\_list\_centerlines mcp:summary List the flat pattern's cosmetic centerlines \(each an index and a start→end line segment in flat 2D coordinates\).
 
 <a name="FlatPattern.ListOrientations"></a>
 ### func \(FlatPattern\) ListOrientations
