@@ -31,6 +31,9 @@ Types here are pure data — no dependency on the implementation, no methods tha
 - [type AddInLoadBehavior](<#AddInLoadBehavior>)
   - [func ParseAddInLoadBehavior\(name string\) \(AddInLoadBehavior, bool\)](<#ParseAddInLoadBehavior>)
   - [func \(b AddInLoadBehavior\) String\(\) string](<#AddInLoadBehavior.String>)
+- [type AlignmentType](<#AlignmentType>)
+  - [func ParseAlignmentType\(s string\) \(AlignmentType, bool\)](<#ParseAlignmentType>)
+  - [func \(a AlignmentType\) String\(\) string](<#AlignmentType.String>)
 - [type AngleConstraintSolutionType](<#AngleConstraintSolutionType>)
   - [func \(s AngleConstraintSolutionType\) String\(\) string](<#AngleConstraintSolutionType.String>)
 - [type AnisotropicElastic](<#AnisotropicElastic>)
@@ -809,6 +812,45 @@ func (b AddInLoadBehavior) String() string
 ```
 
 String returns the behavior's stable name \("startup", "demand", "disabled"\).
+
+<a name="AlignmentType"></a>
+## type AlignmentType
+
+AlignmentType names how a flat\-pattern orientation aligns its reference axis to the page: the chosen edge/axis is laid horizontal or vertical, then rotated by the orientation's alignment angle.
+
+```go
+type AlignmentType int32
+```
+
+<a name="HorizontalAlignment"></a>
+
+```go
+const (
+    // HorizontalAlignment lays the orientation's alignment axis along the horizontal (the
+    // default), so the flat's reported length runs left-to-right.
+    HorizontalAlignment AlignmentType = iota
+    // VerticalAlignment lays the alignment axis along the vertical.
+    VerticalAlignment
+)
+```
+
+<a name="ParseAlignmentType"></a>
+### func ParseAlignmentType
+
+```go
+func ParseAlignmentType(s string) (AlignmentType, bool)
+```
+
+ParseAlignmentType resolves a wire spelling back to its alignment type.
+
+<a name="AlignmentType.String"></a>
+### func \(AlignmentType\) String
+
+```go
+func (a AlignmentType) String() string
+```
+
+String returns the alignment type's wire spelling.
 
 <a name="AngleConstraintSolutionType"></a>
 ## type AngleConstraintSolutionType
@@ -11377,6 +11419,7 @@ Every type here is plain data with stable JSON tags — no behavior, no dependen
 - [Constants](<#constants>)
 - [type ActivateDocumentArgs](<#ActivateDocumentArgs>)
 - [type ActivateEnvironmentArgs](<#ActivateEnvironmentArgs>)
+- [type ActivateOrientationArgs](<#ActivateOrientationArgs>)
 - [type ActivateViewArgs](<#ActivateViewArgs>)
 - [type ActivateViewTabArgs](<#ActivateViewTabArgs>)
 - [type AddAngleArgs](<#AddAngleArgs>)
@@ -11408,6 +11451,7 @@ Every type here is plain data with stable JSON tags — no behavior, no dependen
 - [type AddJointArgs](<#AddJointArgs>)
 - [type AddLightArgs](<#AddLightArgs>)
 - [type AddMateArgs](<#AddMateArgs>)
+- [type AddOrientationArgs](<#AddOrientationArgs>)
 - [type AddProxyCutFeatureArgs](<#AddProxyCutFeatureArgs>)
 - [type AddRotateRotateArgs](<#AddRotateRotateArgs>)
 - [type AddRotateTranslateArgs](<#AddRotateTranslateArgs>)
@@ -11588,6 +11632,7 @@ Every type here is plain data with stable JSON tags — no behavior, no dependen
 - [type DeleteDockableWindowArgs](<#DeleteDockableWindowArgs>)
 - [type DeleteFeatureResult](<#DeleteFeatureResult>)
 - [type DeleteJointArgs](<#DeleteJointArgs>)
+- [type DeleteOrientationArgs](<#DeleteOrientationArgs>)
 - [type DeleteSketch3DConstraintArgs](<#DeleteSketch3DConstraintArgs>)
 - [type DeriveBreakLinkArgs](<#DeriveBreakLinkArgs>)
 - [type DeriveCreateArgs](<#DeriveCreateArgs>)
@@ -11665,6 +11710,7 @@ Every type here is plain data with stable JSON tags — no behavior, no dependen
 - [type FindUsingRayResult](<#FindUsingRayResult>)
 - [type FlatBendLineInfo](<#FlatBendLineInfo>)
 - [type FlatPatternInfo](<#FlatPatternInfo>)
+- [type FlatPatternOrientationInfo](<#FlatPatternOrientationInfo>)
 - [type FontFace](<#FontFace>)
 - [type GeneralOptionsView](<#GeneralOptionsView>)
 - [type GetCameraArgs](<#GetCameraArgs>)
@@ -11811,6 +11857,8 @@ Every type here is plain data with stable JSON tags — no behavior, no dependen
 - [type OffsetSketchResult](<#OffsetSketchResult>)
 - [type OpenDocumentArgs](<#OpenDocumentArgs>)
 - [type OptionGroupView](<#OptionGroupView>)
+- [type OrientationResult](<#OrientationResult>)
+- [type OrientationsResult](<#OrientationsResult>)
 - [type PanelControlSpec](<#PanelControlSpec>)
 - [type ParameterDetail](<#ParameterDetail>)
 - [type ParameterExportResult](<#ParameterExportResult>)
@@ -12245,6 +12293,14 @@ const (
     // derived body, so a thickness/K-factor edit changes its extents through the bend
     // allowance with no model recompute.
     MethodSheetMetalUnfold = "sheetMetal.unfold"
+
+    // Flat-pattern orientations (M13-F05, Oblikovati#635): named alignment states that frame
+    // the developed flat for drawing views and export. The active orientation drives the flat's
+    // reported length/width; orientations persist in the document.
+    MethodFlatPatternListOrientations    = "flatPattern.listOrientations"
+    MethodFlatPatternAddOrientation      = "flatPattern.addOrientation"
+    MethodFlatPatternActivateOrientation = "flatPattern.activateOrientation"
+    MethodFlatPatternDeleteOrientation   = "flatPattern.deleteOrientation"
 
     // Thread table query + designation resolution (M09-F01 PBI-101, #325):
     // one source of truth for thread data across tapping and drawings.
@@ -12832,6 +12888,17 @@ type ActivateEnvironmentArgs struct {
 }
 ```
 
+<a name="ActivateOrientationArgs"></a>
+## type ActivateOrientationArgs
+
+ActivateOrientationArgs / DeleteOrientationArgs name the target orientation.
+
+```go
+type ActivateOrientationArgs struct {
+    Name string `json:"name"`
+}
+```
+
 <a name="ActivateViewArgs"></a>
 ## type ActivateViewArgs
 
@@ -13259,6 +13326,23 @@ type AddMateArgs struct {
     B        ConstraintGeomRef `json:"b"`
     Offset   float64           `json:"offset,omitempty"`
     Solution string            `json:"solution,omitempty"`
+}
+```
+
+<a name="AddOrientationArgs"></a>
+## type AddOrientationArgs
+
+AddOrientationArgs creates a named orientation. AlignmentType defaults to "horizontal"; an empty AlignmentAxis uses the part's natural axes; AlignmentRotation is in degrees.
+
+```go
+type AddOrientationArgs struct {
+    Name              string  `json:"name"`
+    AlignmentType     string  `json:"alignmentType,omitempty"`
+    AlignmentRotation float64 `json:"alignmentRotation,omitempty"`
+    AlignmentAxis     string  `json:"alignmentAxis,omitempty"`
+    FlipAlignmentAxis bool    `json:"flipAlignmentAxis,omitempty"`
+    FlipBaseFace      bool    `json:"flipBaseFace,omitempty"`
+    Activate          bool    `json:"activate,omitempty"`
 }
 ```
 
@@ -15769,6 +15853,17 @@ type DeleteJointArgs struct {
 }
 ```
 
+<a name="DeleteOrientationArgs"></a>
+## type DeleteOrientationArgs
+
+
+
+```go
+type DeleteOrientationArgs struct {
+    Name string `json:"name"`
+}
+```
+
 <a name="DeleteSketch3DConstraintArgs"></a>
 ## type DeleteSketch3DConstraintArgs
 
@@ -16843,6 +16938,25 @@ type FlatPatternInfo struct {
     Thickness float64            `json:"thickness"`
     Area      float64            `json:"area"`
     Bends     []FlatBendLineInfo `json:"bends"`
+}
+```
+
+<a name="FlatPatternOrientationInfo"></a>
+## type FlatPatternOrientationInfo
+
+FlatPatternOrientationInfo is one orientation, as reported by listOrientations and returned by addOrientation/activateOrientation. AlignmentRotation is in degrees; Length and Width are the flat's extents under this orientation \(database units, cm\). AlignmentAxis is a topology reference key, empty when the orientation uses the part's natural axes.
+
+```go
+type FlatPatternOrientationInfo struct {
+    Name              string  `json:"name"`
+    AlignmentType     string  `json:"alignmentType"`
+    AlignmentRotation float64 `json:"alignmentRotation"`
+    AlignmentAxis     string  `json:"alignmentAxis,omitempty"`
+    FlipAlignmentAxis bool    `json:"flipAlignmentAxis,omitempty"`
+    FlipBaseFace      bool    `json:"flipBaseFace,omitempty"`
+    Active            bool    `json:"active,omitempty"`
+    Length            float64 `json:"length"`
+    Width             float64 `json:"width"`
 }
 ```
 
@@ -18747,6 +18861,28 @@ type OptionGroupView struct {
     Sketch  *SketchOptionsView  `json:"sketch,omitempty"`
     Part    *PartOptionsView    `json:"part,omitempty"`
     Save    *SaveOptionsView    `json:"save,omitempty"`
+}
+```
+
+<a name="OrientationResult"></a>
+## type OrientationResult
+
+OrientationResult is the reply of addOrientation/activateOrientation: the affected orientation after the call.
+
+```go
+type OrientationResult struct {
+    Orientation FlatPatternOrientationInfo `json:"orientation"`
+}
+```
+
+<a name="OrientationsResult"></a>
+## type OrientationsResult
+
+OrientationsResult is the reply of listOrientations: every orientation in creation order \(the active one flagged\).
+
+```go
+type OrientationsResult struct {
+    Orientations []FlatPatternOrientationInfo `json:"orientations"`
 }
 ```
 
@@ -21794,6 +21930,7 @@ This is the out\-of\-runtime path: an add\-in links only the Apache\-2.0 /api mo
   - [func \(c \*Client\) Environment\(\) Environment](<#Client.Environment>)
   - [func \(c \*Client\) Features\(\) Features](<#Client.Features>)
   - [func \(c \*Client\) Files\(\) Files](<#Client.Files>)
+  - [func \(c \*Client\) FlatPattern\(\) FlatPattern](<#Client.FlatPattern>)
   - [func \(c \*Client\) Fonts\(\) Fonts](<#Client.Fonts>)
   - [func \(c \*Client\) Freeform\(\) Freeform](<#Client.Freeform>)
   - [func \(c \*Client\) Graphics\(\) Graphics](<#Client.Graphics>)
@@ -21973,6 +22110,11 @@ This is the out\-of\-runtime path: an add\-in links only the Apache\-2.0 /api mo
   - [func \(f Files\) Get\(fullFileName string\) \(wire.FileInfo, error\)](<#Files.Get>)
   - [func \(f Files\) References\(fullFileName string\) \(wire.ListFileReferencesResult, error\)](<#Files.References>)
   - [func \(f Files\) ReplaceReference\(args wire.ReplaceFileReferenceArgs\) \(wire.FileReferenceInfo, error\)](<#Files.ReplaceReference>)
+- [type FlatPattern](<#FlatPattern>)
+  - [func \(f FlatPattern\) ActivateOrientation\(args wire.ActivateOrientationArgs\) \(wire.OrientationResult, error\)](<#FlatPattern.ActivateOrientation>)
+  - [func \(f FlatPattern\) AddOrientation\(args wire.AddOrientationArgs\) \(wire.OrientationResult, error\)](<#FlatPattern.AddOrientation>)
+  - [func \(f FlatPattern\) DeleteOrientation\(args wire.DeleteOrientationArgs\) \(wire.OrientationsResult, error\)](<#FlatPattern.DeleteOrientation>)
+  - [func \(f FlatPattern\) ListOrientations\(\) \(wire.OrientationsResult, error\)](<#FlatPattern.ListOrientations>)
 - [type Fonts](<#Fonts>)
   - [func \(f Fonts\) List\(\) \(wire.ListFontsResult, error\)](<#Fonts.List>)
 - [type Freeform](<#Freeform>)
@@ -23912,6 +24054,15 @@ func (c *Client) Files() Files
 
 Files returns the file\-surface operation group.
 
+<a name="Client.FlatPattern"></a>
+### func \(\*Client\) FlatPattern
+
+```go
+func (c *Client) FlatPattern() FlatPattern
+```
+
+FlatPattern returns the flat\-pattern operation group.
+
 <a name="Client.Fonts"></a>
 ### func \(\*Client\) Fonts
 
@@ -25848,6 +25999,61 @@ func (f Files) ReplaceReference(args wire.ReplaceFileReferenceArgs) (wire.FileRe
 ReplaceReference re\-points one reference of a file at a new target \(the broken\-reference repair\), returning the updated record.
 
 mcp:tool files\_replace\_reference mcp:summary Re\-points one reference of a file at a new target \(the broken\-reference repair\), returning the updated record.
+
+<a name="FlatPattern"></a>
+## type FlatPattern
+
+FlatPattern is the flat\-pattern operation group.
+
+```go
+type FlatPattern struct {
+    // contains filtered or unexported fields
+}
+```
+
+<a name="FlatPattern.ActivateOrientation"></a>
+### func \(FlatPattern\) ActivateOrientation
+
+```go
+func (f FlatPattern) ActivateOrientation(args wire.ActivateOrientationArgs) (wire.OrientationResult, error)
+```
+
+ActivateOrientation makes the named orientation current \(it frames the flat and drives length/width\).
+
+mcp:tool flat\_pattern\_activate\_orientation mcp:summary Activate a flat\-pattern orientation by name; it frames the flat for export/drawing and drives the reported length/width.
+
+<a name="FlatPattern.AddOrientation"></a>
+### func \(FlatPattern\) AddOrientation
+
+```go
+func (f FlatPattern) AddOrientation(args wire.AddOrientationArgs) (wire.OrientationResult, error)
+```
+
+AddOrientation creates a named orientation \(optionally activating it\).
+
+mcp:tool flat\_pattern\_add\_orientation mcp:summary Add a named flat\-pattern orientation \(alignment type horizontal|vertical, alignment rotation in degrees, optional alignment\-axis reference key, flip flags\); set activate to make it current.
+
+<a name="FlatPattern.DeleteOrientation"></a>
+### func \(FlatPattern\) DeleteOrientation
+
+```go
+func (f FlatPattern) DeleteOrientation(args wire.DeleteOrientationArgs) (wire.OrientationsResult, error)
+```
+
+DeleteOrientation removes the named orientation \(the default orientation cannot be deleted\).
+
+mcp:tool flat\_pattern\_delete\_orientation mcp:summary Delete a flat\-pattern orientation by name \(the default orientation cannot be deleted\).
+
+<a name="FlatPattern.ListOrientations"></a>
+### func \(FlatPattern\) ListOrientations
+
+```go
+func (f FlatPattern) ListOrientations() (wire.OrientationsResult, error)
+```
+
+ListOrientations returns the active part's flat\-pattern orientations, the active one flagged.
+
+mcp:tool flat\_pattern\_list\_orientations mcp:summary List the active sheet\-metal part's flat\-pattern orientations \(name, alignment, flips, and the flat's length/width under each\); the active orientation is flagged.
 
 <a name="Fonts"></a>
 ## type Fonts
