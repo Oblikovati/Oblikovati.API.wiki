@@ -53,6 +53,14 @@ Types here are pure data — no dependency on the implementation, no methods tha
 - [type BSplineCurve2dDef](<#BSplineCurve2dDef>)
 - [type BSplineCurveDef](<#BSplineCurveDef>)
 - [type BSplineSurfaceDef](<#BSplineSurfaceDef>)
+- [type BackFaceCullingEnum](<#BackFaceCullingEnum>)
+  - [func AllBackFaceCullings\(\) \[\]BackFaceCullingEnum](<#AllBackFaceCullings>)
+  - [func \(b BackFaceCullingEnum\) IsValid\(\) bool](<#BackFaceCullingEnum.IsValid>)
+  - [func \(b BackFaceCullingEnum\) String\(\) string](<#BackFaceCullingEnum.String>)
+- [type BackgroundTypeEnum](<#BackgroundTypeEnum>)
+  - [func AllBackgroundTypes\(\) \[\]BackgroundTypeEnum](<#AllBackgroundTypes>)
+  - [func \(b BackgroundTypeEnum\) IsValid\(\) bool](<#BackgroundTypeEnum.IsValid>)
+  - [func \(b BackgroundTypeEnum\) String\(\) string](<#BackgroundTypeEnum.String>)
 - [type BendPartType](<#BendPartType>)
   - [func ParseBendPartType\(s string\) \(BendPartType, bool\)](<#ParseBendPartType>)
   - [func \(t BendPartType\) String\(\) string](<#BendPartType.String>)
@@ -89,9 +97,29 @@ Types here are pure data — no dependency on the implementation, no methods tha
 - [type ButtonStyle](<#ButtonStyle>)
   - [func \(s ButtonStyle\) ShowsIcon\(\) bool](<#ButtonStyle.ShowsIcon>)
   - [func \(s ButtonStyle\) String\(\) string](<#ButtonStyle.String>)
+- [type CachedGraphicsStatusEnum](<#CachedGraphicsStatusEnum>)
+  - [func AllCachedGraphicsStatuses\(\) \[\]CachedGraphicsStatusEnum](<#AllCachedGraphicsStatuses>)
+  - [func \(c CachedGraphicsStatusEnum\) IsValid\(\) bool](<#CachedGraphicsStatusEnum.IsValid>)
+  - [func \(c CachedGraphicsStatusEnum\) String\(\) string](<#CachedGraphicsStatusEnum.String>)
 - [type ChamferType](<#ChamferType>)
   - [func ParseChamferType\(s string\) \(ChamferType, bool\)](<#ParseChamferType>)
   - [func \(t ChamferType\) String\(\) string](<#ChamferType.String>)
+- [type ClientGraphicsTypeEnum](<#ClientGraphicsTypeEnum>)
+  - [func AllClientGraphicsTypes\(\) \[\]ClientGraphicsTypeEnum](<#AllClientGraphicsTypes>)
+  - [func \(c ClientGraphicsTypeEnum\) IsValid\(\) bool](<#ClientGraphicsTypeEnum.IsValid>)
+  - [func \(c ClientGraphicsTypeEnum\) String\(\) string](<#ClientGraphicsTypeEnum.String>)
+- [type Color](<#Color>)
+  - [func NewColor\(r, g, b uint8\) Color](<#NewColor>)
+  - [func \(c Color\) Hex\(\) string](<#Color.Hex>)
+  - [func \(c Color\) Rgba\(\) Rgba](<#Color.Rgba>)
+- [type ColorBindingEnum](<#ColorBindingEnum>)
+  - [func AllColorBindings\(\) \[\]ColorBindingEnum](<#AllColorBindings>)
+  - [func \(c ColorBindingEnum\) IsValid\(\) bool](<#ColorBindingEnum.IsValid>)
+  - [func \(c ColorBindingEnum\) String\(\) string](<#ColorBindingEnum.String>)
+- [type ColorSourceTypeEnum](<#ColorSourceTypeEnum>)
+  - [func AllColorSources\(\) \[\]ColorSourceTypeEnum](<#AllColorSources>)
+  - [func \(c ColorSourceTypeEnum\) IsValid\(\) bool](<#ColorSourceTypeEnum.IsValid>)
+  - [func \(c ColorSourceTypeEnum\) String\(\) string](<#ColorSourceTypeEnum.String>)
 - [type ConstraintInferenceKind](<#ConstraintInferenceKind>)
   - [func ParseConstraintInferenceKind\(s string\) \(ConstraintInferenceKind, bool\)](<#ParseConstraintInferenceKind>)
   - [func \(k ConstraintInferenceKind\) String\(\) string](<#ConstraintInferenceKind.String>)
@@ -134,6 +162,22 @@ Types here are pure data — no dependency on the implementation, no methods tha
   - [func AllDisplayModes\(\) \[\]DisplayModeEnum](<#AllDisplayModes>)
   - [func \(m DisplayModeEnum\) IsValid\(\) bool](<#DisplayModeEnum.IsValid>)
   - [func \(m DisplayModeEnum\) String\(\) string](<#DisplayModeEnum.String>)
+- [type DisplayModeSourceTypeEnum](<#DisplayModeSourceTypeEnum>)
+  - [func AllDisplayModeSources\(\) \[\]DisplayModeSourceTypeEnum](<#AllDisplayModeSources>)
+  - [func \(d DisplayModeSourceTypeEnum\) IsValid\(\) bool](<#DisplayModeSourceTypeEnum.IsValid>)
+  - [func \(d DisplayModeSourceTypeEnum\) String\(\) string](<#DisplayModeSourceTypeEnum.String>)
+- [type DisplayQualityEnum](<#DisplayQualityEnum>)
+  - [func AllDisplayQualities\(\) \[\]DisplayQualityEnum](<#AllDisplayQualities>)
+  - [func \(d DisplayQualityEnum\) IsValid\(\) bool](<#DisplayQualityEnum.IsValid>)
+  - [func \(d DisplayQualityEnum\) String\(\) string](<#DisplayQualityEnum.String>)
+- [type DisplaySeparateColorsTypeEnum](<#DisplaySeparateColorsTypeEnum>)
+  - [func AllDisplaySeparateColors\(\) \[\]DisplaySeparateColorsTypeEnum](<#AllDisplaySeparateColors>)
+  - [func \(d DisplaySeparateColorsTypeEnum\) IsValid\(\) bool](<#DisplaySeparateColorsTypeEnum.IsValid>)
+  - [func \(d DisplaySeparateColorsTypeEnum\) String\(\) string](<#DisplaySeparateColorsTypeEnum.String>)
+- [type DisplayTransformBehaviorEnum](<#DisplayTransformBehaviorEnum>)
+  - [func AllDisplayTransformBehaviors\(\) \[\]DisplayTransformBehaviorEnum](<#AllDisplayTransformBehaviors>)
+  - [func \(d DisplayTransformBehaviorEnum\) IsValid\(\) bool](<#DisplayTransformBehaviorEnum.IsValid>)
+  - [func \(d DisplayTransformBehaviorEnum\) String\(\) string](<#DisplayTransformBehaviorEnum.String>)
 - [type DockingState](<#DockingState>)
   - [func \(d DockingState\) String\(\) string](<#DockingState.String>)
 - [type DocumentInterestRecord](<#DocumentInterestRecord>)
@@ -184,6 +228,14 @@ Types here are pure data — no dependency on the implementation, no methods tha
 - [type GraphicsNormalBinding](<#GraphicsNormalBinding>)
 - [type GraphicsPointStyle](<#GraphicsPointStyle>)
 - [type GraphicsPrimitiveKind](<#GraphicsPrimitiveKind>)
+- [type GraphicsSelectabilityEnum](<#GraphicsSelectabilityEnum>)
+  - [func AllGraphicsSelectabilities\(\) \[\]GraphicsSelectabilityEnum](<#AllGraphicsSelectabilities>)
+  - [func \(g GraphicsSelectabilityEnum\) IsValid\(\) bool](<#GraphicsSelectabilityEnum.IsValid>)
+  - [func \(g GraphicsSelectabilityEnum\) String\(\) string](<#GraphicsSelectabilityEnum.String>)
+- [type GraphicsVisibilityEnum](<#GraphicsVisibilityEnum>)
+  - [func AllGraphicsVisibilities\(\) \[\]GraphicsVisibilityEnum](<#AllGraphicsVisibilities>)
+  - [func \(g GraphicsVisibilityEnum\) IsValid\(\) bool](<#GraphicsVisibilityEnum.IsValid>)
+  - [func \(g GraphicsVisibilityEnum\) String\(\) string](<#GraphicsVisibilityEnum.String>)
 - [type GroundShadowEnum](<#GroundShadowEnum>)
   - [func AllGroundShadows\(\) \[\]GroundShadowEnum](<#AllGroundShadows>)
   - [func \(g GroundShadowEnum\) IsValid\(\) bool](<#GroundShadowEnum.IsValid>)
@@ -214,6 +266,10 @@ Types here are pure data — no dependency on the implementation, no methods tha
   - [func AllLightingStyleTypes\(\) \[\]LightingStyleTypeEnum](<#AllLightingStyleTypes>)
   - [func \(t LightingStyleTypeEnum\) IsValid\(\) bool](<#LightingStyleTypeEnum.IsValid>)
   - [func \(t LightingStyleTypeEnum\) String\(\) string](<#LightingStyleTypeEnum.String>)
+- [type LineDefinitionSpaceEnum](<#LineDefinitionSpaceEnum>)
+  - [func AllLineDefinitionSpaces\(\) \[\]LineDefinitionSpaceEnum](<#AllLineDefinitionSpaces>)
+  - [func \(l LineDefinitionSpaceEnum\) IsValid\(\) bool](<#LineDefinitionSpaceEnum.IsValid>)
+  - [func \(l LineDefinitionSpaceEnum\) String\(\) string](<#LineDefinitionSpaceEnum.String>)
 - [type LoftAreaStop](<#LoftAreaStop>)
 - [type LoftCondition](<#LoftCondition>)
   - [func \(c LoftCondition\) CurvesViaAngle\(\) bool](<#LoftCondition.CurvesViaAngle>)
@@ -267,11 +323,19 @@ Types here are pure data — no dependency on the implementation, no methods tha
   - [func AllMoveOperationTypes\(\) \[\]MoveOperationType](<#AllMoveOperationTypes>)
   - [func \(t MoveOperationType\) IsValid\(\) bool](<#MoveOperationType.IsValid>)
 - [type NewFileMetadata](<#NewFileMetadata>)
+- [type NormalBindingEnum](<#NormalBindingEnum>)
+  - [func AllNormalBindings\(\) \[\]NormalBindingEnum](<#AllNormalBindings>)
+  - [func \(n NormalBindingEnum\) IsValid\(\) bool](<#NormalBindingEnum.IsValid>)
+  - [func \(n NormalBindingEnum\) String\(\) string](<#NormalBindingEnum.String>)
 - [type ObjectRef](<#ObjectRef>)
   - [func NewObjectRef\(kind string, id uint64\) ObjectRef](<#NewObjectRef>)
 - [type OffsetCornerClosureType](<#OffsetCornerClosureType>)
   - [func ParseOffsetCornerClosureType\(s string\) \(OffsetCornerClosureType, bool\)](<#ParseOffsetCornerClosureType>)
   - [func \(c OffsetCornerClosureType\) String\(\) string](<#OffsetCornerClosureType.String>)
+- [type OrbitTypeEnum](<#OrbitTypeEnum>)
+  - [func AllOrbitTypes\(\) \[\]OrbitTypeEnum](<#AllOrbitTypes>)
+  - [func \(o OrbitTypeEnum\) IsValid\(\) bool](<#OrbitTypeEnum.IsValid>)
+  - [func \(o OrbitTypeEnum\) String\(\) string](<#OrbitTypeEnum.String>)
 - [type OrientedBox](<#OrientedBox>)
   - [func \(b OrientedBox\) Corners\(\) \[8\]Point](<#OrientedBox.Corners>)
 - [type PanelControlKind](<#PanelControlKind>)
@@ -321,8 +385,20 @@ Types here are pure data — no dependency on the implementation, no methods tha
   - [func \(p Point2d\) VectorTo\(o Point2d\) Vector2d](<#Point2d.VectorTo>)
 - [type PointInferenceKind](<#PointInferenceKind>)
   - [func \(k PointInferenceKind\) String\(\) string](<#PointInferenceKind.String>)
+- [type PointRenderStyleEnum](<#PointRenderStyleEnum>)
+  - [func AllPointRenderStyles\(\) \[\]PointRenderStyleEnum](<#AllPointRenderStyles>)
+  - [func \(p PointRenderStyleEnum\) IsValid\(\) bool](<#PointRenderStyleEnum.IsValid>)
+  - [func \(p PointRenderStyleEnum\) String\(\) string](<#PointRenderStyleEnum.String>)
+- [type ProjectionTypeEnum](<#ProjectionTypeEnum>)
+  - [func AllProjectionTypes\(\) \[\]ProjectionTypeEnum](<#AllProjectionTypes>)
+  - [func \(p ProjectionTypeEnum\) IsValid\(\) bool](<#ProjectionTypeEnum.IsValid>)
+  - [func \(p ProjectionTypeEnum\) String\(\) string](<#ProjectionTypeEnum.String>)
 - [type PromptRestriction](<#PromptRestriction>)
   - [func \(p PromptRestriction\) String\(\) string](<#PromptRestriction.String>)
+- [type RayTracingQualityEnum](<#RayTracingQualityEnum>)
+  - [func AllRayTracingQualities\(\) \[\]RayTracingQualityEnum](<#AllRayTracingQualities>)
+  - [func \(r RayTracingQualityEnum\) IsValid\(\) bool](<#RayTracingQualityEnum.IsValid>)
+  - [func \(r RayTracingQualityEnum\) String\(\) string](<#RayTracingQualityEnum.String>)
 - [type ReferenceStatus](<#ReferenceStatus>)
   - [func ParseReferenceStatus\(s string\) \(ReferenceStatus, bool\)](<#ParseReferenceStatus>)
   - [func \(s ReferenceStatus\) String\(\) string](<#ReferenceStatus.String>)
@@ -366,6 +442,10 @@ Types here are pure data — no dependency on the implementation, no methods tha
   - [func \(t SplitType\) String\(\) string](<#SplitType.String>)
 - [type StartupActionType](<#StartupActionType>)
   - [func \(a StartupActionType\) String\(\) string](<#StartupActionType.String>)
+- [type StyleLocationEnum](<#StyleLocationEnum>)
+  - [func AllStyleLocations\(\) \[\]StyleLocationEnum](<#AllStyleLocations>)
+  - [func \(s StyleLocationEnum\) IsValid\(\) bool](<#StyleLocationEnum.IsValid>)
+  - [func \(s StyleLocationEnum\) String\(\) string](<#StyleLocationEnum.String>)
 - [type SurfaceGeometryForm](<#SurfaceGeometryForm>)
 - [type SurfaceType](<#SurfaceType>)
   - [func \(t SurfaceType\) String\(\) string](<#SurfaceType.String>)
@@ -397,6 +477,10 @@ Types here are pure data — no dependency on the implementation, no methods tha
 - [type TransactionPoint](<#TransactionPoint>)
   - [func ParseTransactionPoint\(s string\) \(TransactionPoint, bool\)](<#ParseTransactionPoint>)
   - [func \(p TransactionPoint\) String\(\) string](<#TransactionPoint.String>)
+- [type TransparencyTypeEnum](<#TransparencyTypeEnum>)
+  - [func AllTransparencyTypes\(\) \[\]TransparencyTypeEnum](<#AllTransparencyTypes>)
+  - [func \(t TransparencyTypeEnum\) IsValid\(\) bool](<#TransparencyTypeEnum.IsValid>)
+  - [func \(t TransparencyTypeEnum\) String\(\) string](<#TransparencyTypeEnum.String>)
 - [type TriadMoveType](<#TriadMoveType>)
   - [func \(t TriadMoveType\) String\(\) string](<#TriadMoveType.String>)
 - [type TriadSegment](<#TriadSegment>)
@@ -473,6 +557,22 @@ Types here are pure data — no dependency on the implementation, no methods tha
   - [func \(l ViewLayout\) IsValid\(\) bool](<#ViewLayout.IsValid>)
   - [func \(l ViewLayout\) String\(\) string](<#ViewLayout.String>)
   - [func \(l ViewLayout\) Tiles\(\) int](<#ViewLayout.Tiles>)
+- [type ViewOperationTypeEnum](<#ViewOperationTypeEnum>)
+  - [func AllViewOperations\(\) \[\]ViewOperationTypeEnum](<#AllViewOperations>)
+  - [func \(v ViewOperationTypeEnum\) IsValid\(\) bool](<#ViewOperationTypeEnum.IsValid>)
+  - [func \(v ViewOperationTypeEnum\) String\(\) string](<#ViewOperationTypeEnum.String>)
+- [type ViewOrientationTypeEnum](<#ViewOrientationTypeEnum>)
+  - [func AllViewOrientations\(\) \[\]ViewOrientationTypeEnum](<#AllViewOrientations>)
+  - [func \(v ViewOrientationTypeEnum\) IsValid\(\) bool](<#ViewOrientationTypeEnum.IsValid>)
+  - [func \(v ViewOrientationTypeEnum\) String\(\) string](<#ViewOrientationTypeEnum.String>)
+- [type ViewTileTypeEnum](<#ViewTileTypeEnum>)
+  - [func AllViewTileTypes\(\) \[\]ViewTileTypeEnum](<#AllViewTileTypes>)
+  - [func \(v ViewTileTypeEnum\) IsValid\(\) bool](<#ViewTileTypeEnum.IsValid>)
+  - [func \(v ViewTileTypeEnum\) String\(\) string](<#ViewTileTypeEnum.String>)
+- [type ViewTypeEnum](<#ViewTypeEnum>)
+  - [func AllViewTypes\(\) \[\]ViewTypeEnum](<#AllViewTypes>)
+  - [func \(v ViewTypeEnum\) IsValid\(\) bool](<#ViewTypeEnum.IsValid>)
+  - [func \(v ViewTypeEnum\) String\(\) string](<#ViewTypeEnum.String>)
 - [type WindowState](<#WindowState>)
   - [func \(w WindowState\) String\(\) string](<#WindowState.String>)
 - [type WorkPlaneKind](<#WorkPlaneKind>)
@@ -1082,6 +1182,106 @@ type BSplineSurfaceDef struct {
 }
 ```
 
+<a name="BackFaceCullingEnum"></a>
+## type BackFaceCullingEnum
+
+BackFaceCullingEnum is which triangle winding the renderer culls: none, clockwise, or counter\-clockwise. Frozen ids 96769–96771.
+
+```go
+type BackFaceCullingEnum int32
+```
+
+<a name="CullNone"></a>
+
+```go
+const (
+    // CullNone draws both faces of every triangle (96769).
+    CullNone BackFaceCullingEnum = 96769
+    // CullClockwise culls clockwise-wound faces (96770).
+    CullClockwise BackFaceCullingEnum = 96770
+    // CullCounterClockwise culls counter-clockwise-wound faces (96771).
+    CullCounterClockwise BackFaceCullingEnum = 96771
+)
+```
+
+<a name="AllBackFaceCullings"></a>
+### func AllBackFaceCullings
+
+```go
+func AllBackFaceCullings() []BackFaceCullingEnum
+```
+
+AllBackFaceCullings returns every defined back\-face\-culling mode.
+
+<a name="BackFaceCullingEnum.IsValid"></a>
+### func \(BackFaceCullingEnum\) IsValid
+
+```go
+func (b BackFaceCullingEnum) IsValid() bool
+```
+
+IsValid reports whether b is a defined back\-face\-culling mode.
+
+<a name="BackFaceCullingEnum.String"></a>
+### func \(BackFaceCullingEnum\) String
+
+```go
+func (b BackFaceCullingEnum) String() string
+```
+
+String returns the back\-face\-culling mode's user\-facing name.
+
+<a name="BackgroundTypeEnum"></a>
+## type BackgroundTypeEnum
+
+BackgroundTypeEnum is how the viewport background is painted: a single solid color, a vertical two\-color gradient, or a background image. The numeric ids are stable, frozen values \(52737–52739\).
+
+First consumed by the color\-scheme palette \(which carries the background colors\); the display\-settings surface reuses it. This is the canonical Apache\-2.0 definition; the GPL implementation aliases it \(app.BackgroundTypeEnum\).
+
+```go
+type BackgroundTypeEnum int32
+```
+
+<a name="OneColorBackground"></a>
+
+```go
+const (
+    // OneColorBackground paints a single solid background color (52737).
+    OneColorBackground BackgroundTypeEnum = 52737
+    // GradientBackground paints a top-to-bottom two-color gradient (52738).
+    GradientBackground BackgroundTypeEnum = 52738
+    // ImageBackground paints a background image (52739).
+    ImageBackground BackgroundTypeEnum = 52739
+)
+```
+
+<a name="AllBackgroundTypes"></a>
+### func AllBackgroundTypes
+
+```go
+func AllBackgroundTypes() []BackgroundTypeEnum
+```
+
+AllBackgroundTypes returns every defined background type, in picker order.
+
+<a name="BackgroundTypeEnum.IsValid"></a>
+### func \(BackgroundTypeEnum\) IsValid
+
+```go
+func (b BackgroundTypeEnum) IsValid() bool
+```
+
+IsValid reports whether b is a defined background type.
+
+<a name="BackgroundTypeEnum.String"></a>
+### func \(BackgroundTypeEnum\) String
+
+```go
+func (b BackgroundTypeEnum) String() string
+```
+
+String returns the background type's user\-facing name.
+
 <a name="BendPartType"></a>
 ## type BendPartType
 
@@ -1523,6 +1723,55 @@ func (s ButtonStyle) String() string
 
 String returns the style's stable name.
 
+<a name="CachedGraphicsStatusEnum"></a>
+## type CachedGraphicsStatusEnum
+
+CachedGraphicsStatusEnum is the freshness of a document's cached \(persistent\) client graphics: none, out\-of\-date \(needs rebuild\), or up\-to\-date. Frozen ids 103169–103171.
+
+```go
+type CachedGraphicsStatusEnum int32
+```
+
+<a name="NoneCachedGraphics"></a>
+
+```go
+const (
+    // NoneCachedGraphics means no cached graphics exist (103169).
+    NoneCachedGraphics CachedGraphicsStatusEnum = 103169
+    // OutOfDateCachedGraphics means the cache needs a rebuild (103170).
+    OutOfDateCachedGraphics CachedGraphicsStatusEnum = 103170
+    // UpToDateCachedGraphics means the cache is current (103171).
+    UpToDateCachedGraphics CachedGraphicsStatusEnum = 103171
+)
+```
+
+<a name="AllCachedGraphicsStatuses"></a>
+### func AllCachedGraphicsStatuses
+
+```go
+func AllCachedGraphicsStatuses() []CachedGraphicsStatusEnum
+```
+
+AllCachedGraphicsStatuses returns every defined cached\-graphics status.
+
+<a name="CachedGraphicsStatusEnum.IsValid"></a>
+### func \(CachedGraphicsStatusEnum\) IsValid
+
+```go
+func (c CachedGraphicsStatusEnum) IsValid() bool
+```
+
+IsValid reports whether c is a defined cached\-graphics status.
+
+<a name="CachedGraphicsStatusEnum.String"></a>
+### func \(CachedGraphicsStatusEnum\) String
+
+```go
+func (c CachedGraphicsStatusEnum) String() string
+```
+
+String returns the cached\-graphics\-status's user\-facing name.
+
 <a name="ChamferType"></a>
 ## type ChamferType
 
@@ -1562,6 +1811,206 @@ func (t ChamferType) String() string
 ```
 
 String returns the chamfer type's wire spelling.
+
+<a name="ClientGraphicsTypeEnum"></a>
+## type ClientGraphicsTypeEnum
+
+ClientGraphicsTypeEnum is whether a client\-graphics collection is transient \(rebuilt every interaction\) or a preview. Frozen ids 45313–45314.
+
+```go
+type ClientGraphicsTypeEnum int32
+```
+
+<a name="TransientClientGraphics"></a>
+
+```go
+const (
+    // TransientClientGraphics is rebuilt each interaction (45313).
+    TransientClientGraphics ClientGraphicsTypeEnum = 45313
+    // PreviewClientGraphics is a command preview (45314).
+    PreviewClientGraphics ClientGraphicsTypeEnum = 45314
+)
+```
+
+<a name="AllClientGraphicsTypes"></a>
+### func AllClientGraphicsTypes
+
+```go
+func AllClientGraphicsTypes() []ClientGraphicsTypeEnum
+```
+
+AllClientGraphicsTypes returns every defined client\-graphics type.
+
+<a name="ClientGraphicsTypeEnum.IsValid"></a>
+### func \(ClientGraphicsTypeEnum\) IsValid
+
+```go
+func (c ClientGraphicsTypeEnum) IsValid() bool
+```
+
+IsValid reports whether c is a defined client\-graphics type.
+
+<a name="ClientGraphicsTypeEnum.String"></a>
+### func \(ClientGraphicsTypeEnum\) String
+
+```go
+func (c ClientGraphicsTypeEnum) String() string
+```
+
+String returns the client\-graphics\-type's user\-facing name.
+
+<a name="Color"></a>
+## type Color
+
+Color is the universal color value object: the currency of the whole visual surface \(render styles, lights, highlight sets, client\-graphics color sets, display settings all traffic in it\). It is plain data — 8\-bit R/G/B components, a 0–1 Opacity \(0 fully transparent, 1 fully opaque\), and a Source discriminating an override from an inherited color. It mirrors the reference Color object's Red/Green/Blue/Opacity/ColorSourceType.
+
+This is the canonical Apache\-2.0 definition; the GPL implementation aliases it \(app.Color = types.Color\) so the head, renderer, and model share one color type.
+
+```
+c := types.NewColor(255, 0, 0)            // opaque red, override source
+c.Opacity = 0.5                           // half-transparent
+```
+
+```go
+type Color struct {
+    R       uint8               `json:"r"`
+    G       uint8               `json:"g"`
+    B       uint8               `json:"b"`
+    Opacity float64             `json:"opacity"`
+    Source  ColorSourceTypeEnum `json:"source"`
+}
+```
+
+<a name="NewColor"></a>
+### func NewColor
+
+```go
+func NewColor(r, g, b uint8) Color
+```
+
+NewColor builds an opaque override Color from 8\-bit R/G/B components — the common case.
+
+<a name="Color.Hex"></a>
+### func \(Color\) Hex
+
+```go
+func (c Color) Hex() string
+```
+
+Hex formats the color as "\#RRGGBB" \(lower\-case\), ignoring opacity — the form a scheme file stores for an opaque swatch.
+
+<a name="Color.Rgba"></a>
+### func \(Color\) Rgba
+
+```go
+func (c Color) Rgba() Rgba
+```
+
+Rgba converts to the renderer's [Rgba](<#Rgba>) \(float32 channels in \[0,1\], Opacity → alpha\), so a Color crosses to the draw path without a bespoke conversion at every call site.
+
+<a name="ColorBindingEnum"></a>
+## type ColorBindingEnum
+
+ColorBindingEnum is how a primitive's colors bind to its geometry: per\-vertex, per\-strip, per\-item \(per line/triangle\), or one overall color. Frozen ids 19457–19460.
+
+```go
+type ColorBindingEnum int32
+```
+
+<a name="PerVertexColors"></a>
+
+```go
+const (
+    // PerVertexColors binds one color per vertex (19457).
+    PerVertexColors ColorBindingEnum = 19457
+    // PerStripColors binds one color per strip (19458).
+    PerStripColors ColorBindingEnum = 19458
+    // PerItemColors binds one color per line/triangle (19459).
+    PerItemColors ColorBindingEnum = 19459
+    // OverallColor binds one color to the whole primitive (19460).
+    OverallColor ColorBindingEnum = 19460
+)
+```
+
+<a name="AllColorBindings"></a>
+### func AllColorBindings
+
+```go
+func AllColorBindings() []ColorBindingEnum
+```
+
+AllColorBindings returns every defined color binding.
+
+<a name="ColorBindingEnum.IsValid"></a>
+### func \(ColorBindingEnum\) IsValid
+
+```go
+func (c ColorBindingEnum) IsValid() bool
+```
+
+IsValid reports whether c is a defined color binding.
+
+<a name="ColorBindingEnum.String"></a>
+### func \(ColorBindingEnum\) String
+
+```go
+func (c ColorBindingEnum) String() string
+```
+
+String returns the color\-binding's user\-facing name.
+
+<a name="ColorSourceTypeEnum"></a>
+## type ColorSourceTypeEnum
+
+ColorSourceTypeEnum is where an object's color comes from: an explicit per\-object override, an automatic \(by\-object\-class\) color, the object's layer, or its sheet. The numeric ids are stable, frozen values \(79105–79108\).
+
+This is the canonical Apache\-2.0 definition; the GPL implementation aliases it \(app.ColorSourceTypeEnum\).
+
+```go
+type ColorSourceTypeEnum int32
+```
+
+<a name="OverrideColorSource"></a>
+
+```go
+const (
+    // OverrideColorSource: the color is an explicit per-object override (79105).
+    OverrideColorSource ColorSourceTypeEnum = 79105
+    // AutomaticColorSource: the color is the automatic (by-class) color (79106).
+    AutomaticColorSource ColorSourceTypeEnum = 79106
+    // LayerColorSource: the color is inherited from the object's layer (79107).
+    LayerColorSource ColorSourceTypeEnum = 79107
+    // SheetColorSource: the color is inherited from the object's sheet (79108).
+    SheetColorSource ColorSourceTypeEnum = 79108
+)
+```
+
+<a name="AllColorSources"></a>
+### func AllColorSources
+
+```go
+func AllColorSources() []ColorSourceTypeEnum
+```
+
+AllColorSources returns every defined color source, in picker order.
+
+<a name="ColorSourceTypeEnum.IsValid"></a>
+### func \(ColorSourceTypeEnum\) IsValid
+
+```go
+func (c ColorSourceTypeEnum) IsValid() bool
+```
+
+IsValid reports whether c is a defined color source.
+
+<a name="ColorSourceTypeEnum.String"></a>
+### func \(ColorSourceTypeEnum\) String
+
+```go
+func (c ColorSourceTypeEnum) String() string
+```
+
+String returns the color\-source's user\-facing name.
 
 <a name="ConstraintInferenceKind"></a>
 ## type ConstraintInferenceKind
@@ -2235,6 +2684,212 @@ func (m DisplayModeEnum) String() string
 ```
 
 String returns the mode's stable, user\-facing name \(the Visual Style gallery label\).
+
+<a name="DisplayModeSourceTypeEnum"></a>
+## type DisplayModeSourceTypeEnum
+
+DisplayModeSourceTypeEnum is whether a view's display mode comes from the application default or an explicit per\-view override \(the default\-vs\-override chain a new window resolves\). Frozen ids 54273–54274.
+
+```go
+type DisplayModeSourceTypeEnum int32
+```
+
+<a name="DefaultDisplayModeSource"></a>
+
+```go
+const (
+    // DefaultDisplayModeSource takes the display mode from the application default (54273).
+    DefaultDisplayModeSource DisplayModeSourceTypeEnum = 54273
+    // OverrideDisplayModeSource takes the display mode from a per-view override (54274).
+    OverrideDisplayModeSource DisplayModeSourceTypeEnum = 54274
+)
+```
+
+<a name="AllDisplayModeSources"></a>
+### func AllDisplayModeSources
+
+```go
+func AllDisplayModeSources() []DisplayModeSourceTypeEnum
+```
+
+AllDisplayModeSources returns every defined display\-mode source.
+
+<a name="DisplayModeSourceTypeEnum.IsValid"></a>
+### func \(DisplayModeSourceTypeEnum\) IsValid
+
+```go
+func (d DisplayModeSourceTypeEnum) IsValid() bool
+```
+
+IsValid reports whether d is a defined display\-mode source.
+
+<a name="DisplayModeSourceTypeEnum.String"></a>
+### func \(DisplayModeSourceTypeEnum\) String
+
+```go
+func (d DisplayModeSourceTypeEnum) String() string
+```
+
+String returns the display\-mode\-source's user\-facing name.
+
+<a name="DisplayQualityEnum"></a>
+## type DisplayQualityEnum
+
+DisplayQualityEnum is the surface\-display quality the viewport renders at: it binds to the tessellation tolerance, trading smoothness for triangle count. The numeric ids are stable, frozen values \(58881–58884\).
+
+This is the canonical Apache\-2.0 definition; the GPL implementation aliases it \(app.DisplayQualityEnum\).
+
+```go
+type DisplayQualityEnum int32
+```
+
+<a name="SmoothDisplayQuality"></a>
+
+```go
+const (
+    // SmoothDisplayQuality is the smoothest (finest tessellation) quality (58881).
+    SmoothDisplayQuality DisplayQualityEnum = 58881
+    // MediumDisplayQuality is the medium quality (58882).
+    MediumDisplayQuality DisplayQualityEnum = 58882
+    // RoughDisplayQuality is the roughest (coarsest tessellation) quality (58883).
+    RoughDisplayQuality DisplayQualityEnum = 58883
+    // SmootherDisplayQuality is finer than Smooth, the highest quality (58884).
+    SmootherDisplayQuality DisplayQualityEnum = 58884
+)
+```
+
+<a name="AllDisplayQualities"></a>
+### func AllDisplayQualities
+
+```go
+func AllDisplayQualities() []DisplayQualityEnum
+```
+
+AllDisplayQualities returns every defined display quality, in picker order.
+
+<a name="DisplayQualityEnum.IsValid"></a>
+### func \(DisplayQualityEnum\) IsValid
+
+```go
+func (d DisplayQualityEnum) IsValid() bool
+```
+
+IsValid reports whether d is a defined display quality.
+
+<a name="DisplayQualityEnum.String"></a>
+### func \(DisplayQualityEnum\) String
+
+```go
+func (d DisplayQualityEnum) String() string
+```
+
+String returns the display\-quality's user\-facing name.
+
+<a name="DisplaySeparateColorsTypeEnum"></a>
+## type DisplaySeparateColorsTypeEnum
+
+DisplaySeparateColorsTypeEnum is the granularity at which the "display separate colors" option assigns a distinct color: none, per unique top\-level component, per top\-level component, per unique part, or per part. Frozen ids 127489–127493.
+
+```go
+type DisplaySeparateColorsTypeEnum int32
+```
+
+<a name="NoneDisplaySeparateColors"></a>
+
+```go
+const (
+    // NoneDisplaySeparateColors assigns no separate colors (127489).
+    NoneDisplaySeparateColors DisplaySeparateColorsTypeEnum = 127489
+    // EachUniqueTopLevelComponentColors colors each unique top-level component (127490).
+    EachUniqueTopLevelComponentColors DisplaySeparateColorsTypeEnum = 127490
+    // EachTopLevelComponentColors colors each top-level component instance (127491).
+    EachTopLevelComponentColors DisplaySeparateColorsTypeEnum = 127491
+    // EachUniquePartColors colors each unique part (127492).
+    EachUniquePartColors DisplaySeparateColorsTypeEnum = 127492
+    // EachPartColors colors each part instance (127493).
+    EachPartColors DisplaySeparateColorsTypeEnum = 127493
+)
+```
+
+<a name="AllDisplaySeparateColors"></a>
+### func AllDisplaySeparateColors
+
+```go
+func AllDisplaySeparateColors() []DisplaySeparateColorsTypeEnum
+```
+
+AllDisplaySeparateColors returns every defined display\-separate\-colors mode.
+
+<a name="DisplaySeparateColorsTypeEnum.IsValid"></a>
+### func \(DisplaySeparateColorsTypeEnum\) IsValid
+
+```go
+func (d DisplaySeparateColorsTypeEnum) IsValid() bool
+```
+
+IsValid reports whether d is a defined display\-separate\-colors mode.
+
+<a name="DisplaySeparateColorsTypeEnum.String"></a>
+### func \(DisplaySeparateColorsTypeEnum\) String
+
+```go
+func (d DisplaySeparateColorsTypeEnum) String() string
+```
+
+String returns the display\-separate\-colors mode's user\-facing name.
+
+<a name="DisplayTransformBehaviorEnum"></a>
+## type DisplayTransformBehaviorEnum
+
+DisplayTransformBehaviorEnum is how a view\-relative graphic \(an image billboard, a screen label\) reacts to the camera: it may always face the viewer \(front\-facing\), keep a constant pixel size regardless of zoom \(pixel\-scaling\), both, or neither. The numeric ids are stable, frozen values \(26113–26116\).
+
+Used by the display\-options surface and by client\-graphics image/text primitives. This is the canonical Apache\-2.0 definition; the GPL implementation aliases it \(app.DisplayTransformBehaviorEnum\).
+
+```go
+type DisplayTransformBehaviorEnum int32
+```
+
+<a name="FrontFacingBehavior"></a>
+
+```go
+const (
+    // FrontFacingBehavior keeps the graphic facing the viewer (billboarding) (26113).
+    FrontFacingBehavior DisplayTransformBehaviorEnum = 26113
+    // PixelScalingBehavior keeps a constant pixel size regardless of zoom (26114).
+    PixelScalingBehavior DisplayTransformBehaviorEnum = 26114
+    // FrontFacingAndPixelScalingBehavior applies both front-facing and pixel-scaling (26115).
+    FrontFacingAndPixelScalingBehavior DisplayTransformBehaviorEnum = 26115
+    // NoTransformBehaviors applies neither — the graphic transforms with the model (26116).
+    NoTransformBehaviors DisplayTransformBehaviorEnum = 26116
+)
+```
+
+<a name="AllDisplayTransformBehaviors"></a>
+### func AllDisplayTransformBehaviors
+
+```go
+func AllDisplayTransformBehaviors() []DisplayTransformBehaviorEnum
+```
+
+AllDisplayTransformBehaviors returns every defined transform behavior.
+
+<a name="DisplayTransformBehaviorEnum.IsValid"></a>
+### func \(DisplayTransformBehaviorEnum\) IsValid
+
+```go
+func (d DisplayTransformBehaviorEnum) IsValid() bool
+```
+
+IsValid reports whether d is a defined transform behavior.
+
+<a name="DisplayTransformBehaviorEnum.String"></a>
+### func \(DisplayTransformBehaviorEnum\) String
+
+```go
+func (d DisplayTransformBehaviorEnum) String() string
+```
+
+String returns the transform\-behavior's user\-facing name.
 
 <a name="DockingState"></a>
 ## type DockingState
@@ -3069,10 +3724,117 @@ const (
     GraphicsTriangles GraphicsPrimitiveKind = "triangles"
     // GraphicsTriangleStrip is a triangle strip (each vertex extends the previous two).
     GraphicsTriangleStrip GraphicsPrimitiveKind = "triangleStrip"
+    // GraphicsTriangleFan is a triangle fan (each vertex joins the first and the previous).
+    GraphicsTriangleFan GraphicsPrimitiveKind = "triangleFan"
     // GraphicsText is a world-anchored text label.
     GraphicsText GraphicsPrimitiveKind = "text"
+    // GraphicsSurface renders an existing B-rep body/face by reference key, with an optional
+    // override color/transform — the SurfaceGraphics equivalent (geometry stays host-side).
+    GraphicsSurface GraphicsPrimitiveKind = "surface"
+    // GraphicsCurve renders an existing B-rep edge by reference key — the CurveGraphics equivalent.
+    GraphicsCurve GraphicsPrimitiveKind = "curve"
+    // GraphicsImage is a world- or screen-anchored image billboard (a textured quad).
+    GraphicsImage GraphicsPrimitiveKind = "image"
 )
 ```
+
+<a name="GraphicsSelectabilityEnum"></a>
+## type GraphicsSelectabilityEnum
+
+GraphicsSelectabilityEnum is whether none, some, or all of a graphics node's geometry can be picked. Frozen ids 25345–25347.
+
+```go
+type GraphicsSelectabilityEnum int32
+```
+
+<a name="NoGraphicsSelectable"></a>
+
+```go
+const (
+    // NoGraphicsSelectable makes none of the node selectable (25345).
+    NoGraphicsSelectable GraphicsSelectabilityEnum = 25345
+    // SomeGraphicsSelectable makes part of the node selectable (25346).
+    SomeGraphicsSelectable GraphicsSelectabilityEnum = 25346
+    // AllGraphicsSelectable makes all of the node selectable (25347).
+    AllGraphicsSelectable GraphicsSelectabilityEnum = 25347
+)
+```
+
+<a name="AllGraphicsSelectabilities"></a>
+### func AllGraphicsSelectabilities
+
+```go
+func AllGraphicsSelectabilities() []GraphicsSelectabilityEnum
+```
+
+AllGraphicsSelectabilities returns every defined selectability.
+
+<a name="GraphicsSelectabilityEnum.IsValid"></a>
+### func \(GraphicsSelectabilityEnum\) IsValid
+
+```go
+func (g GraphicsSelectabilityEnum) IsValid() bool
+```
+
+IsValid reports whether g is a defined selectability.
+
+<a name="GraphicsSelectabilityEnum.String"></a>
+### func \(GraphicsSelectabilityEnum\) String
+
+```go
+func (g GraphicsSelectabilityEnum) String() string
+```
+
+String returns the selectability's user\-facing name.
+
+<a name="GraphicsVisibilityEnum"></a>
+## type GraphicsVisibilityEnum
+
+GraphicsVisibilityEnum is whether none, some, or all of a graphics node is visible. Frozen ids 25089–25091.
+
+```go
+type GraphicsVisibilityEnum int32
+```
+
+<a name="NoGraphicsVisible"></a>
+
+```go
+const (
+    // NoGraphicsVisible hides the whole node (25089).
+    NoGraphicsVisible GraphicsVisibilityEnum = 25089
+    // SomeGraphicsVisible shows part of the node (25090).
+    SomeGraphicsVisible GraphicsVisibilityEnum = 25090
+    // AllGraphicsVisible shows the whole node (25091).
+    AllGraphicsVisible GraphicsVisibilityEnum = 25091
+)
+```
+
+<a name="AllGraphicsVisibilities"></a>
+### func AllGraphicsVisibilities
+
+```go
+func AllGraphicsVisibilities() []GraphicsVisibilityEnum
+```
+
+AllGraphicsVisibilities returns every defined visibility.
+
+<a name="GraphicsVisibilityEnum.IsValid"></a>
+### func \(GraphicsVisibilityEnum\) IsValid
+
+```go
+func (g GraphicsVisibilityEnum) IsValid() bool
+```
+
+IsValid reports whether g is a defined visibility.
+
+<a name="GraphicsVisibilityEnum.String"></a>
+### func \(GraphicsVisibilityEnum\) String
+
+```go
+func (g GraphicsVisibilityEnum) String() string
+```
+
+String returns the visibility's user\-facing name.
 
 <a name="GroundShadowEnum"></a>
 ## type GroundShadowEnum
@@ -3461,6 +4223,55 @@ func (t LightingStyleTypeEnum) String() string
 ```
 
 String returns the lighting\-style type's user\-facing name.
+
+<a name="LineDefinitionSpaceEnum"></a>
+## type LineDefinitionSpaceEnum
+
+LineDefinitionSpaceEnum is the coordinate space a line graphic's width/pattern is defined in: screen space \(constant pixels\), model space \(scales with zoom\), or hybrid. Frozen ids 49921–49923.
+
+```go
+type LineDefinitionSpaceEnum int32
+```
+
+<a name="ScreenSpace"></a>
+
+```go
+const (
+    // ScreenSpace defines line width in constant screen pixels (49921).
+    ScreenSpace LineDefinitionSpaceEnum = 49921
+    // ModelSpace defines line width in model units (scales with zoom) (49922).
+    ModelSpace LineDefinitionSpaceEnum = 49922
+    // HybridSpace mixes screen and model space (49923).
+    HybridSpace LineDefinitionSpaceEnum = 49923
+)
+```
+
+<a name="AllLineDefinitionSpaces"></a>
+### func AllLineDefinitionSpaces
+
+```go
+func AllLineDefinitionSpaces() []LineDefinitionSpaceEnum
+```
+
+AllLineDefinitionSpaces returns every defined line\-definition space.
+
+<a name="LineDefinitionSpaceEnum.IsValid"></a>
+### func \(LineDefinitionSpaceEnum\) IsValid
+
+```go
+func (l LineDefinitionSpaceEnum) IsValid() bool
+```
+
+IsValid reports whether l is a defined line\-definition space.
+
+<a name="LineDefinitionSpaceEnum.String"></a>
+### func \(LineDefinitionSpaceEnum\) String
+
+```go
+func (l LineDefinitionSpaceEnum) String() string
+```
+
+String returns the line\-definition\-space's user\-facing name.
 
 <a name="LoftAreaStop"></a>
 ## type LoftAreaStop
@@ -4113,6 +4924,57 @@ type NewFileMetadata struct {
 }
 ```
 
+<a name="NormalBindingEnum"></a>
+## type NormalBindingEnum
+
+NormalBindingEnum is how a primitive's normals bind to its geometry: per\-vertex \(smooth\), per\-strip, per\-item, or one overall normal. Frozen ids 19713–19716.
+
+```go
+type NormalBindingEnum int32
+```
+
+<a name="PerVertexNormals"></a>
+
+```go
+const (
+    // PerVertexNormals binds one normal per vertex — smooth shading (19713).
+    PerVertexNormals NormalBindingEnum = 19713
+    // PerStripNormals binds one normal per strip (19714).
+    PerStripNormals NormalBindingEnum = 19714
+    // PerItemNormals binds one normal per item (19715).
+    PerItemNormals NormalBindingEnum = 19715
+    // OverallNormal binds one normal to the whole primitive (19716).
+    OverallNormal NormalBindingEnum = 19716
+)
+```
+
+<a name="AllNormalBindings"></a>
+### func AllNormalBindings
+
+```go
+func AllNormalBindings() []NormalBindingEnum
+```
+
+AllNormalBindings returns every defined normal binding.
+
+<a name="NormalBindingEnum.IsValid"></a>
+### func \(NormalBindingEnum\) IsValid
+
+```go
+func (n NormalBindingEnum) IsValid() bool
+```
+
+IsValid reports whether n is a defined normal binding.
+
+<a name="NormalBindingEnum.String"></a>
+### func \(NormalBindingEnum\) String
+
+```go
+func (n NormalBindingEnum) String() string
+```
+
+String returns the normal\-binding's user\-facing name.
+
 <a name="ObjectRef"></a>
 ## type ObjectRef
 
@@ -4173,6 +5035,53 @@ func (c OffsetCornerClosureType) String() string
 ```
 
 String returns the closure's wire spelling.
+
+<a name="OrbitTypeEnum"></a>
+## type OrbitTypeEnum
+
+OrbitTypeEnum is how the orbit gesture is constrained: a free \(trackball\) orbit or a constrained \(turntable\) orbit about vertical. Frozen ids 86017–86018.
+
+```go
+type OrbitTypeEnum int32
+```
+
+<a name="FreeOrbit"></a>
+
+```go
+const (
+    // FreeOrbit is an unconstrained trackball orbit (86017).
+    FreeOrbit OrbitTypeEnum = 86017
+    // ConstrainedOrbit is a turntable orbit constrained about vertical (86018).
+    ConstrainedOrbit OrbitTypeEnum = 86018
+)
+```
+
+<a name="AllOrbitTypes"></a>
+### func AllOrbitTypes
+
+```go
+func AllOrbitTypes() []OrbitTypeEnum
+```
+
+AllOrbitTypes returns every defined orbit type.
+
+<a name="OrbitTypeEnum.IsValid"></a>
+### func \(OrbitTypeEnum\) IsValid
+
+```go
+func (o OrbitTypeEnum) IsValid() bool
+```
+
+IsValid reports whether o is a defined orbit type.
+
+<a name="OrbitTypeEnum.String"></a>
+### func \(OrbitTypeEnum\) String
+
+```go
+func (o OrbitTypeEnum) String() string
+```
+
+String returns the orbit\-type's user\-facing name.
 
 <a name="OrientedBox"></a>
 ## type OrientedBox
@@ -4754,6 +5663,122 @@ func (k PointInferenceKind) String() string
 
 String returns the inference kind's stable name.
 
+<a name="PointRenderStyleEnum"></a>
+## type PointRenderStyleEnum
+
+PointRenderStyleEnum is the glyph a point primitive draws \(the full reference set; the compact [GraphicsPointStyle](<#GraphicsPointStyle>) strings are the bulk\-transport subset\). Frozen ids 20225–20235.
+
+```go
+type PointRenderStyleEnum int32
+```
+
+<a name="XPointStyle"></a>
+
+```go
+const (
+    // XPointStyle draws a diagonal X (20225).
+    XPointStyle PointRenderStyleEnum = 20225
+    // CirclePointStyle draws an open circle (20226).
+    CirclePointStyle PointRenderStyleEnum = 20226
+    // DimCircularPointStyle draws a dim circle (20227).
+    DimCircularPointStyle PointRenderStyleEnum = 20227
+    // FilledCirclePointStyle draws a filled circle (20228).
+    FilledCirclePointStyle PointRenderStyleEnum = 20228
+    // FilledCircleSelectPointStyle draws a filled circle for selection (20229).
+    FilledCircleSelectPointStyle PointRenderStyleEnum = 20229
+    // CrossPointStyle draws an axis-aligned cross (20230).
+    CrossPointStyle PointRenderStyleEnum = 20230
+    // FilledCrossPointStyle draws a filled cross (20231).
+    FilledCrossPointStyle PointRenderStyleEnum = 20231
+    // OnCurvePointStyle draws the on-curve glyph (20232).
+    OnCurvePointStyle PointRenderStyleEnum = 20232
+    // NoSnapPointStyle draws the no-snap glyph (20233).
+    NoSnapPointStyle PointRenderStyleEnum = 20233
+    // EndPointStyle draws the endpoint glyph (20234).
+    EndPointStyle PointRenderStyleEnum = 20234
+    // CustomImagePointStyle draws a custom image (20235).
+    CustomImagePointStyle PointRenderStyleEnum = 20235
+)
+```
+
+<a name="AllPointRenderStyles"></a>
+### func AllPointRenderStyles
+
+```go
+func AllPointRenderStyles() []PointRenderStyleEnum
+```
+
+AllPointRenderStyles returns every defined point render style.
+
+<a name="PointRenderStyleEnum.IsValid"></a>
+### func \(PointRenderStyleEnum\) IsValid
+
+```go
+func (p PointRenderStyleEnum) IsValid() bool
+```
+
+IsValid reports whether p is a defined point render style.
+
+<a name="PointRenderStyleEnum.String"></a>
+### func \(PointRenderStyleEnum\) String
+
+```go
+func (p PointRenderStyleEnum) String() string
+```
+
+String returns the point\-render\-style's user\-facing name.
+
+<a name="ProjectionTypeEnum"></a>
+## type ProjectionTypeEnum
+
+ProjectionTypeEnum is a view's camera projection: orthographic \(parallel\), perspective, or perspective with the faces of the view cube drawn orthographically. The numeric ids are stable, frozen values \(86273–86275\).
+
+First consumed by the display\-settings new\-window default; the views surface reuses it. This is the canonical Apache\-2.0 definition; the GPL implementation aliases it.
+
+```go
+type ProjectionTypeEnum int32
+```
+
+<a name="OrthographicProjection"></a>
+
+```go
+const (
+    // OrthographicProjection is a parallel (non-foreshortened) projection (86273).
+    OrthographicProjection ProjectionTypeEnum = 86273
+    // PerspectiveProjection is a perspective (foreshortened) projection (86274).
+    PerspectiveProjection ProjectionTypeEnum = 86274
+    // PerspectiveWithOrthoFacesProjection is perspective with ortho view-cube faces (86275).
+    PerspectiveWithOrthoFacesProjection ProjectionTypeEnum = 86275
+)
+```
+
+<a name="AllProjectionTypes"></a>
+### func AllProjectionTypes
+
+```go
+func AllProjectionTypes() []ProjectionTypeEnum
+```
+
+AllProjectionTypes returns every defined projection type.
+
+<a name="ProjectionTypeEnum.IsValid"></a>
+### func \(ProjectionTypeEnum\) IsValid
+
+```go
+func (p ProjectionTypeEnum) IsValid() bool
+```
+
+IsValid reports whether p is a defined projection type.
+
+<a name="ProjectionTypeEnum.String"></a>
+### func \(ProjectionTypeEnum\) String
+
+```go
+func (p ProjectionTypeEnum) String() string
+```
+
+String returns the projection type's user\-facing name.
+
 <a name="PromptRestriction"></a>
 ## type PromptRestriction
 
@@ -4783,6 +5808,61 @@ func (p PromptRestriction) String() string
 ```
 
 String returns the restriction's stable name.
+
+<a name="RayTracingQualityEnum"></a>
+## type RayTracingQualityEnum
+
+RayTracingQualityEnum is the quality/speed tier of the ray\-traced realistic display, from draft \(fastest\) to best \(slowest\). Frozen ids 95745–95750.
+
+```go
+type RayTracingQualityEnum int32
+```
+
+<a name="InteractiveRayTracingQuality"></a>
+
+```go
+const (
+    // InteractiveRayTracingQuality is the interactive (fast preview) tier (95745).
+    InteractiveRayTracingQuality RayTracingQualityEnum = 95745
+    // GoodRayTracingQuality is the good tier (95746).
+    GoodRayTracingQuality RayTracingQualityEnum = 95746
+    // BestRayTracingQuality is the best (slowest) tier (95747).
+    BestRayTracingQuality RayTracingQualityEnum = 95747
+    // LowRayTracingQuality is the low tier (95748).
+    LowRayTracingQuality RayTracingQualityEnum = 95748
+    // DraftRayTracingQuality is the draft (fastest) tier (95749).
+    DraftRayTracingQuality RayTracingQualityEnum = 95749
+    // HighRayTracingQuality is the high tier (95750).
+    HighRayTracingQuality RayTracingQualityEnum = 95750
+)
+```
+
+<a name="AllRayTracingQualities"></a>
+### func AllRayTracingQualities
+
+```go
+func AllRayTracingQualities() []RayTracingQualityEnum
+```
+
+AllRayTracingQualities returns every defined ray\-tracing\-quality tier, draft→best.
+
+<a name="RayTracingQualityEnum.IsValid"></a>
+### func \(RayTracingQualityEnum\) IsValid
+
+```go
+func (r RayTracingQualityEnum) IsValid() bool
+```
+
+IsValid reports whether r is a defined ray\-tracing\-quality tier.
+
+<a name="RayTracingQualityEnum.String"></a>
+### func \(RayTracingQualityEnum\) String
+
+```go
+func (r RayTracingQualityEnum) String() string
+```
+
+String returns the ray\-tracing\-quality tier's user\-facing name.
 
 <a name="ReferenceStatus"></a>
 ## type ReferenceStatus
@@ -5482,6 +6562,57 @@ func (a StartupActionType) String() string
 
 String returns the action's stable name \("new\-part", "empty"\).
 
+<a name="StyleLocationEnum"></a>
+## type StyleLocationEnum
+
+StyleLocationEnum is where a style lives in the cascade: in both the document and the style library, only locally in the document, or only in the library. A local style overrides the library style of the same name. The numeric ids are stable, frozen values \(51201–51203\).
+
+This is the canonical Apache\-2.0 definition; the GPL implementation aliases it.
+
+```go
+type StyleLocationEnum int32
+```
+
+<a name="BothStyleLocation"></a>
+
+```go
+const (
+    // BothStyleLocation: the style exists in both the document and the library (51201).
+    BothStyleLocation StyleLocationEnum = 51201
+    // LocalStyleLocation: the style exists only locally in the document (51202).
+    LocalStyleLocation StyleLocationEnum = 51202
+    // LibraryStyleLocation: the style exists only in the style library (51203).
+    LibraryStyleLocation StyleLocationEnum = 51203
+)
+```
+
+<a name="AllStyleLocations"></a>
+### func AllStyleLocations
+
+```go
+func AllStyleLocations() []StyleLocationEnum
+```
+
+AllStyleLocations returns every defined style location.
+
+<a name="StyleLocationEnum.IsValid"></a>
+### func \(StyleLocationEnum\) IsValid
+
+```go
+func (s StyleLocationEnum) IsValid() bool
+```
+
+IsValid reports whether s is a defined style location.
+
+<a name="StyleLocationEnum.String"></a>
+### func \(StyleLocationEnum\) String
+
+```go
+func (s StyleLocationEnum) String() string
+```
+
+String returns the style\-location's user\-facing name.
+
 <a name="SurfaceGeometryForm"></a>
 ## type SurfaceGeometryForm
 
@@ -6011,6 +7142,53 @@ func (p TransactionPoint) String() string
 ```
 
 String returns the transaction point's wire spelling.
+
+<a name="TransparencyTypeEnum"></a>
+## type TransparencyTypeEnum
+
+TransparencyTypeEnum is how transparency is rendered: per\-pixel alpha blending or a screen\-door \(stipple\) approximation. Frozen ids 58625–58626.
+
+```go
+type TransparencyTypeEnum int32
+```
+
+<a name="BlendingTransparency"></a>
+
+```go
+const (
+    // BlendingTransparency renders transparency with alpha blending (58625).
+    BlendingTransparency TransparencyTypeEnum = 58625
+    // ScreenDoorTransparency renders transparency with a screen-door stipple (58626).
+    ScreenDoorTransparency TransparencyTypeEnum = 58626
+)
+```
+
+<a name="AllTransparencyTypes"></a>
+### func AllTransparencyTypes
+
+```go
+func AllTransparencyTypes() []TransparencyTypeEnum
+```
+
+AllTransparencyTypes returns every defined transparency mode.
+
+<a name="TransparencyTypeEnum.IsValid"></a>
+### func \(TransparencyTypeEnum\) IsValid
+
+```go
+func (t TransparencyTypeEnum) IsValid() bool
+```
+
+IsValid reports whether t is a defined transparency mode.
+
+<a name="TransparencyTypeEnum.String"></a>
+### func \(TransparencyTypeEnum\) String
+
+```go
+func (t TransparencyTypeEnum) String() string
+```
+
+String returns the transparency mode's user\-facing name.
 
 <a name="TriadMoveType"></a>
 ## type TriadMoveType
@@ -6771,6 +7949,244 @@ func (l ViewLayout) Tiles() int
 
 Tiles is how many views the layout renders at once \(1–4\).
 
+<a name="ViewOperationTypeEnum"></a>
+## type ViewOperationTypeEnum
+
+ViewOperationTypeEnum is an interactive view manipulation: rotate \(orbit\), pan, or zoom. Frozen ids 30209–30211.
+
+```go
+type ViewOperationTypeEnum int32
+```
+
+<a name="RotateViewOperation"></a>
+
+```go
+const (
+    // RotateViewOperation orbits the camera (30209).
+    RotateViewOperation ViewOperationTypeEnum = 30209
+    // PanViewOperation pans the camera (30210).
+    PanViewOperation ViewOperationTypeEnum = 30210
+    // ZoomViewOperation zooms the camera (30211).
+    ZoomViewOperation ViewOperationTypeEnum = 30211
+)
+```
+
+<a name="AllViewOperations"></a>
+### func AllViewOperations
+
+```go
+func AllViewOperations() []ViewOperationTypeEnum
+```
+
+AllViewOperations returns every defined view operation.
+
+<a name="ViewOperationTypeEnum.IsValid"></a>
+### func \(ViewOperationTypeEnum\) IsValid
+
+```go
+func (v ViewOperationTypeEnum) IsValid() bool
+```
+
+IsValid reports whether v is a defined view operation.
+
+<a name="ViewOperationTypeEnum.String"></a>
+### func \(ViewOperationTypeEnum\) String
+
+```go
+func (v ViewOperationTypeEnum) String() string
+```
+
+String returns the view\-operation's user\-facing name.
+
+<a name="ViewOrientationTypeEnum"></a>
+## type ViewOrientationTypeEnum
+
+ViewOrientationTypeEnum names a standard camera orientation — the front/top/iso… presets a view cube or the named\-view picker restores. The numeric ids are stable, frozen values \(10753–10773\).
+
+This is the canonical Apache\-2.0 definition; the GPL implementation aliases it.
+
+```go
+type ViewOrientationTypeEnum int32
+```
+
+<a name="DefaultViewOrientation"></a>
+
+```go
+const (
+    // DefaultViewOrientation is the document's default orientation (10753).
+    DefaultViewOrientation ViewOrientationTypeEnum = 10753
+    // TopViewOrientation looks straight down (10754).
+    TopViewOrientation ViewOrientationTypeEnum = 10754
+    // RightViewOrientation looks from the right (10755).
+    RightViewOrientation ViewOrientationTypeEnum = 10755
+    // BackViewOrientation looks from behind (10756).
+    BackViewOrientation ViewOrientationTypeEnum = 10756
+    // BottomViewOrientation looks straight up (10757).
+    BottomViewOrientation ViewOrientationTypeEnum = 10757
+    // LeftViewOrientation looks from the left (10758).
+    LeftViewOrientation ViewOrientationTypeEnum = 10758
+    // IsoTopRightViewOrientation is the top-right isometric (10759).
+    IsoTopRightViewOrientation ViewOrientationTypeEnum = 10759
+    // IsoTopLeftViewOrientation is the top-left isometric (10760).
+    IsoTopLeftViewOrientation ViewOrientationTypeEnum = 10760
+    // IsoBottomRightViewOrientation is the bottom-right isometric (10761).
+    IsoBottomRightViewOrientation ViewOrientationTypeEnum = 10761
+    // IsoBottomLeftViewOrientation is the bottom-left isometric (10762).
+    IsoBottomLeftViewOrientation ViewOrientationTypeEnum = 10762
+    // ArbitraryViewOrientation is a non-standard orientation (10763).
+    ArbitraryViewOrientation ViewOrientationTypeEnum = 10763
+    // FrontViewOrientation looks from the front (10764).
+    FrontViewOrientation ViewOrientationTypeEnum = 10764
+    // CurrentViewOrientation keeps the current orientation (10765).
+    CurrentViewOrientation ViewOrientationTypeEnum = 10765
+    // SavedCameraViewOrientation restores a saved camera (10766).
+    SavedCameraViewOrientation ViewOrientationTypeEnum = 10766
+    // FlatPivotRightViewOrientation pivots flat to the right (10767).
+    FlatPivotRightViewOrientation ViewOrientationTypeEnum = 10767
+    // FlatPivotLeftViewOrientation pivots flat to the left (10768).
+    FlatPivotLeftViewOrientation ViewOrientationTypeEnum = 10768
+    // FlatPivot180ViewOrientation pivots flat 180° (10769).
+    FlatPivot180ViewOrientation ViewOrientationTypeEnum = 10769
+    // FlatBacksideViewOrientation flips to the flat backside (10770).
+    FlatBacksideViewOrientation ViewOrientationTypeEnum = 10770
+    // FlatBacksidePivotRightViewOrientation is flat backside pivoted right (10771).
+    FlatBacksidePivotRightViewOrientation ViewOrientationTypeEnum = 10771
+    // FlatBacksidePivotLeftViewOrientation is flat backside pivoted left (10772).
+    FlatBacksidePivotLeftViewOrientation ViewOrientationTypeEnum = 10772
+    // FlatBacksidePivot180ViewOrientation is flat backside pivoted 180° (10773).
+    FlatBacksidePivot180ViewOrientation ViewOrientationTypeEnum = 10773
+)
+```
+
+<a name="AllViewOrientations"></a>
+### func AllViewOrientations
+
+```go
+func AllViewOrientations() []ViewOrientationTypeEnum
+```
+
+AllViewOrientations returns every defined view orientation, in the standard picker order.
+
+<a name="ViewOrientationTypeEnum.IsValid"></a>
+### func \(ViewOrientationTypeEnum\) IsValid
+
+```go
+func (v ViewOrientationTypeEnum) IsValid() bool
+```
+
+IsValid reports whether v is a defined view orientation.
+
+<a name="ViewOrientationTypeEnum.String"></a>
+### func \(ViewOrientationTypeEnum\) String
+
+```go
+func (v ViewOrientationTypeEnum) String() string
+```
+
+String returns the view\-orientation's user\-facing name.
+
+<a name="ViewTileTypeEnum"></a>
+## type ViewTileTypeEnum
+
+ViewTileTypeEnum is how a document's views are tiled when more than one is shown: a single arrange, or a horizontal/vertical split. Frozen ids 117761–117764. \(This is the typed counterpart of the numeric [ViewLayout](<#ViewLayout>) used by the views collection.\)
+
+```go
+type ViewTileTypeEnum int32
+```
+
+<a name="UnknownViewTileType"></a>
+
+```go
+const (
+    // UnknownViewTileType is an unclassified tiling (117761).
+    UnknownViewTileType ViewTileTypeEnum = 117761
+    // ArrangeViewTileType arranges the views automatically (117762).
+    ArrangeViewTileType ViewTileTypeEnum = 117762
+    // HorizontalViewTileType splits the views horizontally (117763).
+    HorizontalViewTileType ViewTileTypeEnum = 117763
+    // VerticalViewTileType splits the views vertically (117764).
+    VerticalViewTileType ViewTileTypeEnum = 117764
+)
+```
+
+<a name="AllViewTileTypes"></a>
+### func AllViewTileTypes
+
+```go
+func AllViewTileTypes() []ViewTileTypeEnum
+```
+
+AllViewTileTypes returns every defined view\-tile type.
+
+<a name="ViewTileTypeEnum.IsValid"></a>
+### func \(ViewTileTypeEnum\) IsValid
+
+```go
+func (v ViewTileTypeEnum) IsValid() bool
+```
+
+IsValid reports whether v is a defined view\-tile type.
+
+<a name="ViewTileTypeEnum.String"></a>
+### func \(ViewTileTypeEnum\) String
+
+```go
+func (v ViewTileTypeEnum) String() string
+```
+
+String returns the view\-tile\-type's user\-facing name.
+
+<a name="ViewTypeEnum"></a>
+## type ViewTypeEnum
+
+ViewTypeEnum is the kind of view in a document's view collection: a graphics \(3D\) view, the model\-browser pane, or a notebook view. Frozen ids 9217–9220.
+
+```go
+type ViewTypeEnum int32
+```
+
+<a name="UnknownViewType"></a>
+
+```go
+const (
+    // UnknownViewType is an unclassified view (9217).
+    UnknownViewType ViewTypeEnum = 9217
+    // GraphicsViewType is a 3D graphics view (9218).
+    GraphicsViewType ViewTypeEnum = 9218
+    // BrowserViewType is the model-browser pane (9219).
+    BrowserViewType ViewTypeEnum = 9219
+    // NoteBookViewType is a notebook view (9220).
+    NoteBookViewType ViewTypeEnum = 9220
+)
+```
+
+<a name="AllViewTypes"></a>
+### func AllViewTypes
+
+```go
+func AllViewTypes() []ViewTypeEnum
+```
+
+AllViewTypes returns every defined view type.
+
+<a name="ViewTypeEnum.IsValid"></a>
+### func \(ViewTypeEnum\) IsValid
+
+```go
+func (v ViewTypeEnum) IsValid() bool
+```
+
+IsValid reports whether v is a defined view type.
+
+<a name="ViewTypeEnum.String"></a>
+### func \(ViewTypeEnum\) String
+
+```go
+func (v ViewTypeEnum) String() string
+```
+
+String returns the view\-type's user\-facing name.
+
 <a name="WindowState"></a>
 ## type WindowState
 
@@ -6878,6 +8294,11 @@ Package contract's sketch interfaces are the in\-process Go view of a 2D sketch 
 - [type Circle](<#Circle>)
 - [type Circle2d](<#Circle2d>)
 - [type ClientGraphics](<#ClientGraphics>)
+- [type ColorScheme](<#ColorScheme>)
+- [type ColorSchemes](<#ColorSchemes>)
+- [type ColorStyle](<#ColorStyle>)
+- [type ColorStyles](<#ColorStyles>)
+- [type ComponentGraphics](<#ComponentGraphics>)
 - [type ComponentOccurrence](<#ComponentOccurrence>)
 - [type ComponentOccurrences](<#ComponentOccurrences>)
 - [type Cone](<#Cone>)
@@ -6889,6 +8310,7 @@ Package contract's sketch interfaces are the in\-process Go view of a 2D sketch 
 - [type Curve2d](<#Curve2d>)
 - [type Curve2dEvaluator](<#Curve2dEvaluator>)
 - [type CurveEvaluator](<#CurveEvaluator>)
+- [type CurveGraphics](<#CurveGraphics>)
 - [type CustomConstraint](<#CustomConstraint>)
 - [type Cylinder](<#Cylinder>)
 - [type DSDegreesOfFreedom](<#DSDegreesOfFreedom>)
@@ -6898,6 +8320,8 @@ Package contract's sketch interfaces are the in\-process Go view of a 2D sketch 
 - [type DerivedAssemblyComponent](<#DerivedAssemblyComponent>)
 - [type DesignViewRepresentation](<#DesignViewRepresentation>)
 - [type DesignViewRepresentations](<#DesignViewRepresentations>)
+- [type DisplayOptions](<#DisplayOptions>)
+- [type DisplaySettings](<#DisplaySettings>)
 - [type Document](<#Document>)
 - [type DocumentInterest](<#DocumentInterest>)
 - [type DocumentInterests](<#DocumentInterests>)
@@ -6916,8 +8340,20 @@ Package contract's sketch interfaces are the in\-process Go view of a 2D sketch 
 - [type FileAttachments](<#FileAttachments>)
 - [type FileDescriptor](<#FileDescriptor>)
 - [type FlushConstraint](<#FlushConstraint>)
+- [type GraphicsColorMapper](<#GraphicsColorMapper>)
+- [type GraphicsColorSet](<#GraphicsColorSet>)
+- [type GraphicsCoordinateSet](<#GraphicsCoordinateSet>)
+- [type GraphicsDataSets](<#GraphicsDataSets>)
+- [type GraphicsImageSet](<#GraphicsImageSet>)
+- [type GraphicsIndexSet](<#GraphicsIndexSet>)
+- [type GraphicsNormalSet](<#GraphicsNormalSet>)
+- [type GraphicsObjectNode](<#GraphicsObjectNode>)
+- [type GraphicsPrimitive](<#GraphicsPrimitive>)
+- [type GraphicsTextureCoordinateSet](<#GraphicsTextureCoordinateSet>)
+- [type GroundPlaneSettings](<#GroundPlaneSettings>)
 - [type HelicalCurveDefinition](<#HelicalCurveDefinition>)
 - [type Helix](<#Helix>)
+- [type ImageGraphics](<#ImageGraphics>)
 - [type InsertConstraint](<#InsertConstraint>)
 - [type InterferenceResult](<#InterferenceResult>)
 - [type InterferenceResults](<#InterferenceResults>)
@@ -6928,8 +8364,10 @@ Package contract's sketch interfaces are the in\-process Go view of a 2D sketch 
 - [type LightingStyle](<#LightingStyle>)
 - [type Line](<#Line>)
 - [type Line2d](<#Line2d>)
+- [type LineGraphics](<#LineGraphics>)
 - [type LineSegment](<#LineSegment>)
 - [type LineSegment2d](<#LineSegment2d>)
+- [type LineStripGraphics](<#LineStripGraphics>)
 - [type MateConstraint](<#MateConstraint>)
 - [type Material](<#Material>)
 - [type MeshTranslator](<#MeshTranslator>)
@@ -6944,6 +8382,7 @@ Package contract's sketch interfaces are the in\-process Go view of a 2D sketch 
 - [type OccurrencePatternElement](<#OccurrencePatternElement>)
 - [type Parameter](<#Parameter>)
 - [type Plane](<#Plane>)
+- [type PointGraphics](<#PointGraphics>)
 - [type Polyline2d](<#Polyline2d>)
 - [type Polyline3d](<#Polyline3d>)
 - [type PositionalRepresentation](<#PositionalRepresentation>)
@@ -6957,14 +8396,19 @@ Package contract's sketch interfaces are the in\-process Go view of a 2D sketch 
 - [type RotateRotateConstraint](<#RotateRotateConstraint>)
 - [type RotateTranslateConstraint](<#RotateTranslateConstraint>)
 - [type SaveOptions](<#SaveOptions>)
+- [type ShadedDisplayOptions](<#ShadedDisplayOptions>)
 - [type Sketch](<#Sketch>)
 - [type Sketch3D](<#Sketch3D>)
 - [type SketchBlock](<#SketchBlock>)
 - [type SketchBlockDefinition](<#SketchBlockDefinition>)
 - [type Sphere](<#Sphere>)
+- [type StyleManager](<#StyleManager>)
 - [type Surface](<#Surface>)
 - [type SurfaceEvaluator](<#SurfaceEvaluator>)
+- [type SurfaceGraphics](<#SurfaceGraphics>)
+- [type SweepGraphics](<#SweepGraphics>)
 - [type TangentConstraint](<#TangentConstraint>)
+- [type TextGraphics](<#TextGraphics>)
 - [type Theme](<#Theme>)
 - [type Torus](<#Torus>)
 - [type TransientBRep](<#TransientBRep>)
@@ -6973,7 +8417,11 @@ Package contract's sketch interfaces are the in\-process Go view of a 2D sketch 
 - [type TransientObjects](<#TransientObjects>)
 - [type TransitionalConstraint](<#TransitionalConstraint>)
 - [type TranslateTranslateConstraint](<#TranslateTranslateConstraint>)
+- [type TriangleFanGraphics](<#TriangleFanGraphics>)
+- [type TriangleGraphics](<#TriangleGraphics>)
+- [type TriangleStripGraphics](<#TriangleStripGraphics>)
 - [type Wire](<#Wire>)
+- [type WireframeDisplayOptions](<#WireframeDisplayOptions>)
 - [type Wires](<#Wires>)
 
 
@@ -7440,6 +8888,112 @@ type ClientGraphics interface {
 }
 ```
 
+<a name="ColorScheme"></a>
+## type ColorScheme
+
+ColorScheme is the in\-process contract for one named application palette — the colors the viewport and selection pipeline traffic in. It is read\-mostly here; activation and edits go through the wire methods / the app. The GPL app satisfies it \(compile\-time asserted there\).
+
+Background colors honor the owning [ColorSchemes](<#ColorSchemes>).BackgroundType: ScreenColor for a solid background, TopScreenColor/BottomScreenColor for a gradient. Highlight/select colors feed the selection pipeline and HighlightSet.
+
+```go
+type ColorScheme interface {
+    // Name is the scheme's user-facing label (unique within the collection).
+    Name() string
+    // ScreenColor is the solid viewport background color.
+    ScreenColor() types.Color
+    // TopScreenColor is the gradient background's top color.
+    TopScreenColor() types.Color
+    // BottomScreenColor is the gradient background's bottom color.
+    BottomScreenColor() types.Color
+    // HighlightColor is the pre-highlight (hover) color.
+    HighlightColor() types.Color
+    // PrimarySelectColor is the first-selection color.
+    PrimarySelectColor() types.Color
+    // SecondarySelectColor is the secondary-selection color.
+    SecondarySelectColor() types.Color
+}
+```
+
+<a name="ColorSchemes"></a>
+## type ColorSchemes
+
+ColorSchemes is the in\-process contract for the application's set of color schemes — the equivalent of the Color tab of the application options. It enumerates the schemes, reports and switches the active one, and carries the application\-wide background type. The GPL app satisfies it \(compile\-time asserted there\).
+
+```go
+type ColorSchemes interface {
+    // Count is the number of schemes in the collection.
+    Count() int
+    // Item returns the scheme at index i (0-based), or nil if out of range.
+    Item(i int) ColorScheme
+    // Active is the currently active scheme.
+    Active() ColorScheme
+    // SetActive makes the named scheme active, returning an error naming the scheme if absent.
+    SetActive(name string) error
+    // BackgroundType is the application-wide viewport background type.
+    BackgroundType() types.BackgroundTypeEnum
+    // SetBackgroundType sets the application-wide viewport background type.
+    SetBackgroundType(t types.BackgroundTypeEnum) error
+}
+```
+
+<a name="ColorStyle"></a>
+## type ColorStyle
+
+ColorStyle is the in\-process contract for one named color style — the classic visual style carrying the ambient/diffuse/specular/emissive color components, shininess, and opacity that a body or face references. It is read\-mostly here; edits go through the wire methods. The GPL app satisfies it \(compile\-time asserted there\).
+
+```go
+type ColorStyle interface {
+    // Name is the style's user-facing label (unique within the collection).
+    Name() string
+    // DiffuseColor is the main surface color under direct light.
+    DiffuseColor() types.Color
+    // AmbientColor is the surface color under ambient fill.
+    AmbientColor() types.Color
+    // SpecularColor is the highlight color.
+    SpecularColor() types.Color
+    // EmissiveColor is the self-emitted (glow) color.
+    EmissiveColor() types.Color
+    // Shininess is the specular exponent in [0,1] (higher is tighter highlights).
+    Shininess() float64
+    // Opacity is the surface opacity in [0,1].
+    Opacity() float64
+    // Location is where the style lives in the cascade (local overrides library).
+    Location() types.StyleLocationEnum
+}
+```
+
+<a name="ColorStyles"></a>
+## type ColorStyles
+
+ColorStyles is the in\-process contract for a document's set of color styles. The GPL app satisfies it \(compile\-time asserted there\).
+
+```go
+type ColorStyles interface {
+    // Count is the number of color styles.
+    Count() int
+    // Item returns the color style at index i (0-based), or nil if out of range.
+    Item(i int) ColorStyle
+    // ByName returns the named color style, or nil if absent.
+    ByName(name string) ColorStyle
+}
+```
+
+<a name="ComponentGraphics"></a>
+## type ComponentGraphics
+
+ComponentGraphics is a client\-graphics collection owned by and transformed with a component \(rather than the document root\). It is the persistent, cached counterpart of the transient interaction graphics.
+
+```go
+type ComponentGraphics interface {
+    // ComponentKey is the reference key of the owning component.
+    ComponentKey() string
+    // Status is the freshness of the cached graphics (none/out-of-date/up-to-date).
+    Status() types.CachedGraphicsStatusEnum
+    // Nodes are the collection's object-model nodes.
+    Nodes() []GraphicsObjectNode
+}
+```
+
 <a name="ComponentOccurrence"></a>
 ## type ComponentOccurrence
 
@@ -7662,6 +9216,19 @@ type CurveEvaluator interface {
 }
 ```
 
+<a name="CurveGraphics"></a>
+## type CurveGraphics
+
+CurveGraphics renders an existing B\-rep edge by reference key.
+
+```go
+type CurveGraphics interface {
+    GraphicsPrimitive
+    // EdgeKey is the persistent reference key of the rendered edge.
+    EdgeKey() string
+}
+```
+
 <a name="CustomConstraint"></a>
 ## type CustomConstraint
 
@@ -7797,6 +9364,80 @@ type DesignViewRepresentations interface {
     Count() int
     // Item returns the representation at index i (0-based), or nil when out of range.
     Item(i int) DesignViewRepresentation
+}
+```
+
+<a name="DisplayOptions"></a>
+## type DisplayOptions
+
+DisplayOptions is the in\-process contract for the application\-level display options — the preferences that parameterize the M23 display modes. Read\-mostly here; mutation goes through the wire methods. The GPL app satisfies it.
+
+```go
+type DisplayOptions interface {
+    // DisplayQuality is the surface-display quality (binds to tessellation tolerance).
+    DisplayQuality() types.DisplayQualityEnum
+    // ViewTransitionTime is the animated camera-transition duration (seconds).
+    ViewTransitionTime() float64
+    // MinimumFrameRate is the interaction frame-rate floor (degrades quality to hold it).
+    MinimumFrameRate() float64
+    // HiddenLineDimmingPercent is the 0–100 dimming applied to hidden lines.
+    HiddenLineDimmingPercent() int
+    // EdgeColor is the global model-edge color.
+    EdgeColor() types.Color
+    // NewWindowDisplayMode is the display mode new views open in.
+    NewWindowDisplayMode() types.DisplayModeEnum
+    // NewWindowProjection is the projection new views open in.
+    NewWindowProjection() types.ProjectionTypeEnum
+    // BackFaceCulling is which triangle winding the renderer culls.
+    BackFaceCulling() types.BackFaceCullingEnum
+    // UseRayTracing reports whether realistic display uses ray tracing.
+    UseRayTracing() bool
+    // RayTracingQuality is the ray-tracing quality tier.
+    RayTracingQuality() types.RayTracingQualityEnum
+    // Shaded returns the shaded-mode sub-options.
+    Shaded() ShadedDisplayOptions
+    // Wireframe returns the wireframe-mode sub-options.
+    Wireframe() WireframeDisplayOptions
+}
+```
+
+<a name="DisplaySettings"></a>
+## type DisplaySettings
+
+DisplaySettings is the in\-process contract for a document's per\-document display settings — the home for background, edge color, ground\-plane, and shadow state. The GPL app satisfies it \(compile\-time asserted there\).
+
+```go
+type DisplaySettings interface {
+    // BackgroundType is how the viewport background is painted (solid/gradient/image).
+    BackgroundType() types.BackgroundTypeEnum
+    // EdgeColor is the document's model-edge color override.
+    EdgeColor() types.Color
+    // DepthDimming reports whether distant geometry is dimmed.
+    DepthDimming() bool
+    // DisplaySilhouettes reports whether silhouette edges are drawn.
+    DisplaySilhouettes() bool
+    // HiddenLineDimmingPercent is the 0–100 dimming applied to hidden lines.
+    HiddenLineDimmingPercent() int
+    // NewWindowDisplayMode is the display mode new views of this document open in.
+    NewWindowDisplayMode() types.DisplayModeEnum
+    // DisplayModeSource is whether the display mode is the default or a per-view override.
+    DisplayModeSource() types.DisplayModeSourceTypeEnum
+    // NewWindowProjection is the projection new views of this document open in.
+    NewWindowProjection() types.ProjectionTypeEnum
+    // GroundPlane returns the document's ground-plane settings.
+    GroundPlane() GroundPlaneSettings
+    // GroundShadow is the ground-shadow style (none/standard/x-ray).
+    GroundShadow() types.GroundShadowEnum
+    // ShadowDirection is the light source shadows are cast from.
+    ShadowDirection() types.ShadowDirectionEnum
+    // ShowGroundReflections reports whether the ground plane mirrors the model.
+    ShowGroundReflections() bool
+    // ShowObjectShadows reports whether objects cast shadows on each other.
+    ShowObjectShadows() bool
+    // ShowAmbientShadows reports whether ambient-occlusion shadows are drawn.
+    ShowAmbientShadows() bool
+    // TexturesOn reports whether appearance textures are displayed.
+    TexturesOn() bool
 }
 ```
 
@@ -8200,6 +9841,178 @@ FlushConstraint makes two faces co\-planar with aligned normals.
 type FlushConstraint interface{ AssemblyConstraint }
 ```
 
+<a name="GraphicsColorMapper"></a>
+## type GraphicsColorMapper
+
+GraphicsColorMapper maps scalar vertex values to colors \(a heatmap legend\). It is either inline on a primitive or registered by name and shared.
+
+```go
+type GraphicsColorMapper interface {
+    Name() string
+    StopCount() int
+    // ColorAt resolves the color for a scalar value, interpolating between stops and clamping.
+    ColorAt(value float64) types.Color
+}
+```
+
+<a name="GraphicsColorSet"></a>
+## type GraphicsColorSet
+
+GraphicsColorSet is a shared pool of colors with a binding mode \(per\-vertex/per\-item/overall\).
+
+```go
+type GraphicsColorSet interface {
+    Count() int
+    At(i int) types.Color
+    Binding() types.ColorBindingEnum
+}
+```
+
+<a name="GraphicsCoordinateSet"></a>
+## type GraphicsCoordinateSet
+
+GraphicsCoordinateSet is a shared pool of vertex positions \(cm\). Primitives index into it so shared vertices are stored once.
+
+```go
+type GraphicsCoordinateSet interface {
+    Count() int
+    At(i int) types.Point
+}
+```
+
+<a name="GraphicsDataSets"></a>
+## type GraphicsDataSets
+
+GraphicsDataSets are a node's shared, anti\-duplicated data pools the primitives index into.
+
+```go
+type GraphicsDataSets interface {
+    Coordinates() GraphicsCoordinateSet
+    Colors() GraphicsColorSet
+    Indices() GraphicsIndexSet
+    Normals() GraphicsNormalSet
+    TextureCoordinates() GraphicsTextureCoordinateSet
+    Images() GraphicsImageSet
+}
+```
+
+<a name="GraphicsImageSet"></a>
+## type GraphicsImageSet
+
+GraphicsImageSet is a shared pool of images referenced by image\-billboard primitives.
+
+```go
+type GraphicsImageSet interface {
+    Count() int
+    Path(i int) string
+}
+```
+
+<a name="GraphicsIndexSet"></a>
+## type GraphicsIndexSet
+
+GraphicsIndexSet is a shared pool of 0\-based indices into a coordinate/color/normal set.
+
+```go
+type GraphicsIndexSet interface {
+    Count() int
+    At(i int) int
+}
+```
+
+<a name="GraphicsNormalSet"></a>
+## type GraphicsNormalSet
+
+GraphicsNormalSet is a shared pool of vertex normals with a binding mode.
+
+```go
+type GraphicsNormalSet interface {
+    Count() int
+    At(i int) types.Vector
+    Binding() types.NormalBindingEnum
+}
+```
+
+<a name="GraphicsObjectNode"></a>
+## type GraphicsObjectNode
+
+GraphicsObjectNode is the object\-model view of one graphics node: its transform, flags, the owner it is anchored to, the typed primitives it holds, and the data sets they index into.
+
+```go
+type GraphicsObjectNode interface {
+    // Id is the node's id within its group.
+    Id() string
+    // Transform places the node's geometry (identity when unset).
+    Transform() types.Matrix
+    // Visibility reports whether none/some/all of the node is visible.
+    Visibility() types.GraphicsVisibilityEnum
+    // Selectability reports whether none/some/all of the node is pickable.
+    Selectability() types.GraphicsSelectabilityEnum
+    // ComponentKey is the reference key of the component/feature this node is anchored to, or "".
+    ComponentKey() string
+    // DataSets are the shared data pools the primitives index into.
+    DataSets() GraphicsDataSets
+    // Primitives are the typed primitives the node holds.
+    Primitives() []GraphicsPrimitive
+}
+```
+
+<a name="GraphicsPrimitive"></a>
+## type GraphicsPrimitive
+
+GraphicsPrimitive is the base scalar view shared by every typed primitive: its kind, the overall color, and its selectability/depth behavior.
+
+```go
+type GraphicsPrimitive interface {
+    // Kind is the primitive's topology/type (a types.GraphicsPrimitiveKind value).
+    Kind() types.GraphicsPrimitiveKind
+    // OverallColor is the primitive's broadcast color (when ColorBinding is overall).
+    OverallColor() types.Color
+    // Selectable reports whether the primitive participates in picking.
+    Selectable() bool
+    // OnTop reports whether the primitive draws through occluders (depth test off).
+    OnTop() bool
+}
+```
+
+<a name="GraphicsTextureCoordinateSet"></a>
+## type GraphicsTextureCoordinateSet
+
+GraphicsTextureCoordinateSet is a shared pool of uv texture coordinates for image\-mapped meshes.
+
+```go
+type GraphicsTextureCoordinateSet interface {
+    Count() int
+    At(i int) (u, v float64)
+}
+```
+
+<a name="GroundPlaneSettings"></a>
+## type GroundPlaneSettings
+
+GroundPlaneSettings is the in\-process contract for a document's ground plane — the receiver the renderer drops shadows and reflections onto. Scoped to what the renderer consumes; the GPL app satisfies it \(compile\-time asserted there\). Lengths are cm; Opacity/Reflectivity in \[0,1\].
+
+```go
+type GroundPlaneSettings interface {
+    // Visible reports whether the ground plane is drawn.
+    Visible() bool
+    // Color is the ground plane's color.
+    Color() types.Color
+    // HeightOffset is the plane's signed offset along its up direction (cm).
+    HeightOffset() float64
+    // DisplayGridLines reports whether the grid is drawn.
+    DisplayGridLines() bool
+    // MinorGridLineSpacing is the spacing between minor grid lines (cm).
+    MinorGridLineSpacing() float64
+    // MinorLinesPerMajorGridLine is how many minor lines fall between major lines.
+    MinorLinesPerMajorGridLine() int
+    // Opacity is the plane's opacity in [0,1].
+    Opacity() float64
+    // Reflectivity is the mirror reflection strength in [0,1].
+    Reflectivity() float64
+}
+```
+
 <a name="HelicalCurveDefinition"></a>
 ## type HelicalCurveDefinition
 
@@ -8237,6 +10050,23 @@ type Helix interface {
     Pitch() float64
     TaperPerTurn() float64
     Turns() float64
+}
+```
+
+<a name="ImageGraphics"></a>
+## type ImageGraphics
+
+ImageGraphics is an image\-billboard primitive \(a textured quad\).
+
+```go
+type ImageGraphics interface {
+    GraphicsPrimitive
+    // ImagePath is the source image file.
+    ImagePath() string
+    // Anchor is the billboard's world anchor.
+    Anchor() types.Point
+    // Behavior is the view-relative behavior (front-facing / pixel scaling).
+    Behavior() types.DisplayTransformBehaviorEnum
 }
 ```
 
@@ -8419,6 +10249,19 @@ type Line2d interface {
 }
 ```
 
+<a name="LineGraphics"></a>
+## type LineGraphics
+
+LineGraphics is an indexed line\-list primitive.
+
+```go
+type LineGraphics interface {
+    GraphicsPrimitive
+    // LineSpace is the space the line's width/pattern is defined in.
+    LineSpace() types.LineDefinitionSpaceEnum
+}
+```
+
 <a name="LineSegment"></a>
 ## type LineSegment
 
@@ -8443,6 +10286,15 @@ type LineSegment2d interface {
     StartPoint() types.Point2d
     EndPoint() types.Point2d
 }
+```
+
+<a name="LineStripGraphics"></a>
+## type LineStripGraphics
+
+LineStripGraphics is a connected\-polyline primitive.
+
+```go
+type LineStripGraphics interface{ LineGraphics }
 ```
 
 <a name="MateConstraint"></a>
@@ -8718,6 +10570,19 @@ type Plane interface {
 }
 ```
 
+<a name="PointGraphics"></a>
+## type PointGraphics
+
+PointGraphics is a point\-marker primitive drawn with a render style.
+
+```go
+type PointGraphics interface {
+    GraphicsPrimitive
+    // RenderStyle is the glyph each point draws.
+    RenderStyle() types.PointRenderStyleEnum
+}
+```
+
 <a name="Polyline2d"></a>
 ## type Polyline2d
 
@@ -8927,6 +10792,24 @@ type SaveOptions interface {
 }
 ```
 
+<a name="ShadedDisplayOptions"></a>
+## type ShadedDisplayOptions
+
+ShadedDisplayOptions is the in\-process contract for the shaded\-mode display sub\-options \(edge overlay, transparency rendering\). The GPL app satisfies it.
+
+```go
+type ShadedDisplayOptions interface {
+    // EdgeDisplay reports whether edges overlay the shaded faces.
+    EdgeDisplay() bool
+    // EdgeColor is the overlaid edge color.
+    EdgeColor() types.Color
+    // Silhouettes reports whether silhouette edges are drawn.
+    Silhouettes() bool
+    // TransparencyType is how transparency is rendered (blending / screen-door).
+    TransparencyType() types.TransparencyTypeEnum
+}
+```
+
 <a name="Sketch"></a>
 ## type Sketch
 
@@ -9006,6 +10889,25 @@ type Sphere interface {
 }
 ```
 
+<a name="StyleManager"></a>
+## type StyleManager
+
+StyleManager is the in\-process contract for the style/standard system: the registry of the document's color and lighting styles, the style\-library cascade, and library load/save. The GPL app satisfies it \(compile\-time asserted there\).
+
+```go
+type StyleManager interface {
+    // ColorStyles returns the document's color styles.
+    ColorStyles() ColorStyles
+    // LightingStyles returns the document's lighting styles.
+    LightingStyles() []LightingStyle
+    // LibraryNames returns the names of the loaded style libraries, in cascade order.
+    LibraryNames() []string
+    // ImportLibrary loads the style library at the given path into the cascade, returning an
+    // error naming the path on a missing or malformed file.
+    ImportLibrary(path string) error
+}
+```
+
 <a name="Surface"></a>
 ## type Surface
 
@@ -9074,6 +10976,32 @@ type SurfaceEvaluator interface {
 }
 ```
 
+<a name="SurfaceGraphics"></a>
+## type SurfaceGraphics
+
+SurfaceGraphics renders an existing B\-rep body/face by reference key with an override color/transform — its geometry stays host\-side.
+
+```go
+type SurfaceGraphics interface {
+    GraphicsPrimitive
+    // BodyKey is the persistent reference key of the rendered body/face.
+    BodyKey() string
+}
+```
+
+<a name="SweepGraphics"></a>
+## type SweepGraphics
+
+SweepGraphics renders a profile swept along a path \(a tube/ribbon overlay\).
+
+```go
+type SweepGraphics interface {
+    GraphicsPrimitive
+    // Radius is the swept profile radius (cm).
+    Radius() float64
+}
+```
+
 <a name="TangentConstraint"></a>
 ## type TangentConstraint
 
@@ -9084,6 +11012,23 @@ type TangentConstraint interface {
     AssemblyConstraint
     // Inside reports inside tangency (the curved face wraps the other); false is outside.
     Inside() bool
+}
+```
+
+<a name="TextGraphics"></a>
+## type TextGraphics
+
+TextGraphics is a world\- or screen\-anchored text label.
+
+```go
+type TextGraphics interface {
+    GraphicsPrimitive
+    // Text is the label string.
+    Text() string
+    // Anchor is the label's world anchor point.
+    Anchor() types.Point
+    // Behavior is the view-relative behavior (billboarding / pixel scaling).
+    Behavior() types.DisplayTransformBehaviorEnum
 }
 ```
 
@@ -9253,6 +11198,37 @@ type TranslateTranslateConstraint interface {
 }
 ```
 
+<a name="TriangleFanGraphics"></a>
+## type TriangleFanGraphics
+
+TriangleFanGraphics is a triangle\-fan primitive.
+
+```go
+type TriangleFanGraphics interface{ TriangleGraphics }
+```
+
+<a name="TriangleGraphics"></a>
+## type TriangleGraphics
+
+TriangleGraphics is an indexed triangle\-mesh primitive.
+
+```go
+type TriangleGraphics interface {
+    GraphicsPrimitive
+    // Mapper is the color mapper resolving per-vertex colors from scalars, or nil.
+    Mapper() GraphicsColorMapper
+}
+```
+
+<a name="TriangleStripGraphics"></a>
+## type TriangleStripGraphics
+
+TriangleStripGraphics is a triangle\-strip primitive.
+
+```go
+type TriangleStripGraphics interface{ TriangleGraphics }
+```
+
 <a name="Wire"></a>
 ## type Wire
 
@@ -9265,6 +11241,22 @@ type Wire interface {
     EdgeCount() int
     ReferenceKey() []byte
     TransientKey() uint64
+}
+```
+
+<a name="WireframeDisplayOptions"></a>
+## type WireframeDisplayOptions
+
+WireframeDisplayOptions is the in\-process contract for the wireframe\-mode display sub\-options. The GPL app satisfies it.
+
+```go
+type WireframeDisplayOptions interface {
+    // DepthDimming reports whether distant edges are dimmed.
+    DepthDimming() bool
+    // Silhouettes reports whether silhouette edges are drawn.
+    Silhouettes() bool
+    // DimmedHiddenEdges reports whether hidden edges are drawn dimmed (vs. removed).
+    DimmedHiddenEdges() bool
 }
 ```
 
@@ -9426,7 +11418,9 @@ Every type here is plain data with stable JSON tags — no behavior, no dependen
 - [type CalculateStrokesArgs](<#CalculateStrokesArgs>)
 - [type CallAddInAutomationArgs](<#CallAddInAutomationArgs>)
 - [type CallAddInAutomationResult](<#CallAddInAutomationResult>)
+- [type CameraChangedEvent](<#CameraChangedEvent>)
 - [type CameraView](<#CameraView>)
+- [type CaptureNamedViewArgs](<#CaptureNamedViewArgs>)
 - [type CaptureRepArgs](<#CaptureRepArgs>)
 - [type CaptureViewportArgs](<#CaptureViewportArgs>)
 - [type CaptureViewportResult](<#CaptureViewportResult>)
@@ -9441,6 +11435,12 @@ Every type here is plain data with stable JSON tags — no behavior, no dependen
 - [type CloseViewArgs](<#CloseViewArgs>)
 - [type CloseViewTabArgs](<#CloseViewTabArgs>)
 - [type CloseWebDialogArgs](<#CloseWebDialogArgs>)
+- [type ColorMapperInfo](<#ColorMapperInfo>)
+- [type ColorMappersResult](<#ColorMappersResult>)
+- [type ColorSchemeView](<#ColorSchemeView>)
+- [type ColorSchemesResult](<#ColorSchemesResult>)
+- [type ColorStyleView](<#ColorStyleView>)
+- [type ColorStylesResult](<#ColorStylesResult>)
 - [type CommandInfo](<#CommandInfo>)
 - [type CommandLineResult](<#CommandLineResult>)
 - [type CommandStartedEvent](<#CommandStartedEvent>)
@@ -9510,8 +11510,10 @@ Every type here is plain data with stable JSON tags — no behavior, no dependen
 - [type DimensionInfo](<#DimensionInfo>)
 - [type DisplayHelpArgs](<#DisplayHelpArgs>)
 - [type DisplayModeInfo](<#DisplayModeInfo>)
+- [type DisplayModeOptionsView](<#DisplayModeOptionsView>)
 - [type DisplayModeView](<#DisplayModeView>)
 - [type DisplayOptionsView](<#DisplayOptionsView>)
+- [type DisplaySettingsView](<#DisplaySettingsView>)
 - [type DockableWindowChangedEvent](<#DockableWindowChangedEvent>)
 - [type DockableWindowSpec](<#DockableWindowSpec>)
 - [type DocumentFileReferenceInfo](<#DocumentFileReferenceInfo>)
@@ -9570,15 +11572,18 @@ Every type here is plain data with stable JSON tags — no behavior, no dependen
 - [type FontFace](<#FontFace>)
 - [type GeneralOptionsView](<#GeneralOptionsView>)
 - [type GetCameraArgs](<#GetCameraArgs>)
+- [type GetDisplaySettingsArgs](<#GetDisplaySettingsArgs>)
 - [type GetFileArgs](<#GetFileArgs>)
 - [type GetMarkingMenuArgs](<#GetMarkingMenuArgs>)
 - [type GetOptionGroupArgs](<#GetOptionGroupArgs>)
 - [type GetPropertyArgs](<#GetPropertyArgs>)
+- [type GetStyleArgs](<#GetStyleArgs>)
 - [type GetTextArgs](<#GetTextArgs>)
 - [type GraphicsColorMapper](<#GraphicsColorMapper>)
 - [type GraphicsNode](<#GraphicsNode>)
 - [type GraphicsPrimitive](<#GraphicsPrimitive>)
 - [type GroundOccurrenceArgs](<#GroundOccurrenceArgs>)
+- [type GroundPlaneView](<#GroundPlaneView>)
 - [type HasDocumentInterestArgs](<#HasDocumentInterestArgs>)
 - [type HasDocumentInterestResult](<#HasDocumentInterestResult>)
 - [type HelixDefinitionView](<#HelixDefinitionView>)
@@ -9587,6 +11592,7 @@ Every type here is plain data with stable JSON tags — no behavior, no dependen
 - [type HelpPathResult](<#HelpPathResult>)
 - [type ImportRequest](<#ImportRequest>)
 - [type ImportResponse](<#ImportResponse>)
+- [type ImportStyleLibraryArgs](<#ImportStyleLibraryArgs>)
 - [type IncludeSketch2DArgs](<#IncludeSketch2DArgs>)
 - [type IncludeSketch3DArgs](<#IncludeSketch3DArgs>)
 - [type IncludeSketch3DResult](<#IncludeSketch3DResult>)
@@ -9690,6 +11696,9 @@ Every type here is plain data with stable JSON tags — no behavior, no dependen
 - [type MoveFreeformVerticesArgs](<#MoveFreeformVerticesArgs>)
 - [type NameValueEntry](<#NameValueEntry>)
 - [type NameValueMap](<#NameValueMap>)
+- [type NamedViewInfo](<#NamedViewInfo>)
+- [type NamedViewRefArgs](<#NamedViewRefArgs>)
+- [type NamedViewsResult](<#NamedViewsResult>)
 - [type NewOccurrencesResult](<#NewOccurrencesResult>)
 - [type NormalDebugResult](<#NormalDebugResult>)
 - [type OKResult](<#OKResult>)
@@ -9753,6 +11762,7 @@ Every type here is plain data with stable JSON tags — no behavior, no dependen
 - [type RegisterBalloonTipArgs](<#RegisterBalloonTipArgs>)
 - [type RegisterClientApplicationArgs](<#RegisterClientApplicationArgs>)
 - [type RegisterClientApplicationResult](<#RegisterClientApplicationResult>)
+- [type RegisterColorMapperArgs](<#RegisterColorMapperArgs>)
 - [type RegisterDocumentSubTypeArgs](<#RegisterDocumentSubTypeArgs>)
 - [type RegisterEnvironmentArgs](<#RegisterEnvironmentArgs>)
 - [type RegisterHelpContextArgs](<#RegisterHelpContextArgs>)
@@ -9801,10 +11811,12 @@ Every type here is plain data with stable JSON tags — no behavior, no dependen
 - [type SetClientGraphicsArgs](<#SetClientGraphicsArgs>)
 - [type SetClientGraphicsResult](<#SetClientGraphicsResult>)
 - [type SetClientGraphicsVisibleArgs](<#SetClientGraphicsVisibleArgs>)
+- [type SetColorSchemeArgs](<#SetColorSchemeArgs>)
 - [type SetCommandStateArgs](<#SetCommandStateArgs>)
 - [type SetConstraintLimitsArgs](<#SetConstraintLimitsArgs>)
 - [type SetContextMenuArgs](<#SetContextMenuArgs>)
 - [type SetDisplayModeArgs](<#SetDisplayModeArgs>)
+- [type SetDisplaySettingsArgs](<#SetDisplaySettingsArgs>)
 - [type SetDockableWindowArgs](<#SetDockableWindowArgs>)
 - [type SetDockableWindowVisibleArgs](<#SetDockableWindowVisibleArgs>)
 - [type SetEndOfFeaturesArgs](<#SetEndOfFeaturesArgs>)
@@ -9824,9 +11836,13 @@ Every type here is plain data with stable JSON tags — no behavior, no dependen
 - [type SetMarkingMenuArgs](<#SetMarkingMenuArgs>)
 - [type SetMeshColorsArgs](<#SetMeshColorsArgs>)
 - [type SetMiniToolbarArgs](<#SetMiniToolbarArgs>)
+- [type SetNodeSelectableArgs](<#SetNodeSelectableArgs>)
+- [type SetNodeTransformArgs](<#SetNodeTransformArgs>)
+- [type SetNodeVisibleArgs](<#SetNodeVisibleArgs>)
 - [type SetNormalDebugArgs](<#SetNormalDebugArgs>)
 - [type SetNoticeArgs](<#SetNoticeArgs>)
 - [type SetObjectVisibilityArgs](<#SetObjectVisibilityArgs>)
+- [type SetOrientationArgs](<#SetOrientationArgs>)
 - [type SetPositionalOverrideArgs](<#SetPositionalOverrideArgs>)
 - [type SetPropertyArgs](<#SetPropertyArgs>)
 - [type SetSketch3DPropertyArgs](<#SetSketch3DPropertyArgs>)
@@ -9839,6 +11855,7 @@ Every type here is plain data with stable JSON tags — no behavior, no dependen
 - [type SetTextFontResult](<#SetTextFontResult>)
 - [type SetVisibilityArgs](<#SetVisibilityArgs>)
 - [type SetWorkSurfaceVisibleArgs](<#SetWorkSurfaceVisibleArgs>)
+- [type ShadedDisplayModeOptionsView](<#ShadedDisplayModeOptionsView>)
 - [type ShadowSettings](<#ShadowSettings>)
 - [type ShowBalloonTipArgs](<#ShowBalloonTipArgs>)
 - [type ShowBalloonTipResult](<#ShowBalloonTipResult>)
@@ -9867,6 +11884,9 @@ Every type here is plain data with stable JSON tags — no behavior, no dependen
 - [type SplineHandleInfo](<#SplineHandleInfo>)
 - [type StatusTextResult](<#StatusTextResult>)
 - [type StrokeSetResult](<#StrokeSetResult>)
+- [type StyleChangedEvent](<#StyleChangedEvent>)
+- [type StyleLibrariesResult](<#StyleLibrariesResult>)
+- [type StyleLibraryInfo](<#StyleLibraryInfo>)
 - [type SubmitCommandLineArgs](<#SubmitCommandLineArgs>)
 - [type SubstituteComponentsArgs](<#SubstituteComponentsArgs>)
 - [type SuppressOccurrenceArgs](<#SuppressOccurrenceArgs>)
@@ -9902,6 +11922,7 @@ Every type here is plain data with stable JSON tags — no behavior, no dependen
 - [type WebDialogSpec](<#WebDialogSpec>)
 - [type WireInfo](<#WireInfo>)
 - [type WirePolyline](<#WirePolyline>)
+- [type WireframeDisplayModeOptionsView](<#WireframeDisplayModeOptionsView>)
 - [type WorkPlaneInfo](<#WorkPlaneInfo>)
 - [type WorkPlaneRefSlot](<#WorkPlaneRefSlot>)
 - [type WorkPlaneScalar](<#WorkPlaneScalar>)
@@ -10301,6 +12322,14 @@ const (
     MethodViewsGetLayout = "views.getLayout"
     MethodViewsSetLayout = "views.setLayout"
 
+    // Named views & standard orientations (M16-F03, Oblikovati#404/#409): capture the active
+    // camera under a name and restore it exactly; jump to a standard orientation (front/top/iso).
+    MethodViewsCaptureNamed  = "views.captureNamed"
+    MethodViewsListNamed     = "views.listNamed"
+    MethodViewsRestoreNamed  = "views.restoreNamed"
+    MethodViewsDeleteNamed   = "views.deleteNamed"
+    MethodViewSetOrientation = "view.setOrientation"
+
     MethodLightingGetStyle   = "lighting.getStyle"
     MethodLightingSetStyle   = "lighting.setStyle"
     MethodLightingListStyles = "lighting.listStyles"
@@ -10373,6 +12402,15 @@ const (
     MethodClientGraphicsList       = "clientGraphics.list"
     MethodClientGraphicsDelete     = "clientGraphics.delete"
     MethodClientGraphicsSetVisible = "clientGraphics.setVisible"
+
+    // Client-graphics object model — targeted retained-mode mutations and the named
+    // color-mapper registry (M16-F05, Oblikovati#641). These move/toggle/flag a node without
+    // resubmitting its (possibly large) mesh; the group transport stays the bulk clientGraphics.set.
+    MethodGraphicsNodeSetTransform     = "graphicsNode.setTransform"
+    MethodGraphicsNodeSetVisible       = "graphicsNode.setVisible"
+    MethodGraphicsNodeSetSelectable    = "graphicsNode.setSelectable"
+    MethodClientGraphicsRegisterMapper = "clientGraphics.registerColorMapper"
+    MethodClientGraphicsListMappers    = "clientGraphics.listColorMappers"
 
     MethodInteractionGraphicsUpdate = "interactionGraphics.update"
     MethodInteractionGraphicsClear  = "interactionGraphics.clear"
@@ -10498,6 +12536,29 @@ const (
     // Add-in UI environments (M05-F16, Oblikovati#667).
     MethodUIRegisterEnvironment = "ui.registerEnvironment"
     MethodUIActivateEnvironment = "ui.activateEnvironment"
+
+    // Application color schemes (M16-F06, Oblikovati#642): the named palettes (background,
+    // highlight, selection colors) the viewport and selection pipeline traffic in.
+    MethodColorSchemesList      = "colorSchemes.list"
+    MethodColorSchemesGetActive = "colorSchemes.getActive"
+    MethodColorSchemesSetActive = "colorSchemes.setActive"
+
+    // Display options & settings (M16-F07, Oblikovati#643): the application-level display
+    // options and the per-document display settings (background, edges, ground plane, shadows)
+    // that parameterize the M23 display modes.
+    MethodDisplayGetOptions          = "display.getOptions"
+    MethodDisplaySetOptions          = "display.setOptions"
+    MethodDocumentGetDisplaySettings = "document.getDisplaySettings"
+    MethodDocumentSetDisplaySettings = "document.setDisplaySettings"
+
+    // Styles & standards (M16-F02, Oblikovati#403/#408): the document's color styles, the
+    // style-library cascade, and library import. (Lighting styles use the lighting.* methods.)
+    MethodStylesList          = "styles.list"
+    MethodStylesGet           = "styles.get"
+    MethodStylesSet           = "styles.set"
+    MethodStylesDelete        = "styles.delete"
+    MethodStylesListLibraries = "styles.listLibraries"
+    MethodStylesImportLibrary = "styles.importLibrary"
 )
 ```
 
@@ -10602,6 +12663,17 @@ const (
     EventRepresentationCaptured  = "representations.captured"
     EventRepresentationActivated = "representations.activated"
     EventModelStateActivated     = "modelStates.activated"
+
+    // Style events (see [StyleChangedEvent], M16-F02 Oblikovati#403/#408): a color or lighting
+    // style was added, edited, or deleted — consumers re-resolve their styling.
+    EventStyleAdded   = "style.added"
+    EventStyleChanged = "style.changed"
+    EventStyleDeleted = "style.deleted"
+
+    // Camera event (see [CameraChangedEvent], M16-F03 Oblikovati#404/#409): the active view's
+    // camera moved (orbit/pan/zoom/fit/named-view restore) — collaboration and overlay add-ins
+    // re-sync to the new frame.
+    EventCameraChanged = "camera.changed"
 )
 ```
 
@@ -12513,6 +14585,18 @@ type CallAddInAutomationResult struct {
 }
 ```
 
+<a name="CameraChangedEvent"></a>
+## type CameraChangedEvent
+
+CameraChangedEvent is the payload of the [EventCameraChanged](<#EventEditCommitted>) push event: the document whose active\-view camera moved and the new frame.
+
+```go
+type CameraChangedEvent struct {
+    Document uint64     `json:"document"`
+    Camera   CameraView `json:"camera"`
+}
+```
+
 <a name="CameraView"></a>
 ## type CameraView
 
@@ -12528,6 +14612,18 @@ type CameraView struct {
     Target types.Point  `json:"target"`
     Up     types.Vector `json:"up"`
     FOV    float64      `json:"fov"`
+}
+```
+
+<a name="CaptureNamedViewArgs"></a>
+## type CaptureNamedViewArgs
+
+CaptureNamedViewArgs is the request of [MethodViewsCaptureNamed](<#MethodCommandsList>): save the active view's current camera under Name \(replacing any existing named view of that name\).
+
+```go
+type CaptureNamedViewArgs struct {
+    Document uint64 `json:"document,omitempty"`
+    Name     string `json:"name"`
 }
 ```
 
@@ -12697,6 +14793,88 @@ CloseWebDialogArgs is the request of [MethodDialogsCloseWebDialog](<#MethodComma
 ```go
 type CloseWebDialogArgs struct {
     ID string `json:"id"`
+}
+```
+
+<a name="ColorMapperInfo"></a>
+## type ColorMapperInfo
+
+ColorMapperInfo is one entry of [ColorMappersResult](<#ColorMappersResult>): a registered named mapper.
+
+```go
+type ColorMapperInfo struct {
+    Name      string `json:"name"`
+    StopCount int    `json:"stopCount"`
+}
+```
+
+<a name="ColorMappersResult"></a>
+## type ColorMappersResult
+
+ColorMappersResult is the response of [MethodClientGraphicsListMappers](<#MethodCommandsList>).
+
+```go
+type ColorMappersResult struct {
+    Mappers []ColorMapperInfo `json:"mappers"`
+}
+```
+
+<a name="ColorSchemeView"></a>
+## type ColorSchemeView
+
+ColorSchemeView is the JSON shape of one color scheme — the element of [ColorSchemesResult](<#ColorSchemesResult>) and the response of [MethodColorSchemesGetActive](<#MethodCommandsList>) / [MethodColorSchemesSetActive](<#MethodCommandsList>). The background colors honor BackgroundType: ScreenColor for a solid background, Top/BottomScreenColor for a gradient. Highlight/select colors feed the selection pipeline.
+
+```go
+type ColorSchemeView struct {
+    Name           string                   `json:"name"`
+    Active         bool                     `json:"active"`
+    BackgroundType types.BackgroundTypeEnum `json:"backgroundType"`
+    ScreenColor    types.Color              `json:"screenColor"`
+    TopScreen      types.Color              `json:"topScreenColor"`
+    BottomScreen   types.Color              `json:"bottomScreenColor"`
+    Highlight      types.Color              `json:"highlightColor"`
+    PrimarySelect  types.Color              `json:"primarySelectColor"`
+    SecondSelect   types.Color              `json:"secondarySelectColor"`
+}
+```
+
+<a name="ColorSchemesResult"></a>
+## type ColorSchemesResult
+
+ColorSchemesResult is the response of [MethodColorSchemesList](<#MethodCommandsList>): every scheme, with the active one flagged.
+
+```go
+type ColorSchemesResult struct {
+    Schemes []ColorSchemeView `json:"schemes"`
+}
+```
+
+<a name="ColorStyleView"></a>
+## type ColorStyleView
+
+ColorStyleView is the JSON shape of one color style — the element of [ColorStylesResult](<#ColorStylesResult>) and the response of [MethodStylesGet](<#MethodCommandsList>) / [MethodStylesSet](<#MethodCommandsList>) and the request of the latter. The color components are full \[types.Color\] value objects; Shininess/Opacity are in \[0,1\].
+
+```go
+type ColorStyleView struct {
+    Name      string                  `json:"name"`
+    Diffuse   types.Color             `json:"diffuse"`
+    Ambient   types.Color             `json:"ambient"`
+    Specular  types.Color             `json:"specular"`
+    Emissive  types.Color             `json:"emissive"`
+    Shininess float64                 `json:"shininess"`
+    Opacity   float64                 `json:"opacity"`
+    Location  types.StyleLocationEnum `json:"location"`
+}
+```
+
+<a name="ColorStylesResult"></a>
+## type ColorStylesResult
+
+ColorStylesResult is the response of [MethodStylesList](<#MethodCommandsList>): every color style in the document.
+
+```go
+type ColorStylesResult struct {
+    Styles []ColorStyleView `json:"styles"`
 }
 ```
 
@@ -13622,6 +15800,28 @@ type DisplayModeInfo struct {
 }
 ```
 
+<a name="DisplayModeOptionsView"></a>
+## type DisplayModeOptionsView
+
+DisplayModeOptionsView is the JSON shape of the application\-level display options — the response of [MethodDisplayGetOptions](<#MethodCommandsList>) and the request of [MethodDisplaySetOptions](<#MethodCommandsList>).
+
+```go
+type DisplayModeOptionsView struct {
+    DisplayQuality           types.DisplayQualityEnum        `json:"displayQuality"`
+    ViewTransitionTime       float64                         `json:"viewTransitionTime"`
+    MinimumFrameRate         float64                         `json:"minimumFrameRate"`
+    HiddenLineDimmingPercent int                             `json:"hiddenLineDimmingPercent"`
+    EdgeColor                types.Color                     `json:"edgeColor"`
+    NewWindowDisplayMode     types.DisplayModeEnum           `json:"newWindowDisplayMode"`
+    NewWindowProjection      types.ProjectionTypeEnum        `json:"newWindowProjection"`
+    BackFaceCulling          types.BackFaceCullingEnum       `json:"backFaceCulling"`
+    UseRayTracing            bool                            `json:"useRayTracing"`
+    RayTracingQuality        types.RayTracingQualityEnum     `json:"rayTracingQuality"`
+    Shaded                   ShadedDisplayModeOptionsView    `json:"shaded"`
+    Wireframe                WireframeDisplayModeOptionsView `json:"wireframe"`
+}
+```
+
 <a name="DisplayModeView"></a>
 ## type DisplayModeView
 
@@ -13648,6 +15848,31 @@ type DisplayOptionsView struct {
     CubeInactiveOpacity float64 `json:"cubeInactiveOpacity,omitempty"`
     CubeSizePx          int     `json:"cubeSizePx,omitempty"`
     CubeCorner          int     `json:"cubeCorner,omitempty"`
+}
+```
+
+<a name="DisplaySettingsView"></a>
+## type DisplaySettingsView
+
+DisplaySettingsView is the JSON shape of a document's per\-document display settings — the response of [MethodDocumentGetDisplaySettings](<#MethodCommandsList>) and the request of [MethodDocumentSetDisplaySettings](<#MethodCommandsList>).
+
+```go
+type DisplaySettingsView struct {
+    BackgroundType           types.BackgroundTypeEnum        `json:"backgroundType"`
+    EdgeColor                types.Color                     `json:"edgeColor"`
+    DepthDimming             bool                            `json:"depthDimming"`
+    DisplaySilhouettes       bool                            `json:"displaySilhouettes"`
+    HiddenLineDimmingPercent int                             `json:"hiddenLineDimmingPercent"`
+    NewWindowDisplayMode     types.DisplayModeEnum           `json:"newWindowDisplayMode"`
+    DisplayModeSource        types.DisplayModeSourceTypeEnum `json:"displayModeSource"`
+    NewWindowProjection      types.ProjectionTypeEnum        `json:"newWindowProjection"`
+    GroundPlane              GroundPlaneView                 `json:"groundPlane"`
+    GroundShadow             types.GroundShadowEnum          `json:"groundShadow"`
+    ShadowDirection          types.ShadowDirectionEnum       `json:"shadowDirection"`
+    ShowGroundReflections    bool                            `json:"showGroundReflections"`
+    ShowObjectShadows        bool                            `json:"showObjectShadows"`
+    ShowAmbientShadows       bool                            `json:"showAmbientShadows"`
+    TexturesOn               bool                            `json:"texturesOn"`
 }
 ```
 
@@ -14457,6 +16682,17 @@ type GetCameraArgs struct {
 }
 ```
 
+<a name="GetDisplaySettingsArgs"></a>
+## type GetDisplaySettingsArgs
+
+GetDisplaySettingsArgs is the request of [MethodDocumentGetDisplaySettings](<#MethodCommandsList>): which document's settings to read \(empty selects the active document\).
+
+```go
+type GetDisplaySettingsArgs struct {
+    Document string `json:"document,omitempty"`
+}
+```
+
 <a name="GetFileArgs"></a>
 ## type GetFileArgs
 
@@ -14503,6 +16739,17 @@ type GetPropertyArgs struct {
 }
 ```
 
+<a name="GetStyleArgs"></a>
+## type GetStyleArgs
+
+GetStyleArgs is the request of [MethodStylesGet](<#MethodCommandsList>) / [MethodStylesDelete](<#MethodCommandsList>): the style by name.
+
+```go
+type GetStyleArgs struct {
+    Name string `json:"name"`
+}
+```
+
 <a name="GetTextArgs"></a>
 ## type GetTextArgs
 
@@ -14539,6 +16786,12 @@ type GraphicsNode struct {
     Visible    *bool               `json:"visible,omitempty"`
     Opacity    float32             `json:"opacity,omitempty"`
     Primitives []GraphicsPrimitive `json:"primitives"`
+
+    // Selectable makes the node's primitives pickable (default false: overlay graphics do not
+    // intercept picks). ComponentKey anchors the node to a component/feature by reference key so
+    // it transforms with that owner rather than the document root (the ComponentGraphics case).
+    Selectable   bool   `json:"selectable,omitempty"`
+    ComponentKey string `json:"componentKey,omitempty"`
 }
 ```
 
@@ -14576,6 +16829,32 @@ type GraphicsPrimitive struct {
     Opacity       float32              `json:"opacity,omitempty"`
     OnTop         bool                 `json:"onTop,omitempty"`
     DepthPriority int                  `json:"depthPriority,omitempty"`
+
+    // Body-derived primitives ("surface"/"curve"): render an existing B-rep body/face/edge by
+    // its persistent reference key (BodyKey) or transient handle (TransientKey) with the override
+    // Color/Transform — the geometry stays host-side (no mesh shipped over the wire).
+    BodyKey      string `json:"bodyKey,omitempty"`
+    TransientKey uint64 `json:"transientKey,omitempty"`
+
+    // Image billboards ("image"): ImagePath is the source image; ImageWidth/ImageHeight size the
+    // quad (model units, or pixels when Behavior is pixel-scaling); Anchor is its world point.
+    ImagePath   string  `json:"imagePath,omitempty"`
+    ImageWidth  float64 `json:"imageWidth,omitempty"`
+    ImageHeight float64 `json:"imageHeight,omitempty"`
+
+    // TextureCoords are uv pairs (len%2==0, one per vertex) for an image-mapped overlay mesh.
+    TextureCoords []float64 `json:"textureCoords,omitempty"`
+
+    // MapperName references a color mapper registered via [MethodClientGraphicsRegisterMapper]
+    // (an alternative to the inline ColorMapper) so a legend is shared across primitives.
+    MapperName string `json:"mapperName,omitempty"`
+
+    // Selectable makes this primitive participate in picking (nil = inherit the node default);
+    // Behavior is the view-relative behavior of an image/text billboard (front-facing / pixel
+    // scaling); LineSpace is the coordinate space a line's width/pattern is defined in.
+    Selectable *bool                              `json:"selectable,omitempty"`
+    Behavior   types.DisplayTransformBehaviorEnum `json:"behavior,omitempty"`
+    LineSpace  types.LineDefinitionSpaceEnum      `json:"lineSpace,omitempty"`
 }
 ```
 
@@ -14588,6 +16867,24 @@ GroundOccurrenceArgs is the request of [MethodAssemblyGround](<#MethodCommandsLi
 type GroundOccurrenceArgs struct {
     ID       uint64 `json:"id"`
     Grounded bool   `json:"grounded"`
+}
+```
+
+<a name="GroundPlaneView"></a>
+## type GroundPlaneView
+
+GroundPlaneView is the JSON shape of a document's ground\-plane settings — a member of [DisplaySettingsView](<#DisplaySettingsView>). Lengths are cm; Opacity/Reflectivity in \[0,1\].
+
+```go
+type GroundPlaneView struct {
+    Visible                    bool        `json:"visible"`
+    Color                      types.Color `json:"color"`
+    HeightOffset               float64     `json:"heightOffset"`
+    DisplayGridLines           bool        `json:"displayGridLines"`
+    MinorGridLineSpacing       float64     `json:"minorGridLineSpacing"`
+    MinorLinesPerMajorGridLine int         `json:"minorLinesPerMajorGridLine"`
+    Opacity                    float64     `json:"opacity"`
+    Reflectivity               float64     `json:"reflectivity"`
 }
 ```
 
@@ -14696,6 +16993,17 @@ type ImportResponse struct {
     BodyCount int      `json:"bodyCount"`
     Solid     bool     `json:"solid"`
     Warnings  []string `json:"warnings,omitempty"`
+}
+```
+
+<a name="ImportStyleLibraryArgs"></a>
+## type ImportStyleLibraryArgs
+
+ImportStyleLibraryArgs is the request of [MethodStylesImportLibrary](<#MethodCommandsList>): the path to a style library file to load into the cascade.
+
+```go
+type ImportStyleLibraryArgs struct {
+    Path string `json:"path"`
 }
 ```
 
@@ -15995,6 +18303,41 @@ NameValueMap is the ordered options/context bag: entry order is meaningful and p
 type NameValueMap []NameValueEntry
 ```
 
+<a name="NamedViewInfo"></a>
+## type NamedViewInfo
+
+NamedViewInfo is the JSON shape of one saved named view: its name and the camera frame it restores. It is the element of [NamedViewsResult](<#NamedViewsResult>) and the response of [MethodViewsCaptureNamed](<#MethodCommandsList>).
+
+```go
+type NamedViewInfo struct {
+    Name   string     `json:"name"`
+    Camera CameraView `json:"camera"`
+}
+```
+
+<a name="NamedViewRefArgs"></a>
+## type NamedViewRefArgs
+
+NamedViewRefArgs is the request of [MethodViewsRestoreNamed](<#MethodCommandsList>) / [MethodViewsDeleteNamed](<#MethodCommandsList>): the named view to restore \(its camera is applied to the active view, animated\) or delete.
+
+```go
+type NamedViewRefArgs struct {
+    Document uint64 `json:"document,omitempty"`
+    Name     string `json:"name"`
+}
+```
+
+<a name="NamedViewsResult"></a>
+## type NamedViewsResult
+
+NamedViewsResult is the response of [MethodViewsListNamed](<#MethodCommandsList>): every saved named view of a document.
+
+```go
+type NamedViewsResult struct {
+    Views []NamedViewInfo `json:"views"`
+}
+```
+
 <a name="NewOccurrencesResult"></a>
 ## type NewOccurrencesResult
 
@@ -16832,6 +19175,18 @@ type RegisterClientApplicationResult struct {
 }
 ```
 
+<a name="RegisterColorMapperArgs"></a>
+## type RegisterColorMapperArgs
+
+RegisterColorMapperArgs is the request of [MethodClientGraphicsRegisterMapper](<#MethodCommandsList>): store a named, reusable color mapper that primitives reference by Name \(via GraphicsPrimitive.MapperName\) instead of carrying an inline copy of the legend.
+
+```go
+type RegisterColorMapperArgs struct {
+    Name   string              `json:"name"`
+    Mapper GraphicsColorMapper `json:"mapper"`
+}
+```
+
 <a name="RegisterDocumentSubTypeArgs"></a>
 ## type RegisterDocumentSubTypeArgs
 
@@ -17436,6 +19791,17 @@ type SetClientGraphicsVisibleArgs struct {
 }
 ```
 
+<a name="SetColorSchemeArgs"></a>
+## type SetColorSchemeArgs
+
+SetColorSchemeArgs is the request of [MethodColorSchemesSetActive](<#MethodCommandsList>): activate the scheme by name \(schemes are identified by name\).
+
+```go
+type SetColorSchemeArgs struct {
+    Name string `json:"name"`
+}
+```
+
 <a name="SetCommandStateArgs"></a>
 ## type SetCommandStateArgs
 
@@ -17483,6 +19849,18 @@ SetDisplayModeArgs is the request of [MethodViewSetDisplayMode](<#MethodCommands
 ```go
 type SetDisplayModeArgs struct {
     Mode types.DisplayModeEnum `json:"mode"`
+}
+```
+
+<a name="SetDisplaySettingsArgs"></a>
+## type SetDisplaySettingsArgs
+
+SetDisplaySettingsArgs is the request of [MethodDocumentSetDisplaySettings](<#MethodCommandsList>): the document to update and the settings to apply.
+
+```go
+type SetDisplaySettingsArgs struct {
+    Document string              `json:"document,omitempty"`
+    Settings DisplaySettingsView `json:"settings"`
 }
 ```
 
@@ -17716,6 +20094,45 @@ type SetMiniToolbarArgs struct {
 }
 ```
 
+<a name="SetNodeSelectableArgs"></a>
+## type SetNodeSelectableArgs
+
+SetNodeSelectableArgs is the request of [MethodGraphicsNodeSetSelectable](<#MethodCommandsList>): toggle whether one node's primitives participate in picking.
+
+```go
+type SetNodeSelectableArgs struct {
+    ClientId   string `json:"clientId"`
+    NodeId     string `json:"nodeId"`
+    Selectable bool   `json:"selectable"`
+}
+```
+
+<a name="SetNodeTransformArgs"></a>
+## type SetNodeTransformArgs
+
+SetNodeTransformArgs is the request of [MethodGraphicsNodeSetTransform](<#MethodCommandsList>): replace one node's transform without resubmitting its \(possibly large\) geometry. Transform is a 16\-element row\-major 4x4 matrix; an empty Transform resets to identity.
+
+```go
+type SetNodeTransformArgs struct {
+    ClientId  string    `json:"clientId"`
+    NodeId    string    `json:"nodeId"`
+    Transform []float64 `json:"transform,omitempty"`
+}
+```
+
+<a name="SetNodeVisibleArgs"></a>
+## type SetNodeVisibleArgs
+
+SetNodeVisibleArgs is the request of [MethodGraphicsNodeSetVisible](<#MethodCommandsList>): toggle one node's visibility within a group without resubmitting geometry.
+
+```go
+type SetNodeVisibleArgs struct {
+    ClientId string `json:"clientId"`
+    NodeId   string `json:"nodeId"`
+    Visible  bool   `json:"visible"`
+}
+```
+
 <a name="SetNormalDebugArgs"></a>
 ## type SetNormalDebugArgs
 
@@ -17746,6 +20163,19 @@ SetObjectVisibilityArgs is the request of [MethodUISetObjectVisibility](<#Method
 ```go
 type SetObjectVisibilityArgs struct {
     Visibility ObjectVisibilityView `json:"visibility"`
+}
+```
+
+<a name="SetOrientationArgs"></a>
+## type SetOrientationArgs
+
+SetOrientationArgs is the request of [MethodViewSetOrientation](<#MethodCommandsList>): jump the active view to a standard orientation \(front/top/iso…\), optionally fitting the model to the view.
+
+```go
+type SetOrientationArgs struct {
+    Document    uint64                        `json:"document,omitempty"`
+    Orientation types.ViewOrientationTypeEnum `json:"orientation"`
+    Fit         bool                          `json:"fit,omitempty"`
 }
 ```
 
@@ -17905,6 +20335,20 @@ SetWorkSurfaceVisibleArgs is the request of [MethodWorkSurfacesSetVisible](<#Met
 type SetWorkSurfaceVisibleArgs struct {
     Index   int  `json:"index"`
     Visible bool `json:"visible"`
+}
+```
+
+<a name="ShadedDisplayModeOptionsView"></a>
+## type ShadedDisplayModeOptionsView
+
+ShadedDisplayModeOptionsView is the JSON shape of the shaded\-mode sub\-options — a member of [DisplayModeOptionsView](<#DisplayModeOptionsView>).
+
+```go
+type ShadedDisplayModeOptionsView struct {
+    EdgeDisplay      bool                       `json:"edgeDisplay"`
+    EdgeColor        types.Color                `json:"edgeColor"`
+    Silhouettes      bool                       `json:"silhouettes"`
+    TransparencyType types.TransparencyTypeEnum `json:"transparencyType"`
 }
 ```
 
@@ -18300,6 +20744,42 @@ type StrokeSetResult struct {
     VertexCoordinates []float64 `json:"vertexCoordinates,omitempty"`
     PolylineCount     int       `json:"polylineCount"`
     PolylineLengths   []int     `json:"polylineLengths,omitempty"`
+}
+```
+
+<a name="StyleChangedEvent"></a>
+## type StyleChangedEvent
+
+StyleChangedEvent is the payload of the [EventStyleAdded](<#EventEditCommitted>) / [EventStyleChanged](<#EventEditCommitted>) / [EventStyleDeleted](<#EventEditCommitted>) push events: the style that changed and its kind \("color" / "lighting"\).
+
+```go
+type StyleChangedEvent struct {
+    Name string `json:"name"`
+    Kind string `json:"kind"`
+}
+```
+
+<a name="StyleLibrariesResult"></a>
+## type StyleLibrariesResult
+
+StyleLibrariesResult is the response of [MethodStylesListLibraries](<#MethodCommandsList>): the loaded libraries in cascade order.
+
+```go
+type StyleLibrariesResult struct {
+    Libraries []StyleLibraryInfo `json:"libraries"`
+}
+```
+
+<a name="StyleLibraryInfo"></a>
+## type StyleLibraryInfo
+
+StyleLibraryInfo is one entry of [StyleLibrariesResult](<#StyleLibrariesResult>): a loaded style library and its cascade position \(lower Order shadows higher Order for a same\-named style\).
+
+```go
+type StyleLibraryInfo struct {
+    Name  string `json:"name"`
+    Path  string `json:"path"`
+    Order int    `json:"order"`
 }
 ```
 
@@ -18705,14 +21185,16 @@ type ViewFrameInfo struct {
 <a name="ViewInfo"></a>
 ## type ViewInfo
 
-ViewInfo is the JSON shape of one view: its index in the document's collection, its name, whether it is the active view, and its camera frame.
+ViewInfo is the JSON shape of one view: its index in the document's collection, its name, whether it is the active view, its kind, its camera frame, and the display mode it renders in \(the camera \+ display\-mode pair a client view carries\).
 
 ```go
 type ViewInfo struct {
-    Index  int        `json:"index"`
-    Name   string     `json:"name"`
-    Active bool       `json:"active"`
-    Camera CameraView `json:"camera"`
+    Index       int                   `json:"index"`
+    Name        string                `json:"name"`
+    Active      bool                  `json:"active"`
+    ViewType    types.ViewTypeEnum    `json:"viewType"`
+    Camera      CameraView            `json:"camera"`
+    DisplayMode types.DisplayModeEnum `json:"displayMode"`
 }
 ```
 
@@ -18785,6 +21267,19 @@ WirePolyline is one wire's sampled polyline: flattened xyz triplets.
 type WirePolyline struct {
     Points []float64 `json:"points"`
     Closed bool      `json:"closed,omitempty"`
+}
+```
+
+<a name="WireframeDisplayModeOptionsView"></a>
+## type WireframeDisplayModeOptionsView
+
+WireframeDisplayModeOptionsView is the JSON shape of the wireframe\-mode sub\-options — a member of [DisplayModeOptionsView](<#DisplayModeOptionsView>).
+
+```go
+type WireframeDisplayModeOptionsView struct {
+    DepthDimming      bool `json:"depthDimming"`
+    Silhouettes       bool `json:"silhouettes"`
+    DimmedHiddenEdges bool `json:"dimmedHiddenEdges"`
 }
 ```
 
@@ -19011,6 +21506,7 @@ This is the out\-of\-runtime path: an add\-in links only the Apache\-2.0 /api mo
   - [func \(c \*Client\) Body\(\) Body](<#Client.Body>)
   - [func \(c \*Client\) Browser\(\) Browser](<#Client.Browser>)
   - [func \(c \*Client\) ClientApplications\(\) ClientApplications](<#Client.ClientApplications>)
+  - [func \(c \*Client\) ColorSchemes\(\) ColorSchemes](<#Client.ColorSchemes>)
   - [func \(c \*Client\) Commands\(\) Commands](<#Client.Commands>)
   - [func \(c \*Client\) ContactSets\(\) ContactSets](<#Client.ContactSets>)
   - [func \(c \*Client\) ContactSolver\(\) ContactSolver](<#Client.ContactSolver>)
@@ -19018,6 +21514,7 @@ This is the out\-of\-runtime path: an add\-in links only the Apache\-2.0 /api mo
   - [func \(c \*Client\) DesignReps\(\) DesignReps](<#Client.DesignReps>)
   - [func \(c \*Client\) Diagnostics\(\) Diagnostics](<#Client.Diagnostics>)
   - [func \(c \*Client\) Dialogs\(\) Dialogs](<#Client.Dialogs>)
+  - [func \(c \*Client\) Display\(\) Display](<#Client.Display>)
   - [func \(c \*Client\) DockableWindows\(\) DockableWindows](<#Client.DockableWindows>)
   - [func \(c \*Client\) Documents\(\) Documents](<#Client.Documents>)
   - [func \(c \*Client\) Environment\(\) Environment](<#Client.Environment>)
@@ -19047,6 +21544,7 @@ This is the out\-of\-runtime path: an add\-in links only the Apache\-2.0 /api mo
   - [func \(c \*Client\) Sketch\(\) Sketch](<#Client.Sketch>)
   - [func \(c \*Client\) Sketch3D\(\) Sketch3D](<#Client.Sketch3D>)
   - [func \(c \*Client\) Status\(\) Status](<#Client.Status>)
+  - [func \(c \*Client\) Styles\(\) Styles](<#Client.Styles>)
   - [func \(c \*Client\) Theme\(\) Theme](<#Client.Theme>)
   - [func \(c \*Client\) Threads\(\) Threads](<#Client.Threads>)
   - [func \(c \*Client\) Transactions\(\) Transactions](<#Client.Transactions>)
@@ -19063,6 +21561,10 @@ This is the out\-of\-runtime path: an add\-in links only the Apache\-2.0 /api mo
   - [func \(g ClientApplications\) List\(\) \(wire.ListClientApplicationsResult, error\)](<#ClientApplications.List>)
   - [func \(g ClientApplications\) Register\(name string\) \(wire.RegisterClientApplicationResult, error\)](<#ClientApplications.Register>)
   - [func \(g ClientApplications\) Unregister\(id int\) \(wire.OKResult, error\)](<#ClientApplications.Unregister>)
+- [type ColorSchemes](<#ColorSchemes>)
+  - [func \(s ColorSchemes\) Active\(\) \(wire.ColorSchemeView, error\)](<#ColorSchemes.Active>)
+  - [func \(s ColorSchemes\) List\(\) \(wire.ColorSchemesResult, error\)](<#ColorSchemes.List>)
+  - [func \(s ColorSchemes\) SetActive\(name string\) \(wire.ColorSchemeView, error\)](<#ColorSchemes.SetActive>)
 - [type Commands](<#Commands>)
   - [func \(cm Commands\) Create\(args wire.CreateCommandArgs\) \(wire.OKResult, error\)](<#Commands.Create>)
   - [func \(cm Commands\) Execute\(id string\) \(wire.OKResult, error\)](<#Commands.Execute>)
@@ -19131,6 +21633,11 @@ This is the out\-of\-runtime path: an add\-in links only the Apache\-2.0 /api mo
   - [func \(g Dimension\) SetDriven\(dimensionIndex int, driven bool\) \(wire.OKResult, error\)](<#Dimension.SetDriven>)
   - [func \(g Dimension\) SetLimits\(dimensionIndex int, min, max float64\) \(wire.OKResult, error\)](<#Dimension.SetLimits>)
   - [func \(g Dimension\) ThreePointAngle\(vertex, a, b uint64, expression string\) \(wire.AddDimensionResult, error\)](<#Dimension.ThreePointAngle>)
+- [type Display](<#Display>)
+  - [func \(d Display\) Options\(\) \(wire.DisplayModeOptionsView, error\)](<#Display.Options>)
+  - [func \(d Display\) SetOptions\(v wire.DisplayModeOptionsView\) \(wire.DisplayModeOptionsView, error\)](<#Display.SetOptions>)
+  - [func \(d Display\) SetSettings\(v wire.DisplaySettingsView\) \(wire.DisplaySettingsView, error\)](<#Display.SetSettings>)
+  - [func \(d Display\) Settings\(\) \(wire.DisplaySettingsView, error\)](<#Display.Settings>)
 - [type DockableWindows](<#DockableWindows>)
   - [func \(d DockableWindows\) Delete\(id string\) \(wire.OKResult, error\)](<#DockableWindows.Delete>)
   - [func \(d DockableWindows\) List\(\) \(wire.ListDockableWindowsResult, error\)](<#DockableWindows.List>)
@@ -19198,15 +21705,23 @@ This is the out\-of\-runtime path: an add\-in links only the Apache\-2.0 /api mo
   - [func \(f Freeform\) MoveVertices\(args wire.MoveFreeformVerticesArgs\) \(wire.FeatureDetailResult, error\)](<#Freeform.MoveVertices>)
   - [func \(f Freeform\) SetLevel\(id uint64, level int\) \(wire.FeatureDetailResult, error\)](<#Freeform.SetLevel>)
 - [type Graphics](<#Graphics>)
+  - [func \(g Graphics\) AddBodyOverlay\(clientID, bodyKey string, color \[\]float32\) \(wire.SetClientGraphicsResult, error\)](<#Graphics.AddBodyOverlay>)
   - [func \(g Graphics\) AddHeatmap\(clientID string, coords \[\]float64, indices \[\]int, scalars \[\]float64, mapper wire.GraphicsColorMapper\) \(wire.SetClientGraphicsResult, error\)](<#Graphics.AddHeatmap>)
+  - [func \(g Graphics\) AddImage\(clientID, imagePath string, anchor \[\]float64, width, height float64\) \(wire.SetClientGraphicsResult, error\)](<#Graphics.AddImage>)
   - [func \(g Graphics\) AddLabel\(clientID, text string, anchor \[\]float64, color \[\]float32\) \(wire.SetClientGraphicsResult, error\)](<#Graphics.AddLabel>)
   - [func \(g Graphics\) AddLines\(clientID string, coords \[\]float64, indices \[\]int, color \[\]float32\) \(wire.SetClientGraphicsResult, error\)](<#Graphics.AddLines>)
   - [func \(g Graphics\) AddMesh\(clientID string, coords \[\]float64, indices \[\]int, color \[\]float32\) \(wire.SetClientGraphicsResult, error\)](<#Graphics.AddMesh>)
   - [func \(g Graphics\) AddPoints\(clientID string, coords \[\]float64, style types.GraphicsPointStyle, color \[\]float32\) \(wire.SetClientGraphicsResult, error\)](<#Graphics.AddPoints>)
+  - [func \(g Graphics\) AddStripMesh\(clientID string, coords \[\]float64, color \[\]float32\) \(wire.SetClientGraphicsResult, error\)](<#Graphics.AddStripMesh>)
+  - [func \(g Graphics\) ColorMappers\(\) \(wire.ColorMappersResult, error\)](<#Graphics.ColorMappers>)
   - [func \(g Graphics\) Delete\(clientID string\) error](<#Graphics.Delete>)
   - [func \(g Graphics\) Interaction\(\) InteractionGraphics](<#Graphics.Interaction>)
   - [func \(g Graphics\) List\(\) \(wire.ListClientGraphicsResult, error\)](<#Graphics.List>)
+  - [func \(g Graphics\) RegisterColorMapper\(name string, mapper wire.GraphicsColorMapper\) error](<#Graphics.RegisterColorMapper>)
   - [func \(g Graphics\) Set\(args wire.SetClientGraphicsArgs\) \(wire.SetClientGraphicsResult, error\)](<#Graphics.Set>)
+  - [func \(g Graphics\) SetNodeSelectable\(clientID, nodeID string, selectable bool\) error](<#Graphics.SetNodeSelectable>)
+  - [func \(g Graphics\) SetNodeTransform\(clientID, nodeID string, transform \[\]float64\) error](<#Graphics.SetNodeTransform>)
+  - [func \(g Graphics\) SetNodeVisible\(clientID, nodeID string, visible bool\) error](<#Graphics.SetNodeVisible>)
   - [func \(g Graphics\) SetVisible\(clientID string, visible bool\) error](<#Graphics.SetVisible>)
 - [type Help](<#Help>)
   - [func \(h Help\) Display\(source, topic string\) \(wire.OKResult, error\)](<#Help.Display>)
@@ -19508,6 +22023,13 @@ This is the out\-of\-runtime path: an add\-in links only the Apache\-2.0 /api mo
 - [type Status](<#Status>)
   - [func \(s Status\) SetText\(text string\) \(wire.OKResult, error\)](<#Status.SetText>)
   - [func \(s Status\) Text\(\) \(wire.StatusTextResult, error\)](<#Status.Text>)
+- [type Styles](<#Styles>)
+  - [func \(s Styles\) Delete\(name string\) \(wire.OKResult, error\)](<#Styles.Delete>)
+  - [func \(s Styles\) Get\(name string\) \(wire.ColorStyleView, error\)](<#Styles.Get>)
+  - [func \(s Styles\) ImportLibrary\(path string\) \(wire.StyleLibrariesResult, error\)](<#Styles.ImportLibrary>)
+  - [func \(s Styles\) Libraries\(\) \(wire.StyleLibrariesResult, error\)](<#Styles.Libraries>)
+  - [func \(s Styles\) List\(\) \(wire.ColorStylesResult, error\)](<#Styles.List>)
+  - [func \(s Styles\) Set\(v wire.ColorStyleView\) \(wire.ColorStyleView, error\)](<#Styles.Set>)
 - [type Theme](<#Theme>)
   - [func \(t Theme\) Active\(\) \(wire.ThemeView, error\)](<#Theme.Active>)
   - [func \(t Theme\) List\(\) \(wire.ListThemesResult, error\)](<#Theme.List>)
@@ -19564,15 +22086,20 @@ This is the out\-of\-runtime path: an add\-in links only the Apache\-2.0 /api mo
   - [func \(v View\) SetDisplayMode\(mode types.DisplayModeEnum\) \(wire.DisplayModeView, error\)](<#View.SetDisplayMode>)
   - [func \(v View\) SetMeshColors\(a wire.SetMeshColorsArgs\) \(wire.MeshColorsResult, error\)](<#View.SetMeshColors>)
   - [func \(v View\) SetNormalDebug\(a wire.SetNormalDebugArgs\) \(wire.NormalDebugResult, error\)](<#View.SetNormalDebug>)
+  - [func \(v View\) SetOrientation\(a wire.SetOrientationArgs\) \(wire.CameraView, error\)](<#View.SetOrientation>)
   - [func \(v View\) SetShadows\(s wire.ShadowSettings\) \(wire.ShadowSettings, error\)](<#View.SetShadows>)
   - [func \(v View\) Shadows\(\) \(wire.ShadowSettings, error\)](<#View.Shadows>)
 - [type Views](<#Views>)
   - [func \(v Views\) Activate\(args wire.ActivateViewArgs\) \(wire.ListViewsResult, error\)](<#Views.Activate>)
   - [func \(v Views\) Add\(args wire.AddViewArgs\) \(wire.ViewInfo, error\)](<#Views.Add>)
+  - [func \(v Views\) CaptureNamed\(args wire.CaptureNamedViewArgs\) \(wire.NamedViewInfo, error\)](<#Views.CaptureNamed>)
   - [func \(v Views\) Close\(args wire.CloseViewArgs\) \(wire.ListViewsResult, error\)](<#Views.Close>)
+  - [func \(v Views\) DeleteNamed\(args wire.NamedViewRefArgs\) \(wire.OKResult, error\)](<#Views.DeleteNamed>)
   - [func \(v Views\) Layout\(document uint64\) \(wire.LayoutResult, error\)](<#Views.Layout>)
   - [func \(v Views\) List\(document uint64\) \(wire.ListViewsResult, error\)](<#Views.List>)
+  - [func \(v Views\) ListNamed\(document uint64\) \(wire.NamedViewsResult, error\)](<#Views.ListNamed>)
   - [func \(v Views\) Rename\(args wire.RenameViewArgs\) \(wire.ViewInfo, error\)](<#Views.Rename>)
+  - [func \(v Views\) RestoreNamed\(args wire.NamedViewRefArgs\) \(wire.CameraView, error\)](<#Views.RestoreNamed>)
   - [func \(v Views\) SetLayout\(args wire.SetLayoutArgs\) \(wire.LayoutResult, error\)](<#Views.SetLayout>)
 - [type Windows](<#Windows>)
   - [func \(w Windows\) ActivateTab\(document uint64\) \(wire.OKResult, error\)](<#Windows.ActivateTab>)
@@ -20967,6 +23494,15 @@ func (c *Client) ClientApplications() ClientApplications
 
 ClientApplications returns the external\-client registry operation group.
 
+<a name="Client.ColorSchemes"></a>
+### func \(\*Client\) ColorSchemes
+
+```go
+func (c *Client) ColorSchemes() ColorSchemes
+```
+
+ColorSchemes returns the application color\-scheme operation group.
+
 <a name="Client.Commands"></a>
 ### func \(\*Client\) Commands
 
@@ -21029,6 +23565,15 @@ func (c *Client) Dialogs() Dialogs
 ```
 
 Dialogs returns the host\-dialog operation group.
+
+<a name="Client.Display"></a>
+### func \(\*Client\) Display
+
+```go
+func (c *Client) Display() Display
+```
+
+Display returns the display options/settings operation group.
 
 <a name="Client.DockableWindows"></a>
 ### func \(\*Client\) DockableWindows
@@ -21291,6 +23836,15 @@ func (c *Client) Status() Status
 
 Status returns the status\-bar operation group.
 
+<a name="Client.Styles"></a>
+### func \(\*Client\) Styles
+
+```go
+func (c *Client) Styles() Styles
+```
+
+Styles returns the style\-manager operation group.
+
 <a name="Client.Theme"></a>
 ### func \(\*Client\) Theme
 
@@ -21447,6 +24001,58 @@ func (g ClientApplications) Unregister(id int) (wire.OKResult, error)
 Unregister removes a previously registered external client.
 
 mcp:tool client\_apps\_unregister mcp:summary Removes a previously registered external client.
+
+<a name="ColorSchemes"></a>
+## type ColorSchemes
+
+ColorSchemes is the application color\-scheme operation group: it lets an add\-in read the available named palettes and switch the active one, so an automation can drive the viewport background and the highlight/selection colors.
+
+```go
+type ColorSchemes struct {
+    // contains filtered or unexported fields
+}
+```
+
+<a name="ColorSchemes.Active"></a>
+### func \(ColorSchemes\) Active
+
+```go
+func (s ColorSchemes) Active() (wire.ColorSchemeView, error)
+```
+
+Active returns the currently active color scheme.
+
+mcp:tool get\_active\_color\_scheme mcp:summary Read the active color scheme \(background, highlight, and selection colors\).
+
+<a name="ColorSchemes.List"></a>
+### func \(ColorSchemes\) List
+
+```go
+func (s ColorSchemes) List() (wire.ColorSchemesResult, error)
+```
+
+List returns every color scheme, flagging the active one.
+
+```
+schemes, _ := client.ColorSchemes().List()
+```
+
+mcp:tool list\_color\_schemes mcp:summary List the application color schemes \(the names set\_color\_scheme accepts\).
+
+<a name="ColorSchemes.SetActive"></a>
+### func \(ColorSchemes\) SetActive
+
+```go
+func (s ColorSchemes) SetActive(name string) (wire.ColorSchemeView, error)
+```
+
+SetActive activates the named color scheme, returning the now\-active scheme.
+
+```
+client.ColorSchemes().SetActive("Presentation")
+```
+
+mcp:tool set\_active\_color\_scheme mcp:summary Switch the active color scheme by name; see list\_color\_schemes.
 
 <a name="Commands"></a>
 ## type Commands
@@ -22149,6 +24755,69 @@ func (g Dimension) ThreePointAngle(vertex, a, b uint64, expression string) (wire
 ```
 
 ThreePointAngle dimensions the angle a–vertex–b.
+
+<a name="Display"></a>
+## type Display
+
+Display is the display options/settings operation group: it lets an add\-in read and tune the application display options and a document's per\-document display settings \(background, edge color, ground plane, shadows\) — the objects that parameterize the display modes.
+
+```go
+type Display struct {
+    // contains filtered or unexported fields
+}
+```
+
+<a name="Display.Options"></a>
+### func \(Display\) Options
+
+```go
+func (d Display) Options() (wire.DisplayModeOptionsView, error)
+```
+
+Options returns the application\-level display options.
+
+```
+o, _ := client.Display().Options()
+```
+
+mcp:tool get\_display\_options mcp:summary Read the application display options \(quality, transition time, edges, ray tracing\).
+
+<a name="Display.SetOptions"></a>
+### func \(Display\) SetOptions
+
+```go
+func (d Display) SetOptions(v wire.DisplayModeOptionsView) (wire.DisplayModeOptionsView, error)
+```
+
+SetOptions applies the application\-level display options, returning the stored result.
+
+mcp:tool set\_display\_options mcp:summary Set the application display options; see get\_display\_options for the shape.
+
+<a name="Display.SetSettings"></a>
+### func \(Display\) SetSettings
+
+```go
+func (d Display) SetSettings(v wire.DisplaySettingsView) (wire.DisplaySettingsView, error)
+```
+
+SetSettings applies the active document's per\-document display settings.
+
+mcp:tool set\_display\_settings mcp:summary Set a document's display settings; see get\_display\_settings for the shape.
+
+<a name="Display.Settings"></a>
+### func \(Display\) Settings
+
+```go
+func (d Display) Settings() (wire.DisplaySettingsView, error)
+```
+
+Settings returns the active document's per\-document display settings.
+
+```
+s, _ := client.Display().Settings()
+```
+
+mcp:tool get\_display\_settings mcp:summary Read a document's display settings \(background, edge color, ground plane, shadows\).
 
 <a name="DockableWindows"></a>
 ## type DockableWindows
@@ -22962,6 +25631,17 @@ type Graphics struct {
 }
 ```
 
+<a name="Graphics.AddBodyOverlay"></a>
+### func \(Graphics\) AddBodyOverlay
+
+```go
+func (g Graphics) AddBodyOverlay(clientID, bodyKey string, color []float32) (wire.SetClientGraphicsResult, error)
+```
+
+AddBodyOverlay renders an existing B\-rep body/face \(by its persistent reference key\) as a persistent overlay in an override color — the geometry stays host\-side \(no mesh shipped\).
+
+mcp:tool add\_body\_overlay mcp:summary Overlay an existing B\-rep body/face \(by reference key\) in an override color, rendered host\-side.
+
 <a name="Graphics.AddHeatmap"></a>
 ### func \(Graphics\) AddHeatmap
 
@@ -22970,6 +25650,17 @@ func (g Graphics) AddHeatmap(clientID string, coords []float64, indices []int, s
 ```
 
 AddHeatmap submits a triangle mesh colored per vertex from scalar values through a color mapper — the FEA/simulation\-result case \(coords xyz triples, indices triangle corners, scalars one per vertex\).
+
+<a name="Graphics.AddImage"></a>
+### func \(Graphics\) AddImage
+
+```go
+func (g Graphics) AddImage(clientID, imagePath string, anchor []float64, width, height float64) (wire.SetClientGraphicsResult, error)
+```
+
+AddImage submits a world\-anchored image billboard \(a textured quad\) sized in model units.
+
+mcp:tool add\_image\_overlay mcp:summary Place an image billboard \(textured quad\) at a world point in the viewport.
 
 <a name="Graphics.AddLabel"></a>
 ### func \(Graphics\) AddLabel
@@ -23007,6 +25698,28 @@ func (g Graphics) AddPoints(clientID string, coords []float64, style types.Graph
 
 AddPoints submits point markers drawn with the given glyph style \(coords xyz triples\).
 
+<a name="Graphics.AddStripMesh"></a>
+### func \(Graphics\) AddStripMesh
+
+```go
+func (g Graphics) AddStripMesh(clientID string, coords []float64, color []float32) (wire.SetClientGraphicsResult, error)
+```
+
+AddStripMesh submits a triangle\-strip mesh in one color \(coords xyz triples in strip order\) — the compact encoding for terrain/ribbon overlays.
+
+mcp:tool add\_strip\_mesh mcp:summary Draw a triangle\-strip mesh overlay in one color \(vertices in strip order\).
+
+<a name="Graphics.ColorMappers"></a>
+### func \(Graphics\) ColorMappers
+
+```go
+func (g Graphics) ColorMappers() (wire.ColorMappersResult, error)
+```
+
+ColorMappers lists the registered named color mappers.
+
+mcp:tool list\_color\_mappers mcp:summary List the registered named color mappers.
+
 <a name="Graphics.Delete"></a>
 ### func \(Graphics\) Delete
 
@@ -23038,6 +25751,17 @@ List enumerates the live graphics groups across all lanes.
 
 mcp:tool list\_client\_graphics mcp:summary List the add\-in's client\-graphics overlays \(id, visibility\).
 
+<a name="Graphics.RegisterColorMapper"></a>
+### func \(Graphics\) RegisterColorMapper
+
+```go
+func (g Graphics) RegisterColorMapper(name string, mapper wire.GraphicsColorMapper) error
+```
+
+RegisterColorMapper stores a named, reusable color mapper that heatmap primitives reference by name \(via the MapperName field\) instead of carrying an inline legend.
+
+mcp:tool register\_color\_mapper mcp:summary Register a named, reusable heatmap color mapper shared across overlays.
+
 <a name="Graphics.Set"></a>
 ### func \(Graphics\) Set
 
@@ -23048,6 +25772,39 @@ func (g Graphics) Set(args wire.SetClientGraphicsArgs) (wire.SetClientGraphicsRe
 Set submits or replaces the whole named graphics group \(idempotent by ClientId\).
 
 mcp:tool set\_client\_graphics mcp:summary Create or replace a named client\-graphics overlay \(declarative nodes/primitives drawn in the viewport, e.g. sim results\).
+
+<a name="Graphics.SetNodeSelectable"></a>
+### func \(Graphics\) SetNodeSelectable
+
+```go
+func (g Graphics) SetNodeSelectable(clientID, nodeID string, selectable bool) error
+```
+
+SetNodeSelectable toggles whether one node's primitives participate in picking.
+
+mcp:tool set\_graphics\_node\_selectable mcp:summary Toggle whether one client\-graphics node \(by id\) is pickable.
+
+<a name="Graphics.SetNodeTransform"></a>
+### func \(Graphics\) SetNodeTransform
+
+```go
+func (g Graphics) SetNodeTransform(clientID, nodeID string, transform []float64) error
+```
+
+SetNodeTransform moves one node within a group without resubmitting its geometry \(transform is a 16\-element row\-major matrix; empty resets to identity\).
+
+mcp:tool set\_graphics\_node\_transform mcp:summary Move one client\-graphics node \(by id\) without resending its mesh.
+
+<a name="Graphics.SetNodeVisible"></a>
+### func \(Graphics\) SetNodeVisible
+
+```go
+func (g Graphics) SetNodeVisible(clientID, nodeID string, visible bool) error
+```
+
+SetNodeVisible toggles one node's visibility within a group without resubmitting geometry.
+
+mcp:tool set\_graphics\_node\_visible mcp:summary Show or hide one client\-graphics node \(by id\) without resending its mesh.
 
 <a name="Graphics.SetVisible"></a>
 ### func \(Graphics\) SetVisible
@@ -26205,6 +28962,87 @@ Text returns the current status\-bar message.
 
 mcp:tool status\_get\_text mcp:summary Returns the current status\-bar message.
 
+<a name="Styles"></a>
+## type Styles
+
+Styles is the style\-manager operation group: it lets an add\-in read, edit, and delete the document's color styles and import style libraries, so an automation can drive the document's visual styling. \(Lighting styles use the Lighting group.\)
+
+```go
+type Styles struct {
+    // contains filtered or unexported fields
+}
+```
+
+<a name="Styles.Delete"></a>
+### func \(Styles\) Delete
+
+```go
+func (s Styles) Delete(name string) (wire.OKResult, error)
+```
+
+Delete removes the named color style.
+
+mcp:tool delete\_color\_style mcp:summary Delete a color style by name.
+
+<a name="Styles.Get"></a>
+### func \(Styles\) Get
+
+```go
+func (s Styles) Get(name string) (wire.ColorStyleView, error)
+```
+
+Get returns the named color style.
+
+mcp:tool get\_color\_style mcp:summary Read one color style by name; see list\_color\_styles.
+
+<a name="Styles.ImportLibrary"></a>
+### func \(Styles\) ImportLibrary
+
+```go
+func (s Styles) ImportLibrary(path string) (wire.StyleLibrariesResult, error)
+```
+
+ImportLibrary loads a style library file into the cascade, returning the updated library list.
+
+mcp:tool import\_style\_library mcp:summary Load a style library file into the cascade.
+
+<a name="Styles.Libraries"></a>
+### func \(Styles\) Libraries
+
+```go
+func (s Styles) Libraries() (wire.StyleLibrariesResult, error)
+```
+
+Libraries returns the loaded style libraries, in cascade order.
+
+mcp:tool list\_style\_libraries mcp:summary List the loaded style libraries in cascade order.
+
+<a name="Styles.List"></a>
+### func \(Styles\) List
+
+```go
+func (s Styles) List() (wire.ColorStylesResult, error)
+```
+
+List returns every color style in the document.
+
+```
+styles, _ := client.Styles().List()
+```
+
+mcp:tool list\_color\_styles mcp:summary List the document's color styles \(name \+ diffuse/ambient/specular/emissive colors\).
+
+<a name="Styles.Set"></a>
+### func \(Styles\) Set
+
+```go
+func (s Styles) Set(v wire.ColorStyleView) (wire.ColorStyleView, error)
+```
+
+Set creates or updates a color style, returning the stored style. A style edit propagates to every consumer of that style.
+
+mcp:tool set\_color\_style mcp:summary Create or update a color style; see get\_color\_style for the shape.
+
 <a name="Theme"></a>
 ## type Theme
 
@@ -26872,6 +29710,21 @@ client.View().SetNormalDebug(wire.SetNormalDebugArgs{On: true})
 
 mcp:tool set\_normal\_debug mcp:summary Turn the viewport's normal\-debug render on/off: shaded triangles draw front\-facing GREEN and back\-facing RED, so capture\_viewport reveals winding / flipped\-normal defects.
 
+<a name="View.SetOrientation"></a>
+### func \(View\) SetOrientation
+
+```go
+func (v View) SetOrientation(a wire.SetOrientationArgs) (wire.CameraView, error)
+```
+
+SetOrientation jumps the active view to a standard orientation \(front/top/iso…\), optionally fitting the model to the view, and returns the resulting camera.
+
+```
+client.View().SetOrientation(wire.SetOrientationArgs{Orientation: types.IsoTopRightViewOrientation, Fit: true})
+```
+
+mcp:tool set\_view\_orientation mcp:summary Jump the active view to a standard orientation \(front/top/iso…\) by id; set fit to frame the model. Returns the resulting camera.
+
 <a name="View.SetShadows"></a>
 ### func \(View\) SetShadows
 
@@ -26927,6 +29780,17 @@ Add creates a new view of a document and makes it active, returning the new view
 
 mcp:tool add\_view mcp:summary Add a new view to a document and make it active \(copyActiveCamera starts it at the current view's camera\); document 0 = active.
 
+<a name="Views.CaptureNamed"></a>
+### func \(Views\) CaptureNamed
+
+```go
+func (v Views) CaptureNamed(args wire.CaptureNamedViewArgs) (wire.NamedViewInfo, error)
+```
+
+CaptureNamed saves the active view's current camera under a name \(replacing any existing named view of that name\) and returns the saved view.
+
+mcp:tool capture\_named\_view mcp:summary Save the active view's current camera under a name so restore\_named\_view can return to it exactly; document 0 = active.
+
 <a name="Views.Close"></a>
 ### func \(Views\) Close
 
@@ -26937,6 +29801,17 @@ func (v Views) Close(args wire.CloseViewArgs) (wire.ListViewsResult, error)
 Close removes the indexed view; closing the last view of a document is refused.
 
 mcp:tool close\_view mcp:summary Close the view at the given index \(the last view cannot be closed\); document 0 = active.
+
+<a name="Views.DeleteNamed"></a>
+### func \(Views\) DeleteNamed
+
+```go
+func (v Views) DeleteNamed(args wire.NamedViewRefArgs) (wire.OKResult, error)
+```
+
+DeleteNamed removes a saved named view.
+
+mcp:tool delete\_named\_view mcp:summary Delete a saved named view by name; document 0 = active.
 
 <a name="Views.Layout"></a>
 ### func \(Views\) Layout
@@ -26964,6 +29839,17 @@ vs, _ := client.Views().List(0)
 
 mcp:tool list\_views mcp:summary List a document's views \(each with its camera\), the active index, and the tiling layout; document 0 = active.
 
+<a name="Views.ListNamed"></a>
+### func \(Views\) ListNamed
+
+```go
+func (v Views) ListNamed(document uint64) (wire.NamedViewsResult, error)
+```
+
+ListNamed enumerates a document's saved named views.
+
+mcp:tool list\_named\_views mcp:summary List a document's saved named views \(the names restore\_named\_view accepts\); document 0 = active.
+
 <a name="Views.Rename"></a>
 ### func \(Views\) Rename
 
@@ -26974,6 +29860,17 @@ func (v Views) Rename(args wire.RenameViewArgs) (wire.ViewInfo, error)
 Rename sets the indexed view's name.
 
 mcp:tool views\_rename mcp:summary Sets the indexed view's name.
+
+<a name="Views.RestoreNamed"></a>
+### func \(Views\) RestoreNamed
+
+```go
+func (v Views) RestoreNamed(args wire.NamedViewRefArgs) (wire.CameraView, error)
+```
+
+RestoreNamed restores a saved named view's camera to the active view \(animated\), returning the resulting camera.
+
+mcp:tool restore\_named\_view mcp:summary Restore a saved named view's camera to the active view exactly; see list\_named\_views; document 0 = active.
 
 <a name="Views.SetLayout"></a>
 ### func \(Views\) SetLayout
