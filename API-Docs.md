@@ -11913,6 +11913,8 @@ Every type here is plain data with stable JSON tags — no behavior, no dependen
 - [type LogsTailArgs](<#LogsTailArgs>)
 - [type ManipulatorDragEvent](<#ManipulatorDragEvent>)
 - [type ManipulatorHandleSpec](<#ManipulatorHandleSpec>)
+- [type MapEntityArgs](<#MapEntityArgs>)
+- [type MapEntityResult](<#MapEntityResult>)
 - [type MarkingMenuItem](<#MarkingMenuItem>)
 - [type MarkingMenuView](<#MarkingMenuView>)
 - [type MaterialInfo](<#MaterialInfo>)
@@ -12400,6 +12402,10 @@ const (
     // classification of the flat's topology (the DXF layer-mapping input).
     MethodFlatPatternEdgesOfType = "flatPattern.edgesOfType"
     MethodFlatPatternFaces       = "flatPattern.faces"
+    // mapEntity maps a folded-model topology entity to its developed-flat counterpart (or back)
+    // by reference key (M13-F05, Oblikovati#635), so a drawing dimension or selection on the flat
+    // survives recompute.
+    MethodFlatPatternMapEntity = "flatPattern.mapEntity"
 
     // Thread table query + designation resolution (M09-F01 PBI-101, #325):
     // one source of truth for thread data across tapping and drawings.
@@ -18505,6 +18511,31 @@ type ManipulatorHandleSpec struct {
 }
 ```
 
+<a name="MapEntityArgs"></a>
+## type MapEntityArgs
+
+MapEntityArgs maps one topology entity between the folded model and the developed flat by reference key. Key is a topology reference key as model.referenceKeys reports it \(so a key can be fed straight back in\); ToFlat maps folded→flat \(false maps flat→folded\). The mapping is face\-level: a folded top/bottom face maps to the flat front/back face and back.
+
+```go
+type MapEntityArgs struct {
+    Key    string `json:"key"`
+    ToFlat bool   `json:"toFlat,omitempty"`
+}
+```
+
+<a name="MapEntityResult"></a>
+## type MapEntityResult
+
+MapEntityResult is the reply of mapEntity: the corresponding entity's reference key, its kind \("face"\), and whether a counterpart was found.
+
+```go
+type MapEntityResult struct {
+    Key   string `json:"key,omitempty"`
+    Kind  string `json:"kind,omitempty"`
+    Found bool   `json:"found"`
+}
+```
+
 <a name="MarkingMenuItem"></a>
 ## type MarkingMenuItem
 
@@ -22275,6 +22306,7 @@ This is the out\-of\-runtime path: an add\-in links only the Apache\-2.0 /api mo
   - [func \(f FlatPattern\) EdgesOfType\(args wire.EdgesOfTypeArgs\) \(wire.EdgesResult, error\)](<#FlatPattern.EdgesOfType>)
   - [func \(f FlatPattern\) Faces\(\) \(wire.FacesResult, error\)](<#FlatPattern.Faces>)
   - [func \(f FlatPattern\) ListOrientations\(\) \(wire.OrientationsResult, error\)](<#FlatPattern.ListOrientations>)
+  - [func \(f FlatPattern\) MapEntity\(args wire.MapEntityArgs\) \(wire.MapEntityResult, error\)](<#FlatPattern.MapEntity>)
 - [type Fonts](<#Fonts>)
   - [func \(f Fonts\) List\(\) \(wire.ListFontsResult, error\)](<#Fonts.List>)
 - [type Freeform](<#Freeform>)
@@ -26236,6 +26268,17 @@ func (f FlatPattern) ListOrientations() (wire.OrientationsResult, error)
 ListOrientations returns the active part's flat\-pattern orientations, the active one flagged.
 
 mcp:tool flat\_pattern\_list\_orientations mcp:summary List the active sheet\-metal part's flat\-pattern orientations \(name, alignment, flips, and the flat's length/width under each\); the active orientation is flagged.
+
+<a name="FlatPattern.MapEntity"></a>
+### func \(FlatPattern\) MapEntity
+
+```go
+func (f FlatPattern) MapEntity(args wire.MapEntityArgs) (wire.MapEntityResult, error)
+```
+
+MapEntity maps a topology entity between the folded model and the developed flat by reference key \(folded→flat when ToFlat, else flat→folded\), so a drawing dimension or selection survives recompute.
+
+mcp:tool flat\_pattern\_map\_entity mcp:summary Map a topology entity \(by reference key\) between the folded sheet\-metal model and its developed flat pattern \(set toFlat for folded→flat, else flat→folded\). Face\-level: top/bottom faces map to the flat front/back face.
 
 <a name="Fonts"></a>
 ## type Fonts
