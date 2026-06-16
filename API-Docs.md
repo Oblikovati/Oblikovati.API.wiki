@@ -11805,6 +11805,7 @@ Every type here is plain data with stable JSON tags — no behavior, no dependen
 - [type FlatFaceInfo](<#FlatFaceInfo>)
 - [type FlatPatternInfo](<#FlatPatternInfo>)
 - [type FlatPatternOrientationInfo](<#FlatPatternOrientationInfo>)
+- [type FlatPatternSettings](<#FlatPatternSettings>)
 - [type FontFace](<#FontFace>)
 - [type GeneralOptionsView](<#GeneralOptionsView>)
 - [type GetCameraArgs](<#GetCameraArgs>)
@@ -11982,6 +11983,8 @@ Every type here is plain data with stable JSON tags — no behavior, no dependen
 - [type PlaceByDefinitionBatchArgs](<#PlaceByDefinitionBatchArgs>)
 - [type PlaceByDefinitionBatchResult](<#PlaceByDefinitionBatchResult>)
 - [type PlaceOccurrenceArgs](<#PlaceOccurrenceArgs>)
+- [type PlateInfo](<#PlateInfo>)
+- [type PlatesResult](<#PlatesResult>)
 - [type PositionalInfo](<#PositionalInfo>)
 - [type PositionalResult](<#PositionalResult>)
 - [type PositionalsResult](<#PositionalsResult>)
@@ -12085,6 +12088,7 @@ Every type here is plain data with stable JSON tags — no behavior, no dependen
 - [type SetOrientationArgs](<#SetOrientationArgs>)
 - [type SetPositionalOverrideArgs](<#SetPositionalOverrideArgs>)
 - [type SetPropertyArgs](<#SetPropertyArgs>)
+- [type SetSettingsArgs](<#SetSettingsArgs>)
 - [type SetSheetMetalStyleArgs](<#SetSheetMetalStyleArgs>)
 - [type SetSketch3DPropertyArgs](<#SetSketch3DPropertyArgs>)
 - [type SetSketchCustomLineTypeArgs](<#SetSketchCustomLineTypeArgs>)
@@ -12096,6 +12100,7 @@ Every type here is plain data with stable JSON tags — no behavior, no dependen
 - [type SetTextFontResult](<#SetTextFontResult>)
 - [type SetVisibilityArgs](<#SetVisibilityArgs>)
 - [type SetWorkSurfaceVisibleArgs](<#SetWorkSurfaceVisibleArgs>)
+- [type SettingsResult](<#SettingsResult>)
 - [type ShadedDisplayModeOptionsView](<#ShadedDisplayModeOptionsView>)
 - [type ShadowSettings](<#ShadowSettings>)
 - [type SheetMetalStyleInfo](<#SheetMetalStyleInfo>)
@@ -12406,6 +12411,12 @@ const (
     // by reference key (M13-F05, Oblikovati#635), so a drawing dimension or selection on the flat
     // survives recompute.
     MethodFlatPatternMapEntity = "flatPattern.mapEntity"
+    // Flat-pattern plates + settings (M13-F05, Oblikovati#635): the disjoint developed regions
+    // (one plate per connected flat region) and the per-document settings (deferred flat-pattern
+    // update so a heavy flat only recomputes on demand).
+    MethodFlatPatternListPlates  = "flatPattern.listPlates"
+    MethodFlatPatternGetSettings = "flatPattern.getSettings"
+    MethodFlatPatternSetSettings = "flatPattern.setSettings"
 
     // Thread table query + designation resolution (M09-F01 PBI-101, #325):
     // one source of truth for thread data across tapping and drawings.
@@ -17124,6 +17135,17 @@ type FlatPatternOrientationInfo struct {
 }
 ```
 
+<a name="FlatPatternSettings"></a>
+## type FlatPatternSettings
+
+FlatPatternSettings is the per\-document flat\-pattern settings. DeferUpdate suppresses the automatic flat\-pattern recompute, so a heavy flat is only developed on demand.
+
+```go
+type FlatPatternSettings struct {
+    DeferUpdate bool `json:"deferUpdate"`
+}
+```
+
 <a name="FontFace"></a>
 ## type FontFace
 
@@ -19439,6 +19461,31 @@ type PlaceOccurrenceArgs struct {
 }
 ```
 
+<a name="PlateInfo"></a>
+## type PlateInfo
+
+PlateInfo is one developed flat plate — a connected flat region of a \(possibly multi\-body\) sheet\-metal part: its index, and its extents/area under the active orientation \(database units cm; cm²\).
+
+```go
+type PlateInfo struct {
+    Index  int     `json:"index"`
+    Length float64 `json:"length"`
+    Width  float64 `json:"width"`
+    Area   float64 `json:"area"`
+}
+```
+
+<a name="PlatesResult"></a>
+## type PlatesResult
+
+PlatesResult is the reply of listPlates: the developed flat's plates \(one per connected region\).
+
+```go
+type PlatesResult struct {
+    Plates []PlateInfo `json:"plates"`
+}
+```
+
 <a name="PositionalInfo"></a>
 ## type PositionalInfo
 
@@ -20732,6 +20779,17 @@ type SetPropertyArgs struct {
 }
 ```
 
+<a name="SetSettingsArgs"></a>
+## type SetSettingsArgs
+
+SetSettingsArgs edits the flat\-pattern settings.
+
+```go
+type SetSettingsArgs struct {
+    DeferUpdate bool `json:"deferUpdate,omitempty"`
+}
+```
+
 <a name="SetSheetMetalStyleArgs"></a>
 ## type SetSheetMetalStyleArgs
 
@@ -20878,6 +20936,17 @@ SetWorkSurfaceVisibleArgs is the request of [MethodWorkSurfacesSetVisible](<#Met
 type SetWorkSurfaceVisibleArgs struct {
     Index   int  `json:"index"`
     Visible bool `json:"visible"`
+}
+```
+
+<a name="SettingsResult"></a>
+## type SettingsResult
+
+SettingsResult is the reply of getSettings/setSettings: the settings after the call.
+
+```go
+type SettingsResult struct {
+    Settings FlatPatternSettings `json:"settings"`
 }
 ```
 
@@ -22305,8 +22374,11 @@ This is the out\-of\-runtime path: an add\-in links only the Apache\-2.0 /api mo
   - [func \(f FlatPattern\) DeleteOrientation\(args wire.DeleteOrientationArgs\) \(wire.OrientationsResult, error\)](<#FlatPattern.DeleteOrientation>)
   - [func \(f FlatPattern\) EdgesOfType\(args wire.EdgesOfTypeArgs\) \(wire.EdgesResult, error\)](<#FlatPattern.EdgesOfType>)
   - [func \(f FlatPattern\) Faces\(\) \(wire.FacesResult, error\)](<#FlatPattern.Faces>)
+  - [func \(f FlatPattern\) GetSettings\(\) \(wire.SettingsResult, error\)](<#FlatPattern.GetSettings>)
   - [func \(f FlatPattern\) ListOrientations\(\) \(wire.OrientationsResult, error\)](<#FlatPattern.ListOrientations>)
+  - [func \(f FlatPattern\) ListPlates\(\) \(wire.PlatesResult, error\)](<#FlatPattern.ListPlates>)
   - [func \(f FlatPattern\) MapEntity\(args wire.MapEntityArgs\) \(wire.MapEntityResult, error\)](<#FlatPattern.MapEntity>)
+  - [func \(f FlatPattern\) SetSettings\(args wire.SetSettingsArgs\) \(wire.SettingsResult, error\)](<#FlatPattern.SetSettings>)
 - [type Fonts](<#Fonts>)
   - [func \(f Fonts\) List\(\) \(wire.ListFontsResult, error\)](<#Fonts.List>)
 - [type Freeform](<#Freeform>)
@@ -26258,6 +26330,17 @@ Faces returns the developed flat's classified faces \(front/back\) with their ar
 
 mcp:tool flat\_pattern\_faces mcp:summary Report the developed flat's classified faces — the front \(top\) and back \(bottom\) faces and their developed areas.
 
+<a name="FlatPattern.GetSettings"></a>
+### func \(FlatPattern\) GetSettings
+
+```go
+func (f FlatPattern) GetSettings() (wire.SettingsResult, error)
+```
+
+GetSettings returns the part's flat\-pattern settings.
+
+mcp:tool flat\_pattern\_get\_settings mcp:summary Report the active sheet\-metal part's flat\-pattern settings \(deferUpdate: whether the flat only recomputes on demand\).
+
 <a name="FlatPattern.ListOrientations"></a>
 ### func \(FlatPattern\) ListOrientations
 
@@ -26269,6 +26352,17 @@ ListOrientations returns the active part's flat\-pattern orientations, the activ
 
 mcp:tool flat\_pattern\_list\_orientations mcp:summary List the active sheet\-metal part's flat\-pattern orientations \(name, alignment, flips, and the flat's length/width under each\); the active orientation is flagged.
 
+<a name="FlatPattern.ListPlates"></a>
+### func \(FlatPattern\) ListPlates
+
+```go
+func (f FlatPattern) ListPlates() (wire.PlatesResult, error)
+```
+
+ListPlates returns the developed flat's plates — one per connected flat region — with each plate's extents/area under the active orientation.
+
+mcp:tool flat\_pattern\_list\_plates mcp:summary List the developed flat's plates \(one per connected flat region of the sheet\-metal part\) with each plate's length/width/area under the active orientation.
+
 <a name="FlatPattern.MapEntity"></a>
 ### func \(FlatPattern\) MapEntity
 
@@ -26279,6 +26373,17 @@ func (f FlatPattern) MapEntity(args wire.MapEntityArgs) (wire.MapEntityResult, e
 MapEntity maps a topology entity between the folded model and the developed flat by reference key \(folded→flat when ToFlat, else flat→folded\), so a drawing dimension or selection survives recompute.
 
 mcp:tool flat\_pattern\_map\_entity mcp:summary Map a topology entity \(by reference key\) between the folded sheet\-metal model and its developed flat pattern \(set toFlat for folded→flat, else flat→folded\). Face\-level: top/bottom faces map to the flat front/back face.
+
+<a name="FlatPattern.SetSettings"></a>
+### func \(FlatPattern\) SetSettings
+
+```go
+func (f FlatPattern) SetSettings(args wire.SetSettingsArgs) (wire.SettingsResult, error)
+```
+
+SetSettings edits the part's flat\-pattern settings.
+
+mcp:tool flat\_pattern\_set\_settings mcp:summary Edit the flat\-pattern settings \(deferUpdate: suppress the automatic flat recompute so a heavy flat develops only on demand\). Returns the updated settings.
 
 <a name="Fonts"></a>
 ## type Fonts
