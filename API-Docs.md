@@ -402,6 +402,9 @@ Types here are pure data — no dependency on the implementation, no methods tha
 - [type ReferenceStatus](<#ReferenceStatus>)
   - [func ParseReferenceStatus\(s string\) \(ReferenceStatus, bool\)](<#ParseReferenceStatus>)
   - [func \(s ReferenceStatus\) String\(\) string](<#ReferenceStatus.String>)
+- [type ReliefShape](<#ReliefShape>)
+  - [func ParseReliefShape\(s string\) \(ReliefShape, bool\)](<#ParseReliefShape>)
+  - [func \(r ReliefShape\) String\(\) string](<#ReliefShape.String>)
 - [type RepresentationKind](<#RepresentationKind>)
   - [func \(k RepresentationKind\) IsValid\(\) bool](<#RepresentationKind.IsValid>)
   - [func \(k RepresentationKind\) String\(\) string](<#RepresentationKind.String>)
@@ -485,6 +488,9 @@ Types here are pure data — no dependency on the implementation, no methods tha
   - [func \(t TriadMoveType\) String\(\) string](<#TriadMoveType.String>)
 - [type TriadSegment](<#TriadSegment>)
   - [func \(t TriadSegment\) String\(\) string](<#TriadSegment.String>)
+- [type UnfoldMethodType](<#UnfoldMethodType>)
+  - [func ParseUnfoldMethodType\(s string\) \(UnfoldMethodType, bool\)](<#ParseUnfoldMethodType>)
+  - [func \(m UnfoldMethodType\) String\(\) string](<#UnfoldMethodType.String>)
 - [type UnitVector](<#UnitVector>)
   - [func NewUnitVector\(x, y, z float64\) \(UnitVector, error\)](<#NewUnitVector>)
   - [func \(u UnitVector\) AngleTo\(o UnitVector\) float64](<#UnitVector.AngleTo>)
@@ -5915,6 +5921,47 @@ func (s ReferenceStatus) String() string
 
 String returns the reference status's wire spelling.
 
+<a name="ReliefShape"></a>
+## type ReliefShape
+
+ReliefShape names the cut placed at the ends of a bend \(and at corners\) so the material can fold without tearing the adjacent web. The zero value is ReliefRound.
+
+```go
+type ReliefShape int32
+```
+
+<a name="ReliefRound"></a>
+
+```go
+const (
+    // ReliefRound cuts a rounded (filleted) notch at the bend end — the gentlest on the
+    // material and the default.
+    ReliefRound ReliefShape = iota
+    // ReliefSquare cuts a square notch — simplest to laser/punch, slightly more stress-prone.
+    ReliefSquare
+    // ReliefTear leaves no cut: the material tears along the bend end (no relief geometry).
+    ReliefTear
+)
+```
+
+<a name="ParseReliefShape"></a>
+### func ParseReliefShape
+
+```go
+func ParseReliefShape(s string) (ReliefShape, bool)
+```
+
+ParseReliefShape resolves a wire spelling back to its relief shape.
+
+<a name="ReliefShape.String"></a>
+### func \(ReliefShape\) String
+
+```go
+func (r ReliefShape) String() string
+```
+
+String returns the relief shape's wire spelling.
+
 <a name="RepresentationKind"></a>
 ## type RepresentationKind
 
@@ -7257,6 +7304,49 @@ func (t TriadSegment) String() string
 ```
 
 String returns the segment's stable name.
+
+<a name="UnfoldMethodType"></a>
+## type UnfoldMethodType
+
+UnfoldMethodType names how a bend's flat length \(its bend allowance\) is computed when the part is developed into its flat pattern. The three methods are the industry standard set: a single K\-factor, a per\-angle bend table, or a custom equation.
+
+```go
+type UnfoldMethodType int32
+```
+
+<a name="KFactorUnfold"></a>
+
+```go
+const (
+    // KFactorUnfold computes bend allowance from a single neutral-axis ratio (K-factor):
+    // BA = angle·(radius + K·thickness). The default.
+    KFactorUnfold UnfoldMethodType = iota
+    // BendTableUnfold looks the bend allowance (or deduction) up in a thickness/radius/angle
+    // table, interpolating between rows — used when shop tests have characterised a material.
+    BendTableUnfold
+    // EquationUnfold evaluates a custom user equation in {thickness, radius, angle} for the
+    // bend allowance, for materials whose behaviour neither a K-factor nor a table captures.
+    EquationUnfold
+)
+```
+
+<a name="ParseUnfoldMethodType"></a>
+### func ParseUnfoldMethodType
+
+```go
+func ParseUnfoldMethodType(s string) (UnfoldMethodType, bool)
+```
+
+ParseUnfoldMethodType resolves a wire spelling back to its unfold method.
+
+<a name="UnfoldMethodType.String"></a>
+### func \(UnfoldMethodType\) String
+
+```go
+func (m UnfoldMethodType) String() string
+```
+
+String returns the unfold method's wire spelling.
 
 <a name="UnitVector"></a>
 ## type UnitVector
@@ -11380,6 +11470,8 @@ Every type here is plain data with stable JSON tags — no behavior, no dependen
 - [type BeginMessageSectionResult](<#BeginMessageSectionResult>)
 - [type BeginProgressArgs](<#BeginProgressArgs>)
 - [type BeginProgressResult](<#BeginProgressResult>)
+- [type BendAllowanceArgs](<#BendAllowanceArgs>)
+- [type BendAllowanceResult](<#BendAllowanceResult>)
 - [type BindTransientKeyArgs](<#BindTransientKeyArgs>)
 - [type BindTransientKeyResult](<#BindTransientKeyResult>)
 - [type BindingInfo](<#BindingInfo>)
@@ -11845,6 +11937,7 @@ Every type here is plain data with stable JSON tags — no behavior, no dependen
 - [type SetOrientationArgs](<#SetOrientationArgs>)
 - [type SetPositionalOverrideArgs](<#SetPositionalOverrideArgs>)
 - [type SetPropertyArgs](<#SetPropertyArgs>)
+- [type SetSheetMetalStyleArgs](<#SetSheetMetalStyleArgs>)
 - [type SetSketch3DPropertyArgs](<#SetSketch3DPropertyArgs>)
 - [type SetSketchCustomLineTypeArgs](<#SetSketchCustomLineTypeArgs>)
 - [type SetSketchPropertyArgs](<#SetSketchPropertyArgs>)
@@ -11857,6 +11950,8 @@ Every type here is plain data with stable JSON tags — no behavior, no dependen
 - [type SetWorkSurfaceVisibleArgs](<#SetWorkSurfaceVisibleArgs>)
 - [type ShadedDisplayModeOptionsView](<#ShadedDisplayModeOptionsView>)
 - [type ShadowSettings](<#ShadowSettings>)
+- [type SheetMetalStyleInfo](<#SheetMetalStyleInfo>)
+- [type SheetMetalStyleResult](<#SheetMetalStyleResult>)
 - [type ShowBalloonTipArgs](<#ShowBalloonTipArgs>)
 - [type ShowBalloonTipResult](<#ShowBalloonTipResult>)
 - [type ShowFileDialogArgs](<#ShowFileDialogArgs>)
@@ -12126,6 +12221,15 @@ const (
     MethodFeaturesRename        = "features.rename"
     MethodFeaturesSetSuppressed = "features.setSuppressed"
     MethodFeaturesReorder       = "features.reorder"
+
+    // Sheet-metal rule/style surface (M13-F01, Oblikovati#373/#369): the active part's
+    // sheet-metal environment — its rule (thickness/bend-radius/relief/gap) and unfold
+    // method. getStyle reports the active rule; setStyle edits it and recomputes (the rule
+    // is parameter-backed, so a thickness/K-factor change repropagates to every wall);
+    // bendAllowance previews the developed flat length of one bend under the active method.
+    MethodSheetMetalGetStyle      = "sheetMetal.getStyle"
+    MethodSheetMetalSetStyle      = "sheetMetal.setStyle"
+    MethodSheetMetalBendAllowance = "sheetMetal.bendAllowance"
 
     // Thread table query + designation resolution (M09-F01 PBI-101, #325):
     // one source of truth for thread data across tapping and drawings.
@@ -14088,6 +14192,30 @@ BeginProgressResult is the response of [MethodProgressBegin](<#MethodCommandsLis
 ```go
 type BeginProgressResult struct {
     ID int `json:"id"`
+}
+```
+
+<a name="BendAllowanceArgs"></a>
+## type BendAllowanceArgs
+
+BendAllowanceArgs requests the developed flat length of one bend under the active rule's unfold method. Radius defaults to the rule's bend radius when its expression is empty; Angle is the bend angle \(the swept angle of the arc, e.g. "90 deg"\).
+
+```go
+type BendAllowanceArgs struct {
+    Angle  string `json:"angle"`
+    Radius string `json:"radius,omitempty"`
+}
+```
+
+<a name="BendAllowanceResult"></a>
+## type BendAllowanceResult
+
+BendAllowanceResult reports the computed bend allowance \(developed arc length, in the document's length unit\) plus the bend deduction \(setback\) for the same bend.
+
+```go
+type BendAllowanceResult struct {
+    BendAllowance float64 `json:"bendAllowance"`
+    BendDeduction float64 `json:"bendDeduction"`
 }
 ```
 
@@ -20209,6 +20337,24 @@ type SetPropertyArgs struct {
 }
 ```
 
+<a name="SetSheetMetalStyleArgs"></a>
+## type SetSheetMetalStyleArgs
+
+SetSheetMetalStyleArgs edits the active rule. Every field is optional: an empty length expression \(or zero KFactor\) leaves that property unchanged, so a caller can nudge a single property without restating the whole rule.
+
+```go
+type SetSheetMetalStyleArgs struct {
+    Thickness    string  `json:"thickness,omitempty"`
+    BendRadius   string  `json:"bendRadius,omitempty"`
+    ReliefShape  string  `json:"reliefShape,omitempty"`
+    ReliefWidth  string  `json:"reliefWidth,omitempty"`
+    ReliefDepth  string  `json:"reliefDepth,omitempty"`
+    MinimumGap   string  `json:"minimumGap,omitempty"`
+    UnfoldMethod string  `json:"unfoldMethod,omitempty"`
+    KFactor      float64 `json:"kFactor,omitempty"`
+}
+```
+
 <a name="SetSketch3DPropertyArgs"></a>
 ## type SetSketch3DPropertyArgs
 
@@ -20366,6 +20512,37 @@ type ShadowSettings struct {
     AmbientShadows bool                   `json:"ambientShadows"`
     Density        float64                `json:"density"`
     Softness       float64                `json:"softness"`
+}
+```
+
+<a name="SheetMetalStyleInfo"></a>
+## type SheetMetalStyleInfo
+
+SheetMetalStyleInfo is the active sheet\-metal rule, as reported by getStyle and accepted \(field\-by\-field, omitempty = leave unchanged\) by setStyle. Lengths are unit expressions \("0.8 mm", "t\*1.5"\) so they stay parameter\-backed end to end; KFactor is the neutral\-axis ratio used by the K\-factor unfold method.
+
+```go
+type SheetMetalStyleInfo struct {
+    Name          string  `json:"name"`
+    Thickness     string  `json:"thickness"`
+    BendRadius    string  `json:"bendRadius"`
+    ReliefShape   string  `json:"reliefShape"`
+    ReliefWidth   string  `json:"reliefWidth"`
+    ReliefDepth   string  `json:"reliefDepth"`
+    MindGap       string  `json:"minimumGap"`
+    UnfoldMethod  string  `json:"unfoldMethod"`
+    KFactor       float64 `json:"kFactor"`
+    BendAllowance float64 `json:"bendAllowance,omitempty"` // reported convenience; not an input
+}
+```
+
+<a name="SheetMetalStyleResult"></a>
+## type SheetMetalStyleResult
+
+SheetMetalStyleResult is the reply of getStyle/setStyle: the active rule after the call.
+
+```go
+type SheetMetalStyleResult struct {
+    Style SheetMetalStyleInfo `json:"style"`
 }
 ```
 
@@ -21557,6 +21734,7 @@ This is the out\-of\-runtime path: an add\-in links only the Apache\-2.0 /api mo
   - [func \(c \*Client\) Progress\(\) Progress](<#Client.Progress>)
   - [func \(c \*Client\) Ribbon\(\) Ribbon](<#Client.Ribbon>)
   - [func \(c \*Client\) Scripts\(\) Scripts](<#Client.Scripts>)
+  - [func \(c \*Client\) SheetMetal\(\) SheetMetal](<#Client.SheetMetal>)
   - [func \(c \*Client\) Sketch\(\) Sketch](<#Client.Sketch>)
   - [func \(c \*Client\) Sketch3D\(\) Sketch3D](<#Client.Sketch3D>)
   - [func \(c \*Client\) Status\(\) Status](<#Client.Status>)
@@ -21900,6 +22078,10 @@ This is the out\-of\-runtime path: an add\-in links only the Apache\-2.0 /api mo
   - [func \(rb Ribbon\) List\(\) \(wire.ListRibbonResult, error\)](<#Ribbon.List>)
 - [type Scripts](<#Scripts>)
   - [func \(s Scripts\) Run\(source string, wallMs int\) \(wire.ScriptRunResult, error\)](<#Scripts.Run>)
+- [type SheetMetal](<#SheetMetal>)
+  - [func \(s SheetMetal\) BendAllowance\(args wire.BendAllowanceArgs\) \(wire.BendAllowanceResult, error\)](<#SheetMetal.BendAllowance>)
+  - [func \(s SheetMetal\) GetStyle\(\) \(wire.SheetMetalStyleResult, error\)](<#SheetMetal.GetStyle>)
+  - [func \(s SheetMetal\) SetStyle\(args wire.SetSheetMetalStyleArgs\) \(wire.SheetMetalStyleResult, error\)](<#SheetMetal.SetStyle>)
 - [type Sketch](<#Sketch>)
   - [func \(s Sketch\) AddArcByCenterStartEnd\(index int, center, start, end \[\]float64, ccw, construction bool\) \(wire.AddSketchEntityResult, error\)](<#Sketch.AddArcByCenterStartEnd>)
   - [func \(s Sketch\) AddArcByThreePoints\(index int, a, b, c \[\]float64, construction bool\) \(wire.AddSketchEntityResult, error\)](<#Sketch.AddArcByThreePoints>)
@@ -23835,6 +24017,15 @@ func (c *Client) Scripts() Scripts
 ```
 
 Scripts returns the scripting operation group.
+
+<a name="Client.SheetMetal"></a>
+### func \(\*Client\) SheetMetal
+
+```go
+func (c *Client) SheetMetal() SheetMetal
+```
+
+SheetMetal returns the sheet\-metal rule operation group.
 
 <a name="Client.Sketch"></a>
 ### func \(\*Client\) Sketch
@@ -27592,6 +27783,50 @@ if res.Error != "" { log.Print(res.Error) }
 ```
 
 mcp:tool run\_script mcp:summary Run a whole sandboxed Lua program against the model in one call \(instead of many tool calls\). Drive the model with oblikovati.call\("method", \{args\}\) or the typed sugar oblikovati.\<group\>.\<method\>\{args\} \(e.g. oblikovati.documents.create\{type="part"\}, oblikovati.parameters.add\{name="h",expression="3 cm"\}\); print\(...\) for output. Returns \{output, error, durationMs\}. Optional wallMs bounds the run \(default 10s, max 60s\).
+
+<a name="SheetMetal"></a>
+## type SheetMetal
+
+SheetMetal is the sheet\-metal rule operation group.
+
+```go
+type SheetMetal struct {
+    // contains filtered or unexported fields
+}
+```
+
+<a name="SheetMetal.BendAllowance"></a>
+### func \(SheetMetal\) BendAllowance
+
+```go
+func (s SheetMetal) BendAllowance(args wire.BendAllowanceArgs) (wire.BendAllowanceResult, error)
+```
+
+BendAllowance previews the developed flat length of one bend under the active rule.
+
+mcp:tool sheet\_metal\_bend\_allowance mcp:summary Preview the developed flat length \(bend allowance\) and bend deduction of a single bend at a given angle \(and optional radius\) under the active sheet\-metal unfold method.
+
+<a name="SheetMetal.GetStyle"></a>
+### func \(SheetMetal\) GetStyle
+
+```go
+func (s SheetMetal) GetStyle() (wire.SheetMetalStyleResult, error)
+```
+
+GetStyle returns the active sheet\-metal rule.
+
+mcp:tool get\_sheet\_metal\_style mcp:summary Report the active sheet\-metal part's rule: thickness, bend radius, relief shape/size, minimum gap, unfold method and K\-factor.
+
+<a name="SheetMetal.SetStyle"></a>
+### func \(SheetMetal\) SetStyle
+
+```go
+func (s SheetMetal) SetStyle(args wire.SetSheetMetalStyleArgs) (wire.SheetMetalStyleResult, error)
+```
+
+SetStyle edits the active sheet\-metal rule and recomputes. Each field is optional; an empty value leaves that property unchanged.
+
+mcp:tool set\_sheet\_metal\_style mcp:summary Edit the active sheet\-metal rule \(any of thickness, bendRadius, reliefShape, reliefWidth, reliefDepth, minimumGap, unfoldMethod, kFactor\) and recompute. Returns the updated rule.
 
 <a name="Sketch"></a>
 ## type Sketch
