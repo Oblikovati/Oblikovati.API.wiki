@@ -11606,6 +11606,8 @@ Every type here is plain data with stable JSON tags — no behavior, no dependen
 - [type BendAllowanceArgs](<#BendAllowanceArgs>)
 - [type BendAllowanceResult](<#BendAllowanceResult>)
 - [type BendInfo](<#BendInfo>)
+- [type BendOrderInfo](<#BendOrderInfo>)
+- [type BendOrderResult](<#BendOrderResult>)
 - [type BendsResult](<#BendsResult>)
 - [type BindTransientKeyArgs](<#BindTransientKeyArgs>)
 - [type BindTransientKeyResult](<#BindTransientKeyResult>)
@@ -12048,6 +12050,7 @@ Every type here is plain data with stable JSON tags — no behavior, no dependen
 - [type SetAssemblyFeaturesSuppressedArgs](<#SetAssemblyFeaturesSuppressedArgs>)
 - [type SetAssemblyParticipantPathsArgs](<#SetAssemblyParticipantPathsArgs>)
 - [type SetAssemblyParticipantsArgs](<#SetAssemblyParticipantsArgs>)
+- [type SetBendOrderArgs](<#SetBendOrderArgs>)
 - [type SetBrowserPaneArgs](<#SetBrowserPaneArgs>)
 - [type SetCameraArgs](<#SetCameraArgs>)
 - [type SetChordArgs](<#SetChordArgs>)
@@ -12417,6 +12420,11 @@ const (
     MethodFlatPatternListPlates  = "flatPattern.listPlates"
     MethodFlatPatternGetSettings = "flatPattern.getSettings"
     MethodFlatPatternSetSettings = "flatPattern.setSettings"
+    // Bend-order annotation (M13-F06, Oblikovati#809): number/sequence the part's bends for
+    // press-brake sequencing; the order is editable and persists, and is shown on the flat
+    // pattern and in drawing views.
+    MethodFlatPatternListBendOrder = "flatPattern.listBendOrder"
+    MethodFlatPatternSetBendOrder  = "flatPattern.setBendOrder"
 
     // Thread table query + designation resolution (M09-F01 PBI-101, #325):
     // one source of truth for thread data across tapping and drawings.
@@ -14447,6 +14455,31 @@ type BendInfo struct {
     Thickness float64 `json:"thickness"`
     Allowance float64 `json:"allowance"`
     Deduction float64 `json:"deduction"`
+}
+```
+
+<a name="BendOrderInfo"></a>
+## type BendOrderInfo
+
+BendOrderInfo is one bend's place in the press\-brake sequence: the feature that created it, its 1\-based order, and its bend angle \(degrees\) and inside radius \(database units cm\).
+
+```go
+type BendOrderInfo struct {
+    Feature string  `json:"feature"`
+    Order   int     `json:"order"`
+    Angle   float64 `json:"angle"`
+    Radius  float64 `json:"radius"`
+}
+```
+
+<a name="BendOrderResult"></a>
+## type BendOrderResult
+
+BendOrderResult is the reply of listBendOrder/setBendOrder: the part's bends in order.
+
+```go
+type BendOrderResult struct {
+    Bends []BendOrderInfo `json:"bends"`
 }
 ```
 
@@ -20285,6 +20318,17 @@ type SetAssemblyParticipantsArgs struct {
 }
 ```
 
+<a name="SetBendOrderArgs"></a>
+## type SetBendOrderArgs
+
+SetBendOrderArgs sets the bend sequence: Order lists the bend features \(by name\) in the desired order; any bend the list omits keeps its natural \(creation\) order after the listed ones. An empty Order resets to the natural order.
+
+```go
+type SetBendOrderArgs struct {
+    Order []string `json:"order"`
+}
+```
+
 <a name="SetBrowserPaneArgs"></a>
 ## type SetBrowserPaneArgs
 
@@ -22375,9 +22419,11 @@ This is the out\-of\-runtime path: an add\-in links only the Apache\-2.0 /api mo
   - [func \(f FlatPattern\) EdgesOfType\(args wire.EdgesOfTypeArgs\) \(wire.EdgesResult, error\)](<#FlatPattern.EdgesOfType>)
   - [func \(f FlatPattern\) Faces\(\) \(wire.FacesResult, error\)](<#FlatPattern.Faces>)
   - [func \(f FlatPattern\) GetSettings\(\) \(wire.SettingsResult, error\)](<#FlatPattern.GetSettings>)
+  - [func \(f FlatPattern\) ListBendOrder\(\) \(wire.BendOrderResult, error\)](<#FlatPattern.ListBendOrder>)
   - [func \(f FlatPattern\) ListOrientations\(\) \(wire.OrientationsResult, error\)](<#FlatPattern.ListOrientations>)
   - [func \(f FlatPattern\) ListPlates\(\) \(wire.PlatesResult, error\)](<#FlatPattern.ListPlates>)
   - [func \(f FlatPattern\) MapEntity\(args wire.MapEntityArgs\) \(wire.MapEntityResult, error\)](<#FlatPattern.MapEntity>)
+  - [func \(f FlatPattern\) SetBendOrder\(args wire.SetBendOrderArgs\) \(wire.BendOrderResult, error\)](<#FlatPattern.SetBendOrder>)
   - [func \(f FlatPattern\) SetSettings\(args wire.SetSettingsArgs\) \(wire.SettingsResult, error\)](<#FlatPattern.SetSettings>)
 - [type Fonts](<#Fonts>)
   - [func \(f Fonts\) List\(\) \(wire.ListFontsResult, error\)](<#Fonts.List>)
@@ -26341,6 +26387,17 @@ GetSettings returns the part's flat\-pattern settings.
 
 mcp:tool flat\_pattern\_get\_settings mcp:summary Report the active sheet\-metal part's flat\-pattern settings \(deferUpdate: whether the flat only recomputes on demand\).
 
+<a name="FlatPattern.ListBendOrder"></a>
+### func \(FlatPattern\) ListBendOrder
+
+```go
+func (f FlatPattern) ListBendOrder() (wire.BendOrderResult, error)
+```
+
+ListBendOrder returns the part's bends in their press\-brake sequence \(each with its 1\-based order, angle and radius\).
+
+mcp:tool flat\_pattern\_list\_bend\_order mcp:summary List the sheet\-metal part's bends in press\-brake sequence order \(feature, 1\-based order, angle, radius\) — the bend\-order annotation shown on the flat pattern.
+
 <a name="FlatPattern.ListOrientations"></a>
 ### func \(FlatPattern\) ListOrientations
 
@@ -26373,6 +26430,17 @@ func (f FlatPattern) MapEntity(args wire.MapEntityArgs) (wire.MapEntityResult, e
 MapEntity maps a topology entity between the folded model and the developed flat by reference key \(folded→flat when ToFlat, else flat→folded\), so a drawing dimension or selection survives recompute.
 
 mcp:tool flat\_pattern\_map\_entity mcp:summary Map a topology entity \(by reference key\) between the folded sheet\-metal model and its developed flat pattern \(set toFlat for folded→flat, else flat→folded\). Face\-level: top/bottom faces map to the flat front/back face.
+
+<a name="FlatPattern.SetBendOrder"></a>
+### func \(FlatPattern\) SetBendOrder
+
+```go
+func (f FlatPattern) SetBendOrder(args wire.SetBendOrderArgs) (wire.BendOrderResult, error)
+```
+
+SetBendOrder sets the bend sequence: Order lists the bend features by name; omitted bends keep their natural order after the listed ones \(an empty Order resets to natural\).
+
+mcp:tool flat\_pattern\_set\_bend\_order mcp:summary Set the press\-brake bend sequence by listing the bend features in order \(omitted bends keep natural order after them; empty resets to creation order\). Returns the new order.
 
 <a name="FlatPattern.SetSettings"></a>
 ### func \(FlatPattern\) SetSettings
