@@ -11663,6 +11663,8 @@ Every type here is plain data with stable JSON tags — no behavior, no dependen
 - [type FileResolutionEventPayload](<#FileResolutionEventPayload>)
 - [type FindUsingRayArgs](<#FindUsingRayArgs>)
 - [type FindUsingRayResult](<#FindUsingRayResult>)
+- [type FlatBendLineInfo](<#FlatBendLineInfo>)
+- [type FlatPatternInfo](<#FlatPatternInfo>)
 - [type FontFace](<#FontFace>)
 - [type GeneralOptionsView](<#GeneralOptionsView>)
 - [type GetCameraArgs](<#GetCameraArgs>)
@@ -12006,6 +12008,7 @@ Every type here is plain data with stable JSON tags — no behavior, no dependen
 - [type TriadSegmentEvent](<#TriadSegmentEvent>)
 - [type TriadSpec](<#TriadSpec>)
 - [type UndoState](<#UndoState>)
+- [type UnfoldResult](<#UnfoldResult>)
 - [type UnregisterClientApplicationArgs](<#UnregisterClientApplicationArgs>)
 - [type UpdateInteractionGraphicsArgs](<#UpdateInteractionGraphicsArgs>)
 - [type UpdateMiniToolbarArgs](<#UpdateMiniToolbarArgs>)
@@ -12237,6 +12240,11 @@ const (
     // pattern develops it by. This is the flat pattern's prerequisite — the architecture
     // requires every bend to record its unfold parameters.
     MethodSheetMetalBends = "sheetMetal.bends"
+    // unfold develops the folded part into its flat pattern (M13-F04, Oblikovati#377) and
+    // reports the flat: its 2D extents, gauge, developed area and fold lines. The flat is a
+    // derived body, so a thickness/K-factor edit changes its extents through the bend
+    // allowance with no model recompute.
+    MethodSheetMetalUnfold = "sheetMetal.unfold"
 
     // Thread table query + designation resolution (M09-F01 PBI-101, #325):
     // one source of truth for thread data across tapping and drawings.
@@ -16811,6 +16819,33 @@ type FindUsingRayResult struct {
 }
 ```
 
+<a name="FlatBendLineInfo"></a>
+## type FlatBendLineInfo
+
+FlatBendLineInfo is one fold line in the flat pattern: the segment \(in base\-plane 2D, cm\) and the bend angle in degrees — what a DXF export draws on the bend layer.
+
+```go
+type FlatBendLineInfo struct {
+    Start types.Point2d `json:"start"`
+    End   types.Point2d `json:"end"`
+    Angle float64       `json:"angle"`
+}
+```
+
+<a name="FlatPatternInfo"></a>
+## type FlatPatternInfo
+
+FlatPatternInfo is the developed flat: its 2D extents \(the footprint bounding box in base\-plane coordinates\), the gauge, the developed footprint area, and the fold lines. All lengths are in database units \(cm\), matching the rest of the sheet\-metal surface; areas in cm². It lets an add\-in size stock and place bend lines before cutting.
+
+```go
+type FlatPatternInfo struct {
+    Extents   types.Box2d        `json:"extents"`
+    Thickness float64            `json:"thickness"`
+    Area      float64            `json:"area"`
+    Bends     []FlatBendLineInfo `json:"bends"`
+}
+```
+
 <a name="FontFace"></a>
 ## type FontFace
 
@@ -21311,6 +21346,17 @@ type UndoState struct {
 }
 ```
 
+<a name="UnfoldResult"></a>
+## type UnfoldResult
+
+UnfoldResult is the reply of unfold: the developed flat pattern of the active part.
+
+```go
+type UnfoldResult struct {
+    Flat FlatPatternInfo `json:"flat"`
+}
+```
+
 <a name="UnregisterClientApplicationArgs"></a>
 ## type UnregisterClientApplicationArgs
 
@@ -22118,6 +22164,7 @@ This is the out\-of\-runtime path: an add\-in links only the Apache\-2.0 /api mo
   - [func \(s SheetMetal\) Bends\(\) \(wire.BendsResult, error\)](<#SheetMetal.Bends>)
   - [func \(s SheetMetal\) GetStyle\(\) \(wire.SheetMetalStyleResult, error\)](<#SheetMetal.GetStyle>)
   - [func \(s SheetMetal\) SetStyle\(args wire.SetSheetMetalStyleArgs\) \(wire.SheetMetalStyleResult, error\)](<#SheetMetal.SetStyle>)
+  - [func \(s SheetMetal\) Unfold\(\) \(wire.UnfoldResult, error\)](<#SheetMetal.Unfold>)
 - [type Sketch](<#Sketch>)
   - [func \(s Sketch\) AddArcByCenterStartEnd\(index int, center, start, end \[\]float64, ccw, construction bool\) \(wire.AddSketchEntityResult, error\)](<#Sketch.AddArcByCenterStartEnd>)
   - [func \(s Sketch\) AddArcByThreePoints\(index int, a, b, c \[\]float64, construction bool\) \(wire.AddSketchEntityResult, error\)](<#Sketch.AddArcByThreePoints>)
@@ -27874,6 +27921,17 @@ func (s SheetMetal) SetStyle(args wire.SetSheetMetalStyleArgs) (wire.SheetMetalS
 SetStyle edits the active sheet\-metal rule and recomputes. Each field is optional; an empty value leaves that property unchanged.
 
 mcp:tool set\_sheet\_metal\_style mcp:summary Edit the active sheet\-metal rule \(any of thickness, bendRadius, reliefShape, reliefWidth, reliefDepth, minimumGap, unfoldMethod, kFactor\) and recompute. Returns the updated rule.
+
+<a name="SheetMetal.Unfold"></a>
+### func \(SheetMetal\) Unfold
+
+```go
+func (s SheetMetal) Unfold() (wire.UnfoldResult, error)
+```
+
+Unfold develops the active part into its flat pattern and reports the flat: 2D extents, gauge, developed area and fold lines. The flat is derived from the folded model and the rule, so a thickness or K\-factor edit changes its extents through the bend allowance.
+
+mcp:tool sheet\_metal\_unfold mcp:summary Develop the active sheet\-metal part into its flat pattern and report the flat: its 2D extents, thickness, developed area and the fold lines \(with bend angles\).
 
 <a name="Sketch"></a>
 ## type Sketch
