@@ -11879,6 +11879,7 @@ Every type here is plain data with stable JSON tags — no behavior, no dependen
 - [type SketchRectangleResult](<#SketchRectangleResult>)
 - [type SketchTextResult](<#SketchTextResult>)
 - [type SlotRepick](<#SlotRepick>)
+- [type SnapConstraintArgs](<#SnapConstraintArgs>)
 - [type SolveSketch3DResult](<#SolveSketch3DResult>)
 - [type SolveSketchResult](<#SolveSketchResult>)
 - [type SplineHandleInfo](<#SplineHandleInfo>)
@@ -12207,6 +12208,7 @@ const (
     MethodAssemblyConstraintsAddAngle              = "assemblyConstraints.addAngle"
     MethodAssemblyConstraintsAddTangent            = "assemblyConstraints.addTangent"
     MethodAssemblyConstraintsAddInsert             = "assemblyConstraints.addInsert"
+    MethodAssemblyConstraintsSnap                  = "assemblyConstraints.snap"
     MethodAssemblyConstraintsAddSymmetry           = "assemblyConstraints.addSymmetry"
     MethodAssemblyConstraintsAddRotateRotate       = "assemblyConstraints.addRotateRotate"
     MethodAssemblyConstraintsAddRotateTranslate    = "assemblyConstraints.addRotateTranslate"
@@ -20679,6 +20681,19 @@ type SlotRepick struct {
 }
 ```
 
+<a name="SnapConstraintArgs"></a>
+## type SnapConstraintArgs
+
+SnapConstraintArgs is the request of [MethodAssemblyConstraintsSnap](<#MethodCommandsList>): "grip snap" — pick a geometry A on the component to move and a target geometry B on another component, and the host INFERS the assembly constraint that snaps A onto B \(planar faces → mate or flush; cylinder axes → insert; an axis pair → mate; plane \+ cylinder → tangent; a point → coincident mate\), creates it at offset 0, and re\-solves so the part jumps into place. Prefer overrides the inference with an \[types.AssemblyConstraintType\] wire spelling \("mate"|"flush"|"insert"|"tangent"\); "" ⇒ auto. The reply is the usual [ConstraintResult](<#ConstraintResult>); its Constraint.Type is the inferred \(or preferred\) kind.
+
+```go
+type SnapConstraintArgs struct {
+    A      ConstraintGeomRef `json:"a"`
+    B      ConstraintGeomRef `json:"b"`
+    Prefer string            `json:"prefer,omitempty"`
+}
+```
+
 <a name="SolveSketch3DResult"></a>
 ## type SolveSketch3DResult
 
@@ -21437,6 +21452,7 @@ This is the out\-of\-runtime path: an add\-in links only the Apache\-2.0 /api mo
   - [func \(a AssemblyConstraints\) Health\(\) \(wire.AssemblyHealthResult, error\)](<#AssemblyConstraints.Health>)
   - [func \(a AssemblyConstraints\) List\(\) \(wire.ConstraintsResult, error\)](<#AssemblyConstraints.List>)
   - [func \(a AssemblyConstraints\) SetLimits\(args wire.SetConstraintLimitsArgs\) \(wire.ConstraintResult, error\)](<#AssemblyConstraints.SetLimits>)
+  - [func \(a AssemblyConstraints\) Snap\(args wire.SnapConstraintArgs\) \(wire.ConstraintResult, error\)](<#AssemblyConstraints.Snap>)
   - [func \(a AssemblyConstraints\) Solve\(\) \(wire.AssemblyHealthResult, error\)](<#AssemblyConstraints.Solve>)
 - [type AssemblyDrive](<#AssemblyDrive>)
   - [func \(a AssemblyDrive\) Preview\(args wire.DriveJointArgs\) \(wire.DriveResult, error\)](<#AssemblyDrive.Preview>)
@@ -22751,6 +22767,17 @@ func (a AssemblyConstraints) SetLimits(args wire.SetConstraintLimitsArgs) (wire.
 SetLimits sets \(or clears\) the driven\-value limits of a constraint, e.g. SetLimits\(wire.SetConstraintLimitsArgs\{ID: id, Limits: wire.ConstraintLimits\{HasMax: true, Max: 1\}\}\).
 
 mcp:tool set\_constraint\_limits mcp:summary Set or clear a constraint's driven\-value limits \(min/max/resting\). Each bound is optional via its has\* flag. Returns the updated constraint.
+
+<a name="AssemblyConstraints.Snap"></a>
+### func \(AssemblyConstraints\) Snap
+
+```go
+func (a AssemblyConstraints) Snap(args wire.SnapConstraintArgs) (wire.ConstraintResult, error)
+```
+
+Snap is "grip snap": it infers the assembly constraint that snaps geometry A \(on the component to move\) onto target geometry B and re\-solves, e.g. Snap\(wire.SnapConstraintArgs\{A: faceA, B: faceB\}\).
+
+mcp:tool assembly\_snap\_constrain mcp:summary Grip snap: pick a geometry A on the component to move and a target B on another component; the host infers the constraint that snaps A onto B \(planar faces \-\> mate/flush, cylinder axes \-\> insert, axis pair \-\> mate, plane\+cylinder \-\> tangent, point \-\> coincident\), creates it, and re\-solves so the part jumps into place. prefer \("mate"|"flush"|"insert"|"tangent"\) overrides the inference. Returns the created constraint \(its type is what was inferred\).
 
 <a name="AssemblyConstraints.Solve"></a>
 ### func \(AssemblyConstraints\) Solve
