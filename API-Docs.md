@@ -205,6 +205,7 @@ Types here are pure data — no dependency on the implementation, no methods tha
   - [func \(e Environment\) String\(\) string](<#Environment.String>)
 - [type ExchangeFormat](<#ExchangeFormat>)
   - [func \(f ExchangeFormat\) IsMesh\(\) bool](<#ExchangeFormat.IsMesh>)
+  - [func \(f ExchangeFormat\) IsSketch\(\) bool](<#ExchangeFormat.IsSketch>)
 - [type FeatureApproximationType](<#FeatureApproximationType>)
   - [func ParseFeatureApproximationType\(s string\) \(FeatureApproximationType, bool\)](<#ParseFeatureApproximationType>)
   - [func \(t FeatureApproximationType\) String\(\) string](<#FeatureApproximationType.String>)
@@ -3296,6 +3297,10 @@ const (
     Format3MF ExchangeFormat = "3mf"
     // FormatSTEP reserves the ISO 10303 B-rep format (translator ships separately, M17-F02).
     FormatSTEP ExchangeFormat = "step"
+    // FormatDWG is the AutoCAD DWG drawing format. Unlike the mesh/B-rep formats it
+    // carries 2D/3D curve geometry, so it imports into a sketch (2D Sketch on a chosen
+    // plane, or Sketch3D) rather than into surface bodies.
+    FormatDWG ExchangeFormat = "dwg"
 )
 ```
 
@@ -3307,6 +3312,15 @@ func (f ExchangeFormat) IsMesh() bool
 ```
 
 IsMesh reports whether the format is a faceted\-mesh format \(STL/OBJ/3MF\) — the set the mesh\-exchange translator handles. STEP is a B\-rep format \(a different translator\).
+
+<a name="ExchangeFormat.IsSketch"></a>
+### func \(ExchangeFormat\) IsSketch
+
+```go
+func (f ExchangeFormat) IsSketch() bool
+```
+
+IsSketch reports whether the format imports as sketch curve geometry \(DWG\) rather than as surface bodies \(mesh/STEP\). Such an import targets a sketch and, when 2D, a chosen work plane.
 
 <a name="FeatureApproximationType"></a>
 ## type FeatureApproximationType
@@ -11833,6 +11847,8 @@ Every type here is plain data with stable JSON tags — no behavior, no dependen
 - [type HelixEndCondition](<#HelixEndCondition>)
 - [type HelixShapeRow](<#HelixShapeRow>)
 - [type HelpPathResult](<#HelpPathResult>)
+- [type ImportDWGArgs](<#ImportDWGArgs>)
+- [type ImportDWGResult](<#ImportDWGResult>)
 - [type ImportRequest](<#ImportRequest>)
 - [type ImportResponse](<#ImportResponse>)
 - [type ImportStyleLibraryArgs](<#ImportStyleLibraryArgs>)
@@ -12279,6 +12295,8 @@ const (
     MethodModelTree          = "model.tree"
     MethodModelSelection     = "model.selection"
     MethodModelReferenceKeys = "model.referenceKeys"
+
+    MethodImportDWG = "import.dwg"
 
     MethodSketchCreate    = "sketch.create"
     MethodSketchRectangle = "sketch.rectangle"
@@ -17560,6 +17578,31 @@ type HelpPathResult struct {
 }
 ```
 
+<a name="ImportDWGArgs"></a>
+## type ImportDWGArgs
+
+ImportDWGArgs is the request of [MethodImportDWG](<#MethodCommandsList>): the host\-side path of a .dwg file and the target work plane for a 2D drawing. Plane names a plane from list\_work\_planes \(e.g. "XY Plane", or a user work plane\); empty defaults to the first origin plane. A non\-planar drawing imports into a 3D sketch and ignores Plane. The DWG world origin maps onto the chosen plane's origin.
+
+```go
+type ImportDWGArgs struct {
+    Path  string `json:"path"`
+    Plane string `json:"plane,omitempty"`
+}
+```
+
+<a name="ImportDWGResult"></a>
+## type ImportDWGResult
+
+ImportDWGResult is the response of [MethodImportDWG](<#MethodCommandsList>): whether the drawing landed in a 3D sketch \(vs a 2D sketch on the chosen plane\), how many curve entities were added, and any per\-entity warnings \(unmapped/undecodable objects that were skipped\).
+
+```go
+type ImportDWGResult struct {
+    Is3D        bool     `json:"is3D"`
+    EntityCount int      `json:"entityCount"`
+    Warnings    []string `json:"warnings,omitempty"`
+}
+```
+
 <a name="ImportRequest"></a>
 ## type ImportRequest
 
@@ -22294,6 +22337,7 @@ This is the out\-of\-runtime path: an add\-in links only the Apache\-2.0 /api mo
   - [func \(c \*Client\) Freeform\(\) Freeform](<#Client.Freeform>)
   - [func \(c \*Client\) Graphics\(\) Graphics](<#Client.Graphics>)
   - [func \(c \*Client\) Help\(\) Help](<#Client.Help>)
+  - [func \(c \*Client\) ImportDWG\(args wire.ImportDWGArgs\) \(wire.ImportDWGResult, error\)](<#Client.ImportDWG>)
   - [func \(c \*Client\) Interaction\(\) Interaction](<#Client.Interaction>)
   - [func \(c \*Client\) Interference\(\) Interference](<#Client.Interference>)
   - [func \(c \*Client\) Keymap\(\) Keymap](<#Client.Keymap>)
@@ -24468,6 +24512,17 @@ func (c *Client) Help() Help
 ```
 
 Help returns the help\-routing operation group.
+
+<a name="Client.ImportDWG"></a>
+### func \(\*Client\) ImportDWG
+
+```go
+func (c *Client) ImportDWG(args wire.ImportDWGArgs) (wire.ImportDWGResult, error)
+```
+
+ImportDWG imports an AutoCAD .dwg file into the active part's drawing geometry.
+
+mcp:tool import\_dwg mcp:summary Import a .dwg file into the active part. A planar drawing becomes a 2D sketch on the chosen plane \(plane: a name from list\_work\_planes, e.g. "XY Plane"; default is the first origin plane\), the DWG origin mapping to the plane origin; a drawing with off\-plane geometry becomes a 3D sketch. Returns whether it imported as 3D, the entity count, and any skipped\-entity warnings.
 
 <a name="Client.Interaction"></a>
 ### func \(\*Client\) Interaction
