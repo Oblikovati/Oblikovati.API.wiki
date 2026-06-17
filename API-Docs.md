@@ -12448,6 +12448,8 @@ Every type here is plain data with stable JSON tags — no behavior, no dependen
 - [type ExecuteCommandArgs](<#ExecuteCommandArgs>)
 - [type ExportDXFArgs](<#ExportDXFArgs>)
 - [type ExportDXFResult](<#ExportDXFResult>)
+- [type ExportDrawingDXFArgs](<#ExportDrawingDXFArgs>)
+- [type ExportDrawingDXFResult](<#ExportDrawingDXFResult>)
 - [type ExportRequest](<#ExportRequest>)
 - [type ExportResponse](<#ExportResponse>)
 - [type ExpressionListInfo](<#ExpressionListInfo>)
@@ -13139,6 +13141,9 @@ const (
     MethodDrawingSetActiveSheet    = "drawing.setActiveSheet"
     MethodDrawingSetModelReference = "drawing.setModelReference"
     MethodDrawingTitleBlockFields  = "drawing.titleBlockFields"
+    // Drawing sheet DXF export (M14-F05 PBI-145, Oblikovati#392): write the active sheet —
+    // its views' visible/hidden edges, border and title block — to a DXF file, on named layers.
+    MethodDrawingExportDXF = "drawing.exportDXF"
 
     // Drawing drafting standards + styles (M14-F01 PBI-138, Oblikovati#385): the active
     // drawing's drafting standard and its dimension/text/line style preset. Switching the
@@ -17675,6 +17680,30 @@ ExportDXFResult is the response of [MethodExportDXF](<#MethodCommandsList>): how
 ```go
 type ExportDXFResult struct {
     EntityCount int `json:"entityCount"`
+}
+```
+
+<a name="ExportDrawingDXFArgs"></a>
+## type ExportDrawingDXFArgs
+
+ExportDrawingDXFArgs is the request of [MethodDrawingExportDXF](<#MethodCommandsList>): write the active sheet to the DXF file at Path. Version is a types.DXFVersion spelling \("r2000"/"r2018"; "" ⇒ r2000\).
+
+```go
+type ExportDrawingDXFArgs struct {
+    Path    string `json:"path"`
+    Version string `json:"version,omitempty"`
+}
+```
+
+<a name="ExportDrawingDXFResult"></a>
+## type ExportDrawingDXFResult
+
+ExportDrawingDXFResult is the response of [MethodDrawingExportDXF](<#MethodCommandsList>): the file written and the number of DXF entities \(view edges, border and title\-block lines/text\) in it.
+
+```go
+type ExportDrawingDXFResult struct {
+    Path     string `json:"path"`
+    Entities int    `json:"entities"`
 }
 ```
 
@@ -23589,6 +23618,7 @@ This is the out\-of\-runtime path: an add\-in links only the Apache\-2.0 /api mo
   - [func \(d Documents\) SubTypes\(\) \(wire.ListDocumentSubTypesResult, error\)](<#Documents.SubTypes>)
 - [type Drawing](<#Drawing>)
   - [func \(d Drawing\) AddSheet\(args wire.AddSheetArgs\) \(wire.SheetResult, error\)](<#Drawing.AddSheet>)
+  - [func \(d Drawing\) ExportDXF\(args wire.ExportDrawingDXFArgs\) \(wire.ExportDrawingDXFResult, error\)](<#Drawing.ExportDXF>)
   - [func \(d Drawing\) ListSheets\(\) \(wire.ListSheetsResult, error\)](<#Drawing.ListSheets>)
   - [func \(d Drawing\) RemoveSheet\(args wire.RemoveSheetArgs\) \(wire.ListSheetsResult, error\)](<#Drawing.RemoveSheet>)
   - [func \(d Drawing\) SetActiveSheet\(args wire.SetActiveSheetArgs\) \(wire.SheetResult, error\)](<#Drawing.SetActiveSheet>)
@@ -27289,6 +27319,17 @@ func (d Drawing) AddSheet(args wire.AddSheetArgs) (wire.SheetResult, error)
 AddSheet adds a sheet of the given standard size \(or a custom width×height\) and orientation, and makes it active.
 
 mcp:tool drawing\_add\_sheet mcp:summary Add a sheet to the active drawing \(size = a0..a4|ansiA..ansiE|custom, orientation = portrait|landscape; for custom give widthMm/heightMm\); an empty name auto\-assigns. Becomes the active sheet.
+
+<a name="Drawing.ExportDXF"></a>
+### func \(Drawing\) ExportDXF
+
+```go
+func (d Drawing) ExportDXF(args wire.ExportDrawingDXFArgs) (wire.ExportDrawingDXFResult, error)
+```
+
+ExportDXF writes the active sheet to a DXF file — its views' visible/hidden edges, border and title block on named layers.
+
+mcp:tool drawing\_export\_dxf mcp:summary Export the active drawing sheet to a DXF file \(path, version r2000|r2018\): view edges on Visible/Hidden layers, the border, and the title\-block grid \+ field text.
 
 <a name="Drawing.ListSheets"></a>
 ### func \(Drawing\) ListSheets
