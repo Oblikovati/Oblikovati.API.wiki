@@ -9255,6 +9255,7 @@ Package contract's sketch interfaces are the in\-process Go view of a 2D sketch 
 - [type RotateRotateConstraint](<#RotateRotateConstraint>)
 - [type RotateTranslateConstraint](<#RotateTranslateConstraint>)
 - [type SaveOptions](<#SaveOptions>)
+- [type SectionDrawingView](<#SectionDrawingView>)
 - [type ShadedDisplayOptions](<#ShadedDisplayOptions>)
 - [type Sketch](<#Sketch>)
 - [type Sketch3D](<#Sketch3D>)
@@ -11815,6 +11816,19 @@ type SaveOptions interface {
 }
 ```
 
+<a name="SectionDrawingView"></a>
+## type SectionDrawingView
+
+SectionDrawingView is a view cut from a parent view by a section line: the model is sliced by the plane through that line \(perpendicular to the parent\), the near half removed, the cut outline drawn bold and the exposed faces hatched. The reference contracts give section views a distinct interface \(unlike auxiliary/projected, which are a plain DrawingView \+ a type tag\).
+
+```go
+type SectionDrawingView interface {
+    DrawingView
+    // SectionLineMM is the cut line on the parent view, in sheet millimetres.
+    SectionLineMM() (x1, y1, x2, y2 float64)
+}
+```
+
 <a name="ShadedDisplayOptions"></a>
 ## type ShadedDisplayOptions
 
@@ -12351,6 +12365,7 @@ Every type here is plain data with stable JSON tags — no behavior, no dependen
 - [type AddRotateRotateArgs](<#AddRotateRotateArgs>)
 - [type AddRotateTranslateArgs](<#AddRotateTranslateArgs>)
 - [type AddSectionArgs](<#AddSectionArgs>)
+- [type AddSectionViewArgs](<#AddSectionViewArgs>)
 - [type AddSheetArgs](<#AddSheetArgs>)
 - [type AddSketch3DConstraintArgs](<#AddSketch3DConstraintArgs>)
 - [type AddSketch3DConstraintResult](<#AddSketch3DConstraintResult>)
@@ -13338,6 +13353,7 @@ const (
     MethodDrawingViewsAddBase      = "drawingViews.addBase"
     MethodDrawingViewsAddProjected = "drawingViews.addProjected"
     MethodDrawingViewsAddAuxiliary = "drawingViews.addAuxiliary"
+    MethodDrawingViewsAddSection   = "drawingViews.addSection"
     MethodDrawingViewsDelete       = "drawingViews.delete"
     MethodDrawingViewsCurves       = "drawingViews.curves"
 
@@ -14490,6 +14506,24 @@ AddSectionArgs adds a section/clipping plane to a design\-view representation.
 type AddSectionArgs struct {
     Rep   uint64             `json:"rep"`
     Plane types.SectionPlane `json:"plane"`
+}
+```
+
+<a name="AddSectionViewArgs"></a>
+## type AddSectionViewArgs
+
+AddSectionViewArgs is the request of [MethodDrawingViewsAddSection](<#MethodCommandsList>): a section view of the parent's model, cut by the plane through the section line \(X1,Y1\)\-\(X2,Y2\) on the parent \(sheet millimetres\), perpendicular to the parent. The near half is removed, the cut outline drawn bold and the exposed faces hatched; the view is placed at \(CenterXMM, CenterYMM\).
+
+```go
+type AddSectionViewArgs struct {
+    Name       string  `json:"name,omitempty"`
+    ParentView string  `json:"parentView"`
+    X1         float64 `json:"x1"`
+    Y1         float64 `json:"y1"`
+    X2         float64 `json:"x2"`
+    Y2         float64 `json:"y2"`
+    CenterXMM  float64 `json:"centerXmm,omitempty"`
+    CenterYMM  float64 `json:"centerYmm,omitempty"`
 }
 ```
 
@@ -24027,6 +24061,7 @@ This is the out\-of\-runtime path: an add\-in links only the Apache\-2.0 /api mo
   - [func \(d DrawingViews\) AddAuxiliary\(args wire.AddAuxiliaryViewArgs\) \(wire.ViewResult, error\)](<#DrawingViews.AddAuxiliary>)
   - [func \(d DrawingViews\) AddBase\(args wire.AddBaseViewArgs\) \(wire.ViewResult, error\)](<#DrawingViews.AddBase>)
   - [func \(d DrawingViews\) AddProjected\(args wire.AddProjectedViewArgs\) \(wire.ViewResult, error\)](<#DrawingViews.AddProjected>)
+  - [func \(d DrawingViews\) AddSection\(args wire.AddSectionViewArgs\) \(wire.ViewResult, error\)](<#DrawingViews.AddSection>)
   - [func \(d DrawingViews\) Curves\(args wire.ViewCurvesArgs\) \(wire.ViewCurvesResult, error\)](<#DrawingViews.Curves>)
   - [func \(d DrawingViews\) Delete\(args wire.DeleteViewArgs\) \(wire.ListDrawingViewsResult, error\)](<#DrawingViews.Delete>)
   - [func \(d DrawingViews\) List\(\) \(wire.ListDrawingViewsResult, error\)](<#DrawingViews.List>)
@@ -27912,6 +27947,17 @@ func (d DrawingViews) AddProjected(args wire.AddProjectedViewArgs) (wire.ViewRes
 AddProjected adds a view projected from a base view in the given direction.
 
 mcp:tool drawing\_add\_projected\_view mcp:summary Add a projected view off a base view \(direction = right|left|up|down\), inheriting the base's scale/style; placed at centerXmm/centerYmm.
+
+<a name="DrawingViews.AddSection"></a>
+### func \(DrawingViews\) AddSection
+
+```go
+func (d DrawingViews) AddSection(args wire.AddSectionViewArgs) (wire.ViewResult, error)
+```
+
+AddSection adds a section view cutting the parent's model along a section line.
+
+mcp:tool drawing\_add\_section\_view mcp:summary Add a section view off a parent view: the model is cut by the plane through the section line \(x1,y1\)\-\(x2,y2\) drawn on the parent \(sheet mm\), the near half removed, the cut outline drawn bold and the exposed faces hatched; placed at centerXmm/centerYmm.
 
 <a name="DrawingViews.Curves"></a>
 ### func \(DrawingViews\) Curves
