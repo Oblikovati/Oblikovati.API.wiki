@@ -209,9 +209,15 @@ Types here are pure data — no dependency on the implementation, no methods tha
 - [type DraftingStandard](<#DraftingStandard>)
   - [func ParseDraftingStandard\(s string\) \(DraftingStandard, bool\)](<#ParseDraftingStandard>)
   - [func \(d DraftingStandard\) String\(\) string](<#DraftingStandard.String>)
+- [type DrawingCurveKind](<#DrawingCurveKind>)
+  - [func ParseDrawingCurveKind\(s string\) \(DrawingCurveKind, bool\)](<#ParseDrawingCurveKind>)
+  - [func \(k DrawingCurveKind\) String\(\) string](<#DrawingCurveKind.String>)
 - [type DrawingViewStyle](<#DrawingViewStyle>)
   - [func ParseDrawingViewStyle\(s string\) \(DrawingViewStyle, bool\)](<#ParseDrawingViewStyle>)
   - [func \(s DrawingViewStyle\) String\(\) string](<#DrawingViewStyle.String>)
+- [type DrawingViewType](<#DrawingViewType>)
+  - [func ParseDrawingViewType\(s string\) \(DrawingViewType, bool\)](<#ParseDrawingViewType>)
+  - [func \(t DrawingViewType\) String\(\) string](<#DrawingViewType.String>)
 - [type DriveVariable](<#DriveVariable>)
   - [func \(v DriveVariable\) IsValid\(\) bool](<#DriveVariable.IsValid>)
   - [func \(v DriveVariable\) String\(\) string](<#DriveVariable.String>)
@@ -3394,6 +3400,48 @@ func (d DraftingStandard) String() string
 
 String returns the standard's wire spelling \("iso" / "ansi"\).
 
+<a name="DrawingCurveKind"></a>
+## type DrawingCurveKind
+
+DrawingCurveKind classifies a drawing curve so the head can style it: an edge of the model \(visible/hidden\), a section\-cut outline, a hatch line, or a break\-line glyph. The zero value is DrawingEdgeCurve, so the existing visible/hidden edge curves keep their meaning.
+
+```go
+type DrawingCurveKind int32
+```
+
+<a name="DrawingEdgeCurve"></a>
+
+```go
+const (
+    // DrawingEdgeCurve is a projected model edge (the visible/hidden flag styles it solid/dashed).
+    DrawingEdgeCurve DrawingCurveKind = iota
+    // DrawingSectionCurve is a section-cut outline (drawn bold).
+    DrawingSectionCurve
+    // DrawingHatchCurve is one hatch line filling a section face.
+    DrawingHatchCurve
+    // DrawingBreakCurve is a break-line glyph segment.
+    DrawingBreakCurve
+)
+```
+
+<a name="ParseDrawingCurveKind"></a>
+### func ParseDrawingCurveKind
+
+```go
+func ParseDrawingCurveKind(s string) (DrawingCurveKind, bool)
+```
+
+ParseDrawingCurveKind resolves a wire spelling back to its curve kind.
+
+<a name="DrawingCurveKind.String"></a>
+### func \(DrawingCurveKind\) String
+
+```go
+func (k DrawingCurveKind) String() string
+```
+
+String returns the curve kind's wire spelling.
+
 <a name="DrawingViewStyle"></a>
 ## type DrawingViewStyle
 
@@ -3433,6 +3481,53 @@ func (s DrawingViewStyle) String() string
 ```
 
 String returns the style's wire spelling.
+
+<a name="DrawingViewType"></a>
+## type DrawingViewType
+
+DrawingViewType discriminates the kind of a drawing view. The reference contracts model auxiliary/overlay/slice as a base DrawingView carrying this discriminator \(not distinct interfaces\); only section and detail are also distinct contracts. The zero value is DrawingViewBase.
+
+```go
+type DrawingViewType int32
+```
+
+<a name="DrawingViewBase"></a>
+
+```go
+const (
+    // DrawingViewBase projects a standard orientation of the model.
+    DrawingViewBase DrawingViewType = iota
+    // DrawingViewProjected is an orthographic view derived from a base view by a direction.
+    DrawingViewProjected
+    // DrawingViewAuxiliary is projected perpendicular to a fold line drawn on a parent view —
+    // it shows an inclined face true-size.
+    DrawingViewAuxiliary
+    // DrawingViewSection shows the model cut by a plane (with cut-face hatching).
+    DrawingViewSection
+    // DrawingViewDetail magnifies a circular region of a parent view at a larger scale.
+    DrawingViewDetail
+    // DrawingViewBreak removes a band of a view to compress a long part (with break lines).
+    DrawingViewBreak
+)
+```
+
+<a name="ParseDrawingViewType"></a>
+### func ParseDrawingViewType
+
+```go
+func ParseDrawingViewType(s string) (DrawingViewType, bool)
+```
+
+ParseDrawingViewType resolves a wire spelling back to its view type.
+
+<a name="DrawingViewType.String"></a>
+### func \(DrawingViewType\) String
+
+```go
+func (t DrawingViewType) String() string
+```
+
+String returns the view type's wire spelling \("base", "auxiliary"\).
 
 <a name="DriveVariable"></a>
 ## type DriveVariable
@@ -10392,6 +10487,11 @@ DrawingView is one view on a sheet: its name, the orientation it projects from, 
 type DrawingView interface {
     // Name is the view's display name (unique within the drawing).
     Name() string
+    // Type discriminates the view kind (base, projected, auxiliary, section, detail, break).
+    Type() types.DrawingViewType
+    // ParentView is the name of the view this one derives from (projected/auxiliary/section/
+    // detail), or "" for a base view.
+    ParentView() string
     // IsProjected reports whether this is a projected view (derived from a base view) rather
     // than a base view.
     IsProjected() bool
@@ -12177,6 +12277,7 @@ Every type here is plain data with stable JSON tags — no behavior, no dependen
 - [type AddAssemblyRevolveArgs](<#AddAssemblyRevolveArgs>)
 - [type AddAssemblySweepArgs](<#AddAssemblySweepArgs>)
 - [type AddAttachmentArgs](<#AddAttachmentArgs>)
+- [type AddAuxiliaryViewArgs](<#AddAuxiliaryViewArgs>)
 - [type AddBaseViewArgs](<#AddBaseViewArgs>)
 - [type AddCenterlineArgs](<#AddCenterlineArgs>)
 - [type AddConstraintArgs](<#AddConstraintArgs>)
@@ -13158,6 +13259,7 @@ const (
     MethodDrawingViewsList         = "drawingViews.list"
     MethodDrawingViewsAddBase      = "drawingViews.addBase"
     MethodDrawingViewsAddProjected = "drawingViews.addProjected"
+    MethodDrawingViewsAddAuxiliary = "drawingViews.addAuxiliary"
     MethodDrawingViewsDelete       = "drawingViews.delete"
     MethodDrawingViewsCurves       = "drawingViews.curves"
 
@@ -13914,6 +14016,21 @@ type AddAttachmentArgs struct {
     Name         string               `json:"name"`
     Kind         types.AttachmentKind `json:"kind"`
     FullFileName string               `json:"fullFileName"`
+}
+```
+
+<a name="AddAuxiliaryViewArgs"></a>
+## type AddAuxiliaryViewArgs
+
+AddAuxiliaryViewArgs is the request of [MethodDrawingViewsAddAuxiliary](<#MethodCommandsList>): a view projected perpendicular to a fold line drawn on the parent view at FoldAngleDeg \(degrees, measured from the parent's horizontal axis\), inheriting the parent's scale and style. A fold angle of 0 folds down \(like a top projection\); 90 folds to the side.
+
+```go
+type AddAuxiliaryViewArgs struct {
+    Name         string  `json:"name,omitempty"`
+    ParentView   string  `json:"parentView"`
+    FoldAngleDeg float64 `json:"foldAngleDeg"`
+    CenterXMM    float64 `json:"centerXmm,omitempty"`
+    CenterYMM    float64 `json:"centerYmm,omitempty"`
 }
 ```
 
@@ -17249,6 +17366,7 @@ type DrawingCurveSegment struct {
     BX      float64 `json:"bx"`
     BY      float64 `json:"by"`
     Visible bool    `json:"visible"`
+    Kind    string  `json:"kind,omitempty"` // types.DrawingCurveKind ("edge" default; section/hatch/break)
     EdgeKey string  `json:"edgeKey,omitempty"`
 }
 ```
@@ -17261,10 +17379,12 @@ DrawingViewInfo is the JSON shape of one drawing view.
 ```go
 type DrawingViewInfo struct {
     Name         string  `json:"name"`
-    Projected    bool    `json:"projected"`
-    BaseView     string  `json:"baseView,omitempty"`  // set for a projected view
-    Orientation  string  `json:"orientation"`         // types.BaseViewOrientation spelling
-    Direction    string  `json:"direction,omitempty"` // types.ProjectionDirection (projected views)
+    Type         string  `json:"type"`                   // types.DrawingViewType spelling (base/projected/auxiliary/…)
+    Projected    bool    `json:"projected"`              // true only for an orthographic projected view
+    BaseView     string  `json:"baseView,omitempty"`     // the parent view (projected/auxiliary/…)
+    Orientation  string  `json:"orientation"`            // types.BaseViewOrientation spelling
+    Direction    string  `json:"direction,omitempty"`    // types.ProjectionDirection (projected views)
+    FoldAngleDeg float64 `json:"foldAngleDeg,omitempty"` // fold-line angle on the parent (auxiliary views)
     Scale        float64 `json:"scale"`
     Style        string  `json:"style"` // types.DrawingViewStyle spelling
     CenterXMM    float64 `json:"centerXmm"`
@@ -23629,6 +23749,7 @@ This is the out\-of\-runtime path: an add\-in links only the Apache\-2.0 /api mo
   - [func \(d DrawingStyles\) ListStandards\(\) \(wire.ListStandardsResult, error\)](<#DrawingStyles.ListStandards>)
   - [func \(d DrawingStyles\) SetStandard\(args wire.SetStandardArgs\) \(wire.StandardStyleResult, error\)](<#DrawingStyles.SetStandard>)
 - [type DrawingViews](<#DrawingViews>)
+  - [func \(d DrawingViews\) AddAuxiliary\(args wire.AddAuxiliaryViewArgs\) \(wire.ViewResult, error\)](<#DrawingViews.AddAuxiliary>)
   - [func \(d DrawingViews\) AddBase\(args wire.AddBaseViewArgs\) \(wire.ViewResult, error\)](<#DrawingViews.AddBase>)
   - [func \(d DrawingViews\) AddProjected\(args wire.AddProjectedViewArgs\) \(wire.ViewResult, error\)](<#DrawingViews.AddProjected>)
   - [func \(d DrawingViews\) Curves\(args wire.ViewCurvesArgs\) \(wire.ViewCurvesResult, error\)](<#DrawingViews.Curves>)
@@ -27440,6 +27561,17 @@ type DrawingViews struct {
     // contains filtered or unexported fields
 }
 ```
+
+<a name="DrawingViews.AddAuxiliary"></a>
+### func \(DrawingViews\) AddAuxiliary
+
+```go
+func (d DrawingViews) AddAuxiliary(args wire.AddAuxiliaryViewArgs) (wire.ViewResult, error)
+```
+
+AddAuxiliary adds a view projected perpendicular to a fold line on a parent view.
+
+mcp:tool drawing\_add\_auxiliary\_view mcp:summary Add an auxiliary view off a parent view: projected perpendicular to a fold line at foldAngleDeg \(0 folds down like a top view, 90 folds to the side\), inheriting the parent's scale/style; placed at centerXmm/centerYmm. Shows an inclined face true\-size.
 
 <a name="DrawingViews.AddBase"></a>
 ### func \(DrawingViews\) AddBase
