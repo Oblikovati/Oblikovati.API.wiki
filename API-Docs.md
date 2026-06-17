@@ -218,6 +218,9 @@ Types here are pure data — no dependency on the implementation, no methods tha
 - [type DrawingCurveKind](<#DrawingCurveKind>)
   - [func ParseDrawingCurveKind\(s string\) \(DrawingCurveKind, bool\)](<#ParseDrawingCurveKind>)
   - [func \(k DrawingCurveKind\) String\(\) string](<#DrawingCurveKind.String>)
+- [type DrawingDimensionType](<#DrawingDimensionType>)
+  - [func ParseDrawingDimensionType\(s string\) \(DrawingDimensionType, bool\)](<#ParseDrawingDimensionType>)
+  - [func \(t DrawingDimensionType\) String\(\) string](<#DrawingDimensionType.String>)
 - [type DrawingViewStyle](<#DrawingViewStyle>)
   - [func ParseDrawingViewStyle\(s string\) \(DrawingViewStyle, bool\)](<#ParseDrawingViewStyle>)
   - [func \(s DrawingViewStyle\) String\(\) string](<#DrawingViewStyle.String>)
@@ -3526,6 +3529,50 @@ func (k DrawingCurveKind) String() string
 ```
 
 String returns the curve kind's wire spelling.
+
+<a name="DrawingDimensionType"></a>
+## type DrawingDimensionType
+
+DrawingDimensionType names how a linear dimension is measured between its two attachment points. The zero value is AlignedDimension \(the true point\-to\-point distance\).
+
+```go
+type DrawingDimensionType int32
+```
+
+<a name="AlignedDimension"></a>
+
+```go
+const (
+    // AlignedDimension measures the straight distance between the two points.
+    AlignedDimension DrawingDimensionType = iota
+    // HorizontalDimension measures the horizontal (view-X) component of the distance.
+    HorizontalDimension
+    // VerticalDimension measures the vertical (view-Y) component of the distance.
+    VerticalDimension
+)
+```
+
+<a name="ParseDrawingDimensionType"></a>
+### func ParseDrawingDimensionType
+
+```go
+func ParseDrawingDimensionType(s string) (DrawingDimensionType, bool)
+```
+
+ParseDrawingDimensionType resolves a wire spelling back to its dimension type.
+
+```
+t, ok := types.ParseDrawingDimensionType("horizontal") // HorizontalDimension, true
+```
+
+<a name="DrawingDimensionType.String"></a>
+### func \(DrawingDimensionType\) String
+
+```go
+func (t DrawingDimensionType) String() string
+```
+
+String returns the dimension type's wire spelling \("aligned", "horizontal", "vertical"\).
 
 <a name="DrawingViewStyle"></a>
 ## type DrawingViewStyle
@@ -9266,6 +9313,7 @@ Package contract's sketch interfaces are the in\-process Go view of a 2D sketch 
 - [type DocumentInterest](<#DocumentInterest>)
 - [type DocumentInterests](<#DocumentInterests>)
 - [type DrawingBorder](<#DrawingBorder>)
+- [type DrawingDimension](<#DrawingDimension>)
 - [type DrawingDimensionStyle](<#DrawingDimensionStyle>)
 - [type DrawingLineStyle](<#DrawingLineStyle>)
 - [type DrawingSheet](<#DrawingSheet>)
@@ -10504,6 +10552,30 @@ DrawingBorder is a sheet's border: the printable\-area margins \(millimetres\) i
 type DrawingBorder interface {
     // Margins returns the left, right, top and bottom inset in millimetres.
     Margins() (left, right, top, bottom float64)
+}
+```
+
+<a name="DrawingDimension"></a>
+## type DrawingDimension
+
+DrawingDimension is one dimension on a drawing sheet \(M14\-F03 PBI\-141, \#388\): a measured, annotated distance between two attachment points on a view. It is associative — its value re\-measures when the referenced model changes. The GPL model implements it; an add\-in reads it through this surface.
+
+```go
+type DrawingDimension interface {
+    // Name is the dimension's name, unique within the sheet.
+    Name() string
+    // Type is how the distance is measured (aligned/horizontal/vertical).
+    Type() types.DrawingDimensionType
+    // ViewName is the drawing view the dimension is attached to.
+    ViewName() string
+    // ValueMM is the measured model distance in millimetres — the true size, independent of the
+    // view scale.
+    ValueMM() float64
+    // Text is the displayed dimension text (the formatted value).
+    Text() string
+    // CurveCount is the number of drawing curves the dimension renders (its extension lines,
+    // dimension line and arrowheads).
+    CurveCount() int
 }
 ```
 
@@ -12467,6 +12539,7 @@ Every type here is plain data with stable JSON tags — no behavior, no dependen
 - [type AddInsertArgs](<#AddInsertArgs>)
 - [type AddJointArgs](<#AddJointArgs>)
 - [type AddLightArgs](<#AddLightArgs>)
+- [type AddLinearDimensionArgs](<#AddLinearDimensionArgs>)
 - [type AddMateArgs](<#AddMateArgs>)
 - [type AddOrientationArgs](<#AddOrientationArgs>)
 - [type AddProjectedViewArgs](<#AddProjectedViewArgs>)
@@ -12662,6 +12735,7 @@ Every type here is plain data with stable JSON tags — no behavior, no dependen
 - [type DeleteClientGraphicsArgs](<#DeleteClientGraphicsArgs>)
 - [type DeleteConstraintArgs](<#DeleteConstraintArgs>)
 - [type DeleteDSJointArgs](<#DeleteDSJointArgs>)
+- [type DeleteDimensionArgs](<#DeleteDimensionArgs>)
 - [type DeleteDockableWindowArgs](<#DeleteDockableWindowArgs>)
 - [type DeleteFeatureResult](<#DeleteFeatureResult>)
 - [type DeleteJointArgs](<#DeleteJointArgs>)
@@ -12681,6 +12755,7 @@ Every type here is plain data with stable JSON tags — no behavior, no dependen
 - [type DesignViewsResult](<#DesignViewsResult>)
 - [type Dimension3DInfo](<#Dimension3DInfo>)
 - [type DimensionInfo](<#DimensionInfo>)
+- [type DimensionResult](<#DimensionResult>)
 - [type DimensionStyleInfo](<#DimensionStyleInfo>)
 - [type DisplayHelpArgs](<#DisplayHelpArgs>)
 - [type DisplayModeInfo](<#DisplayModeInfo>)
@@ -12697,6 +12772,7 @@ Every type here is plain data with stable JSON tags — no behavior, no dependen
 - [type DragContext](<#DragContext>)
 - [type DrawingAnnotationInfo](<#DrawingAnnotationInfo>)
 - [type DrawingCurveSegment](<#DrawingCurveSegment>)
+- [type DrawingDimensionInfo](<#DrawingDimensionInfo>)
 - [type DrawingViewInfo](<#DrawingViewInfo>)
 - [type DriveDimensionArgs](<#DriveDimensionArgs>)
 - [type DriveFrame](<#DriveFrame>)
@@ -12843,6 +12919,7 @@ Every type here is plain data with stable JSON tags — no behavior, no dependen
 - [type ListDocumentSubTypesResult](<#ListDocumentSubTypesResult>)
 - [type ListDocumentsResult](<#ListDocumentsResult>)
 - [type ListDrawingAnnotationsResult](<#ListDrawingAnnotationsResult>)
+- [type ListDrawingDimensionsResult](<#ListDrawingDimensionsResult>)
 - [type ListDrawingViewsResult](<#ListDrawingViewsResult>)
 - [type ListEnvironmentsResult](<#ListEnvironmentsResult>)
 - [type ListErrorsResult](<#ListErrorsResult>)
@@ -13483,6 +13560,12 @@ const (
     MethodDrawingAnnotationsAddCoG           = "drawingAnnotations.addCoG"
     MethodDrawingAnnotationsAddRevisionCloud = "drawingAnnotations.addRevisionCloud"
     MethodDrawingAnnotationsDelete           = "drawingAnnotations.delete"
+
+    // Drawing dimensions (M14-F03 PBI-141 #388): associative linear dimensions on a view,
+    // snapped to projected model vertices so the measured value tracks the model.
+    MethodDrawingDimensionsList      = "drawingDimensions.list"
+    MethodDrawingDimensionsAddLinear = "drawingDimensions.addLinear"
+    MethodDrawingDimensionsDelete    = "drawingDimensions.delete"
 
     // Thread table query + designation resolution (M09-F01 PBI-101, #325):
     // one source of truth for thread data across tapping and drawings.
@@ -14616,6 +14699,24 @@ AddLightArgs is the request of [MethodLightingAddLight](<#MethodCommandsList>): 
 ```go
 type AddLightArgs struct {
     DefinitionType types.LightDefinitionTypeEnum `json:"definitionType"`
+}
+```
+
+<a name="AddLinearDimensionArgs"></a>
+## type AddLinearDimensionArgs
+
+AddLinearDimensionArgs is the request of [MethodDrawingDimensionsAddLinear](<#MethodCommandsList>): a linear dimension on ViewName between two pick points \(sheet millimetres\). Each pick is snapped to the nearest projected model vertex, so the dimension re\-measures when the model changes. Type selects the measured component \(aligned = true distance, default; horizontal/vertical = the view\-X/Y component\). OffsetMM stands the dimension line off the measured points \(signed, sheet mm\).
+
+```go
+type AddLinearDimensionArgs struct {
+    Name     string  `json:"name,omitempty"`
+    ViewName string  `json:"viewName"`
+    Type     string  `json:"type,omitempty"`
+    X1       float64 `json:"x1"`
+    Y1       float64 `json:"y1"`
+    X2       float64 `json:"x2"`
+    Y2       float64 `json:"y2"`
+    OffsetMM float64 `json:"offsetMm,omitempty"`
 }
 ```
 
@@ -17334,6 +17435,17 @@ type DeleteDSJointArgs struct {
 }
 ```
 
+<a name="DeleteDimensionArgs"></a>
+## type DeleteDimensionArgs
+
+DeleteDimensionArgs is the request of [MethodDrawingDimensionsDelete](<#MethodCommandsList>).
+
+```go
+type DeleteDimensionArgs struct {
+    Name string `json:"name"`
+}
+```
+
 <a name="DeleteDockableWindowArgs"></a>
 ## type DeleteDockableWindowArgs
 
@@ -17566,6 +17678,17 @@ type DimensionInfo struct {
     Expression string  `json:"expression"`
     Value      float64 `json:"value"`
     Driven     bool    `json:"driven"`
+}
+```
+
+<a name="DimensionResult"></a>
+## type DimensionResult
+
+DimensionResult is the response of [MethodDrawingDimensionsAddLinear](<#MethodCommandsList>): the created dimension.
+
+```go
+type DimensionResult struct {
+    Dimension DrawingDimensionInfo `json:"dimension"`
 }
 ```
 
@@ -17821,6 +17944,22 @@ type DrawingCurveSegment struct {
     Visible bool    `json:"visible"`
     Kind    string  `json:"kind,omitempty"` // types.DrawingCurveKind ("edge" default; section/hatch/break)
     EdgeKey string  `json:"edgeKey,omitempty"`
+}
+```
+
+<a name="DrawingDimensionInfo"></a>
+## type DrawingDimensionInfo
+
+DrawingDimensionInfo is the JSON shape of one drawing dimension.
+
+```go
+type DrawingDimensionInfo struct {
+    Name       string  `json:"name"`
+    Type       string  `json:"type"` // types.DrawingDimensionType: aligned|horizontal|vertical
+    ViewName   string  `json:"viewName"`
+    ValueMM    float64 `json:"valueMm"` // measured model distance (mm), scale-independent
+    Text       string  `json:"text"`    // displayed dimension text
+    CurveCount int     `json:"curveCount"`
 }
 ```
 
@@ -19770,6 +19909,17 @@ ListDrawingAnnotationsResult is the response of [MethodDrawingAnnotationsList](<
 ```go
 type ListDrawingAnnotationsResult struct {
     Annotations []DrawingAnnotationInfo `json:"annotations"`
+}
+```
+
+<a name="ListDrawingDimensionsResult"></a>
+## type ListDrawingDimensionsResult
+
+ListDrawingDimensionsResult is the response of [MethodDrawingDimensionsList](<#MethodCommandsList>).
+
+```go
+type ListDrawingDimensionsResult struct {
+    Dimensions []DrawingDimensionInfo `json:"dimensions"`
 }
 ```
 
@@ -24172,6 +24322,7 @@ This is the out\-of\-runtime path: an add\-in links only the Apache\-2.0 /api mo
   - [func \(c \*Client\) Documents\(\) Documents](<#Client.Documents>)
   - [func \(c \*Client\) Drawing\(\) Drawing](<#Client.Drawing>)
   - [func \(c \*Client\) DrawingAnnotations\(\) DrawingAnnotations](<#Client.DrawingAnnotations>)
+  - [func \(c \*Client\) DrawingDimensions\(\) DrawingDimensions](<#Client.DrawingDimensions>)
   - [func \(c \*Client\) DrawingStyles\(\) DrawingStyles](<#Client.DrawingStyles>)
   - [func \(c \*Client\) DrawingViews\(\) DrawingViews](<#Client.DrawingViews>)
   - [func \(c \*Client\) Environment\(\) Environment](<#Client.Environment>)
@@ -24347,6 +24498,10 @@ This is the out\-of\-runtime path: an add\-in links only the Apache\-2.0 /api mo
   - [func \(d DrawingAnnotations\) AddRevisionCloud\(args wire.AddRevisionCloudArgs\) \(wire.AnnotationResult, error\)](<#DrawingAnnotations.AddRevisionCloud>)
   - [func \(d DrawingAnnotations\) Delete\(args wire.DeleteAnnotationArgs\) \(wire.ListDrawingAnnotationsResult, error\)](<#DrawingAnnotations.Delete>)
   - [func \(d DrawingAnnotations\) List\(\) \(wire.ListDrawingAnnotationsResult, error\)](<#DrawingAnnotations.List>)
+- [type DrawingDimensions](<#DrawingDimensions>)
+  - [func \(d DrawingDimensions\) AddLinear\(args wire.AddLinearDimensionArgs\) \(wire.DimensionResult, error\)](<#DrawingDimensions.AddLinear>)
+  - [func \(d DrawingDimensions\) Delete\(args wire.DeleteDimensionArgs\) \(wire.ListDrawingDimensionsResult, error\)](<#DrawingDimensions.Delete>)
+  - [func \(d DrawingDimensions\) List\(\) \(wire.ListDrawingDimensionsResult, error\)](<#DrawingDimensions.List>)
 - [type DrawingStyles](<#DrawingStyles>)
   - [func \(d DrawingStyles\) GetActiveStyle\(\) \(wire.StandardStyleResult, error\)](<#DrawingStyles.GetActiveStyle>)
   - [func \(d DrawingStyles\) ListStandards\(\) \(wire.ListStandardsResult, error\)](<#DrawingStyles.ListStandards>)
@@ -26351,6 +26506,15 @@ func (c *Client) DrawingAnnotations() DrawingAnnotations
 
 DrawingAnnotations returns the drawing\-annotations operation group.
 
+<a name="Client.DrawingDimensions"></a>
+### func \(\*Client\) DrawingDimensions
+
+```go
+func (c *Client) DrawingDimensions() DrawingDimensions
+```
+
+DrawingDimensions returns the drawing\-dimensions operation group.
+
 <a name="Client.DrawingStyles"></a>
 ### func \(\*Client\) DrawingStyles
 
@@ -28222,6 +28386,50 @@ func (d DrawingAnnotations) List() (wire.ListDrawingAnnotationsResult, error)
 List returns the active sheet's annotations.
 
 mcp:tool drawing\_list\_annotations mcp:summary List the active sheet's drawing annotations \(name, kind = cog|revisionCloud, the view a CoG marker is on, a revision cloud's tag, and curve count\).
+
+<a name="DrawingDimensions"></a>
+## type DrawingDimensions
+
+DrawingDimensions is the drawing\-dimensions operation group.
+
+```go
+type DrawingDimensions struct {
+    // contains filtered or unexported fields
+}
+```
+
+<a name="DrawingDimensions.AddLinear"></a>
+### func \(DrawingDimensions\) AddLinear
+
+```go
+func (d DrawingDimensions) AddLinear(args wire.AddLinearDimensionArgs) (wire.DimensionResult, error)
+```
+
+AddLinear adds a linear dimension on a view between two pick points.
+
+mcp:tool drawing\_add\_linear\_dimension mcp:summary Add a linear dimension on a drawing view between two pick points \(x1,y1,x2,y2 in sheet mm, each snapped to the nearest projected model vertex\). type = aligned \(true distance, default\) | horizontal | vertical; offsetMm stands the dimension line off the points. The measured value is the true model size and updates with the model.
+
+<a name="DrawingDimensions.Delete"></a>
+### func \(DrawingDimensions\) Delete
+
+```go
+func (d DrawingDimensions) Delete(args wire.DeleteDimensionArgs) (wire.ListDrawingDimensionsResult, error)
+```
+
+Delete removes the named dimension.
+
+mcp:tool drawing\_delete\_dimension mcp:summary Delete a drawing dimension by name.
+
+<a name="DrawingDimensions.List"></a>
+### func \(DrawingDimensions\) List
+
+```go
+func (d DrawingDimensions) List() (wire.ListDrawingDimensionsResult, error)
+```
+
+List returns the active sheet's dimensions.
+
+mcp:tool drawing\_list\_dimensions mcp:summary List the active sheet's drawing dimensions \(name, type = aligned|horizontal|vertical, the view, measured value in mm, displayed text, curve count\).
 
 <a name="DrawingStyles"></a>
 ## type DrawingStyles
