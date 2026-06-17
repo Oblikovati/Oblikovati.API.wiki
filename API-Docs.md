@@ -19,6 +19,7 @@ Types here are pure data — no dependency on the implementation, no methods tha
 
 - [Constants](<#constants>)
 - [func CanonicalKey\(key string\) string](<#CanonicalKey>)
+- [func SheetDimensionsMM\(s SheetSize\) \(width, height float64, ok bool\)](<#SheetDimensionsMM>)
 - [type ASideFaceStatus](<#ASideFaceStatus>)
   - [func ParseASideFaceStatus\(s string\) \(ASideFaceStatus, bool\)](<#ParseASideFaceStatus>)
   - [func \(s ASideFaceStatus\) String\(\) string](<#ASideFaceStatus.String>)
@@ -439,6 +440,12 @@ Types here are pure data — no dependency on the implementation, no methods tha
   - [func AllShadowDirections\(\) \[\]ShadowDirectionEnum](<#AllShadowDirections>)
   - [func \(d ShadowDirectionEnum\) IsValid\(\) bool](<#ShadowDirectionEnum.IsValid>)
   - [func \(d ShadowDirectionEnum\) String\(\) string](<#ShadowDirectionEnum.String>)
+- [type SheetOrientation](<#SheetOrientation>)
+  - [func ParseSheetOrientation\(s string\) \(SheetOrientation, bool\)](<#ParseSheetOrientation>)
+  - [func \(o SheetOrientation\) String\(\) string](<#SheetOrientation.String>)
+- [type SheetSize](<#SheetSize>)
+  - [func ParseSheetSize\(s string\) \(SheetSize, bool\)](<#ParseSheetSize>)
+  - [func \(s SheetSize\) String\(\) string](<#SheetSize.String>)
 - [type ShrinkwrapEnvelopeStyle](<#ShrinkwrapEnvelopeStyle>)
   - [func ParseShrinkwrapEnvelopeStyle\(s string\) \(ShrinkwrapEnvelopeStyle, bool\)](<#ParseShrinkwrapEnvelopeStyle>)
   - [func \(s ShrinkwrapEnvelopeStyle\) String\(\) string](<#ShrinkwrapEnvelopeStyle.String>)
@@ -657,6 +664,19 @@ func CanonicalKey(key string) string
 ```
 
 CanonicalKey normalizes a raw key token so case never splits a binding: a single letter is upper\-cased \("e" and "E" are the same chord\), and a multi\-character token \("Escape", "F5"\) is kept verbatim.
+
+<a name="SheetDimensionsMM"></a>
+## func SheetDimensionsMM
+
+```go
+func SheetDimensionsMM(s SheetSize) (width, height float64, ok bool)
+```
+
+SheetDimensionsMM returns a standard size's portrait width and height in millimetres \(width ≤ height\), and true. For SheetSizeCustom it returns \(0, 0, false\): a custom sheet's dimensions come from the sheet itself. Apply [SheetOrientation](<#SheetOrientation>) to swap width and height for landscape.
+
+```
+w, h, _ := types.SheetDimensionsMM(types.SheetSizeA4) // 210, 297
+```
 
 <a name="ASideFaceStatus"></a>
 ## type ASideFaceStatus
@@ -6470,6 +6490,106 @@ func (d ShadowDirectionEnum) String() string
 
 String returns the shadow direction's user\-facing name.
 
+<a name="SheetOrientation"></a>
+## type SheetOrientation
+
+SheetOrientation is how a sheet's standard dimensions are laid out. The zero value is SheetPortrait \(width ≤ height\); SheetLandscape swaps them.
+
+```go
+type SheetOrientation int32
+```
+
+<a name="SheetPortrait"></a>
+
+```go
+const (
+    // SheetPortrait lays the sheet out with width ≤ height (the table's natural form).
+    SheetPortrait SheetOrientation = iota
+    // SheetLandscape swaps the standard width and height (the usual drafting layout).
+    SheetLandscape
+)
+```
+
+<a name="ParseSheetOrientation"></a>
+### func ParseSheetOrientation
+
+```go
+func ParseSheetOrientation(s string) (SheetOrientation, bool)
+```
+
+ParseSheetOrientation resolves a wire spelling back to its orientation.
+
+<a name="SheetOrientation.String"></a>
+### func \(SheetOrientation\) String
+
+```go
+func (o SheetOrientation) String() string
+```
+
+String returns the orientation's wire spelling \("portrait" / "landscape"\).
+
+<a name="SheetSize"></a>
+## type SheetSize
+
+SheetSize names a standard drawing sheet size. The zero value is SheetSizeCustom, whose dimensions come from the sheet's explicit width/height rather than the table.
+
+Values are part of the wire contract via [SheetSize.String](<#SheetSize.String>); the names — not the ordinals — are what cross the wire, so reordering is safe but renaming is not.
+
+```go
+type SheetSize int32
+```
+
+<a name="SheetSizeCustom"></a>
+
+```go
+const (
+    // SheetSizeCustom takes its dimensions from the sheet's explicit width/height.
+    SheetSizeCustom SheetSize = iota
+    // SheetSizeA0 is ISO 216 A0 (841×1189 mm).
+    SheetSizeA0
+    // SheetSizeA1 is ISO 216 A1 (594×841 mm).
+    SheetSizeA1
+    // SheetSizeA2 is ISO 216 A2 (420×594 mm).
+    SheetSizeA2
+    // SheetSizeA3 is ISO 216 A3 (297×420 mm).
+    SheetSizeA3
+    // SheetSizeA4 is ISO 216 A4 (210×297 mm).
+    SheetSizeA4
+    // SheetSizeAnsiA is ANSI/ASME Y14.1 A (8.5×11 in).
+    SheetSizeAnsiA
+    // SheetSizeAnsiB is ANSI/ASME Y14.1 B (11×17 in).
+    SheetSizeAnsiB
+    // SheetSizeAnsiC is ANSI/ASME Y14.1 C (17×22 in).
+    SheetSizeAnsiC
+    // SheetSizeAnsiD is ANSI/ASME Y14.1 D (22×34 in).
+    SheetSizeAnsiD
+    // SheetSizeAnsiE is ANSI/ASME Y14.1 E (34×44 in).
+    SheetSizeAnsiE
+)
+```
+
+<a name="ParseSheetSize"></a>
+### func ParseSheetSize
+
+```go
+func ParseSheetSize(s string) (SheetSize, bool)
+```
+
+ParseSheetSize resolves a wire spelling back to its sheet size.
+
+```
+sz, ok := types.ParseSheetSize("a3") // SheetSizeA3, true
+```
+
+<a name="SheetSize.String"></a>
+### func \(SheetSize\) String
+
+```go
+func (s SheetSize) String() string
+```
+
+String returns the sheet size's wire spelling \("a3", "ansiC", "custom"\).
+
 <a name="ShrinkwrapEnvelopeStyle"></a>
 ## type ShrinkwrapEnvelopeStyle
 
@@ -8689,6 +8809,9 @@ Package contract's sketch interfaces are the in\-process Go view of a 2D sketch 
 - [type Document](<#Document>)
 - [type DocumentInterest](<#DocumentInterest>)
 - [type DocumentInterests](<#DocumentInterests>)
+- [type DrawingBorder](<#DrawingBorder>)
+- [type DrawingSheet](<#DrawingSheet>)
+- [type DrawingTitleBlock](<#DrawingTitleBlock>)
 - [type DriveSettings](<#DriveSettings>)
 - [type EllipseFull](<#EllipseFull>)
 - [type EllipseFull2d](<#EllipseFull2d>)
@@ -9892,6 +10015,58 @@ type DocumentInterests interface {
     Add(record types.DocumentInterestRecord) error
     // Remove deletes the (clientID, name) record, reporting whether it existed.
     Remove(clientID, name string) bool
+}
+```
+
+<a name="DrawingBorder"></a>
+## type DrawingBorder
+
+DrawingBorder is a sheet's border: the printable\-area margins \(millimetres\) inset from the sheet edge.
+
+```go
+type DrawingBorder interface {
+    // Margins returns the left, right, top and bottom inset in millimetres.
+    Margins() (left, right, top, bottom float64)
+}
+```
+
+<a name="DrawingSheet"></a>
+## type DrawingSheet
+
+DrawingSheet is one sheet of a drawing: its name, size and orientation \(which fix its width and height in millimetres\), and its border/title\-block presence.
+
+```go
+type DrawingSheet interface {
+    // Name is the sheet's display name (unique within the drawing).
+    Name() string
+    // Size is the standard sheet size, or types.SheetSizeCustom for an explicit
+    // width/height.
+    Size() types.SheetSize
+    // Orientation is how the standard dimensions are laid out (portrait/landscape).
+    Orientation() types.SheetOrientation
+    // WidthMM and HeightMM are the laid-out dimensions in millimetres (orientation
+    // already applied).
+    WidthMM() float64
+    HeightMM() float64
+    // Border returns the sheet's border, or nil if it has none.
+    Border() DrawingBorder
+    // TitleBlock returns the sheet's title block, or nil if it has none.
+    TitleBlock() DrawingTitleBlock
+}
+```
+
+<a name="DrawingTitleBlock"></a>
+## type DrawingTitleBlock
+
+DrawingTitleBlock is a sheet's title block: a named definition and the resolved field values \(each field's static text or the value pulled from the referenced model's iProperties\).
+
+```go
+type DrawingTitleBlock interface {
+    // DefinitionName is the title-block definition this block instantiates.
+    DefinitionName() string
+    // FieldValue returns the resolved text of the named field, and whether the field
+    // exists.
+    FieldValue(name string) (string, bool)
 }
 ```
 
@@ -11689,6 +11864,7 @@ Every type here is plain data with stable JSON tags — no behavior, no dependen
 - [type AddRotateRotateArgs](<#AddRotateRotateArgs>)
 - [type AddRotateTranslateArgs](<#AddRotateTranslateArgs>)
 - [type AddSectionArgs](<#AddSectionArgs>)
+- [type AddSheetArgs](<#AddSheetArgs>)
 - [type AddSketch3DConstraintArgs](<#AddSketch3DConstraintArgs>)
 - [type AddSketch3DConstraintResult](<#AddSketch3DConstraintResult>)
 - [type AddSketch3DDimensionArgs](<#AddSketch3DDimensionArgs>)
@@ -12050,6 +12226,7 @@ Every type here is plain data with stable JSON tags — no behavior, no dependen
 - [type ListPropertiesArgs](<#ListPropertiesArgs>)
 - [type ListPropertiesResult](<#ListPropertiesResult>)
 - [type ListRibbonResult](<#ListRibbonResult>)
+- [type ListSheetsResult](<#ListSheetsResult>)
 - [type ListSketches3DResult](<#ListSketches3DResult>)
 - [type ListSketchesResult](<#ListSketchesResult>)
 - [type ListThemesResult](<#ListThemesResult>)
@@ -12169,6 +12346,7 @@ Every type here is plain data with stable JSON tags — no behavior, no dependen
 - [type RemoveManipulatorsArgs](<#RemoveManipulatorsArgs>)
 - [type RemoveMiniToolbarArgs](<#RemoveMiniToolbarArgs>)
 - [type RemoveOccurrenceArgs](<#RemoveOccurrenceArgs>)
+- [type RemoveSheetArgs](<#RemoveSheetArgs>)
 - [type RenameFeatureArgs](<#RenameFeatureArgs>)
 - [type RenameViewArgs](<#RenameViewArgs>)
 - [type RenameWorkSurfaceArgs](<#RenameWorkSurfaceArgs>)
@@ -12197,6 +12375,7 @@ Every type here is plain data with stable JSON tags — no behavior, no dependen
 - [type SearchCommandsResult](<#SearchCommandsResult>)
 - [type SelectionChangedEvent](<#SelectionChangedEvent>)
 - [type SelectionResult](<#SelectionResult>)
+- [type SetActiveSheetArgs](<#SetActiveSheetArgs>)
 - [type SetAddInLoadBehaviorArgs](<#SetAddInLoadBehaviorArgs>)
 - [type SetAliasArgs](<#SetAliasArgs>)
 - [type SetAppearanceArgs](<#SetAppearanceArgs>)
@@ -12235,6 +12414,8 @@ Every type here is plain data with stable JSON tags — no behavior, no dependen
 - [type SetMarkingMenuArgs](<#SetMarkingMenuArgs>)
 - [type SetMeshColorsArgs](<#SetMeshColorsArgs>)
 - [type SetMiniToolbarArgs](<#SetMiniToolbarArgs>)
+- [type SetModelReferenceArgs](<#SetModelReferenceArgs>)
+- [type SetModelReferenceResult](<#SetModelReferenceResult>)
 - [type SetNodeSelectableArgs](<#SetNodeSelectableArgs>)
 - [type SetNodeTransformArgs](<#SetNodeTransformArgs>)
 - [type SetNodeVisibleArgs](<#SetNodeVisibleArgs>)
@@ -12259,8 +12440,10 @@ Every type here is plain data with stable JSON tags — no behavior, no dependen
 - [type SettingsResult](<#SettingsResult>)
 - [type ShadedDisplayModeOptionsView](<#ShadedDisplayModeOptionsView>)
 - [type ShadowSettings](<#ShadowSettings>)
+- [type SheetInfo](<#SheetInfo>)
 - [type SheetMetalStyleInfo](<#SheetMetalStyleInfo>)
 - [type SheetMetalStyleResult](<#SheetMetalStyleResult>)
+- [type SheetResult](<#SheetResult>)
 - [type ShowBalloonTipArgs](<#ShowBalloonTipArgs>)
 - [type ShowBalloonTipResult](<#ShowBalloonTipResult>)
 - [type ShowFileDialogArgs](<#ShowFileDialogArgs>)
@@ -12300,6 +12483,9 @@ Every type here is plain data with stable JSON tags — no behavior, no dependen
 - [type ThreadInfoResult](<#ThreadInfoResult>)
 - [type ThreadTableQueryArgs](<#ThreadTableQueryArgs>)
 - [type ThreadTableQueryResult](<#ThreadTableQueryResult>)
+- [type TitleBlockField](<#TitleBlockField>)
+- [type TitleBlockFieldsArgs](<#TitleBlockFieldsArgs>)
+- [type TitleBlockFieldsResult](<#TitleBlockFieldsResult>)
 - [type ToleranceInfo](<#ToleranceInfo>)
 - [type TopologyRef](<#TopologyRef>)
 - [type TransactionBeginArgs](<#TransactionBeginArgs>)
@@ -12588,6 +12774,17 @@ const (
     MethodFlatPatternAddCenterline    = "flatPattern.addCenterline"
     MethodFlatPatternListCenterlines  = "flatPattern.listCenterlines"
     MethodFlatPatternDeleteCenterline = "flatPattern.deleteCenterline"
+
+    // Drawing document sheets (M14-F01, Oblikovati#384): the active drawing's sheets
+    // (sizes/orientation, borders, title blocks), the active-sheet selection, the
+    // primary referenced model (whose iProperties feed title-block fields), and a title
+    // block's resolved field values.
+    MethodDrawingListSheets        = "drawing.listSheets"
+    MethodDrawingAddSheet          = "drawing.addSheet"
+    MethodDrawingRemoveSheet       = "drawing.removeSheet"
+    MethodDrawingSetActiveSheet    = "drawing.setActiveSheet"
+    MethodDrawingSetModelReference = "drawing.setModelReference"
+    MethodDrawingTitleBlockFields  = "drawing.titleBlockFields"
 
     // Thread table query + designation resolution (M09-F01 PBI-101, #325):
     // one source of truth for thread data across tapping and drawings.
@@ -13692,6 +13889,21 @@ AddSectionArgs adds a section/clipping plane to a design\-view representation.
 type AddSectionArgs struct {
     Rep   uint64             `json:"rep"`
     Plane types.SectionPlane `json:"plane"`
+}
+```
+
+<a name="AddSheetArgs"></a>
+## type AddSheetArgs
+
+AddSheetArgs is the request of [MethodDrawingAddSheet](<#MethodCommandsList>). Size is a types.SheetSize spelling; for "custom" \(or an empty Size\) WidthMM/HeightMM give the dimensions. An empty Name lets the host assign the next "Sheet:N" name.
+
+```go
+type AddSheetArgs struct {
+    Name        string  `json:"name,omitempty"`
+    Size        string  `json:"size,omitempty"`
+    Orientation string  `json:"orientation,omitempty"`
+    WidthMM     float64 `json:"widthMm,omitempty"`
+    HeightMM    float64 `json:"heightMm,omitempty"`
 }
 ```
 
@@ -18605,6 +18817,18 @@ type ListRibbonResult struct {
 }
 ```
 
+<a name="ListSheetsResult"></a>
+## type ListSheetsResult
+
+ListSheetsResult is the response of [MethodDrawingListSheets](<#MethodCommandsList>): every sheet \(the active one flagged\) and the drawing's primary referenced model, if set.
+
+```go
+type ListSheetsResult struct {
+    Sheets         []SheetInfo `json:"sheets"`
+    ModelReference string      `json:"modelReference,omitempty"`
+}
+```
+
 <a name="ListSketches3DResult"></a>
 ## type ListSketches3DResult
 
@@ -20170,6 +20394,17 @@ type RemoveOccurrenceArgs struct {
 }
 ```
 
+<a name="RemoveSheetArgs"></a>
+## type RemoveSheetArgs
+
+RemoveSheetArgs is the request of [MethodDrawingRemoveSheet](<#MethodCommandsList>): the sheet to remove \(a drawing must keep at least one sheet\).
+
+```go
+type RemoveSheetArgs struct {
+    Name string `json:"name"`
+}
+```
+
 <a name="RenameFeatureArgs"></a>
 ## type RenameFeatureArgs
 
@@ -20525,6 +20760,17 @@ type SelectionResult struct {
     Count int      `json:"count"`
     Kinds []int    `json:"kinds"`
     Refs  []string `json:"refs"`
+}
+```
+
+<a name="SetActiveSheetArgs"></a>
+## type SetActiveSheetArgs
+
+SetActiveSheetArgs is the request of [MethodDrawingSetActiveSheet](<#MethodCommandsList>): the sheet to make active.
+
+```go
+type SetActiveSheetArgs struct {
+    Name string `json:"name"`
 }
 ```
 
@@ -20993,6 +21239,28 @@ type SetMiniToolbarArgs struct {
 }
 ```
 
+<a name="SetModelReferenceArgs"></a>
+## type SetModelReferenceArgs
+
+SetModelReferenceArgs is the request of [MethodDrawingSetModelReference](<#MethodCommandsList>): the full document name of the model the drawing documents \(its title\-block fields resolve against this model's iProperties\). An empty name clears the reference.
+
+```go
+type SetModelReferenceArgs struct {
+    FullDocumentName string `json:"fullDocumentName"`
+}
+```
+
+<a name="SetModelReferenceResult"></a>
+## type SetModelReferenceResult
+
+SetModelReferenceResult is the response of [MethodDrawingSetModelReference](<#MethodCommandsList>): the reference as stored \(empty when cleared\).
+
+```go
+type SetModelReferenceResult struct {
+    ModelReference string `json:"modelReference"`
+}
+```
+
 <a name="SetNodeSelectableArgs"></a>
 ## type SetNodeSelectableArgs
 
@@ -21306,6 +21574,24 @@ type ShadowSettings struct {
 }
 ```
 
+<a name="SheetInfo"></a>
+## type SheetInfo
+
+SheetInfo is the JSON shape of one drawing sheet.
+
+```go
+type SheetInfo struct {
+    Name          string  `json:"name"`
+    Size          string  `json:"size"`        // types.SheetSize spelling ("a3", "custom")
+    Orientation   string  `json:"orientation"` // types.SheetOrientation spelling
+    WidthMM       float64 `json:"widthMm"`     // laid-out width (orientation applied)
+    HeightMM      float64 `json:"heightMm"`    // laid-out height
+    Active        bool    `json:"active"`
+    HasBorder     bool    `json:"hasBorder"`
+    HasTitleBlock bool    `json:"hasTitleBlock"`
+}
+```
+
 <a name="SheetMetalStyleInfo"></a>
 ## type SheetMetalStyleInfo
 
@@ -21334,6 +21620,17 @@ SheetMetalStyleResult is the reply of getStyle/setStyle: the active rule after t
 ```go
 type SheetMetalStyleResult struct {
     Style SheetMetalStyleInfo `json:"style"`
+}
+```
+
+<a name="SheetResult"></a>
+## type SheetResult
+
+SheetResult is the response of [MethodDrawingAddSheet](<#MethodCommandsList>) / [MethodDrawingSetActiveSheet](<#MethodCommandsList>): the affected sheet.
+
+```go
+type SheetResult struct {
+    Sheet SheetInfo `json:"sheet"`
 }
 ```
 
@@ -21877,6 +22174,42 @@ type ThreadTableQueryResult struct {
     NominalSizes []string `json:"nominalSizes,omitempty"`
     Designations []string `json:"designations,omitempty"`
     Classes      []string `json:"classes,omitempty"`
+}
+```
+
+<a name="TitleBlockField"></a>
+## type TitleBlockField
+
+TitleBlockField is one resolved title\-block field: its name, the resolved text, and the source it resolved from \(a "Set:Property" iProperty token, or "" for static text\).
+
+```go
+type TitleBlockField struct {
+    Name   string `json:"name"`
+    Value  string `json:"value"`
+    Source string `json:"source,omitempty"`
+}
+```
+
+<a name="TitleBlockFieldsArgs"></a>
+## type TitleBlockFieldsArgs
+
+TitleBlockFieldsArgs is the request of [MethodDrawingTitleBlockFields](<#MethodCommandsList>): the sheet whose title\-block fields to resolve. An empty Sheet uses the active sheet.
+
+```go
+type TitleBlockFieldsArgs struct {
+    Sheet string `json:"sheet,omitempty"`
+}
+```
+
+<a name="TitleBlockFieldsResult"></a>
+## type TitleBlockFieldsResult
+
+TitleBlockFieldsResult is the response of [MethodDrawingTitleBlockFields](<#MethodCommandsList>): the title block's definition name and its resolved fields. Fields is empty when the sheet has no title block.
+
+```go
+type TitleBlockFieldsResult struct {
+    DefinitionName string            `json:"definitionName"`
+    Fields         []TitleBlockField `json:"fields"`
 }
 ```
 
@@ -22512,6 +22845,7 @@ This is the out\-of\-runtime path: an add\-in links only the Apache\-2.0 /api mo
   - [func \(c \*Client\) Display\(\) Display](<#Client.Display>)
   - [func \(c \*Client\) DockableWindows\(\) DockableWindows](<#Client.DockableWindows>)
   - [func \(c \*Client\) Documents\(\) Documents](<#Client.Documents>)
+  - [func \(c \*Client\) Drawing\(\) Drawing](<#Client.Drawing>)
   - [func \(c \*Client\) Environment\(\) Environment](<#Client.Environment>)
   - [func \(c \*Client\) ExportDXF\(args wire.ExportDXFArgs\) \(wire.ExportDXFResult, error\)](<#Client.ExportDXF>)
   - [func \(c \*Client\) Features\(\) Features](<#Client.Features>)
@@ -22669,6 +23003,13 @@ This is the out\-of\-runtime path: an add\-in links only the Apache\-2.0 /api mo
   - [func \(d Documents\) SaveCopyAs\(args wire.SaveCopyAsArgs\) \(wire.SaveDocumentResult, error\)](<#Documents.SaveCopyAs>)
   - [func \(d Documents\) SetProperty\(id uint64, set, name string, value types.Variant\) \(wire.PropertyResult, error\)](<#Documents.SetProperty>)
   - [func \(d Documents\) SubTypes\(\) \(wire.ListDocumentSubTypesResult, error\)](<#Documents.SubTypes>)
+- [type Drawing](<#Drawing>)
+  - [func \(d Drawing\) AddSheet\(args wire.AddSheetArgs\) \(wire.SheetResult, error\)](<#Drawing.AddSheet>)
+  - [func \(d Drawing\) ListSheets\(\) \(wire.ListSheetsResult, error\)](<#Drawing.ListSheets>)
+  - [func \(d Drawing\) RemoveSheet\(args wire.RemoveSheetArgs\) \(wire.ListSheetsResult, error\)](<#Drawing.RemoveSheet>)
+  - [func \(d Drawing\) SetActiveSheet\(args wire.SetActiveSheetArgs\) \(wire.SheetResult, error\)](<#Drawing.SetActiveSheet>)
+  - [func \(d Drawing\) SetModelReference\(args wire.SetModelReferenceArgs\) \(wire.SetModelReferenceResult, error\)](<#Drawing.SetModelReference>)
+  - [func \(d Drawing\) TitleBlockFields\(args wire.TitleBlockFieldsArgs\) \(wire.TitleBlockFieldsResult, error\)](<#Drawing.TitleBlockFields>)
 - [type EllipticalArc](<#EllipticalArc>)
 - [type EllipticalArc3D](<#EllipticalArc3D>)
 - [type Environment](<#Environment>)
@@ -24626,6 +24967,15 @@ func (c *Client) Documents() Documents
 
 Documents returns the document operation group.
 
+<a name="Client.Drawing"></a>
+### func \(\*Client\) Drawing
+
+```go
+func (c *Client) Drawing() Drawing
+```
+
+Drawing returns the drawing\-document operation group.
+
 <a name="Client.Environment"></a>
 ### func \(\*Client\) Environment
 
@@ -26305,6 +26655,83 @@ func (d Documents) SubTypes() (wire.ListDocumentSubTypesResult, error)
 SubTypes returns the registered flavored subtypes.
 
 mcp:tool documents\_list\_sub\_types mcp:summary Returns the registered flavored subtypes.
+
+<a name="Drawing"></a>
+## type Drawing
+
+Drawing is the drawing\-document operation group.
+
+```go
+type Drawing struct {
+    // contains filtered or unexported fields
+}
+```
+
+<a name="Drawing.AddSheet"></a>
+### func \(Drawing\) AddSheet
+
+```go
+func (d Drawing) AddSheet(args wire.AddSheetArgs) (wire.SheetResult, error)
+```
+
+AddSheet adds a sheet of the given standard size \(or a custom width×height\) and orientation, and makes it active.
+
+mcp:tool drawing\_add\_sheet mcp:summary Add a sheet to the active drawing \(size = a0..a4|ansiA..ansiE|custom, orientation = portrait|landscape; for custom give widthMm/heightMm\); an empty name auto\-assigns. Becomes the active sheet.
+
+<a name="Drawing.ListSheets"></a>
+### func \(Drawing\) ListSheets
+
+```go
+func (d Drawing) ListSheets() (wire.ListSheetsResult, error)
+```
+
+ListSheets returns the active drawing's sheets \(the active one flagged\) and its primary referenced model, if set.
+
+mcp:tool drawing\_list\_sheets mcp:summary List the active drawing document's sheets \(name, size, orientation, width/height in mm, border/title\-block presence; the active sheet is flagged\) and the primary referenced model.
+
+<a name="Drawing.RemoveSheet"></a>
+### func \(Drawing\) RemoveSheet
+
+```go
+func (d Drawing) RemoveSheet(args wire.RemoveSheetArgs) (wire.ListSheetsResult, error)
+```
+
+RemoveSheet deletes the named sheet \(a drawing must keep at least one sheet\).
+
+mcp:tool drawing\_remove\_sheet mcp:summary Remove the named sheet from the active drawing \(a drawing must keep at least one sheet\).
+
+<a name="Drawing.SetActiveSheet"></a>
+### func \(Drawing\) SetActiveSheet
+
+```go
+func (d Drawing) SetActiveSheet(args wire.SetActiveSheetArgs) (wire.SheetResult, error)
+```
+
+SetActiveSheet makes the named sheet the active sheet.
+
+mcp:tool drawing\_set\_active\_sheet mcp:summary Make the named sheet the active sheet of the active drawing.
+
+<a name="Drawing.SetModelReference"></a>
+### func \(Drawing\) SetModelReference
+
+```go
+func (d Drawing) SetModelReference(args wire.SetModelReferenceArgs) (wire.SetModelReferenceResult, error)
+```
+
+SetModelReference points the drawing at the model it documents; its title\-block fields resolve against that model's iProperties. An empty name clears the reference.
+
+mcp:tool drawing\_set\_model\_reference mcp:summary Set the drawing's primary referenced model by full document name \(its iProperties feed the title block\); an empty name clears the reference.
+
+<a name="Drawing.TitleBlockFields"></a>
+### func \(Drawing\) TitleBlockFields
+
+```go
+func (d Drawing) TitleBlockFields(args wire.TitleBlockFieldsArgs) (wire.TitleBlockFieldsResult, error)
+```
+
+TitleBlockFields returns a sheet's title\-block definition name and resolved field values \(an empty Sheet uses the active sheet\).
+
+mcp:tool drawing\_title\_block\_fields mcp:summary Read a sheet's title\-block resolved fields \(name, value, and source iProperty token\); an empty sheet uses the active sheet. Fields are empty when the sheet has no title block.
 
 <a name="EllipticalArc"></a>
 ## type EllipticalArc
