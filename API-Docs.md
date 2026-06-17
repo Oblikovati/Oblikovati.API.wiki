@@ -164,6 +164,9 @@ Types here are pure data — no dependency on the implementation, no methods tha
 - [type DimensionDisplayType](<#DimensionDisplayType>)
   - [func ParseDimensionDisplayType\(s string\) \(DimensionDisplayType, bool\)](<#ParseDimensionDisplayType>)
   - [func \(d DimensionDisplayType\) String\(\) string](<#DimensionDisplayType.String>)
+- [type DimensionUnit](<#DimensionUnit>)
+  - [func ParseDimensionUnit\(s string\) \(DimensionUnit, bool\)](<#ParseDimensionUnit>)
+  - [func \(u DimensionUnit\) String\(\) string](<#DimensionUnit.String>)
 - [type DirectEditOperationType](<#DirectEditOperationType>)
   - [func ParseDirectEditOperationType\(s string\) \(DirectEditOperationType, bool\)](<#ParseDirectEditOperationType>)
   - [func \(t DirectEditOperationType\) String\(\) string](<#DirectEditOperationType.String>)
@@ -200,6 +203,9 @@ Types here are pure data — no dependency on the implementation, no methods tha
   - [func \(t DocumentType\) Extension\(\) string](<#DocumentType.Extension>)
   - [func \(t DocumentType\) IsValid\(\) bool](<#DocumentType.IsValid>)
   - [func \(t DocumentType\) String\(\) string](<#DocumentType.String>)
+- [type DraftingStandard](<#DraftingStandard>)
+  - [func ParseDraftingStandard\(s string\) \(DraftingStandard, bool\)](<#ParseDraftingStandard>)
+  - [func \(d DraftingStandard\) String\(\) string](<#DraftingStandard.String>)
 - [type DriveVariable](<#DriveVariable>)
   - [func \(v DriveVariable\) IsValid\(\) bool](<#DriveVariable.IsValid>)
   - [func \(v DriveVariable\) String\(\) string](<#DriveVariable.String>)
@@ -2735,6 +2741,44 @@ func (d DimensionDisplayType) String() string
 
 String returns the display type's wire spelling.
 
+<a name="DimensionUnit"></a>
+## type DimensionUnit
+
+DimensionUnit names the unit a dimension is measured and displayed in. The zero value is DimensionMillimeter \(the ISO default\).
+
+```go
+type DimensionUnit int32
+```
+
+<a name="DimensionMillimeter"></a>
+
+```go
+const (
+    // DimensionMillimeter measures dimensions in millimetres (ISO).
+    DimensionMillimeter DimensionUnit = iota
+    // DimensionInch measures dimensions in inches (ANSI).
+    DimensionInch
+)
+```
+
+<a name="ParseDimensionUnit"></a>
+### func ParseDimensionUnit
+
+```go
+func ParseDimensionUnit(s string) (DimensionUnit, bool)
+```
+
+ParseDimensionUnit resolves a wire spelling back to its dimension unit.
+
+<a name="DimensionUnit.String"></a>
+### func \(DimensionUnit\) String
+
+```go
+func (u DimensionUnit) String() string
+```
+
+String returns the unit's wire spelling \("mm" / "in"\).
+
 <a name="DirectEditOperationType"></a>
 ## type DirectEditOperationType
 
@@ -3250,6 +3294,48 @@ func (t DocumentType) String() string
 ```
 
 String returns a stable lowercase name for the kind, used in diagnostics and the package manifest. The values, not these names, are the persisted identity.
+
+<a name="DraftingStandard"></a>
+## type DraftingStandard
+
+DraftingStandard names the drawing's drafting convention. The zero value is DraftingISO \(metric, the default for a new drawing\).
+
+```go
+type DraftingStandard int32
+```
+
+<a name="DraftingISO"></a>
+
+```go
+const (
+    // DraftingISO is the ISO (metric) drafting standard — millimetres, the default.
+    DraftingISO DraftingStandard = iota
+    // DraftingANSI is the ANSI/ASME (imperial) drafting standard — inches.
+    DraftingANSI
+)
+```
+
+<a name="ParseDraftingStandard"></a>
+### func ParseDraftingStandard
+
+```go
+func ParseDraftingStandard(s string) (DraftingStandard, bool)
+```
+
+ParseDraftingStandard resolves a wire spelling back to its drafting standard.
+
+```
+s, ok := types.ParseDraftingStandard("ansi") // DraftingANSI, true
+```
+
+<a name="DraftingStandard.String"></a>
+### func \(DraftingStandard\) String
+
+```go
+func (d DraftingStandard) String() string
+```
+
+String returns the standard's wire spelling \("iso" / "ansi"\).
 
 <a name="DriveVariable"></a>
 ## type DriveVariable
@@ -8810,7 +8896,12 @@ Package contract's sketch interfaces are the in\-process Go view of a 2D sketch 
 - [type DocumentInterest](<#DocumentInterest>)
 - [type DocumentInterests](<#DocumentInterests>)
 - [type DrawingBorder](<#DrawingBorder>)
+- [type DrawingDimensionStyle](<#DrawingDimensionStyle>)
+- [type DrawingLineStyle](<#DrawingLineStyle>)
 - [type DrawingSheet](<#DrawingSheet>)
+- [type DrawingStandardStyle](<#DrawingStandardStyle>)
+- [type DrawingStylesManager](<#DrawingStylesManager>)
+- [type DrawingTextStyle](<#DrawingTextStyle>)
 - [type DrawingTitleBlock](<#DrawingTitleBlock>)
 - [type DriveSettings](<#DriveSettings>)
 - [type EllipseFull](<#EllipseFull>)
@@ -10030,6 +10121,42 @@ type DrawingBorder interface {
 }
 ```
 
+<a name="DrawingDimensionStyle"></a>
+## type DrawingDimensionStyle
+
+DrawingDimensionStyle is the appearance of a dimension under the active standard: the text and arrow sizes, the displayed precision, the measurement unit, and the line weight.
+
+```go
+type DrawingDimensionStyle interface {
+    // Name is the style's display name (e.g. "Default (ISO)").
+    Name() string
+    // TextHeightMM is the dimension text height in millimetres.
+    TextHeightMM() float64
+    // ArrowSizeMM is the dimension arrowhead size in millimetres.
+    ArrowSizeMM() float64
+    // DecimalPlaces is the number of fractional digits shown.
+    DecimalPlaces() int
+    // Unit is the measurement unit the value is displayed in.
+    Unit() types.DimensionUnit
+    // LineWeightMM is the dimension/extension line weight in millimetres.
+    LineWeightMM() float64
+}
+```
+
+<a name="DrawingLineStyle"></a>
+## type DrawingLineStyle
+
+DrawingLineStyle is the appearance of a drawing line under the active standard.
+
+```go
+type DrawingLineStyle interface {
+    // Name is the style's display name.
+    Name() string
+    // WeightMM is the line weight in millimetres.
+    WeightMM() float64
+}
+```
+
 <a name="DrawingSheet"></a>
 ## type DrawingSheet
 
@@ -10052,6 +10179,52 @@ type DrawingSheet interface {
     Border() DrawingBorder
     // TitleBlock returns the sheet's title block, or nil if it has none.
     TitleBlock() DrawingTitleBlock
+}
+```
+
+<a name="DrawingStandardStyle"></a>
+## type DrawingStandardStyle
+
+DrawingStandardStyle is one drafting standard's complete style preset.
+
+```go
+type DrawingStandardStyle interface {
+    // Standard is the drafting standard this preset implements.
+    Standard() types.DraftingStandard
+    // DimensionStyle, TextStyle and LineStyle are the preset's component styles.
+    DimensionStyle() DrawingDimensionStyle
+    TextStyle() DrawingTextStyle
+    LineStyle() DrawingLineStyle
+}
+```
+
+<a name="DrawingStylesManager"></a>
+## type DrawingStylesManager
+
+DrawingStylesManager is a drawing's style system: the active drafting standard and its resolved style preset. Switching the standard re\-points the active preset, so every annotation re\-renders to it.
+
+```go
+type DrawingStylesManager interface {
+    // ActiveStandard is the drawing's current drafting standard.
+    ActiveStandard() types.DraftingStandard
+    // ActiveStyle is the style preset of the active standard.
+    ActiveStyle() DrawingStandardStyle
+}
+```
+
+<a name="DrawingTextStyle"></a>
+## type DrawingTextStyle
+
+DrawingTextStyle is the appearance of annotation text under the active standard.
+
+```go
+type DrawingTextStyle interface {
+    // Name is the style's display name.
+    Name() string
+    // FontName is the text font family.
+    FontName() string
+    // HeightMM is the text height in millimetres.
+    HeightMM() float64
 }
 ```
 
@@ -12061,6 +12234,7 @@ Every type here is plain data with stable JSON tags — no behavior, no dependen
 - [type DesignViewsResult](<#DesignViewsResult>)
 - [type Dimension3DInfo](<#Dimension3DInfo>)
 - [type DimensionInfo](<#DimensionInfo>)
+- [type DimensionStyleInfo](<#DimensionStyleInfo>)
 - [type DisplayHelpArgs](<#DisplayHelpArgs>)
 - [type DisplayModeInfo](<#DisplayModeInfo>)
 - [type DisplayModeOptionsView](<#DisplayModeOptionsView>)
@@ -12186,6 +12360,7 @@ Every type here is plain data with stable JSON tags — no behavior, no dependen
 - [type LightingStyleInfo](<#LightingStyleInfo>)
 - [type LightingStyleListResult](<#LightingStyleListResult>)
 - [type LightingStyleView](<#LightingStyleView>)
+- [type LineStyleInfo](<#LineStyleInfo>)
 - [type ListAddInsResult](<#ListAddInsResult>)
 - [type ListAppearancesResult](<#ListAppearancesResult>)
 - [type ListAttachmentsArgs](<#ListAttachmentsArgs>)
@@ -12229,6 +12404,7 @@ Every type here is plain data with stable JSON tags — no behavior, no dependen
 - [type ListSheetsResult](<#ListSheetsResult>)
 - [type ListSketches3DResult](<#ListSketches3DResult>)
 - [type ListSketchesResult](<#ListSketchesResult>)
+- [type ListStandardsResult](<#ListStandardsResult>)
 - [type ListThemesResult](<#ListThemesResult>)
 - [type ListViewFramesResult](<#ListViewFramesResult>)
 - [type ListViewTabsResult](<#ListViewTabsResult>)
@@ -12431,6 +12607,7 @@ Every type here is plain data with stable JSON tags — no behavior, no dependen
 - [type SetSketchCustomLineTypeArgs](<#SetSketchCustomLineTypeArgs>)
 - [type SetSketchPropertyArgs](<#SetSketchPropertyArgs>)
 - [type SetSplineHandleArgs](<#SetSplineHandleArgs>)
+- [type SetStandardArgs](<#SetStandardArgs>)
 - [type SetStatusTextArgs](<#SetStatusTextArgs>)
 - [type SetSuppressedArgs](<#SetSuppressedArgs>)
 - [type SetTextFontArgs](<#SetTextFontArgs>)
@@ -12470,6 +12647,8 @@ Every type here is plain data with stable JSON tags — no behavior, no dependen
 - [type SolveSketch3DResult](<#SolveSketch3DResult>)
 - [type SolveSketchResult](<#SolveSketchResult>)
 - [type SplineHandleInfo](<#SplineHandleInfo>)
+- [type StandardStyleInfo](<#StandardStyleInfo>)
+- [type StandardStyleResult](<#StandardStyleResult>)
 - [type StatusTextResult](<#StatusTextResult>)
 - [type StrokeSetResult](<#StrokeSetResult>)
 - [type StyleChangedEvent](<#StyleChangedEvent>)
@@ -12478,6 +12657,7 @@ Every type here is plain data with stable JSON tags — no behavior, no dependen
 - [type SubmitCommandLineArgs](<#SubmitCommandLineArgs>)
 - [type SubstituteComponentsArgs](<#SubstituteComponentsArgs>)
 - [type SuppressOccurrenceArgs](<#SuppressOccurrenceArgs>)
+- [type TextStyleInfo](<#TextStyleInfo>)
 - [type ThemeSummary](<#ThemeSummary>)
 - [type ThemeView](<#ThemeView>)
 - [type ThreadInfoResult](<#ThreadInfoResult>)
@@ -12785,6 +12965,13 @@ const (
     MethodDrawingSetActiveSheet    = "drawing.setActiveSheet"
     MethodDrawingSetModelReference = "drawing.setModelReference"
     MethodDrawingTitleBlockFields  = "drawing.titleBlockFields"
+
+    // Drawing drafting standards + styles (M14-F01 PBI-138, Oblikovati#385): the active
+    // drawing's drafting standard and its dimension/text/line style preset. Switching the
+    // standard re-points the preset so every annotation re-renders to it.
+    MethodDrawingStylesListStandards  = "drawingStyles.listStandards"
+    MethodDrawingStylesGetActiveStyle = "drawingStyles.getActiveStyle"
+    MethodDrawingStylesSetStandard    = "drawingStyles.setStandard"
 
     // Thread table query + designation resolution (M09-F01 PBI-101, #325):
     // one source of truth for thread data across tapping and drawings.
@@ -16614,6 +16801,22 @@ type DimensionInfo struct {
 }
 ```
 
+<a name="DimensionStyleInfo"></a>
+## type DimensionStyleInfo
+
+DimensionStyleInfo is the JSON shape of a dimension style.
+
+```go
+type DimensionStyleInfo struct {
+    Name          string  `json:"name"`
+    TextHeightMM  float64 `json:"textHeightMm"`
+    ArrowSizeMM   float64 `json:"arrowSizeMm"`
+    DecimalPlaces int     `json:"decimalPlaces"`
+    Unit          string  `json:"unit"` // types.DimensionUnit spelling ("mm"/"in")
+    LineWeightMM  float64 `json:"lineWeightMm"`
+}
+```
+
 <a name="DisplayHelpArgs"></a>
 ## type DisplayHelpArgs
 
@@ -18373,6 +18576,18 @@ type LightingStyleView struct {
 }
 ```
 
+<a name="LineStyleInfo"></a>
+## type LineStyleInfo
+
+LineStyleInfo is the JSON shape of a drawing line style.
+
+```go
+type LineStyleInfo struct {
+    Name     string  `json:"name"`
+    WeightMM float64 `json:"weightMm"`
+}
+```
+
 <a name="ListAddInsResult"></a>
 ## type ListAddInsResult
 
@@ -18848,6 +19063,18 @@ ListSketchesResult is the response of [MethodSketchList](<#MethodCommandsList>).
 ```go
 type ListSketchesResult struct {
     Sketches []SketchInfo `json:"sketches"`
+}
+```
+
+<a name="ListStandardsResult"></a>
+## type ListStandardsResult
+
+ListStandardsResult is the response of [MethodDrawingStylesListStandards](<#MethodCommandsList>): the available drafting standards and the active one.
+
+```go
+type ListStandardsResult struct {
+    Standards []string `json:"standards"`
+    Active    string   `json:"active"`
 }
 ```
 
@@ -21459,6 +21686,17 @@ type SetSplineHandleArgs struct {
 }
 ```
 
+<a name="SetStandardArgs"></a>
+## type SetStandardArgs
+
+SetStandardArgs is the request of [MethodDrawingStylesSetStandard](<#MethodCommandsList>): the drafting standard to make active \(a types.DraftingStandard spelling, "iso"/"ansi"\).
+
+```go
+type SetStandardArgs struct {
+    Standard string `json:"standard"`
+}
+```
+
 <a name="SetStatusTextArgs"></a>
 ## type SetStatusTextArgs
 
@@ -22002,6 +22240,31 @@ type SplineHandleInfo struct {
 }
 ```
 
+<a name="StandardStyleInfo"></a>
+## type StandardStyleInfo
+
+StandardStyleInfo is one drafting standard's complete style preset.
+
+```go
+type StandardStyleInfo struct {
+    Standard  string             `json:"standard"` // types.DraftingStandard spelling
+    Dimension DimensionStyleInfo `json:"dimension"`
+    Text      TextStyleInfo      `json:"text"`
+    Line      LineStyleInfo      `json:"line"`
+}
+```
+
+<a name="StandardStyleResult"></a>
+## type StandardStyleResult
+
+StandardStyleResult is the response of [MethodDrawingStylesGetActiveStyle](<#MethodCommandsList>) / [MethodDrawingStylesSetStandard](<#MethodCommandsList>): the active standard's resolved style preset.
+
+```go
+type StandardStyleResult struct {
+    Style StandardStyleInfo `json:"style"`
+}
+```
+
 <a name="StatusTextResult"></a>
 ## type StatusTextResult
 
@@ -22097,6 +22360,19 @@ SuppressOccurrenceArgs is the request of [MethodAssemblySuppress](<#MethodComman
 type SuppressOccurrenceArgs struct {
     ID         uint64 `json:"id"`
     Suppressed bool   `json:"suppressed"`
+}
+```
+
+<a name="TextStyleInfo"></a>
+## type TextStyleInfo
+
+TextStyleInfo is the JSON shape of an annotation text style.
+
+```go
+type TextStyleInfo struct {
+    Name     string  `json:"name"`
+    FontName string  `json:"fontName"`
+    HeightMM float64 `json:"heightMm"`
 }
 ```
 
@@ -22846,6 +23122,7 @@ This is the out\-of\-runtime path: an add\-in links only the Apache\-2.0 /api mo
   - [func \(c \*Client\) DockableWindows\(\) DockableWindows](<#Client.DockableWindows>)
   - [func \(c \*Client\) Documents\(\) Documents](<#Client.Documents>)
   - [func \(c \*Client\) Drawing\(\) Drawing](<#Client.Drawing>)
+  - [func \(c \*Client\) DrawingStyles\(\) DrawingStyles](<#Client.DrawingStyles>)
   - [func \(c \*Client\) Environment\(\) Environment](<#Client.Environment>)
   - [func \(c \*Client\) ExportDXF\(args wire.ExportDXFArgs\) \(wire.ExportDXFResult, error\)](<#Client.ExportDXF>)
   - [func \(c \*Client\) Features\(\) Features](<#Client.Features>)
@@ -23010,6 +23287,10 @@ This is the out\-of\-runtime path: an add\-in links only the Apache\-2.0 /api mo
   - [func \(d Drawing\) SetActiveSheet\(args wire.SetActiveSheetArgs\) \(wire.SheetResult, error\)](<#Drawing.SetActiveSheet>)
   - [func \(d Drawing\) SetModelReference\(args wire.SetModelReferenceArgs\) \(wire.SetModelReferenceResult, error\)](<#Drawing.SetModelReference>)
   - [func \(d Drawing\) TitleBlockFields\(args wire.TitleBlockFieldsArgs\) \(wire.TitleBlockFieldsResult, error\)](<#Drawing.TitleBlockFields>)
+- [type DrawingStyles](<#DrawingStyles>)
+  - [func \(d DrawingStyles\) GetActiveStyle\(\) \(wire.StandardStyleResult, error\)](<#DrawingStyles.GetActiveStyle>)
+  - [func \(d DrawingStyles\) ListStandards\(\) \(wire.ListStandardsResult, error\)](<#DrawingStyles.ListStandards>)
+  - [func \(d DrawingStyles\) SetStandard\(args wire.SetStandardArgs\) \(wire.StandardStyleResult, error\)](<#DrawingStyles.SetStandard>)
 - [type EllipticalArc](<#EllipticalArc>)
 - [type EllipticalArc3D](<#EllipticalArc3D>)
 - [type Environment](<#Environment>)
@@ -24976,6 +25257,15 @@ func (c *Client) Drawing() Drawing
 
 Drawing returns the drawing\-document operation group.
 
+<a name="Client.DrawingStyles"></a>
+### func \(\*Client\) DrawingStyles
+
+```go
+func (c *Client) DrawingStyles() DrawingStyles
+```
+
+DrawingStyles returns the drawing\-styles operation group.
+
 <a name="Client.Environment"></a>
 ### func \(\*Client\) Environment
 
@@ -26732,6 +27022,50 @@ func (d Drawing) TitleBlockFields(args wire.TitleBlockFieldsArgs) (wire.TitleBlo
 TitleBlockFields returns a sheet's title\-block definition name and resolved field values \(an empty Sheet uses the active sheet\).
 
 mcp:tool drawing\_title\_block\_fields mcp:summary Read a sheet's title\-block resolved fields \(name, value, and source iProperty token\); an empty sheet uses the active sheet. Fields are empty when the sheet has no title block.
+
+<a name="DrawingStyles"></a>
+## type DrawingStyles
+
+DrawingStyles is the drawing\-styles operation group.
+
+```go
+type DrawingStyles struct {
+    // contains filtered or unexported fields
+}
+```
+
+<a name="DrawingStyles.GetActiveStyle"></a>
+### func \(DrawingStyles\) GetActiveStyle
+
+```go
+func (d DrawingStyles) GetActiveStyle() (wire.StandardStyleResult, error)
+```
+
+GetActiveStyle returns the active standard's resolved dimension/text/line style preset.
+
+mcp:tool drawing\_get\_active\_style mcp:summary Read the active drawing standard's style preset — dimension \(text/arrow size, decimals, unit, line weight\), text \(font, height\) and line \(weight\) styles.
+
+<a name="DrawingStyles.ListStandards"></a>
+### func \(DrawingStyles\) ListStandards
+
+```go
+func (d DrawingStyles) ListStandards() (wire.ListStandardsResult, error)
+```
+
+ListStandards returns the available drafting standards and the active one.
+
+mcp:tool drawing\_list\_standards mcp:summary List the active drawing's available drafting standards \(iso, ansi\) and which is active.
+
+<a name="DrawingStyles.SetStandard"></a>
+### func \(DrawingStyles\) SetStandard
+
+```go
+func (d DrawingStyles) SetStandard(args wire.SetStandardArgs) (wire.StandardStyleResult, error)
+```
+
+SetStandard makes the named drafting standard active and returns its style preset; every annotation re\-renders to it.
+
+mcp:tool drawing\_set\_standard mcp:summary Switch the active drawing's drafting standard \(iso|ansi\); returns the new active style preset \(dimension/text/line\), so the appearance change is visible in one call.
 
 <a name="EllipticalArc"></a>
 ## type EllipticalArc
