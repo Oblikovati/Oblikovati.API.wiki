@@ -153,6 +153,8 @@ Types here are pure data — no dependency on the implementation, no methods tha
   - [func \(t DSDOFImposedMotionType\) String\(\) string](<#DSDOFImposedMotionType.String>)
 - [type DSJointType](<#DSJointType>)
   - [func \(t DSJointType\) String\(\) string](<#DSJointType.String>)
+- [type DXFVersion](<#DXFVersion>)
+  - [func \(v DXFVersion\) Normalized\(\) DXFVersion](<#DXFVersion.Normalized>)
 - [type DeriveStyle](<#DeriveStyle>)
   - [func ParseDeriveStyle\(s string\) \(DeriveStyle, bool\)](<#ParseDeriveStyle>)
   - [func \(s DeriveStyle\) String\(\) string](<#DeriveStyle.String>)
@@ -2548,6 +2550,41 @@ func (t DSJointType) String() string
 
 String returns a stable lowercase name.
 
+<a name="DXFVersion"></a>
+## type DXFVersion
+
+DXFVersion selects the generation an exported DXF targets. The geometry is identical across versions; the version sets $ACADVER and the surrounding section scaffolding. The zero value "" is treated as R2000.
+
+Example:
+
+```
+req := wire.ExportDXFArgs{Path: "part.dxf", Version: string(types.DXFR2018)}
+```
+
+```go
+type DXFVersion string
+```
+
+<a name="DXFR2000"></a>
+
+```go
+const (
+    // DXFR2000 is the AutoCAD 2000 (AC1015) generation — broadest compatibility.
+    DXFR2000 DXFVersion = "r2000"
+    // DXFR2018 is the AutoCAD 2018 (AC1032) generation.
+    DXFR2018 DXFVersion = "r2018"
+)
+```
+
+<a name="DXFVersion.Normalized"></a>
+### func \(DXFVersion\) Normalized
+
+```go
+func (v DXFVersion) Normalized() DXFVersion
+```
+
+Normalized maps the zero value to R2000, leaving any explicit value unchanged.
+
 <a name="DeriveStyle"></a>
 ## type DeriveStyle
 
@@ -3345,6 +3382,10 @@ const (
     // carries 2D/3D curve geometry, so it imports into a sketch (2D Sketch on a chosen
     // plane, or Sketch3D) rather than into surface bodies.
     FormatDWG ExchangeFormat = "dwg"
+    // FormatDXF is the ASCII DXF drawing-exchange format — DWG's open, text sibling. Like
+    // DWG it carries curve geometry and imports into a sketch; on export the version is
+    // selectable (see DXFVersion).
+    FormatDXF ExchangeFormat = "dxf"
 )
 ```
 
@@ -3364,7 +3405,7 @@ IsMesh reports whether the format is a faceted\-mesh format \(STL/OBJ/3MF\) — 
 func (f ExchangeFormat) IsSketch() bool
 ```
 
-IsSketch reports whether the format imports as sketch curve geometry \(DWG\) rather than as surface bodies \(mesh/STEP\). Such an import targets a sketch and, when 2D, a chosen work plane.
+IsSketch reports whether the format imports as sketch curve geometry \(DWG/DXF\) rather than as surface bodies \(mesh/STEP\). Such an import targets a sketch and, when 2D, a chosen work plane.
 
 <a name="FeatureApproximationType"></a>
 ## type FeatureApproximationType
@@ -11841,6 +11882,8 @@ Every type here is plain data with stable JSON tags — no behavior, no dependen
 - [type EnvironmentPresetListResult](<#EnvironmentPresetListResult>)
 - [type EnvironmentView](<#EnvironmentView>)
 - [type ExecuteCommandArgs](<#ExecuteCommandArgs>)
+- [type ExportDXFArgs](<#ExportDXFArgs>)
+- [type ExportDXFResult](<#ExportDXFResult>)
 - [type ExportRequest](<#ExportRequest>)
 - [type ExportResponse](<#ExportResponse>)
 - [type ExpressionListInfo](<#ExpressionListInfo>)
@@ -11893,6 +11936,8 @@ Every type here is plain data with stable JSON tags — no behavior, no dependen
 - [type HelpPathResult](<#HelpPathResult>)
 - [type ImportDWGArgs](<#ImportDWGArgs>)
 - [type ImportDWGResult](<#ImportDWGResult>)
+- [type ImportDXFArgs](<#ImportDXFArgs>)
+- [type ImportDXFResult](<#ImportDXFResult>)
 - [type ImportRequest](<#ImportRequest>)
 - [type ImportResponse](<#ImportResponse>)
 - [type ImportStyleLibraryArgs](<#ImportStyleLibraryArgs>)
@@ -12341,6 +12386,8 @@ const (
     MethodModelReferenceKeys = "model.referenceKeys"
 
     MethodImportDWG = "import.dwg"
+    MethodImportDXF = "import.dxf"
+    MethodExportDXF = "export.dxf"
 
     MethodSketchCreate    = "sketch.create"
     MethodSketchRectangle = "sketch.rectangle"
@@ -16887,6 +16934,29 @@ type ExecuteCommandArgs struct {
 }
 ```
 
+<a name="ExportDXFArgs"></a>
+## type ExportDXFArgs
+
+ExportDXFArgs is the request of [MethodExportDXF](<#MethodCommandsList>): the host\-side path to write and the DXF version to target. The active 2D sketch is exported. Version is a types.DXFVersion string \("r2000" or "r2018"\); empty defaults to r2000.
+
+```go
+type ExportDXFArgs struct {
+    Path    string `json:"path"`
+    Version string `json:"version,omitempty"`
+}
+```
+
+<a name="ExportDXFResult"></a>
+## type ExportDXFResult
+
+ExportDXFResult is the response of [MethodExportDXF](<#MethodCommandsList>): how many sketch curves were written.
+
+```go
+type ExportDXFResult struct {
+    EntityCount int `json:"entityCount"`
+}
+```
+
 <a name="ExportRequest"></a>
 ## type ExportRequest
 
@@ -17641,6 +17711,31 @@ ImportDWGResult is the response of [MethodImportDWG](<#MethodCommandsList>): whe
 
 ```go
 type ImportDWGResult struct {
+    Is3D        bool     `json:"is3D"`
+    EntityCount int      `json:"entityCount"`
+    Warnings    []string `json:"warnings,omitempty"`
+}
+```
+
+<a name="ImportDXFArgs"></a>
+## type ImportDXFArgs
+
+ImportDXFArgs is the request of [MethodImportDXF](<#MethodCommandsList>): the host\-side path of a .dxf file and the target work plane for a 2D drawing. Plane names a plane from list\_work\_planes \(e.g. "XY Plane", or a user work plane\); empty defaults to the first origin plane. A non\-planar drawing imports into a 3D sketch and ignores Plane. The DXF world origin maps onto the chosen plane's origin. \(DXF is DWG's open text sibling; the import behaves identically.\)
+
+```go
+type ImportDXFArgs struct {
+    Path  string `json:"path"`
+    Plane string `json:"plane,omitempty"`
+}
+```
+
+<a name="ImportDXFResult"></a>
+## type ImportDXFResult
+
+ImportDXFResult is the response of [MethodImportDXF](<#MethodCommandsList>): whether the drawing landed in a 3D sketch \(vs a 2D sketch on the chosen plane\), how many curve entities were added, and any per\-entity warnings \(unmapped/undecodable objects that were skipped\).
+
+```go
+type ImportDXFResult struct {
     Is3D        bool     `json:"is3D"`
     EntityCount int      `json:"entityCount"`
     Warnings    []string `json:"warnings,omitempty"`
@@ -22374,6 +22469,7 @@ This is the out\-of\-runtime path: an add\-in links only the Apache\-2.0 /api mo
   - [func \(c \*Client\) DockableWindows\(\) DockableWindows](<#Client.DockableWindows>)
   - [func \(c \*Client\) Documents\(\) Documents](<#Client.Documents>)
   - [func \(c \*Client\) Environment\(\) Environment](<#Client.Environment>)
+  - [func \(c \*Client\) ExportDXF\(args wire.ExportDXFArgs\) \(wire.ExportDXFResult, error\)](<#Client.ExportDXF>)
   - [func \(c \*Client\) Features\(\) Features](<#Client.Features>)
   - [func \(c \*Client\) Files\(\) Files](<#Client.Files>)
   - [func \(c \*Client\) FlatPattern\(\) FlatPattern](<#Client.FlatPattern>)
@@ -22382,6 +22478,7 @@ This is the out\-of\-runtime path: an add\-in links only the Apache\-2.0 /api mo
   - [func \(c \*Client\) Graphics\(\) Graphics](<#Client.Graphics>)
   - [func \(c \*Client\) Help\(\) Help](<#Client.Help>)
   - [func \(c \*Client\) ImportDWG\(args wire.ImportDWGArgs\) \(wire.ImportDWGResult, error\)](<#Client.ImportDWG>)
+  - [func \(c \*Client\) ImportDXF\(args wire.ImportDXFArgs\) \(wire.ImportDXFResult, error\)](<#Client.ImportDXF>)
   - [func \(c \*Client\) Interaction\(\) Interaction](<#Client.Interaction>)
   - [func \(c \*Client\) Interference\(\) Interference](<#Client.Interference>)
   - [func \(c \*Client\) Keymap\(\) Keymap](<#Client.Keymap>)
@@ -24494,6 +24591,17 @@ func (c *Client) Environment() Environment
 
 Environment returns the image\-based\-lighting operation group.
 
+<a name="Client.ExportDXF"></a>
+### func \(\*Client\) ExportDXF
+
+```go
+func (c *Client) ExportDXF(args wire.ExportDXFArgs) (wire.ExportDXFResult, error)
+```
+
+ExportDXF writes the active 2D sketch to an ASCII .dxf file.
+
+mcp:tool export\_dxf mcp:summary Export the active 2D sketch to a .dxf file at path. version selects the DXF generation \("r2000" or "r2018"; default r2000\). Returns how many sketch curves were written.
+
 <a name="Client.Features"></a>
 ### func \(\*Client\) Features
 
@@ -24567,6 +24675,17 @@ func (c *Client) ImportDWG(args wire.ImportDWGArgs) (wire.ImportDWGResult, error
 ImportDWG imports an AutoCAD .dwg file into the active part's drawing geometry.
 
 mcp:tool import\_dwg mcp:summary Import a .dwg file into the active part. A planar drawing becomes a 2D sketch on the chosen plane \(plane: a name from list\_work\_planes, e.g. "XY Plane"; default is the first origin plane\), the DWG origin mapping to the plane origin; a drawing with off\-plane geometry becomes a 3D sketch. Returns whether it imported as 3D, the entity count, and any skipped\-entity warnings.
+
+<a name="Client.ImportDXF"></a>
+### func \(\*Client\) ImportDXF
+
+```go
+func (c *Client) ImportDXF(args wire.ImportDXFArgs) (wire.ImportDXFResult, error)
+```
+
+ImportDXF imports an ASCII .dxf file into the active part's drawing geometry.
+
+mcp:tool import\_dxf mcp:summary Import a .dxf file into the active part. A planar drawing becomes a 2D sketch on the chosen plane \(plane: a name from list\_work\_planes, e.g. "XY Plane"; default is the first origin plane\), the DXF origin mapping to the plane origin; a drawing with off\-plane geometry becomes a 3D sketch. Returns whether it imported as 3D, the entity count, and any skipped\-entity warnings.
 
 <a name="Client.Interaction"></a>
 ### func \(\*Client\) Interaction
