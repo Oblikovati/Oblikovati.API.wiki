@@ -217,6 +217,9 @@ Types here are pure data — no dependency on the implementation, no methods tha
 - [type FileLocationType](<#FileLocationType>)
   - [func ParseFileLocationType\(s string\) \(FileLocationType, bool\)](<#ParseFileLocationType>)
   - [func \(l FileLocationType\) String\(\) string](<#FileLocationType.String>)
+- [type FilletConcaveStrategy](<#FilletConcaveStrategy>)
+  - [func ParseFilletConcaveStrategy\(s string\) \(FilletConcaveStrategy, bool\)](<#ParseFilletConcaveStrategy>)
+  - [func \(t FilletConcaveStrategy\) String\(\) string](<#FilletConcaveStrategy.String>)
 - [type FilletCornerType](<#FilletCornerType>)
   - [func ParseFilletCornerType\(s string\) \(FilletCornerType, bool\)](<#ParseFilletCornerType>)
   - [func \(t FilletCornerType\) String\(\) string](<#FilletCornerType.String>)
@@ -3495,6 +3498,47 @@ func (l FileLocationType) String() string
 ```
 
 String returns the location type's wire spelling.
+
+<a name="FilletConcaveStrategy"></a>
+## type FilletConcaveStrategy
+
+FilletConcaveStrategy selects how a fillet treats a CONCAVE \(internal\) edge — one where the two faces fold over the material \(dihedral \> π\), e.g. the inside corner where a rib meets a plate. A convex edge always rounds its corner away and ignores this. The fillet keeps an exact rolling\-ball cylinder face either way; only which side the ball rolls on \(and thus whether material is added or removed\) changes. An Oblikovati extension \(no reference\-API equivalent\); the block is OURS but, once shipped, equally frozen: never renumber.
+
+- FilletConcaveOutward — fill the inside corner with material \(a concave fillet bridging the two faces\). The DEFAULT; the zero value resolves to it.
+- FilletConcaveInward — round a recess into the corner instead \(material removed\).
+
+```go
+type FilletConcaveStrategy int32
+```
+
+<a name="FilletConcaveOutward"></a>
+
+```go
+const (
+    // FilletConcaveOutward fills the inside corner with material (the default, also the zero value).
+    FilletConcaveOutward FilletConcaveStrategy = 200111
+    // FilletConcaveInward rounds a recess into the inside corner instead (material removed).
+    FilletConcaveInward FilletConcaveStrategy = 200112
+)
+```
+
+<a name="ParseFilletConcaveStrategy"></a>
+### func ParseFilletConcaveStrategy
+
+```go
+func ParseFilletConcaveStrategy(s string) (FilletConcaveStrategy, bool)
+```
+
+ParseFilletConcaveStrategy resolves a wire spelling back to its strategy.
+
+<a name="FilletConcaveStrategy.String"></a>
+### func \(FilletConcaveStrategy\) String
+
+```go
+func (t FilletConcaveStrategy) String() string
+```
+
+String returns the concave strategy's wire spelling.
 
 <a name="FilletCornerType"></a>
 ## type FilletCornerType
