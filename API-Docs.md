@@ -65,6 +65,9 @@ Types here are pure data — no dependency on the implementation, no methods tha
   - [func AllBackgroundTypes\(\) \[\]BackgroundTypeEnum](<#AllBackgroundTypes>)
   - [func \(b BackgroundTypeEnum\) IsValid\(\) bool](<#BackgroundTypeEnum.IsValid>)
   - [func \(b BackgroundTypeEnum\) String\(\) string](<#BackgroundTypeEnum.String>)
+- [type BaseViewOrientation](<#BaseViewOrientation>)
+  - [func ParseBaseViewOrientation\(s string\) \(BaseViewOrientation, bool\)](<#ParseBaseViewOrientation>)
+  - [func \(o BaseViewOrientation\) String\(\) string](<#BaseViewOrientation.String>)
 - [type BendPartType](<#BendPartType>)
   - [func ParseBendPartType\(s string\) \(BendPartType, bool\)](<#ParseBendPartType>)
   - [func \(t BendPartType\) String\(\) string](<#BendPartType.String>)
@@ -206,6 +209,9 @@ Types here are pure data — no dependency on the implementation, no methods tha
 - [type DraftingStandard](<#DraftingStandard>)
   - [func ParseDraftingStandard\(s string\) \(DraftingStandard, bool\)](<#ParseDraftingStandard>)
   - [func \(d DraftingStandard\) String\(\) string](<#DraftingStandard.String>)
+- [type DrawingViewStyle](<#DrawingViewStyle>)
+  - [func ParseDrawingViewStyle\(s string\) \(DrawingViewStyle, bool\)](<#ParseDrawingViewStyle>)
+  - [func \(s DrawingViewStyle\) String\(\) string](<#DrawingViewStyle.String>)
 - [type DriveVariable](<#DriveVariable>)
   - [func \(v DriveVariable\) IsValid\(\) bool](<#DriveVariable.IsValid>)
   - [func \(v DriveVariable\) String\(\) string](<#DriveVariable.String>)
@@ -414,6 +420,9 @@ Types here are pure data — no dependency on the implementation, no methods tha
   - [func AllPointRenderStyles\(\) \[\]PointRenderStyleEnum](<#AllPointRenderStyles>)
   - [func \(p PointRenderStyleEnum\) IsValid\(\) bool](<#PointRenderStyleEnum.IsValid>)
   - [func \(p PointRenderStyleEnum\) String\(\) string](<#PointRenderStyleEnum.String>)
+- [type ProjectionDirection](<#ProjectionDirection>)
+  - [func ParseProjectionDirection\(s string\) \(ProjectionDirection, bool\)](<#ParseProjectionDirection>)
+  - [func \(d ProjectionDirection\) String\(\) string](<#ProjectionDirection.String>)
 - [type ProjectionTypeEnum](<#ProjectionTypeEnum>)
   - [func AllProjectionTypes\(\) \[\]ProjectionTypeEnum](<#AllProjectionTypes>)
   - [func \(p ProjectionTypeEnum\) IsValid\(\) bool](<#ProjectionTypeEnum.IsValid>)
@@ -1370,6 +1379,54 @@ func (b BackgroundTypeEnum) String() string
 ```
 
 String returns the background type's user\-facing name.
+
+<a name="BaseViewOrientation"></a>
+## type BaseViewOrientation
+
+BaseViewOrientation names the standard orientation a base view projects from. The zero value is BaseViewFront.
+
+```go
+type BaseViewOrientation int32
+```
+
+<a name="BaseViewFront"></a>
+
+```go
+const (
+    // BaseViewFront looks along +Y (the front elevation).
+    BaseViewFront BaseViewOrientation = iota
+    // BaseViewTop looks straight down (-Z), the plan.
+    BaseViewTop
+    // BaseViewRight looks along -X (the right side).
+    BaseViewRight
+    // BaseViewBack looks along -Y.
+    BaseViewBack
+    // BaseViewLeft looks along +X.
+    BaseViewLeft
+    // BaseViewBottom looks straight up (+Z).
+    BaseViewBottom
+    // BaseViewIso is the top-front-right isometric.
+    BaseViewIso
+)
+```
+
+<a name="ParseBaseViewOrientation"></a>
+### func ParseBaseViewOrientation
+
+```go
+func ParseBaseViewOrientation(s string) (BaseViewOrientation, bool)
+```
+
+ParseBaseViewOrientation resolves a wire spelling back to its orientation.
+
+<a name="BaseViewOrientation.String"></a>
+### func \(BaseViewOrientation\) String
+
+```go
+func (o BaseViewOrientation) String() string
+```
+
+String returns the orientation's wire spelling \("front", "iso"\).
 
 <a name="BendPartType"></a>
 ## type BendPartType
@@ -3336,6 +3393,46 @@ func (d DraftingStandard) String() string
 ```
 
 String returns the standard's wire spelling \("iso" / "ansi"\).
+
+<a name="DrawingViewStyle"></a>
+## type DrawingViewStyle
+
+DrawingViewStyle fixes how a view's edges are rendered. The zero value is HiddenLineViewStyle \(visible solid \+ hidden dashed\).
+
+```go
+type DrawingViewStyle int32
+```
+
+<a name="HiddenLineViewStyle"></a>
+
+```go
+const (
+    // HiddenLineViewStyle shows visible edges solid and hidden edges dashed (the default).
+    HiddenLineViewStyle DrawingViewStyle = iota
+    // WireframeViewStyle shows every edge as visible (no hidden-line removal).
+    WireframeViewStyle
+    // ShadedViewStyle shades the view (reserved; renders as hidden-line until shading lands).
+    ShadedViewStyle
+)
+```
+
+<a name="ParseDrawingViewStyle"></a>
+### func ParseDrawingViewStyle
+
+```go
+func ParseDrawingViewStyle(s string) (DrawingViewStyle, bool)
+```
+
+ParseDrawingViewStyle resolves a wire spelling back to its style.
+
+<a name="DrawingViewStyle.String"></a>
+### func \(DrawingViewStyle\) String
+
+```go
+func (s DrawingViewStyle) String() string
+```
+
+String returns the style's wire spelling.
 
 <a name="DriveVariable"></a>
 ## type DriveVariable
@@ -6113,6 +6210,48 @@ func (p PointRenderStyleEnum) String() string
 ```
 
 String returns the point\-render\-style's user\-facing name.
+
+<a name="ProjectionDirection"></a>
+## type ProjectionDirection
+
+ProjectionDirection names where a projected view sits relative to its base view; it also fixes the orthographic direction the projection looks from. The zero value is ProjectRight.
+
+```go
+type ProjectionDirection int32
+```
+
+<a name="ProjectRight"></a>
+
+```go
+const (
+    // ProjectRight places the projected view to the right of the base (looking from the right).
+    ProjectRight ProjectionDirection = iota
+    // ProjectLeft places it to the left.
+    ProjectLeft
+    // ProjectUp places it above the base.
+    ProjectUp
+    // ProjectDown places it below the base.
+    ProjectDown
+)
+```
+
+<a name="ParseProjectionDirection"></a>
+### func ParseProjectionDirection
+
+```go
+func ParseProjectionDirection(s string) (ProjectionDirection, bool)
+```
+
+ParseProjectionDirection resolves a wire spelling back to its direction.
+
+<a name="ProjectionDirection.String"></a>
+### func \(ProjectionDirection\) String
+
+```go
+func (d ProjectionDirection) String() string
+```
+
+String returns the direction's wire spelling.
 
 <a name="ProjectionTypeEnum"></a>
 ## type ProjectionTypeEnum
@@ -8903,6 +9042,7 @@ Package contract's sketch interfaces are the in\-process Go view of a 2D sketch 
 - [type DrawingStylesManager](<#DrawingStylesManager>)
 - [type DrawingTextStyle](<#DrawingTextStyle>)
 - [type DrawingTitleBlock](<#DrawingTitleBlock>)
+- [type DrawingView](<#DrawingView>)
 - [type DriveSettings](<#DriveSettings>)
 - [type EllipseFull](<#EllipseFull>)
 - [type EllipseFull2d](<#EllipseFull2d>)
@@ -10240,6 +10380,31 @@ type DrawingTitleBlock interface {
     // FieldValue returns the resolved text of the named field, and whether the field
     // exists.
     FieldValue(name string) (string, bool)
+}
+```
+
+<a name="DrawingView"></a>
+## type DrawingView
+
+DrawingView is one view on a sheet: its name, the orientation it projects from, its scale, rendering style, sheet position \(millimetres\) and the number of drawing curves it produced.
+
+```go
+type DrawingView interface {
+    // Name is the view's display name (unique within the drawing).
+    Name() string
+    // IsProjected reports whether this is a projected view (derived from a base view) rather
+    // than a base view.
+    IsProjected() bool
+    // Orientation is the standard orientation the view projects from.
+    Orientation() types.BaseViewOrientation
+    // Scale is the model→sheet scale factor (e.g. 0.5 for 1:2).
+    Scale() float64
+    // Style is the view's rendering style.
+    Style() types.DrawingViewStyle
+    // CenterMM is the view centre on the sheet, in millimetres.
+    CenterMM() (x, y float64)
+    // CurveCount is the number of drawing curves (visible + hidden) the view holds.
+    CurveCount() int
 }
 ```
 
@@ -12012,6 +12177,7 @@ Every type here is plain data with stable JSON tags — no behavior, no dependen
 - [type AddAssemblyRevolveArgs](<#AddAssemblyRevolveArgs>)
 - [type AddAssemblySweepArgs](<#AddAssemblySweepArgs>)
 - [type AddAttachmentArgs](<#AddAttachmentArgs>)
+- [type AddBaseViewArgs](<#AddBaseViewArgs>)
 - [type AddCenterlineArgs](<#AddCenterlineArgs>)
 - [type AddConstraintArgs](<#AddConstraintArgs>)
 - [type AddConstraintResult](<#AddConstraintResult>)
@@ -12033,6 +12199,7 @@ Every type here is plain data with stable JSON tags — no behavior, no dependen
 - [type AddLightArgs](<#AddLightArgs>)
 - [type AddMateArgs](<#AddMateArgs>)
 - [type AddOrientationArgs](<#AddOrientationArgs>)
+- [type AddProjectedViewArgs](<#AddProjectedViewArgs>)
 - [type AddProxyCutFeatureArgs](<#AddProxyCutFeatureArgs>)
 - [type AddRotateRotateArgs](<#AddRotateRotateArgs>)
 - [type AddRotateTranslateArgs](<#AddRotateTranslateArgs>)
@@ -12221,6 +12388,7 @@ Every type here is plain data with stable JSON tags — no behavior, no dependen
 - [type DeleteJointArgs](<#DeleteJointArgs>)
 - [type DeleteOrientationArgs](<#DeleteOrientationArgs>)
 - [type DeleteSketch3DConstraintArgs](<#DeleteSketch3DConstraintArgs>)
+- [type DeleteViewArgs](<#DeleteViewArgs>)
 - [type DeriveBreakLinkArgs](<#DeriveBreakLinkArgs>)
 - [type DeriveCreateArgs](<#DeriveCreateArgs>)
 - [type DeriveStatusArgs](<#DeriveStatusArgs>)
@@ -12247,6 +12415,8 @@ Every type here is plain data with stable JSON tags — no behavior, no dependen
 - [type DocumentInfo](<#DocumentInfo>)
 - [type DocumentSubTypeInfo](<#DocumentSubTypeInfo>)
 - [type DragContext](<#DragContext>)
+- [type DrawingCurveSegment](<#DrawingCurveSegment>)
+- [type DrawingViewInfo](<#DrawingViewInfo>)
 - [type DriveDimensionArgs](<#DriveDimensionArgs>)
 - [type DriveFrame](<#DriveFrame>)
 - [type DriveJointArgs](<#DriveJointArgs>)
@@ -12385,6 +12555,7 @@ Every type here is plain data with stable JSON tags — no behavior, no dependen
 - [type ListDocumentInterestsResult](<#ListDocumentInterestsResult>)
 - [type ListDocumentSubTypesResult](<#ListDocumentSubTypesResult>)
 - [type ListDocumentsResult](<#ListDocumentsResult>)
+- [type ListDrawingViewsResult](<#ListDrawingViewsResult>)
 - [type ListEnvironmentsResult](<#ListEnvironmentsResult>)
 - [type ListErrorsResult](<#ListErrorsResult>)
 - [type ListFeatureKindsResult](<#ListFeatureKindsResult>)
@@ -12687,8 +12858,11 @@ Every type here is plain data with stable JSON tags — no behavior, no dependen
 - [type UpdateProgressResult](<#UpdateProgressResult>)
 - [type ValidateBodyArgs](<#ValidateBodyArgs>)
 - [type ValidateBodyResult](<#ValidateBodyResult>)
+- [type ViewCurvesArgs](<#ViewCurvesArgs>)
+- [type ViewCurvesResult](<#ViewCurvesResult>)
 - [type ViewFrameInfo](<#ViewFrameInfo>)
 - [type ViewInfo](<#ViewInfo>)
+- [type ViewResult](<#ViewResult>)
 - [type ViewTabInfo](<#ViewTabInfo>)
 - [type WebDialogChangedEvent](<#WebDialogChangedEvent>)
 - [type WebDialogSpec](<#WebDialogSpec>)
@@ -12972,6 +13146,15 @@ const (
     MethodDrawingStylesListStandards  = "drawingStyles.listStandards"
     MethodDrawingStylesGetActiveStyle = "drawingStyles.getActiveStyle"
     MethodDrawingStylesSetStandard    = "drawingStyles.setStandard"
+
+    // Drawing views (M14-F02 PBI-139, Oblikovati#386): project the referenced model onto the
+    // active sheet — a base view from a standard orientation and projected views off it — with
+    // hidden-line removal producing visible/hidden drawing curves.
+    MethodDrawingViewsList         = "drawingViews.list"
+    MethodDrawingViewsAddBase      = "drawingViews.addBase"
+    MethodDrawingViewsAddProjected = "drawingViews.addProjected"
+    MethodDrawingViewsDelete       = "drawingViews.delete"
+    MethodDrawingViewsCurves       = "drawingViews.curves"
 
     // Thread table query + designation resolution (M09-F01 PBI-101, #325):
     // one source of truth for thread data across tapping and drawings.
@@ -13729,6 +13912,22 @@ type AddAttachmentArgs struct {
 }
 ```
 
+<a name="AddBaseViewArgs"></a>
+## type AddBaseViewArgs
+
+AddBaseViewArgs is the request of [MethodDrawingViewsAddBase](<#MethodCommandsList>): a base view of the drawing's referenced model at the given orientation/scale/style, centred at \(CenterXMM, CenterYMM\) on the active sheet. An empty Name auto\-assigns; empty Orientation/Style default to front / hiddenLine; a non\-positive Scale defaults to 1.
+
+```go
+type AddBaseViewArgs struct {
+    Name        string  `json:"name,omitempty"`
+    Orientation string  `json:"orientation,omitempty"`
+    Style       string  `json:"style,omitempty"`
+    Scale       float64 `json:"scale,omitempty"`
+    CenterXMM   float64 `json:"centerXmm,omitempty"`
+    CenterYMM   float64 `json:"centerYmm,omitempty"`
+}
+```
+
 <a name="AddCenterlineArgs"></a>
 ## type AddCenterlineArgs
 
@@ -14026,6 +14225,21 @@ type AddOrientationArgs struct {
     FlipAlignmentAxis bool    `json:"flipAlignmentAxis,omitempty"`
     FlipBaseFace      bool    `json:"flipBaseFace,omitempty"`
     Activate          bool    `json:"activate,omitempty"`
+}
+```
+
+<a name="AddProjectedViewArgs"></a>
+## type AddProjectedViewArgs
+
+AddProjectedViewArgs is the request of [MethodDrawingViewsAddProjected](<#MethodCommandsList>): a view projected from BaseView in Direction \(right/left/up/down\), inheriting the base's scale and style.
+
+```go
+type AddProjectedViewArgs struct {
+    Name      string  `json:"name,omitempty"`
+    BaseView  string  `json:"baseView"`
+    Direction string  `json:"direction"`
+    CenterXMM float64 `json:"centerXmm,omitempty"`
+    CenterYMM float64 `json:"centerYmm,omitempty"`
 }
 ```
 
@@ -16634,6 +16848,17 @@ type DeleteSketch3DConstraintArgs struct {
 }
 ```
 
+<a name="DeleteViewArgs"></a>
+## type DeleteViewArgs
+
+DeleteViewArgs is the request of [MethodDrawingViewsDelete](<#MethodCommandsList>): the view to remove \(deleting a base view also removes the views projected from it\).
+
+```go
+type DeleteViewArgs struct {
+    Name string `json:"name"`
+}
+```
+
 <a name="DeriveBreakLinkArgs"></a>
 ## type DeriveBreakLinkArgs
 
@@ -17004,6 +17229,43 @@ type DragContext struct {
     Shift     bool                     `json:"shift,omitempty"`
     Ctrl      bool                     `json:"ctrl,omitempty"`
     Inference types.PointInferenceKind `json:"inference,omitempty"`
+}
+```
+
+<a name="DrawingCurveSegment"></a>
+## type DrawingCurveSegment
+
+DrawingCurveSegment is one projected edge segment in sheet millimetres: its endpoints, its visibility \(solid vs dashed\), and the hex reference key of the source model edge.
+
+```go
+type DrawingCurveSegment struct {
+    AX      float64 `json:"ax"`
+    AY      float64 `json:"ay"`
+    BX      float64 `json:"bx"`
+    BY      float64 `json:"by"`
+    Visible bool    `json:"visible"`
+    EdgeKey string  `json:"edgeKey,omitempty"`
+}
+```
+
+<a name="DrawingViewInfo"></a>
+## type DrawingViewInfo
+
+DrawingViewInfo is the JSON shape of one drawing view.
+
+```go
+type DrawingViewInfo struct {
+    Name         string  `json:"name"`
+    Projected    bool    `json:"projected"`
+    BaseView     string  `json:"baseView,omitempty"`  // set for a projected view
+    Orientation  string  `json:"orientation"`         // types.BaseViewOrientation spelling
+    Direction    string  `json:"direction,omitempty"` // types.ProjectionDirection (projected views)
+    Scale        float64 `json:"scale"`
+    Style        string  `json:"style"` // types.DrawingViewStyle spelling
+    CenterXMM    float64 `json:"centerXmm"`
+    CenterYMM    float64 `json:"centerYmm"`
+    VisibleCount int     `json:"visibleCount"`
+    HiddenCount  int     `json:"hiddenCount"`
 }
 ```
 
@@ -18849,6 +19111,17 @@ ListDocumentsResult is the response of [MethodDocumentsList](<#MethodCommandsLis
 ```go
 type ListDocumentsResult struct {
     Documents []DocumentInfo `json:"documents"`
+}
+```
+
+<a name="ListDrawingViewsResult"></a>
+## type ListDrawingViewsResult
+
+ListDrawingViewsResult is the response of [MethodDrawingViewsList](<#MethodCommandsList>): the active sheet's views.
+
+```go
+type ListDrawingViewsResult struct {
+    Views []DrawingViewInfo `json:"views"`
 }
 ```
 
@@ -22771,6 +23044,28 @@ type ValidateBodyResult struct {
 }
 ```
 
+<a name="ViewCurvesArgs"></a>
+## type ViewCurvesArgs
+
+ViewCurvesArgs is the request of [MethodDrawingViewsCurves](<#MethodCommandsList>): the view whose drawing curves to return.
+
+```go
+type ViewCurvesArgs struct {
+    View string `json:"view"`
+}
+```
+
+<a name="ViewCurvesResult"></a>
+## type ViewCurvesResult
+
+ViewCurvesResult is the response of [MethodDrawingViewsCurves](<#MethodCommandsList>): the view's drawing curves.
+
+```go
+type ViewCurvesResult struct {
+    Segments []DrawingCurveSegment `json:"segments"`
+}
+```
+
 <a name="ViewFrameInfo"></a>
 ## type ViewFrameInfo
 
@@ -22798,6 +23093,17 @@ type ViewInfo struct {
     ViewType    types.ViewTypeEnum    `json:"viewType"`
     Camera      CameraView            `json:"camera"`
     DisplayMode types.DisplayModeEnum `json:"displayMode"`
+}
+```
+
+<a name="ViewResult"></a>
+## type ViewResult
+
+ViewResult is the response of [MethodDrawingViewsAddBase](<#MethodCommandsList>) / [MethodDrawingViewsAddProjected](<#MethodCommandsList>): the created view.
+
+```go
+type ViewResult struct {
+    View DrawingViewInfo `json:"view"`
 }
 ```
 
@@ -23123,6 +23429,7 @@ This is the out\-of\-runtime path: an add\-in links only the Apache\-2.0 /api mo
   - [func \(c \*Client\) Documents\(\) Documents](<#Client.Documents>)
   - [func \(c \*Client\) Drawing\(\) Drawing](<#Client.Drawing>)
   - [func \(c \*Client\) DrawingStyles\(\) DrawingStyles](<#Client.DrawingStyles>)
+  - [func \(c \*Client\) DrawingViews\(\) DrawingViews](<#Client.DrawingViews>)
   - [func \(c \*Client\) Environment\(\) Environment](<#Client.Environment>)
   - [func \(c \*Client\) ExportDXF\(args wire.ExportDXFArgs\) \(wire.ExportDXFResult, error\)](<#Client.ExportDXF>)
   - [func \(c \*Client\) Features\(\) Features](<#Client.Features>)
@@ -23291,6 +23598,12 @@ This is the out\-of\-runtime path: an add\-in links only the Apache\-2.0 /api mo
   - [func \(d DrawingStyles\) GetActiveStyle\(\) \(wire.StandardStyleResult, error\)](<#DrawingStyles.GetActiveStyle>)
   - [func \(d DrawingStyles\) ListStandards\(\) \(wire.ListStandardsResult, error\)](<#DrawingStyles.ListStandards>)
   - [func \(d DrawingStyles\) SetStandard\(args wire.SetStandardArgs\) \(wire.StandardStyleResult, error\)](<#DrawingStyles.SetStandard>)
+- [type DrawingViews](<#DrawingViews>)
+  - [func \(d DrawingViews\) AddBase\(args wire.AddBaseViewArgs\) \(wire.ViewResult, error\)](<#DrawingViews.AddBase>)
+  - [func \(d DrawingViews\) AddProjected\(args wire.AddProjectedViewArgs\) \(wire.ViewResult, error\)](<#DrawingViews.AddProjected>)
+  - [func \(d DrawingViews\) Curves\(args wire.ViewCurvesArgs\) \(wire.ViewCurvesResult, error\)](<#DrawingViews.Curves>)
+  - [func \(d DrawingViews\) Delete\(args wire.DeleteViewArgs\) \(wire.ListDrawingViewsResult, error\)](<#DrawingViews.Delete>)
+  - [func \(d DrawingViews\) List\(\) \(wire.ListDrawingViewsResult, error\)](<#DrawingViews.List>)
 - [type EllipticalArc](<#EllipticalArc>)
 - [type EllipticalArc3D](<#EllipticalArc3D>)
 - [type Environment](<#Environment>)
@@ -25266,6 +25579,15 @@ func (c *Client) DrawingStyles() DrawingStyles
 
 DrawingStyles returns the drawing\-styles operation group.
 
+<a name="Client.DrawingViews"></a>
+### func \(\*Client\) DrawingViews
+
+```go
+func (c *Client) DrawingViews() DrawingViews
+```
+
+DrawingViews returns the drawing\-views operation group.
+
 <a name="Client.Environment"></a>
 ### func \(\*Client\) Environment
 
@@ -27066,6 +27388,72 @@ func (d DrawingStyles) SetStandard(args wire.SetStandardArgs) (wire.StandardStyl
 SetStandard makes the named drafting standard active and returns its style preset; every annotation re\-renders to it.
 
 mcp:tool drawing\_set\_standard mcp:summary Switch the active drawing's drafting standard \(iso|ansi\); returns the new active style preset \(dimension/text/line\), so the appearance change is visible in one call.
+
+<a name="DrawingViews"></a>
+## type DrawingViews
+
+DrawingViews is the drawing\-views operation group.
+
+```go
+type DrawingViews struct {
+    // contains filtered or unexported fields
+}
+```
+
+<a name="DrawingViews.AddBase"></a>
+### func \(DrawingViews\) AddBase
+
+```go
+func (d DrawingViews) AddBase(args wire.AddBaseViewArgs) (wire.ViewResult, error)
+```
+
+AddBase adds a base view of the referenced model at the given orientation/scale/style, centred on the active sheet, and computes its hidden\-line curves.
+
+mcp:tool drawing\_add\_base\_view mcp:summary Add a base view of the drawing's referenced model \(orientation = front|top|right|back|left|bottom|iso, style = hiddenLine|wireframe|shaded, scale e.g. 0.5 for 1:2\) centred at centerXmm/centerYmm; computes visible/hidden edges.
+
+<a name="DrawingViews.AddProjected"></a>
+### func \(DrawingViews\) AddProjected
+
+```go
+func (d DrawingViews) AddProjected(args wire.AddProjectedViewArgs) (wire.ViewResult, error)
+```
+
+AddProjected adds a view projected from a base view in the given direction.
+
+mcp:tool drawing\_add\_projected\_view mcp:summary Add a projected view off a base view \(direction = right|left|up|down\), inheriting the base's scale/style; placed at centerXmm/centerYmm.
+
+<a name="DrawingViews.Curves"></a>
+### func \(DrawingViews\) Curves
+
+```go
+func (d DrawingViews) Curves(args wire.ViewCurvesArgs) (wire.ViewCurvesResult, error)
+```
+
+Curves returns a view's drawing curves — the projected edge segments classified visible \(solid\) or hidden \(dashed\), in sheet millimetres.
+
+mcp:tool drawing\_view\_curves mcp:summary Read a view's hidden\-line drawing curves: 2D segments \(sheet mm\) flagged visible \(solid\) or hidden \(dashed\), each carrying the source model edge's reference key.
+
+<a name="DrawingViews.Delete"></a>
+### func \(DrawingViews\) Delete
+
+```go
+func (d DrawingViews) Delete(args wire.DeleteViewArgs) (wire.ListDrawingViewsResult, error)
+```
+
+Delete removes the named view \(and any views projected from it\).
+
+mcp:tool drawing\_delete\_view mcp:summary Delete a drawing view by name \(deleting a base view also removes views projected from it\).
+
+<a name="DrawingViews.List"></a>
+### func \(DrawingViews\) List
+
+```go
+func (d DrawingViews) List() (wire.ListDrawingViewsResult, error)
+```
+
+List returns the active sheet's views.
+
+mcp:tool drawing\_list\_views mcp:summary List the active sheet's drawing views \(name, base/projected, orientation, scale, style, sheet centre, and visible/hidden curve counts\).
 
 <a name="EllipticalArc"></a>
 ## type EllipticalArc
