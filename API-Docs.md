@@ -212,6 +212,9 @@ Types here are pure data — no dependency on the implementation, no methods tha
 - [type DraftingStandard](<#DraftingStandard>)
   - [func ParseDraftingStandard\(s string\) \(DraftingStandard, bool\)](<#ParseDraftingStandard>)
   - [func \(d DraftingStandard\) String\(\) string](<#DraftingStandard.String>)
+- [type DrawingAnnotationKind](<#DrawingAnnotationKind>)
+  - [func ParseDrawingAnnotationKind\(s string\) \(DrawingAnnotationKind, bool\)](<#ParseDrawingAnnotationKind>)
+  - [func \(k DrawingAnnotationKind\) String\(\) string](<#DrawingAnnotationKind.String>)
 - [type DrawingCurveKind](<#DrawingCurveKind>)
   - [func ParseDrawingCurveKind\(s string\) \(DrawingCurveKind, bool\)](<#ParseDrawingCurveKind>)
   - [func \(k DrawingCurveKind\) String\(\) string](<#DrawingCurveKind.String>)
@@ -3443,6 +3446,44 @@ func (d DraftingStandard) String() string
 ```
 
 String returns the standard's wire spelling \("iso" / "ansi"\).
+
+<a name="DrawingAnnotationKind"></a>
+## type DrawingAnnotationKind
+
+DrawingAnnotationKind classifies a drawing annotation. The zero value is CoGMarkerAnnotation.
+
+```go
+type DrawingAnnotationKind int32
+```
+
+<a name="CoGMarkerAnnotation"></a>
+
+```go
+const (
+    // CoGMarkerAnnotation is a centre-of-gravity indicator on a view, driven by the model's mass.
+    CoGMarkerAnnotation DrawingAnnotationKind = iota
+    // RevisionCloudAnnotation is a scalloped cloud highlighting a changed sheet region.
+    RevisionCloudAnnotation
+)
+```
+
+<a name="ParseDrawingAnnotationKind"></a>
+### func ParseDrawingAnnotationKind
+
+```go
+func ParseDrawingAnnotationKind(s string) (DrawingAnnotationKind, bool)
+```
+
+ParseDrawingAnnotationKind resolves a wire spelling back to its annotation kind.
+
+<a name="DrawingAnnotationKind.String"></a>
+### func \(DrawingAnnotationKind\) String
+
+```go
+func (k DrawingAnnotationKind) String() string
+```
+
+String returns the annotation kind's wire spelling.
 
 <a name="DrawingCurveKind"></a>
 ## type DrawingCurveKind
@@ -12405,6 +12446,7 @@ Every type here is plain data with stable JSON tags — no behavior, no dependen
 - [type AddBreakViewArgs](<#AddBreakViewArgs>)
 - [type AddBreakoutViewArgs](<#AddBreakoutViewArgs>)
 - [type AddCenterlineArgs](<#AddCenterlineArgs>)
+- [type AddCoGMarkerArgs](<#AddCoGMarkerArgs>)
 - [type AddConstraintArgs](<#AddConstraintArgs>)
 - [type AddConstraintResult](<#AddConstraintResult>)
 - [type AddCustomArgs](<#AddCustomArgs>)
@@ -12429,6 +12471,7 @@ Every type here is plain data with stable JSON tags — no behavior, no dependen
 - [type AddOrientationArgs](<#AddOrientationArgs>)
 - [type AddProjectedViewArgs](<#AddProjectedViewArgs>)
 - [type AddProxyCutFeatureArgs](<#AddProxyCutFeatureArgs>)
+- [type AddRevisionCloudArgs](<#AddRevisionCloudArgs>)
 - [type AddRotateRotateArgs](<#AddRotateRotateArgs>)
 - [type AddRotateTranslateArgs](<#AddRotateTranslateArgs>)
 - [type AddSectionArgs](<#AddSectionArgs>)
@@ -12458,6 +12501,7 @@ Every type here is plain data with stable JSON tags — no behavior, no dependen
 - [type AddTranslateTranslateArgs](<#AddTranslateTranslateArgs>)
 - [type AddViewArgs](<#AddViewArgs>)
 - [type AnalyzeInterferenceArgs](<#AnalyzeInterferenceArgs>)
+- [type AnnotationResult](<#AnnotationResult>)
 - [type AppearanceInfo](<#AppearanceInfo>)
 - [type ApplicationApiVersionResult](<#ApplicationApiVersionResult>)
 - [type AppliedConstraintInference](<#AppliedConstraintInference>)
@@ -12610,6 +12654,7 @@ Every type here is plain data with stable JSON tags — no behavior, no dependen
 - [type DSJointResult](<#DSJointResult>)
 - [type DSJointsResult](<#DSJointsResult>)
 - [type DatabaseUnitsResult](<#DatabaseUnitsResult>)
+- [type DeleteAnnotationArgs](<#DeleteAnnotationArgs>)
 - [type DeleteAssemblyConstraintArgs](<#DeleteAssemblyConstraintArgs>)
 - [type DeleteBlockDefinitionArgs](<#DeleteBlockDefinitionArgs>)
 - [type DeleteBrowserPaneArgs](<#DeleteBrowserPaneArgs>)
@@ -12650,6 +12695,7 @@ Every type here is plain data with stable JSON tags — no behavior, no dependen
 - [type DocumentSubTypeInfo](<#DocumentSubTypeInfo>)
 - [type DocumentUnitsInfo](<#DocumentUnitsInfo>)
 - [type DragContext](<#DragContext>)
+- [type DrawingAnnotationInfo](<#DrawingAnnotationInfo>)
 - [type DrawingCurveSegment](<#DrawingCurveSegment>)
 - [type DrawingViewInfo](<#DrawingViewInfo>)
 - [type DriveDimensionArgs](<#DriveDimensionArgs>)
@@ -12796,6 +12842,7 @@ Every type here is plain data with stable JSON tags — no behavior, no dependen
 - [type ListDocumentInterestsResult](<#ListDocumentInterestsResult>)
 - [type ListDocumentSubTypesResult](<#ListDocumentSubTypesResult>)
 - [type ListDocumentsResult](<#ListDocumentsResult>)
+- [type ListDrawingAnnotationsResult](<#ListDrawingAnnotationsResult>)
 - [type ListDrawingViewsResult](<#ListDrawingViewsResult>)
 - [type ListEnvironmentsResult](<#ListEnvironmentsResult>)
 - [type ListErrorsResult](<#ListErrorsResult>)
@@ -13429,6 +13476,13 @@ const (
     MethodDrawingViewsAddDraft     = "drawingViews.addDraft"
     MethodDrawingViewsDelete       = "drawingViews.delete"
     MethodDrawingViewsCurves       = "drawingViews.curves"
+
+    // Drawing annotations (M14-F02 #813): the centre-of-gravity marker (driven by the
+    // referenced model's mass properties) and revision-cloud sheet markup.
+    MethodDrawingAnnotationsList             = "drawingAnnotations.list"
+    MethodDrawingAnnotationsAddCoG           = "drawingAnnotations.addCoG"
+    MethodDrawingAnnotationsAddRevisionCloud = "drawingAnnotations.addRevisionCloud"
+    MethodDrawingAnnotationsDelete           = "drawingAnnotations.delete"
 
     // Thread table query + designation resolution (M09-F01 PBI-101, #325):
     // one source of truth for thread data across tapping and drawings.
@@ -14263,6 +14317,18 @@ type AddCenterlineArgs struct {
 }
 ```
 
+<a name="AddCoGMarkerArgs"></a>
+## type AddCoGMarkerArgs
+
+AddCoGMarkerArgs is the request of [MethodDrawingAnnotationsAddCoG](<#MethodCommandsList>): a centre\-of\-gravity marker on ViewName, positioned at the referenced model's centre of mass projected into that view.
+
+```go
+type AddCoGMarkerArgs struct {
+    Name     string `json:"name,omitempty"`
+    ViewName string `json:"viewName"`
+}
+```
+
 <a name="AddConstraintArgs"></a>
 ## type AddConstraintArgs
 
@@ -14608,6 +14674,22 @@ AddProxyCutFeatureArgs is the request of [MethodAssemblyFeaturesAddProxyCut](<#M
 type AddProxyCutFeatureArgs struct {
     Source    uint64 `json:"source"`
     Operation string `json:"operation"`
+}
+```
+
+<a name="AddRevisionCloudArgs"></a>
+## type AddRevisionCloudArgs
+
+AddRevisionCloudArgs is the request of [MethodDrawingAnnotationsAddRevisionCloud](<#MethodCommandsList>): a scalloped cloud over the sheet rectangle \(XMM, YMM, WidthMM, HeightMM\), with an optional revision Tag.
+
+```go
+type AddRevisionCloudArgs struct {
+    Name     string  `json:"name,omitempty"`
+    XMM      float64 `json:"xmm"`
+    YMM      float64 `json:"ymm"`
+    WidthMM  float64 `json:"widthMm"`
+    HeightMM float64 `json:"heightMm"`
+    Tag      string  `json:"tag,omitempty"`
 }
 ```
 
@@ -15130,6 +15212,17 @@ AnalyzeInterferenceArgs requests a static interference analysis. Occurrences opt
 ```go
 type AnalyzeInterferenceArgs struct {
     Occurrences []uint64 `json:"occurrences,omitempty"`
+}
+```
+
+<a name="AnnotationResult"></a>
+## type AnnotationResult
+
+AnnotationResult is the response of the add methods: the created annotation.
+
+```go
+type AnnotationResult struct {
+    Annotation DrawingAnnotationInfo `json:"annotation"`
 }
 ```
 
@@ -17152,6 +17245,17 @@ type DatabaseUnitsResult struct {
 }
 ```
 
+<a name="DeleteAnnotationArgs"></a>
+## type DeleteAnnotationArgs
+
+DeleteAnnotationArgs is the request of [MethodDrawingAnnotationsDelete](<#MethodCommandsList>).
+
+```go
+type DeleteAnnotationArgs struct {
+    Name string `json:"name"`
+}
+```
+
 <a name="DeleteAssemblyConstraintArgs"></a>
 ## type DeleteAssemblyConstraintArgs
 
@@ -17685,6 +17789,21 @@ type DragContext struct {
     Shift     bool                     `json:"shift,omitempty"`
     Ctrl      bool                     `json:"ctrl,omitempty"`
     Inference types.PointInferenceKind `json:"inference,omitempty"`
+}
+```
+
+<a name="DrawingAnnotationInfo"></a>
+## type DrawingAnnotationInfo
+
+DrawingAnnotationInfo is the JSON shape of one drawing annotation.
+
+```go
+type DrawingAnnotationInfo struct {
+    Name       string `json:"name"`
+    Kind       string `json:"kind"`               // types.DrawingAnnotationKind ("cog"/"revisionCloud")
+    ViewName   string `json:"viewName,omitempty"` // the view a CoG marker is on
+    Tag        string `json:"tag,omitempty"`      // a revision cloud's label
+    CurveCount int    `json:"curveCount"`
 }
 ```
 
@@ -19640,6 +19759,17 @@ ListDocumentsResult is the response of [MethodDocumentsList](<#MethodCommandsLis
 ```go
 type ListDocumentsResult struct {
     Documents []DocumentInfo `json:"documents"`
+}
+```
+
+<a name="ListDrawingAnnotationsResult"></a>
+## type ListDrawingAnnotationsResult
+
+ListDrawingAnnotationsResult is the response of [MethodDrawingAnnotationsList](<#MethodCommandsList>).
+
+```go
+type ListDrawingAnnotationsResult struct {
+    Annotations []DrawingAnnotationInfo `json:"annotations"`
 }
 ```
 
@@ -24041,6 +24171,7 @@ This is the out\-of\-runtime path: an add\-in links only the Apache\-2.0 /api mo
   - [func \(c \*Client\) DockableWindows\(\) DockableWindows](<#Client.DockableWindows>)
   - [func \(c \*Client\) Documents\(\) Documents](<#Client.Documents>)
   - [func \(c \*Client\) Drawing\(\) Drawing](<#Client.Drawing>)
+  - [func \(c \*Client\) DrawingAnnotations\(\) DrawingAnnotations](<#Client.DrawingAnnotations>)
   - [func \(c \*Client\) DrawingStyles\(\) DrawingStyles](<#Client.DrawingStyles>)
   - [func \(c \*Client\) DrawingViews\(\) DrawingViews](<#Client.DrawingViews>)
   - [func \(c \*Client\) Environment\(\) Environment](<#Client.Environment>)
@@ -24211,6 +24342,11 @@ This is the out\-of\-runtime path: an add\-in links only the Apache\-2.0 /api mo
   - [func \(d Drawing\) SetActiveSheet\(args wire.SetActiveSheetArgs\) \(wire.SheetResult, error\)](<#Drawing.SetActiveSheet>)
   - [func \(d Drawing\) SetModelReference\(args wire.SetModelReferenceArgs\) \(wire.SetModelReferenceResult, error\)](<#Drawing.SetModelReference>)
   - [func \(d Drawing\) TitleBlockFields\(args wire.TitleBlockFieldsArgs\) \(wire.TitleBlockFieldsResult, error\)](<#Drawing.TitleBlockFields>)
+- [type DrawingAnnotations](<#DrawingAnnotations>)
+  - [func \(d DrawingAnnotations\) AddCoGMarker\(args wire.AddCoGMarkerArgs\) \(wire.AnnotationResult, error\)](<#DrawingAnnotations.AddCoGMarker>)
+  - [func \(d DrawingAnnotations\) AddRevisionCloud\(args wire.AddRevisionCloudArgs\) \(wire.AnnotationResult, error\)](<#DrawingAnnotations.AddRevisionCloud>)
+  - [func \(d DrawingAnnotations\) Delete\(args wire.DeleteAnnotationArgs\) \(wire.ListDrawingAnnotationsResult, error\)](<#DrawingAnnotations.Delete>)
+  - [func \(d DrawingAnnotations\) List\(\) \(wire.ListDrawingAnnotationsResult, error\)](<#DrawingAnnotations.List>)
 - [type DrawingStyles](<#DrawingStyles>)
   - [func \(d DrawingStyles\) GetActiveStyle\(\) \(wire.StandardStyleResult, error\)](<#DrawingStyles.GetActiveStyle>)
   - [func \(d DrawingStyles\) ListStandards\(\) \(wire.ListStandardsResult, error\)](<#DrawingStyles.ListStandards>)
@@ -26206,6 +26342,15 @@ func (c *Client) Drawing() Drawing
 
 Drawing returns the drawing\-document operation group.
 
+<a name="Client.DrawingAnnotations"></a>
+### func \(\*Client\) DrawingAnnotations
+
+```go
+func (c *Client) DrawingAnnotations() DrawingAnnotations
+```
+
+DrawingAnnotations returns the drawing\-annotations operation group.
+
 <a name="Client.DrawingStyles"></a>
 ### func \(\*Client\) DrawingStyles
 
@@ -28022,6 +28167,61 @@ func (d Drawing) TitleBlockFields(args wire.TitleBlockFieldsArgs) (wire.TitleBlo
 TitleBlockFields returns a sheet's title\-block definition name and resolved field values \(an empty Sheet uses the active sheet\).
 
 mcp:tool drawing\_title\_block\_fields mcp:summary Read a sheet's title\-block resolved fields \(name, value, and source iProperty token\); an empty sheet uses the active sheet. Fields are empty when the sheet has no title block.
+
+<a name="DrawingAnnotations"></a>
+## type DrawingAnnotations
+
+DrawingAnnotations is the drawing\-annotations operation group.
+
+```go
+type DrawingAnnotations struct {
+    // contains filtered or unexported fields
+}
+```
+
+<a name="DrawingAnnotations.AddCoGMarker"></a>
+### func \(DrawingAnnotations\) AddCoGMarker
+
+```go
+func (d DrawingAnnotations) AddCoGMarker(args wire.AddCoGMarkerArgs) (wire.AnnotationResult, error)
+```
+
+AddCoGMarker adds a centre\-of\-gravity marker on a view, positioned at the model's centre of mass.
+
+mcp:tool drawing\_add\_cog\_marker mcp:summary Add a centre\-of\-gravity marker on a drawing view \(viewName\); it is placed at the referenced model's centre of mass projected into that view and updates with the model.
+
+<a name="DrawingAnnotations.AddRevisionCloud"></a>
+### func \(DrawingAnnotations\) AddRevisionCloud
+
+```go
+func (d DrawingAnnotations) AddRevisionCloud(args wire.AddRevisionCloudArgs) (wire.AnnotationResult, error)
+```
+
+AddRevisionCloud adds a scalloped revision cloud over a sheet region.
+
+mcp:tool drawing\_add\_revision\_cloud mcp:summary Add a revision cloud \(scalloped markup\) over the sheet rectangle xmm/ymm/widthMm/heightMm, with an optional revision tag.
+
+<a name="DrawingAnnotations.Delete"></a>
+### func \(DrawingAnnotations\) Delete
+
+```go
+func (d DrawingAnnotations) Delete(args wire.DeleteAnnotationArgs) (wire.ListDrawingAnnotationsResult, error)
+```
+
+Delete removes the named annotation.
+
+mcp:tool drawing\_delete\_annotation mcp:summary Delete a drawing annotation by name.
+
+<a name="DrawingAnnotations.List"></a>
+### func \(DrawingAnnotations\) List
+
+```go
+func (d DrawingAnnotations) List() (wire.ListDrawingAnnotationsResult, error)
+```
+
+List returns the active sheet's annotations.
+
+mcp:tool drawing\_list\_annotations mcp:summary List the active sheet's drawing annotations \(name, kind = cog|revisionCloud, the view a CoG marker is on, a revision cloud's tag, and curve count\).
 
 <a name="DrawingStyles"></a>
 ## type DrawingStyles
