@@ -89,6 +89,9 @@ Types here are pure data — no dependency on the implementation, no methods tha
   - [func \(b Box2d\) Extend\(p Point2d\) Box2d](<#Box2d.Extend>)
   - [func \(b Box2d\) IsEmpty\(\) bool](<#Box2d.IsEmpty>)
   - [func \(b Box2d\) Union\(o Box2d\) Box2d](<#Box2d.Union>)
+- [type BreakOrientation](<#BreakOrientation>)
+  - [func ParseBreakOrientation\(s string\) \(BreakOrientation, bool\)](<#ParseBreakOrientation>)
+  - [func \(o BreakOrientation\) String\(\) string](<#BreakOrientation.String>)
 - [type BrepBodyDefinition](<#BrepBodyDefinition>)
 - [type BrepCurveDef](<#BrepCurveDef>)
 - [type BrepDefinitionIssue](<#BrepDefinitionIssue>)
@@ -1656,6 +1659,44 @@ func (b Box2d) Union(o Box2d) Box2d
 ```
 
 Union returns the smallest box containing both.
+
+<a name="BreakOrientation"></a>
+## type BreakOrientation
+
+BreakOrientation is the axis along which a break view compresses: a horizontal break removes a vertical band \(shortening a wide part\), a vertical break removes a horizontal band. The zero value is BreakHorizontal.
+
+```go
+type BreakOrientation int32
+```
+
+<a name="BreakHorizontal"></a>
+
+```go
+const (
+    // BreakHorizontal removes a vertical band, compressing the view horizontally.
+    BreakHorizontal BreakOrientation = iota
+    // BreakVertical removes a horizontal band, compressing the view vertically.
+    BreakVertical
+)
+```
+
+<a name="ParseBreakOrientation"></a>
+### func ParseBreakOrientation
+
+```go
+func ParseBreakOrientation(s string) (BreakOrientation, bool)
+```
+
+ParseBreakOrientation resolves a wire spelling back to its break orientation.
+
+<a name="BreakOrientation.String"></a>
+### func \(BreakOrientation\) String
+
+```go
+func (o BreakOrientation) String() string
+```
+
+String returns the break orientation's wire spelling.
 
 <a name="BrepBodyDefinition"></a>
 ## type BrepBodyDefinition
@@ -12354,6 +12395,7 @@ Every type here is plain data with stable JSON tags — no behavior, no dependen
 - [type AddAttachmentArgs](<#AddAttachmentArgs>)
 - [type AddAuxiliaryViewArgs](<#AddAuxiliaryViewArgs>)
 - [type AddBaseViewArgs](<#AddBaseViewArgs>)
+- [type AddBreakViewArgs](<#AddBreakViewArgs>)
 - [type AddCenterlineArgs](<#AddCenterlineArgs>)
 - [type AddConstraintArgs](<#AddConstraintArgs>)
 - [type AddConstraintResult](<#AddConstraintResult>)
@@ -13371,6 +13413,7 @@ const (
     MethodDrawingViewsAddAuxiliary = "drawingViews.addAuxiliary"
     MethodDrawingViewsAddSection   = "drawingViews.addSection"
     MethodDrawingViewsAddDetail    = "drawingViews.addDetail"
+    MethodDrawingViewsAddBreak     = "drawingViews.addBreak"
     MethodDrawingViewsDelete       = "drawingViews.delete"
     MethodDrawingViewsCurves       = "drawingViews.curves"
 
@@ -14156,6 +14199,23 @@ type AddBaseViewArgs struct {
     Orientation string  `json:"orientation,omitempty"`
     Style       string  `json:"style,omitempty"`
     Scale       float64 `json:"scale,omitempty"`
+    CenterXMM   float64 `json:"centerXmm,omitempty"`
+    CenterYMM   float64 `json:"centerYmm,omitempty"`
+}
+```
+
+<a name="AddBreakViewArgs"></a>
+## type AddBreakViewArgs
+
+AddBreakViewArgs is the request of [MethodDrawingViewsAddBreak](<#MethodCommandsList>): a compressed view of the parent with a band removed. Orientation is "horizontal" \(remove a vertical band\) or "vertical"; GapStartMM/GapEndMM bound the removed band along that axis on the parent \(sheet millimetres\). The view is placed at \(CenterXMM, CenterYMM\).
+
+```go
+type AddBreakViewArgs struct {
+    Name        string  `json:"name,omitempty"`
+    ParentView  string  `json:"parentView"`
+    Orientation string  `json:"orientation,omitempty"` // types.BreakOrientation ("" ⇒ horizontal)
+    GapStartMM  float64 `json:"gapStartMm"`
+    GapEndMM    float64 `json:"gapEndMm"`
     CenterXMM   float64 `json:"centerXmm,omitempty"`
     CenterYMM   float64 `json:"centerYmm,omitempty"`
 }
@@ -24095,6 +24155,7 @@ This is the out\-of\-runtime path: an add\-in links only the Apache\-2.0 /api mo
 - [type DrawingViews](<#DrawingViews>)
   - [func \(d DrawingViews\) AddAuxiliary\(args wire.AddAuxiliaryViewArgs\) \(wire.ViewResult, error\)](<#DrawingViews.AddAuxiliary>)
   - [func \(d DrawingViews\) AddBase\(args wire.AddBaseViewArgs\) \(wire.ViewResult, error\)](<#DrawingViews.AddBase>)
+  - [func \(d DrawingViews\) AddBreak\(args wire.AddBreakViewArgs\) \(wire.ViewResult, error\)](<#DrawingViews.AddBreak>)
   - [func \(d DrawingViews\) AddDetail\(args wire.AddDetailViewArgs\) \(wire.ViewResult, error\)](<#DrawingViews.AddDetail>)
   - [func \(d DrawingViews\) AddProjected\(args wire.AddProjectedViewArgs\) \(wire.ViewResult, error\)](<#DrawingViews.AddProjected>)
   - [func \(d DrawingViews\) AddSection\(args wire.AddSectionViewArgs\) \(wire.ViewResult, error\)](<#DrawingViews.AddSection>)
@@ -27972,6 +28033,17 @@ func (d DrawingViews) AddBase(args wire.AddBaseViewArgs) (wire.ViewResult, error
 AddBase adds a base view of the referenced model at the given orientation/scale/style, centred on the active sheet, and computes its hidden\-line curves.
 
 mcp:tool drawing\_add\_base\_view mcp:summary Add a base view of the drawing's referenced model \(orientation = front|top|right|back|left|bottom|iso, style = hiddenLine|wireframe|shaded, scale e.g. 0.5 for 1:2\) centred at centerXmm/centerYmm; computes visible/hidden edges.
+
+<a name="DrawingViews.AddBreak"></a>
+### func \(DrawingViews\) AddBreak
+
+```go
+func (d DrawingViews) AddBreak(args wire.AddBreakViewArgs) (wire.ViewResult, error)
+```
+
+AddBreak adds a break view: the parent compressed by removing a band along an axis.
+
+mcp:tool drawing\_add\_break\_view mcp:summary Add a break view: the parent view compressed by removing a band \(orientation = horizontal removes a vertical band, vertical removes a horizontal one\) between gapStartMm and gapEndMm on the parent \(sheet mm\), with break lines at the cut; placed at centerXmm/centerYmm.
 
 <a name="DrawingViews.AddDetail"></a>
 ### func \(DrawingViews\) AddDetail
