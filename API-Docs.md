@@ -104,6 +104,9 @@ Types here are pure data — no dependency on the implementation, no methods tha
   - [func AllCachedGraphicsStatuses\(\) \[\]CachedGraphicsStatusEnum](<#AllCachedGraphicsStatuses>)
   - [func \(c CachedGraphicsStatusEnum\) IsValid\(\) bool](<#CachedGraphicsStatusEnum.IsValid>)
   - [func \(c CachedGraphicsStatusEnum\) String\(\) string](<#CachedGraphicsStatusEnum.String>)
+- [type ChamferConcaveStrategy](<#ChamferConcaveStrategy>)
+  - [func ParseChamferConcaveStrategy\(s string\) \(ChamferConcaveStrategy, bool\)](<#ParseChamferConcaveStrategy>)
+  - [func \(t ChamferConcaveStrategy\) String\(\) string](<#ChamferConcaveStrategy.String>)
 - [type ChamferType](<#ChamferType>)
   - [func ParseChamferType\(s string\) \(ChamferType, bool\)](<#ParseChamferType>)
   - [func \(t ChamferType\) String\(\) string](<#ChamferType.String>)
@@ -1826,6 +1829,47 @@ func (c CachedGraphicsStatusEnum) String() string
 ```
 
 String returns the cached\-graphics\-status's user\-facing name.
+
+<a name="ChamferConcaveStrategy"></a>
+## type ChamferConcaveStrategy
+
+ChamferConcaveStrategy selects how an edge chamfer treats a CONCAVE \(internal\) edge — one where the two faces fold over the material so the dihedral exceeds π \(e.g. the inside corner where a rib meets a plate\). A convex edge always cuts its corner and ignores this. An Oblikovati extension with no reference\-API equivalent, so the numeric block below is OURS \(chosen clear of the frozen reference blocks\) — but, once shipped, equally frozen: never renumber.
+
+- ChamferConcaveOutward — fill the inside corner with material: a flat 45° gusset that bridges the two faces \(Boolean union\). The DEFAULT; the zero value resolves to it.
+- ChamferConcaveInward — instead cut a recessed groove into the corner, relieving it \(Boolean cut on the material side\).
+
+```go
+type ChamferConcaveStrategy int32
+```
+
+<a name="ChamferConcaveOutward"></a>
+
+```go
+const (
+    // ChamferConcaveOutward fills the inside corner with material (the default, also the zero value).
+    ChamferConcaveOutward ChamferConcaveStrategy = 200101
+    // ChamferConcaveInward cuts a recessed relief groove into the inside corner instead.
+    ChamferConcaveInward ChamferConcaveStrategy = 200102
+)
+```
+
+<a name="ParseChamferConcaveStrategy"></a>
+### func ParseChamferConcaveStrategy
+
+```go
+func ParseChamferConcaveStrategy(s string) (ChamferConcaveStrategy, bool)
+```
+
+ParseChamferConcaveStrategy resolves a wire spelling back to its strategy.
+
+<a name="ChamferConcaveStrategy.String"></a>
+### func \(ChamferConcaveStrategy\) String
+
+```go
+func (t ChamferConcaveStrategy) String() string
+```
+
+String returns the concave strategy's wire spelling.
 
 <a name="ChamferType"></a>
 ## type ChamferType
