@@ -9170,6 +9170,7 @@ Package contract's sketch interfaces are the in\-process Go view of a 2D sketch 
 - [type DerivedAssemblyComponent](<#DerivedAssemblyComponent>)
 - [type DesignViewRepresentation](<#DesignViewRepresentation>)
 - [type DesignViewRepresentations](<#DesignViewRepresentations>)
+- [type DetailDrawingView](<#DetailDrawingView>)
 - [type DisplayOptions](<#DisplayOptions>)
 - [type DisplaySettings](<#DisplaySettings>)
 - [type Document](<#Document>)
@@ -10224,6 +10225,20 @@ type DesignViewRepresentations interface {
     Count() int
     // Item returns the representation at index i (0-based), or nil when out of range.
     Item(i int) DesignViewRepresentation
+}
+```
+
+<a name="DetailDrawingView"></a>
+## type DetailDrawingView
+
+DetailDrawingView is a magnified view of a circular region of a parent view: the parent's projection clipped to the boundary circle and re\-placed at a larger scale. Like section, the reference API gives it its own interface.
+
+```go
+type DetailDrawingView interface {
+    DrawingView
+    // DetailBoundaryMM is the magnified region's circle on the parent view (sheet millimetres):
+    // centre and radius.
+    DetailBoundaryMM() (cx, cy, r float64)
 }
 ```
 
@@ -12344,6 +12359,7 @@ Every type here is plain data with stable JSON tags — no behavior, no dependen
 - [type AddConstraintResult](<#AddConstraintResult>)
 - [type AddCustomArgs](<#AddCustomArgs>)
 - [type AddDSJointArgs](<#AddDSJointArgs>)
+- [type AddDetailViewArgs](<#AddDetailViewArgs>)
 - [type AddDimensionArgs](<#AddDimensionArgs>)
 - [type AddDimensionResult](<#AddDimensionResult>)
 - [type AddDocumentInterestArgs](<#AddDocumentInterestArgs>)
@@ -13354,6 +13370,7 @@ const (
     MethodDrawingViewsAddProjected = "drawingViews.addProjected"
     MethodDrawingViewsAddAuxiliary = "drawingViews.addAuxiliary"
     MethodDrawingViewsAddSection   = "drawingViews.addSection"
+    MethodDrawingViewsAddDetail    = "drawingViews.addDetail"
     MethodDrawingViewsDelete       = "drawingViews.delete"
     MethodDrawingViewsCurves       = "drawingViews.curves"
 
@@ -14218,6 +14235,24 @@ type AddDSJointArgs struct {
     A    ConstraintGeomRef `json:"a"`
     B    ConstraintGeomRef `json:"b"`
     Type string            `json:"type"`
+}
+```
+
+<a name="AddDetailViewArgs"></a>
+## type AddDetailViewArgs
+
+AddDetailViewArgs is the request of [MethodDrawingViewsAddDetail](<#MethodCommandsList>): a magnified view of the circular region \(BoundaryXMM, BoundaryYMM, RadiusMM — on the parent, sheet millimetres\) of ParentView, at the larger Scale, placed at \(CenterXMM, CenterYMM\).
+
+```go
+type AddDetailViewArgs struct {
+    Name        string  `json:"name,omitempty"`
+    ParentView  string  `json:"parentView"`
+    BoundaryXMM float64 `json:"boundaryXmm"`
+    BoundaryYMM float64 `json:"boundaryYmm"`
+    RadiusMM    float64 `json:"radiusMm"`
+    Scale       float64 `json:"scale"`
+    CenterXMM   float64 `json:"centerXmm,omitempty"`
+    CenterYMM   float64 `json:"centerYmm,omitempty"`
 }
 ```
 
@@ -24060,6 +24095,7 @@ This is the out\-of\-runtime path: an add\-in links only the Apache\-2.0 /api mo
 - [type DrawingViews](<#DrawingViews>)
   - [func \(d DrawingViews\) AddAuxiliary\(args wire.AddAuxiliaryViewArgs\) \(wire.ViewResult, error\)](<#DrawingViews.AddAuxiliary>)
   - [func \(d DrawingViews\) AddBase\(args wire.AddBaseViewArgs\) \(wire.ViewResult, error\)](<#DrawingViews.AddBase>)
+  - [func \(d DrawingViews\) AddDetail\(args wire.AddDetailViewArgs\) \(wire.ViewResult, error\)](<#DrawingViews.AddDetail>)
   - [func \(d DrawingViews\) AddProjected\(args wire.AddProjectedViewArgs\) \(wire.ViewResult, error\)](<#DrawingViews.AddProjected>)
   - [func \(d DrawingViews\) AddSection\(args wire.AddSectionViewArgs\) \(wire.ViewResult, error\)](<#DrawingViews.AddSection>)
   - [func \(d DrawingViews\) Curves\(args wire.ViewCurvesArgs\) \(wire.ViewCurvesResult, error\)](<#DrawingViews.Curves>)
@@ -27936,6 +27972,17 @@ func (d DrawingViews) AddBase(args wire.AddBaseViewArgs) (wire.ViewResult, error
 AddBase adds a base view of the referenced model at the given orientation/scale/style, centred on the active sheet, and computes its hidden\-line curves.
 
 mcp:tool drawing\_add\_base\_view mcp:summary Add a base view of the drawing's referenced model \(orientation = front|top|right|back|left|bottom|iso, style = hiddenLine|wireframe|shaded, scale e.g. 0.5 for 1:2\) centred at centerXmm/centerYmm; computes visible/hidden edges.
+
+<a name="DrawingViews.AddDetail"></a>
+### func \(DrawingViews\) AddDetail
+
+```go
+func (d DrawingViews) AddDetail(args wire.AddDetailViewArgs) (wire.ViewResult, error)
+```
+
+AddDetail adds a magnified detail view of a circular region of a parent view.
+
+mcp:tool drawing\_add\_detail\_view mcp:summary Add a detail view: a magnified circular region \(boundaryXmm/boundaryYmm/radiusMm on the parent, sheet mm\) of a parent view, at the larger scale, placed at centerXmm/centerYmm.
 
 <a name="DrawingViews.AddProjected"></a>
 ### func \(DrawingViews\) AddProjected
