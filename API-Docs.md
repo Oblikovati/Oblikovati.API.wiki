@@ -3552,6 +3552,13 @@ const (
     DrawingViewDetail
     // DrawingViewBreak removes a band of a view to compress a long part (with break lines).
     DrawingViewBreak
+    // DrawingViewSlice shows only the zero-thickness slice at a section line (no projection behind).
+    DrawingViewSlice
+    // DrawingViewBreakout reveals the interior within a bounded region of a parent view (a local
+    // cut-away).
+    DrawingViewBreakout
+    // DrawingViewDraft is a model-less view: a framed container for manually-drawn 2D geometry.
+    DrawingViewDraft
 )
 ```
 
@@ -12396,6 +12403,7 @@ Every type here is plain data with stable JSON tags — no behavior, no dependen
 - [type AddAuxiliaryViewArgs](<#AddAuxiliaryViewArgs>)
 - [type AddBaseViewArgs](<#AddBaseViewArgs>)
 - [type AddBreakViewArgs](<#AddBreakViewArgs>)
+- [type AddBreakoutViewArgs](<#AddBreakoutViewArgs>)
 - [type AddCenterlineArgs](<#AddCenterlineArgs>)
 - [type AddConstraintArgs](<#AddConstraintArgs>)
 - [type AddConstraintResult](<#AddConstraintResult>)
@@ -12405,6 +12413,7 @@ Every type here is plain data with stable JSON tags — no behavior, no dependen
 - [type AddDimensionArgs](<#AddDimensionArgs>)
 - [type AddDimensionResult](<#AddDimensionResult>)
 - [type AddDocumentInterestArgs](<#AddDocumentInterestArgs>)
+- [type AddDraftViewArgs](<#AddDraftViewArgs>)
 - [type AddEntityIDResult](<#AddEntityIDResult>)
 - [type AddErrorMessageArgs](<#AddErrorMessageArgs>)
 - [type AddFeatureArgs](<#AddFeatureArgs>)
@@ -12441,6 +12450,7 @@ Every type here is plain data with stable JSON tags — no behavior, no dependen
 - [type AddSketchImageResult](<#AddSketchImageResult>)
 - [type AddSketchPatternArgs](<#AddSketchPatternArgs>)
 - [type AddSketchPatternResult](<#AddSketchPatternResult>)
+- [type AddSliceViewArgs](<#AddSliceViewArgs>)
 - [type AddSymmetryArgs](<#AddSymmetryArgs>)
 - [type AddTangentArgs](<#AddTangentArgs>)
 - [type AddTextArgs](<#AddTextArgs>)
@@ -13414,6 +13424,9 @@ const (
     MethodDrawingViewsAddSection   = "drawingViews.addSection"
     MethodDrawingViewsAddDetail    = "drawingViews.addDetail"
     MethodDrawingViewsAddBreak     = "drawingViews.addBreak"
+    MethodDrawingViewsAddSlice     = "drawingViews.addSlice"
+    MethodDrawingViewsAddBreakout  = "drawingViews.addBreakout"
+    MethodDrawingViewsAddDraft     = "drawingViews.addDraft"
     MethodDrawingViewsDelete       = "drawingViews.delete"
     MethodDrawingViewsCurves       = "drawingViews.curves"
 
@@ -14221,6 +14234,23 @@ type AddBreakViewArgs struct {
 }
 ```
 
+<a name="AddBreakoutViewArgs"></a>
+## type AddBreakoutViewArgs
+
+AddBreakoutViewArgs is the request of [MethodDrawingViewsAddBreakout](<#MethodCommandsList>): a copy of ParentView with the interior revealed inside the circular region \(BoundaryXMM, BoundaryYMM, RadiusMM on the parent, sheet mm\) — a local cut\-away. Placed at \(CenterXMM, CenterYMM\).
+
+```go
+type AddBreakoutViewArgs struct {
+    Name        string  `json:"name,omitempty"`
+    ParentView  string  `json:"parentView"`
+    BoundaryXMM float64 `json:"boundaryXmm"`
+    BoundaryYMM float64 `json:"boundaryYmm"`
+    RadiusMM    float64 `json:"radiusMm"`
+    CenterXMM   float64 `json:"centerXmm,omitempty"`
+    CenterYMM   float64 `json:"centerYmm,omitempty"`
+}
+```
+
 <a name="AddCenterlineArgs"></a>
 ## type AddCenterlineArgs
 
@@ -14359,6 +14389,21 @@ AddDocumentInterestArgs is the request of [MethodDocumentsAddInterest](<#MethodC
 type AddDocumentInterestArgs struct {
     Document uint64                       `json:"document"`
     Interest types.DocumentInterestRecord `json:"interest"`
+}
+```
+
+<a name="AddDraftViewArgs"></a>
+## type AddDraftViewArgs
+
+AddDraftViewArgs is the request of [MethodDrawingViewsAddDraft](<#MethodCommandsList>): a model\-less framed view of WidthMM × HeightMM \(sheet mm\) at \(CenterXMM, CenterYMM\) — a container for manual 2D geometry.
+
+```go
+type AddDraftViewArgs struct {
+    Name      string  `json:"name,omitempty"`
+    WidthMM   float64 `json:"widthMm"`
+    HeightMM  float64 `json:"heightMm"`
+    CenterXMM float64 `json:"centerXmm,omitempty"`
+    CenterYMM float64 `json:"centerYmm,omitempty"`
 }
 ```
 
@@ -14971,6 +15016,24 @@ AddSketchPatternResult is the response of [MethodSketchAddPattern](<#MethodComma
 ```go
 type AddSketchPatternResult struct {
     Created []uint64 `json:"created"`
+}
+```
+
+<a name="AddSliceViewArgs"></a>
+## type AddSliceViewArgs
+
+AddSliceViewArgs is the request of [MethodDrawingViewsAddSlice](<#MethodCommandsList>): a zero\-thickness slice at the section line \(X1,Y1\)\-\(X2,Y2\) on the parent \(sheet mm\) — only the cut outline, nothing behind.
+
+```go
+type AddSliceViewArgs struct {
+    Name       string  `json:"name,omitempty"`
+    ParentView string  `json:"parentView"`
+    X1         float64 `json:"x1"`
+    Y1         float64 `json:"y1"`
+    X2         float64 `json:"x2"`
+    Y2         float64 `json:"y2"`
+    CenterXMM  float64 `json:"centerXmm,omitempty"`
+    CenterYMM  float64 `json:"centerYmm,omitempty"`
 }
 ```
 
@@ -24156,9 +24219,12 @@ This is the out\-of\-runtime path: an add\-in links only the Apache\-2.0 /api mo
   - [func \(d DrawingViews\) AddAuxiliary\(args wire.AddAuxiliaryViewArgs\) \(wire.ViewResult, error\)](<#DrawingViews.AddAuxiliary>)
   - [func \(d DrawingViews\) AddBase\(args wire.AddBaseViewArgs\) \(wire.ViewResult, error\)](<#DrawingViews.AddBase>)
   - [func \(d DrawingViews\) AddBreak\(args wire.AddBreakViewArgs\) \(wire.ViewResult, error\)](<#DrawingViews.AddBreak>)
+  - [func \(d DrawingViews\) AddBreakout\(args wire.AddBreakoutViewArgs\) \(wire.ViewResult, error\)](<#DrawingViews.AddBreakout>)
   - [func \(d DrawingViews\) AddDetail\(args wire.AddDetailViewArgs\) \(wire.ViewResult, error\)](<#DrawingViews.AddDetail>)
+  - [func \(d DrawingViews\) AddDraft\(args wire.AddDraftViewArgs\) \(wire.ViewResult, error\)](<#DrawingViews.AddDraft>)
   - [func \(d DrawingViews\) AddProjected\(args wire.AddProjectedViewArgs\) \(wire.ViewResult, error\)](<#DrawingViews.AddProjected>)
   - [func \(d DrawingViews\) AddSection\(args wire.AddSectionViewArgs\) \(wire.ViewResult, error\)](<#DrawingViews.AddSection>)
+  - [func \(d DrawingViews\) AddSlice\(args wire.AddSliceViewArgs\) \(wire.ViewResult, error\)](<#DrawingViews.AddSlice>)
   - [func \(d DrawingViews\) Curves\(args wire.ViewCurvesArgs\) \(wire.ViewCurvesResult, error\)](<#DrawingViews.Curves>)
   - [func \(d DrawingViews\) Delete\(args wire.DeleteViewArgs\) \(wire.ListDrawingViewsResult, error\)](<#DrawingViews.Delete>)
   - [func \(d DrawingViews\) List\(\) \(wire.ListDrawingViewsResult, error\)](<#DrawingViews.List>)
@@ -28045,6 +28111,17 @@ AddBreak adds a break view: the parent compressed by removing a band along an ax
 
 mcp:tool drawing\_add\_break\_view mcp:summary Add a break view: the parent view compressed by removing a band \(orientation = horizontal removes a vertical band, vertical removes a horizontal one\) between gapStartMm and gapEndMm on the parent \(sheet mm\), with break lines at the cut; placed at centerXmm/centerYmm.
 
+<a name="DrawingViews.AddBreakout"></a>
+### func \(DrawingViews\) AddBreakout
+
+```go
+func (d DrawingViews) AddBreakout(args wire.AddBreakoutViewArgs) (wire.ViewResult, error)
+```
+
+AddBreakout adds a breakout view: a parent copy with the interior revealed in a bounded region.
+
+mcp:tool drawing\_add\_breakout\_view mcp:summary Add a breakout view off a parent: a local cut\-away revealing the interior inside the circular region \(boundaryXmm/boundaryYmm/radiusMm on the parent, sheet mm\); placed at centerXmm/centerYmm.
+
 <a name="DrawingViews.AddDetail"></a>
 ### func \(DrawingViews\) AddDetail
 
@@ -28055,6 +28132,17 @@ func (d DrawingViews) AddDetail(args wire.AddDetailViewArgs) (wire.ViewResult, e
 AddDetail adds a magnified detail view of a circular region of a parent view.
 
 mcp:tool drawing\_add\_detail\_view mcp:summary Add a detail view: a magnified circular region \(boundaryXmm/boundaryYmm/radiusMm on the parent, sheet mm\) of a parent view, at the larger scale, placed at centerXmm/centerYmm.
+
+<a name="DrawingViews.AddDraft"></a>
+### func \(DrawingViews\) AddDraft
+
+```go
+func (d DrawingViews) AddDraft(args wire.AddDraftViewArgs) (wire.ViewResult, error)
+```
+
+AddDraft adds a model\-less framed draft view for manual 2D geometry.
+
+mcp:tool drawing\_add\_draft\_view mcp:summary Add a draft view: a model\-less framed container \(widthMm × heightMm, sheet mm\) at centerXmm/centerYmm for manually\-drawn 2D geometry.
 
 <a name="DrawingViews.AddProjected"></a>
 ### func \(DrawingViews\) AddProjected
@@ -28077,6 +28165,17 @@ func (d DrawingViews) AddSection(args wire.AddSectionViewArgs) (wire.ViewResult,
 AddSection adds a section view cutting the parent's model along a section line.
 
 mcp:tool drawing\_add\_section\_view mcp:summary Add a section view off a parent view: the model is cut by the plane through the section line \(x1,y1\)\-\(x2,y2\) drawn on the parent \(sheet mm\), the near half removed, the cut outline drawn bold and the exposed faces hatched; placed at centerXmm/centerYmm.
+
+<a name="DrawingViews.AddSlice"></a>
+### func \(DrawingViews\) AddSlice
+
+```go
+func (d DrawingViews) AddSlice(args wire.AddSliceViewArgs) (wire.ViewResult, error)
+```
+
+AddSlice adds a slice view: only the zero\-thickness cut outline at a section line on the parent.
+
+mcp:tool drawing\_add\_slice\_view mcp:summary Add a slice view off a parent: only the zero\-thickness slice outline at the section line \(x1,y1\)\-\(x2,y2\) on the parent \(sheet mm\), with nothing projected behind it; placed at centerXmm/centerYmm.
 
 <a name="DrawingViews.Curves"></a>
 ### func \(DrawingViews\) Curves
