@@ -554,6 +554,9 @@ Types here are pure data — no dependency on the implementation, no methods tha
   - [func \(u UnitVector2d\) MarshalJSON\(\) \(\[\]byte, error\)](<#UnitVector2d.MarshalJSON>)
   - [func \(u UnitVector2d\) Negate\(\) UnitVector2d](<#UnitVector2d.Negate>)
   - [func \(u \*UnitVector2d\) UnmarshalJSON\(b \[\]byte\) error](<#UnitVector2d.UnmarshalJSON>)
+- [type UnitsType](<#UnitsType>)
+  - [func ParseUnitsType\(s string\) \(UnitsType, bool\)](<#ParseUnitsType>)
+  - [func \(u UnitsType\) String\(\) string](<#UnitsType.String>)
 - [type ValueType](<#ValueType>)
   - [func \(t ValueType\) String\(\) string](<#ValueType.String>)
 - [type Variant](<#Variant>)
@@ -8219,6 +8222,49 @@ func (u *UnitVector2d) UnmarshalJSON(b []byte) error
 
 UnmarshalJSON decodes \[x,y\] with renormalization.
 
+<a name="UnitsType"></a>
+## type UnitsType
+
+UnitsType is the dimension category of a measured value \(parity: ValueUnitsTypeEnum\) — the kind of quantity a unit name belongs to, as opposed to the unit name itself \("mm", "in"\). It is carried on the wire by its spelling \(UnitsType.String\(\)\); the numeric ids are stable and must never be renumbered.
+
+This is the canonical, Apache\-2.0 definition. The host's parameter engine has its own richer internal category type \(which also models non\-arithmetic flag/ text values\); it maps to and from these spellings at the wire boundary.
+
+```go
+type UnitsType int32
+```
+
+<a name="UnitsUnitless"></a>
+
+```go
+const (
+    UnitsUnitless UnitsType = 0
+    UnitsLength   UnitsType = 1
+    UnitsAngle    UnitsType = 2
+    UnitsArea     UnitsType = 3
+    UnitsVolume   UnitsType = 4
+    UnitsMass     UnitsType = 5
+    UnitsTime     UnitsType = 6
+)
+```
+
+<a name="ParseUnitsType"></a>
+### func ParseUnitsType
+
+```go
+func ParseUnitsType(s string) (UnitsType, bool)
+```
+
+ParseUnitsType resolves a wire spelling back to its UnitsType.
+
+<a name="UnitsType.String"></a>
+### func \(UnitsType\) String
+
+```go
+func (u UnitsType) String() string
+```
+
+String returns the category's wire spelling \(e.g. "length"\).
+
 <a name="ValueType"></a>
 ## type ValueType
 
@@ -12436,6 +12482,7 @@ Every type here is plain data with stable JSON tags — no behavior, no dependen
 - [type CommandInfo](<#CommandInfo>)
 - [type CommandLineResult](<#CommandLineResult>)
 - [type CommandStartedEvent](<#CommandStartedEvent>)
+- [type CompatibleUnitsResult](<#CompatibleUnitsResult>)
 - [type Constraint3DInfo](<#Constraint3DInfo>)
 - [type ConstraintEventPayload](<#ConstraintEventPayload>)
 - [type ConstraintGeomRef](<#ConstraintGeomRef>)
@@ -12453,6 +12500,8 @@ Every type here is plain data with stable JSON tags — no behavior, no dependen
 - [type ContactSolverInfo](<#ContactSolverInfo>)
 - [type ContactSolverResult](<#ContactSolverResult>)
 - [type ContextMenuItemSpec](<#ContextMenuItemSpec>)
+- [type ConvertUnitsArgs](<#ConvertUnitsArgs>)
+- [type ConvertUnitsResult](<#ConvertUnitsResult>)
 - [type ConvexityEdgesArgs](<#ConvexityEdgesArgs>)
 - [type ConvexityEdgesResult](<#ConvexityEdgesResult>)
 - [type CopyComponentsArgs](<#CopyComponentsArgs>)
@@ -12477,6 +12526,7 @@ Every type here is plain data with stable JSON tags — no behavior, no dependen
 - [type DSJointInfo](<#DSJointInfo>)
 - [type DSJointResult](<#DSJointResult>)
 - [type DSJointsResult](<#DSJointsResult>)
+- [type DatabaseUnitsResult](<#DatabaseUnitsResult>)
 - [type DeleteAssemblyConstraintArgs](<#DeleteAssemblyConstraintArgs>)
 - [type DeleteBlockDefinitionArgs](<#DeleteBlockDefinitionArgs>)
 - [type DeleteBrowserPaneArgs](<#DeleteBrowserPaneArgs>)
@@ -12515,6 +12565,7 @@ Every type here is plain data with stable JSON tags — no behavior, no dependen
 - [type DocumentFileReferenceInfo](<#DocumentFileReferenceInfo>)
 - [type DocumentInfo](<#DocumentInfo>)
 - [type DocumentSubTypeInfo](<#DocumentSubTypeInfo>)
+- [type DocumentUnitsInfo](<#DocumentUnitsInfo>)
 - [type DragContext](<#DragContext>)
 - [type DrawingCurveSegment](<#DrawingCurveSegment>)
 - [type DrawingViewInfo](<#DrawingViewInfo>)
@@ -12525,6 +12576,7 @@ Every type here is plain data with stable JSON tags — no behavior, no dependen
 - [type DriveResult](<#DriveResult>)
 - [type DriveSettingsDTO](<#DriveSettingsDTO>)
 - [type DriveSketch3DDimensionArgs](<#DriveSketch3DDimensionArgs>)
+- [type DrivingParametersResult](<#DrivingParametersResult>)
 - [type DuplicateAssetArgs](<#DuplicateAssetArgs>)
 - [type EdgesOfTypeArgs](<#EdgesOfTypeArgs>)
 - [type EdgesResult](<#EdgesResult>)
@@ -12553,7 +12605,10 @@ Every type here is plain data with stable JSON tags — no behavior, no dependen
 - [type ExportDrawingDXFResult](<#ExportDrawingDXFResult>)
 - [type ExportRequest](<#ExportRequest>)
 - [type ExportResponse](<#ExportResponse>)
+- [type ExpressionArgs](<#ExpressionArgs>)
 - [type ExpressionListInfo](<#ExpressionListInfo>)
+- [type ExpressionValidResult](<#ExpressionValidResult>)
+- [type ExpressionWithTypeArgs](<#ExpressionWithTypeArgs>)
 - [type FaceFacetsArgs](<#FaceFacetsArgs>)
 - [type FaceShellInfo](<#FaceShellInfo>)
 - [type FacesResult](<#FacesResult>)
@@ -12847,6 +12902,7 @@ Every type here is plain data with stable JSON tags — no behavior, no dependen
 - [type SetDisplaySettingsArgs](<#SetDisplaySettingsArgs>)
 - [type SetDockableWindowArgs](<#SetDockableWindowArgs>)
 - [type SetDockableWindowVisibleArgs](<#SetDockableWindowVisibleArgs>)
+- [type SetDocumentUnitsArgs](<#SetDocumentUnitsArgs>)
 - [type SetEndOfFeaturesArgs](<#SetEndOfFeaturesArgs>)
 - [type SetEnvironmentArgs](<#SetEnvironmentArgs>)
 - [type SetFeatureSuppressedArgs](<#SetFeatureSuppressedArgs>)
@@ -12924,6 +12980,8 @@ Every type here is plain data with stable JSON tags — no behavior, no dependen
 - [type StandardStyleInfo](<#StandardStyleInfo>)
 - [type StandardStyleResult](<#StandardStyleResult>)
 - [type StatusTextResult](<#StatusTextResult>)
+- [type StringFromValueArgs](<#StringFromValueArgs>)
+- [type StringResult](<#StringResult>)
 - [type StrokeSetResult](<#StrokeSetResult>)
 - [type StyleChangedEvent](<#StyleChangedEvent>)
 - [type StyleLibrariesResult](<#StyleLibrariesResult>)
@@ -12954,6 +13012,9 @@ Every type here is plain data with stable JSON tags — no behavior, no dependen
 - [type TriadSpec](<#TriadSpec>)
 - [type UndoState](<#UndoState>)
 - [type UnfoldResult](<#UnfoldResult>)
+- [type UnitStringArgs](<#UnitStringArgs>)
+- [type UnitsTypeArgs](<#UnitsTypeArgs>)
+- [type UnitsTypeResult](<#UnitsTypeResult>)
 - [type UnregisterClientApplicationArgs](<#UnregisterClientApplicationArgs>)
 - [type UpdateInteractionGraphicsArgs](<#UpdateInteractionGraphicsArgs>)
 - [type UpdateMiniToolbarArgs](<#UpdateMiniToolbarArgs>)
@@ -12961,6 +13022,7 @@ Every type here is plain data with stable JSON tags — no behavior, no dependen
 - [type UpdateProgressResult](<#UpdateProgressResult>)
 - [type ValidateBodyArgs](<#ValidateBodyArgs>)
 - [type ValidateBodyResult](<#ValidateBodyResult>)
+- [type ValueResult](<#ValueResult>)
 - [type ViewCurvesArgs](<#ViewCurvesArgs>)
 - [type ViewCurvesResult](<#ViewCurvesResult>)
 - [type ViewFrameInfo](<#ViewFrameInfo>)
@@ -13036,6 +13098,22 @@ const (
     MethodDocumentsAddInterest    = "documents.addInterest"
     MethodDocumentsRemoveInterest = "documents.removeInterest"
     MethodDocumentsHasInterest    = "documents.hasInterest"
+
+    // Document units of measure + unit/expression service (Oblikovati#146).
+    MethodDocumentsGetUnits = "documents.getUnits"
+    MethodDocumentsSetUnits = "documents.setUnits"
+
+    MethodUnitsConvert                        = "units.convert"
+    MethodUnitsGetStringFromValue             = "units.getStringFromValue"
+    MethodUnitsGetPreciseStringFromValue      = "units.getPreciseStringFromValue"
+    MethodUnitsGetValueFromExpression         = "units.getValueFromExpression"
+    MethodUnitsGetDatabaseUnitsFromExpression = "units.getDatabaseUnitsFromExpression"
+    MethodUnitsIsExpressionValid              = "units.isExpressionValid"
+    MethodUnitsCompatibleUnits                = "units.compatibleUnits"
+    MethodUnitsGetTypeFromString              = "units.getTypeFromString"
+    MethodUnitsGetStringFromType              = "units.getStringFromType"
+    MethodUnitsGetLocaleCorrectedExpression   = "units.getLocaleCorrectedExpression"
+    MethodUnitsGetDrivingParameters           = "units.getDrivingParameters"
 
     MethodParametersList = "parameters.list"
     MethodParametersGet  = "parameters.get"
@@ -16269,6 +16347,17 @@ type CommandStartedEvent struct {
 }
 ```
 
+<a name="CompatibleUnitsResult"></a>
+## type CompatibleUnitsResult
+
+CompatibleUnitsResult reports whether an expression's resolved unit is dimensionally compatible with the target category \(response of [MethodUnitsCompatibleUnits](<#MethodCommandsList>)\).
+
+```go
+type CompatibleUnitsResult struct {
+    Compatible bool `json:"compatible"`
+}
+```
+
 <a name="Constraint3DInfo"></a>
 ## type Constraint3DInfo
 
@@ -16478,6 +16567,30 @@ ContextMenuItemSpec is one injected context\-menu entry: the label shown and the
 type ContextMenuItemSpec struct {
     Label     string `json:"label"`
     CommandID string `json:"commandId"`
+}
+```
+
+<a name="ConvertUnitsArgs"></a>
+## type ConvertUnitsArgs
+
+ConvertUnitsArgs is the request of [MethodUnitsConvert](<#MethodCommandsList>): a numeric value to convert From one unit name To another \(both must name the same category\).
+
+```go
+type ConvertUnitsArgs struct {
+    Value float64 `json:"value"`
+    From  string  `json:"from"`
+    To    string  `json:"to"`
+}
+```
+
+<a name="ConvertUnitsResult"></a>
+## type ConvertUnitsResult
+
+ConvertUnitsResult is the converted value \(response of [MethodUnitsConvert](<#MethodCommandsList>)\).
+
+```go
+type ConvertUnitsResult struct {
+    Value float64 `json:"value"`
 }
 ```
 
@@ -16832,6 +16945,18 @@ DSJointsResult is the reply of [MethodDSJointsList](<#MethodCommandsList>): the 
 ```go
 type DSJointsResult struct {
     Joints []DSJointInfo `json:"joints"`
+}
+```
+
+<a name="DatabaseUnitsResult"></a>
+## type DatabaseUnitsResult
+
+DatabaseUnitsResult is the evaluated database\-unit value of an expression and the category it resolved to \(response of [MethodUnitsGetDatabaseUnitsFromExpression](<#MethodCommandsList>)\).
+
+```go
+type DatabaseUnitsResult struct {
+    Value     float64 `json:"value"`
+    UnitsType string  `json:"unitsType"`
 }
 ```
 
@@ -17338,6 +17463,23 @@ type DocumentSubTypeInfo struct {
 }
 ```
 
+<a name="DocumentUnitsInfo"></a>
+## type DocumentUnitsInfo
+
+DocumentUnitsInfo is the document's display\-unit preferences and precision \(response of [MethodDocumentsGetUnits](<#MethodCommandsList>), request body of partial updates via [SetDocumentUnitsArgs](<#SetDocumentUnitsArgs>)\). Unit fields carry unit\-name spellings \("mm", "deg", "kg", "s"\); the precisions are decimal places; LengthDisplayFormat is a types.ParameterDisplayFormat spelling \("decimal"/"fractional"/"architectural"\).
+
+```go
+type DocumentUnitsInfo struct {
+    LengthUnit             string `json:"lengthUnit"`
+    AngleUnit              string `json:"angleUnit"`
+    MassUnit               string `json:"massUnit"`
+    TimeUnit               string `json:"timeUnit"`
+    LengthDisplayPrecision int    `json:"lengthDisplayPrecision"`
+    AngleDisplayPrecision  int    `json:"angleDisplayPrecision"`
+    LengthDisplayFormat    string `json:"lengthDisplayFormat,omitempty"`
+}
+```
+
 <a name="DragContext"></a>
 ## type DragContext
 
@@ -17491,6 +17633,17 @@ type DriveSketch3DDimensionArgs struct {
     Expression     string `json:"expression,omitempty"`
     SetDriven      bool   `json:"setDriven,omitempty"`
     Driven         bool   `json:"driven,omitempty"`
+}
+```
+
+<a name="DrivingParametersResult"></a>
+## type DrivingParametersResult
+
+DrivingParametersResult lists the parameter names an expression references \(response of [MethodUnitsGetDrivingParameters](<#MethodCommandsList>)\).
+
+```go
+type DrivingParametersResult struct {
+    Names []string `json:"names"`
 }
 ```
 
@@ -17852,6 +18005,17 @@ type ExportResponse struct {
 }
 ```
 
+<a name="ExpressionArgs"></a>
+## type ExpressionArgs
+
+ExpressionArgs is the request of the expression methods that auto\-detect the unit: [MethodUnitsGetDatabaseUnitsFromExpression](<#MethodCommandsList>), [MethodUnitsGetLocaleCorrectedExpression](<#MethodCommandsList>), and [MethodUnitsGetDrivingParameters](<#MethodCommandsList>).
+
+```go
+type ExpressionArgs struct {
+    Expression string `json:"expression"`
+}
+```
+
 <a name="ExpressionListInfo"></a>
 ## type ExpressionListInfo
 
@@ -17862,6 +18026,30 @@ type ExpressionListInfo struct {
     Expressions       []string `json:"expressions,omitempty"`
     AllowCustomValues bool     `json:"allowCustomValues,omitempty"`
     CustomOrder       bool     `json:"customOrder,omitempty"`
+}
+```
+
+<a name="ExpressionValidResult"></a>
+## type ExpressionValidResult
+
+ExpressionValidResult reports whether an expression is valid for the target category, with the parse/dimension error when not \(response of [MethodUnitsIsExpressionValid](<#MethodCommandsList>)\).
+
+```go
+type ExpressionValidResult struct {
+    Valid bool   `json:"valid"`
+    Error string `json:"error,omitempty"`
+}
+```
+
+<a name="ExpressionWithTypeArgs"></a>
+## type ExpressionWithTypeArgs
+
+ExpressionWithTypeArgs is the request of the expression methods that need a target category: [MethodUnitsGetValueFromExpression](<#MethodCommandsList>), [MethodUnitsIsExpressionValid](<#MethodCommandsList>), and [MethodUnitsCompatibleUnits](<#MethodCommandsList>). UnitsType is a types.UnitsType spelling.
+
+```go
+type ExpressionWithTypeArgs struct {
+    Expression string `json:"expression"`
+    UnitsType  string `json:"unitsType"`
 }
 ```
 
@@ -21681,6 +21869,23 @@ type SetDockableWindowVisibleArgs struct {
 }
 ```
 
+<a name="SetDocumentUnitsArgs"></a>
+## type SetDocumentUnitsArgs
+
+SetDocumentUnitsArgs is the request of [MethodDocumentsSetUnits](<#MethodCommandsList>): only the non\-nil fields are applied, so a caller can change one preference without restating the rest. The response is the updated [DocumentUnitsInfo](<#DocumentUnitsInfo>).
+
+```go
+type SetDocumentUnitsArgs struct {
+    LengthUnit             *string `json:"lengthUnit,omitempty"`
+    AngleUnit              *string `json:"angleUnit,omitempty"`
+    MassUnit               *string `json:"massUnit,omitempty"`
+    TimeUnit               *string `json:"timeUnit,omitempty"`
+    LengthDisplayPrecision *int    `json:"lengthDisplayPrecision,omitempty"`
+    AngleDisplayPrecision  *int    `json:"angleDisplayPrecision,omitempty"`
+    LengthDisplayFormat    *string `json:"lengthDisplayFormat,omitempty"`
+}
+```
+
 <a name="SetEndOfFeaturesArgs"></a>
 ## type SetEndOfFeaturesArgs
 
@@ -22698,6 +22903,29 @@ type StatusTextResult struct {
 }
 ```
 
+<a name="StringFromValueArgs"></a>
+## type StringFromValueArgs
+
+StringFromValueArgs is the request of [MethodUnitsGetStringFromValue](<#MethodCommandsList>) and [MethodUnitsGetPreciseStringFromValue](<#MethodCommandsList>): a Value in database units of the given UnitsType \(a types.UnitsType spelling\), formatted in the document's display unit — honoring display precision \(GetStringFromValue\) or at full precision \(GetPreciseStringFromValue\).
+
+```go
+type StringFromValueArgs struct {
+    Value     float64 `json:"value"`
+    UnitsType string  `json:"unitsType"`
+}
+```
+
+<a name="StringResult"></a>
+## type StringResult
+
+StringResult is a single formatted/normalized string \(response of the value\-formatting and locale/type\-name methods\).
+
+```go
+type StringResult struct {
+    Value string `json:"value"`
+}
+```
+
 <a name="StrokeSetResult"></a>
 ## type StrokeSetResult
 
@@ -23109,6 +23337,39 @@ type UnfoldResult struct {
 }
 ```
 
+<a name="UnitStringArgs"></a>
+## type UnitStringArgs
+
+UnitStringArgs is the request of [MethodUnitsGetTypeFromString](<#MethodCommandsList>): a unit\-name spelling \("mm"\) whose category is wanted.
+
+```go
+type UnitStringArgs struct {
+    UnitString string `json:"unitString"`
+}
+```
+
+<a name="UnitsTypeArgs"></a>
+## type UnitsTypeArgs
+
+UnitsTypeArgs is the request of [MethodUnitsGetStringFromType](<#MethodCommandsList>): a category whose document\-preferred unit name is wanted.
+
+```go
+type UnitsTypeArgs struct {
+    UnitsType string `json:"unitsType"`
+}
+```
+
+<a name="UnitsTypeResult"></a>
+## type UnitsTypeResult
+
+UnitsTypeResult is a single category spelling \(response of [MethodUnitsGetTypeFromString](<#MethodCommandsList>)\).
+
+```go
+type UnitsTypeResult struct {
+    UnitsType string `json:"unitsType"`
+}
+```
+
 <a name="UnregisterClientApplicationArgs"></a>
 ## type UnregisterClientApplicationArgs
 
@@ -23190,6 +23451,17 @@ ValidateBodyResult is the response of [MethodBodyValidate](<#MethodCommandsList>
 type ValidateBodyResult struct {
     Valid    bool                `json:"valid"`
     Problems []ProblemEntityInfo `json:"problems,omitempty"`
+}
+```
+
+<a name="ValueResult"></a>
+## type ValueResult
+
+ValueResult is a single numeric value in database units \(response of [MethodUnitsGetValueFromExpression](<#MethodCommandsList>)\).
+
+```go
+type ValueResult struct {
+    Value float64 `json:"value"`
 }
 ```
 
@@ -23618,6 +23890,7 @@ This is the out\-of\-runtime path: an add\-in links only the Apache\-2.0 /api mo
   - [func \(c \*Client\) TransientBRep\(\) TransientBRep](<#Client.TransientBRep>)
   - [func \(c \*Client\) Triad\(\) Triad](<#Client.Triad>)
   - [func \(c \*Client\) UI\(\) UI](<#Client.UI>)
+  - [func \(c \*Client\) Units\(\) Units](<#Client.Units>)
   - [func \(c \*Client\) View\(\) View](<#Client.View>)
   - [func \(c \*Client\) Views\(\) Views](<#Client.Views>)
   - [func \(c \*Client\) Windows\(\) Windows](<#Client.Windows>)
@@ -23722,6 +23995,7 @@ This is the out\-of\-runtime path: an add\-in links only the Apache\-2.0 /api mo
   - [func \(d Documents\) Export\(req wire.ExportRequest\) \(wire.ExportResponse, error\)](<#Documents.Export>)
   - [func \(d Documents\) FileReferences\(id uint64\) \(wire.ListDocumentFileReferencesResult, error\)](<#Documents.FileReferences>)
   - [func \(d Documents\) GetProperty\(id uint64, set, name string\) \(wire.PropertyResult, error\)](<#Documents.GetProperty>)
+  - [func \(d Documents\) GetUnits\(\) \(wire.DocumentUnitsInfo, error\)](<#Documents.GetUnits>)
   - [func \(d Documents\) HasInterest\(id uint64, client string\) \(wire.HasDocumentInterestResult, error\)](<#Documents.HasInterest>)
   - [func \(d Documents\) Import\(req wire.ImportRequest\) \(wire.ImportResponse, error\)](<#Documents.Import>)
   - [func \(d Documents\) Interests\(id uint64\) \(wire.ListDocumentInterestsResult, error\)](<#Documents.Interests>)
@@ -23735,6 +24009,7 @@ This is the out\-of\-runtime path: an add\-in links only the Apache\-2.0 /api mo
   - [func \(d Documents\) SaveAs\(id uint64, newFullDocumentName string\) \(wire.SaveDocumentResult, error\)](<#Documents.SaveAs>)
   - [func \(d Documents\) SaveCopyAs\(args wire.SaveCopyAsArgs\) \(wire.SaveDocumentResult, error\)](<#Documents.SaveCopyAs>)
   - [func \(d Documents\) SetProperty\(id uint64, set, name string, value types.Variant\) \(wire.PropertyResult, error\)](<#Documents.SetProperty>)
+  - [func \(d Documents\) SetUnits\(args wire.SetDocumentUnitsArgs\) \(wire.DocumentUnitsInfo, error\)](<#Documents.SetUnits>)
   - [func \(d Documents\) SubTypes\(\) \(wire.ListDocumentSubTypesResult, error\)](<#Documents.SubTypes>)
 - [type Drawing](<#Drawing>)
   - [func \(d Drawing\) AddSheet\(args wire.AddSheetArgs\) \(wire.SheetResult, error\)](<#Drawing.AddSheet>)
@@ -24184,6 +24459,18 @@ This is the out\-of\-runtime path: an add\-in links only the Apache\-2.0 /api mo
   - [func \(u UI\) SetContextMenu\(addin, kind string, items \[\]wire.ContextMenuItemSpec\) \(wire.OKResult, error\)](<#UI.SetContextMenu>)
   - [func \(u UI\) SetMarkingMenu\(menu wire.MarkingMenuView\) \(wire.OKResult, error\)](<#UI.SetMarkingMenu>)
   - [func \(u UI\) SetObjectVisibility\(v wire.ObjectVisibilityView\) \(wire.OKResult, error\)](<#UI.SetObjectVisibility>)
+- [type Units](<#Units>)
+  - [func \(u Units\) CompatibleUnits\(expression, unitsType string\) \(wire.CompatibleUnitsResult, error\)](<#Units.CompatibleUnits>)
+  - [func \(u Units\) Convert\(args wire.ConvertUnitsArgs\) \(wire.ConvertUnitsResult, error\)](<#Units.Convert>)
+  - [func \(u Units\) GetDatabaseUnitsFromExpression\(expression string\) \(wire.DatabaseUnitsResult, error\)](<#Units.GetDatabaseUnitsFromExpression>)
+  - [func \(u Units\) GetDrivingParameters\(expression string\) \(wire.DrivingParametersResult, error\)](<#Units.GetDrivingParameters>)
+  - [func \(u Units\) GetLocaleCorrectedExpression\(expression string\) \(wire.StringResult, error\)](<#Units.GetLocaleCorrectedExpression>)
+  - [func \(u Units\) GetPreciseStringFromValue\(value float64, unitsType string\) \(wire.StringResult, error\)](<#Units.GetPreciseStringFromValue>)
+  - [func \(u Units\) GetStringFromType\(unitsType string\) \(wire.StringResult, error\)](<#Units.GetStringFromType>)
+  - [func \(u Units\) GetStringFromValue\(value float64, unitsType string\) \(wire.StringResult, error\)](<#Units.GetStringFromValue>)
+  - [func \(u Units\) GetTypeFromString\(unitString string\) \(wire.UnitsTypeResult, error\)](<#Units.GetTypeFromString>)
+  - [func \(u Units\) GetValueFromExpression\(expression, unitsType string\) \(wire.ValueResult, error\)](<#Units.GetValueFromExpression>)
+  - [func \(u Units\) IsExpressionValid\(expression, unitsType string\) \(wire.ExpressionValidResult, error\)](<#Units.IsExpressionValid>)
 - [type View](<#View>)
   - [func \(v View\) Camera\(\) \(wire.CameraView, error\)](<#View.Camera>)
   - [func \(v View\) Capture\(a wire.CaptureViewportArgs\) \(wire.CaptureViewportResult, error\)](<#View.Capture>)
@@ -26096,6 +26383,15 @@ func (c *Client) UI() UI
 
 UI returns the shell\-customization operation group.
 
+<a name="Client.Units"></a>
+### func \(\*Client\) Units
+
+```go
+func (c *Client) Units() Units
+```
+
+Units returns the unit\-of\-measure service group.
+
 <a name="Client.View"></a>
 ### func \(\*Client\) View
 
@@ -27240,6 +27536,17 @@ GetProperty returns one document property addressed by its set and name \(\#156\
 
 mcp:tool documents\_get\_property mcp:summary Returns one document property addressed by its set and name \(\#156\).
 
+<a name="Documents.GetUnits"></a>
+### func \(Documents\) GetUnits
+
+```go
+func (d Documents) GetUnits() (wire.DocumentUnitsInfo, error)
+```
+
+GetUnits returns the active document's display\-unit preferences and precision.
+
+mcp:tool get\_document\_units mcp:summary Returns the active document's display\-unit preferences and precision.
+
 <a name="Documents.HasInterest"></a>
 ### func \(Documents\) HasInterest
 
@@ -27407,6 +27714,17 @@ c.Documents().SetProperty(doc.ID, "Design Tracking Properties", "Part Number",
 ```
 
 mcp:tool documents\_set\_property mcp:summary Creates or replaces a document property's typed value, returning its new state \(\#156\).
+
+<a name="Documents.SetUnits"></a>
+### func \(Documents\) SetUnits
+
+```go
+func (d Documents) SetUnits(args wire.SetDocumentUnitsArgs) (wire.DocumentUnitsInfo, error)
+```
+
+SetUnits applies the non\-nil unit/precision preferences and returns the updated units.
+
+mcp:tool set\_document\_units mcp:summary Applies the non\-nil document unit/precision preferences and returns the updated units.
 
 <a name="Documents.SubTypes"></a>
 ### func \(Documents\) SubTypes
@@ -32212,6 +32530,138 @@ func (u UI) SetObjectVisibility(v wire.ObjectVisibilityView) (wire.OKResult, err
 SetObjectVisibility writes the View ▸ Object\-visibility toggles \(hidden geometry also stops being pickable\).
 
 mcp:tool ui\_set\_object\_visibility mcp:summary Writes the View ▸ Object\-visibility toggles \(hidden geometry also stops being pickable\).
+
+<a name="Units"></a>
+## type Units
+
+Units is the unit conversion / expression / formatting service group.
+
+```go
+type Units struct {
+    // contains filtered or unexported fields
+}
+```
+
+<a name="Units.CompatibleUnits"></a>
+### func \(Units\) CompatibleUnits
+
+```go
+func (u Units) CompatibleUnits(expression, unitsType string) (wire.CompatibleUnitsResult, error)
+```
+
+CompatibleUnits reports whether an expression's resolved unit is dimensionally compatible with the target category.
+
+mcp:tool units\_compatible\_units mcp:summary Reports whether an expression's resolved unit is compatible with the target category.
+
+<a name="Units.Convert"></a>
+### func \(Units\) Convert
+
+```go
+func (u Units) Convert(args wire.ConvertUnitsArgs) (wire.ConvertUnitsResult, error)
+```
+
+Convert converts a value From one unit name To another within the same category \(e.g. 25 "mm" → "in"\).
+
+mcp:tool units\_convert mcp:summary Converts a value from one unit name to another within the same category.
+
+<a name="Units.GetDatabaseUnitsFromExpression"></a>
+### func \(Units\) GetDatabaseUnitsFromExpression
+
+```go
+func (u Units) GetDatabaseUnitsFromExpression(expression string) (wire.DatabaseUnitsResult, error)
+```
+
+GetDatabaseUnitsFromExpression evaluates an expression to a database\-unit value, auto\-detecting its category.
+
+mcp:tool units\_get\_database\_units\_from\_expression mcp:summary Evaluates an expression to a database\-unit value, auto\-detecting its category.
+
+<a name="Units.GetDrivingParameters"></a>
+### func \(Units\) GetDrivingParameters
+
+```go
+func (u Units) GetDrivingParameters(expression string) (wire.DrivingParametersResult, error)
+```
+
+GetDrivingParameters returns the parameter names an expression references.
+
+mcp:tool units\_get\_driving\_parameters mcp:summary Returns the parameter names an expression references.
+
+<a name="Units.GetLocaleCorrectedExpression"></a>
+### func \(Units\) GetLocaleCorrectedExpression
+
+```go
+func (u Units) GetLocaleCorrectedExpression(expression string) (wire.StringResult, error)
+```
+
+GetLocaleCorrectedExpression normalizes an expression's number formatting \(e.g. decimal separators\) to the canonical form the evaluator accepts.
+
+mcp:tool units\_get\_locale\_corrected\_expression mcp:summary Normalizes an expression's number formatting to the canonical evaluator form.
+
+<a name="Units.GetPreciseStringFromValue"></a>
+### func \(Units\) GetPreciseStringFromValue
+
+```go
+func (u Units) GetPreciseStringFromValue(value float64, unitsType string) (wire.StringResult, error)
+```
+
+GetPreciseStringFromValue formats a database\-unit value in the document's display unit at full precision \(ignoring the display\-precision rounding\).
+
+mcp:tool units\_get\_precise\_string\_from\_value mcp:summary Formats a database\-unit value in the document display unit at full precision.
+
+<a name="Units.GetStringFromType"></a>
+### func \(Units\) GetStringFromType
+
+```go
+func (u Units) GetStringFromType(unitsType string) (wire.StringResult, error)
+```
+
+GetStringFromType returns the document\-preferred unit name for a category \(e.g. "length" → "mm"\).
+
+mcp:tool units\_get\_string\_from\_type mcp:summary Returns the document\-preferred unit name for a category \(e.g. "length" → "mm"\).
+
+<a name="Units.GetStringFromValue"></a>
+### func \(Units\) GetStringFromValue
+
+```go
+func (u Units) GetStringFromValue(value float64, unitsType string) (wire.StringResult, error)
+```
+
+GetStringFromValue formats a database\-unit value of the given category in the document's display unit, honoring the document's display precision.
+
+mcp:tool units\_get\_string\_from\_value mcp:summary Formats a database\-unit value in the document display unit, honoring display precision.
+
+<a name="Units.GetTypeFromString"></a>
+### func \(Units\) GetTypeFromString
+
+```go
+func (u Units) GetTypeFromString(unitString string) (wire.UnitsTypeResult, error)
+```
+
+GetTypeFromString returns the category a unit name belongs to \(e.g. "mm" → "length"\).
+
+mcp:tool units\_get\_type\_from\_string mcp:summary Returns the category a unit name belongs to \(e.g. "mm" → "length"\).
+
+<a name="Units.GetValueFromExpression"></a>
+### func \(Units\) GetValueFromExpression
+
+```go
+func (u Units) GetValueFromExpression(expression, unitsType string) (wire.ValueResult, error)
+```
+
+GetValueFromExpression evaluates a unit\-bearing expression to a database\-unit value of the given target category.
+
+mcp:tool units\_get\_value\_from\_expression mcp:summary Evaluates a unit\-bearing expression to a database\-unit value of the given category.
+
+<a name="Units.IsExpressionValid"></a>
+### func \(Units\) IsExpressionValid
+
+```go
+func (u Units) IsExpressionValid(expression, unitsType string) (wire.ExpressionValidResult, error)
+```
+
+IsExpressionValid reports whether an expression parses and is dimensionally valid for the target category.
+
+mcp:tool units\_is\_expression\_valid mcp:summary Reports whether an expression parses and is dimensionally valid for the target category.
 
 <a name="View"></a>
 ## type View
