@@ -3504,6 +3504,9 @@ const (
     DrawingNoteAnnotation
     // CustomTableAnnotation is a general-purpose table: arbitrary column headers and rows in a grid.
     CustomTableAnnotation
+    // HoleNoteAnnotation is a feature note on a base view's holes: a leadered diameter callout per
+    // hole, computed from the hole's circular edge and re-resolved when the model changes.
+    HoleNoteAnnotation
 )
 ```
 
@@ -12640,6 +12643,7 @@ Every type here is plain data with stable JSON tags — no behavior, no dependen
 - [type AddFeatureControlFrameArgs](<#AddFeatureControlFrameArgs>)
 - [type AddFillRegionArgs](<#AddFillRegionArgs>)
 - [type AddFlushArgs](<#AddFlushArgs>)
+- [type AddHoleNotesArgs](<#AddHoleNotesArgs>)
 - [type AddHoleTableArgs](<#AddHoleTableArgs>)
 - [type AddInInfo](<#AddInInfo>)
 - [type AddInManifest](<#AddInManifest>)
@@ -13692,6 +13696,7 @@ const (
     MethodDrawingAnnotationsAddRevTag        = "drawingAnnotations.addRevisionTag"
     MethodDrawingAnnotationsAddNote          = "drawingAnnotations.addNote"
     MethodDrawingAnnotationsAddCustomTable   = "drawingAnnotations.addCustomTable"
+    MethodDrawingAnnotationsAddHoleNotes     = "drawingAnnotations.addHoleNotes"
     MethodDrawingAnnotationsDelete           = "drawingAnnotations.delete"
 
     // Drawing dimensions (M14-F03 PBI-141 #388): associative linear dimensions on a view,
@@ -14903,6 +14908,18 @@ type AddFlushArgs struct {
     A      ConstraintGeomRef `json:"a"`
     B      ConstraintGeomRef `json:"b"`
     Offset float64           `json:"offset,omitempty"`
+}
+```
+
+<a name="AddHoleNotesArgs"></a>
+## type AddHoleNotesArgs
+
+AddHoleNotesArgs is the request of [MethodDrawingAnnotationsAddHoleNotes](<#MethodCommandsList>): a feature note on each hole in the base view ViewName — a leadered diameter callout \(Ø\<d\>\) computed from the hole's circular edge. The notes re\-resolve when the model changes \(rowCount in the result is the hole count\).
+
+```go
+type AddHoleNotesArgs struct {
+    Name     string `json:"name,omitempty"`
+    ViewName string `json:"viewName"`
 }
 ```
 
@@ -24975,6 +24992,7 @@ This is the out\-of\-runtime path: an add\-in links only the Apache\-2.0 /api mo
   - [func \(d DrawingAnnotations\) AddCustomTable\(args wire.AddCustomTableArgs\) \(wire.AnnotationResult, error\)](<#DrawingAnnotations.AddCustomTable>)
   - [func \(d DrawingAnnotations\) AddDatumFeature\(args wire.AddDatumFeatureArgs\) \(wire.AnnotationResult, error\)](<#DrawingAnnotations.AddDatumFeature>)
   - [func \(d DrawingAnnotations\) AddFeatureControlFrame\(args wire.AddFeatureControlFrameArgs\) \(wire.AnnotationResult, error\)](<#DrawingAnnotations.AddFeatureControlFrame>)
+  - [func \(d DrawingAnnotations\) AddHoleNotes\(args wire.AddHoleNotesArgs\) \(wire.AnnotationResult, error\)](<#DrawingAnnotations.AddHoleNotes>)
   - [func \(d DrawingAnnotations\) AddHoleTable\(args wire.AddHoleTableArgs\) \(wire.AnnotationResult, error\)](<#DrawingAnnotations.AddHoleTable>)
   - [func \(d DrawingAnnotations\) AddNote\(args wire.AddDrawingNoteArgs\) \(wire.AnnotationResult, error\)](<#DrawingAnnotations.AddNote>)
   - [func \(d DrawingAnnotations\) AddPartsList\(args wire.AddPartsListArgs\) \(wire.AnnotationResult, error\)](<#DrawingAnnotations.AddPartsList>)
@@ -28913,6 +28931,17 @@ func (d DrawingAnnotations) AddFeatureControlFrame(args wire.AddFeatureControlFr
 AddFeatureControlFrame adds a GD&T feature control frame at a sheet point.
 
 mcp:tool drawing\_add\_feature\_control\_frame mcp:summary Add a GD&T feature control frame at a sheet point \(xmm/ymm\): a boxed geometric\-tolerance callout with a characteristic \(types.GeometricCharacteristic wire spelling, e.g. position|flatness|perpendicularity|parallelism|straightness|circularity\), a tolerance value, and ordered datum reference letters.
+
+<a name="DrawingAnnotations.AddHoleNotes"></a>
+### func \(DrawingAnnotations\) AddHoleNotes
+
+```go
+func (d DrawingAnnotations) AddHoleNotes(args wire.AddHoleNotesArgs) (wire.AnnotationResult, error)
+```
+
+AddHoleNotes adds a feature note on each hole in a base view: a leadered diameter callout.
+
+mcp:tool drawing\_add\_hole\_notes mcp:summary Add hole notes to a base view \(viewName\): a leadered Ø\-diameter callout on every hole, computed from the hole's circular edge and re\-resolved when the model changes. The rowCount in the result is the hole count.
 
 <a name="DrawingAnnotations.AddHoleTable"></a>
 ### func \(DrawingAnnotations\) AddHoleTable
