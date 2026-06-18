@@ -221,6 +221,9 @@ Types here are pure data — no dependency on the implementation, no methods tha
 - [type DrawingDimensionType](<#DrawingDimensionType>)
   - [func ParseDrawingDimensionType\(s string\) \(DrawingDimensionType, bool\)](<#ParseDrawingDimensionType>)
   - [func \(t DrawingDimensionType\) String\(\) string](<#DrawingDimensionType.String>)
+- [type DrawingSketchEntityKind](<#DrawingSketchEntityKind>)
+  - [func ParseDrawingSketchEntityKind\(s string\) \(DrawingSketchEntityKind, bool\)](<#ParseDrawingSketchEntityKind>)
+  - [func \(k DrawingSketchEntityKind\) String\(\) string](<#DrawingSketchEntityKind.String>)
 - [type DrawingViewStyle](<#DrawingViewStyle>)
   - [func ParseDrawingViewStyle\(s string\) \(DrawingViewStyle, bool\)](<#ParseDrawingViewStyle>)
   - [func \(s DrawingViewStyle\) String\(\) string](<#DrawingViewStyle.String>)
@@ -3629,6 +3632,50 @@ func (t DrawingDimensionType) String() string
 ```
 
 String returns the dimension type's wire spelling \("aligned", "horizontal", "vertical"\).
+
+<a name="DrawingSketchEntityKind"></a>
+## type DrawingSketchEntityKind
+
+DrawingSketchEntityKind classifies a drawing\-sketch entity. The zero value is SketchLineEntity.
+
+```go
+type DrawingSketchEntityKind int32
+```
+
+<a name="SketchLineEntity"></a>
+
+```go
+const (
+    // SketchLineEntity is a straight segment between two sheet points.
+    SketchLineEntity DrawingSketchEntityKind = iota
+    // SketchCircleEntity is a full circle from a centre point and a radius.
+    SketchCircleEntity
+    // SketchRectangleEntity is an axis-aligned rectangle from two opposite corner points.
+    SketchRectangleEntity
+)
+```
+
+<a name="ParseDrawingSketchEntityKind"></a>
+### func ParseDrawingSketchEntityKind
+
+```go
+func ParseDrawingSketchEntityKind(s string) (DrawingSketchEntityKind, bool)
+```
+
+ParseDrawingSketchEntityKind resolves a wire spelling back to its entity kind.
+
+```
+k, ok := types.ParseDrawingSketchEntityKind("circle") // SketchCircleEntity, true
+```
+
+<a name="DrawingSketchEntityKind.String"></a>
+### func \(DrawingSketchEntityKind\) String
+
+```go
+func (k DrawingSketchEntityKind) String() string
+```
+
+String returns the entity kind's wire spelling \("line", "circle", "rectangle"\).
 
 <a name="DrawingViewStyle"></a>
 ## type DrawingViewStyle
@@ -12682,6 +12729,8 @@ Every type here is plain data with stable JSON tags — no behavior, no dependen
 - [type AddDocumentInterestArgs](<#AddDocumentInterestArgs>)
 - [type AddDraftViewArgs](<#AddDraftViewArgs>)
 - [type AddDrawingNoteArgs](<#AddDrawingNoteArgs>)
+- [type AddDrawingSketchArgs](<#AddDrawingSketchArgs>)
+- [type AddDrawingSketchEntityArgs](<#AddDrawingSketchEntityArgs>)
 - [type AddEntityIDResult](<#AddEntityIDResult>)
 - [type AddErrorMessageArgs](<#AddErrorMessageArgs>)
 - [type AddFeatureArgs](<#AddFeatureArgs>)
@@ -12938,6 +12987,8 @@ Every type here is plain data with stable JSON tags — no behavior, no dependen
 - [type DrawingAnnotationInfo](<#DrawingAnnotationInfo>)
 - [type DrawingCurveSegment](<#DrawingCurveSegment>)
 - [type DrawingDimensionInfo](<#DrawingDimensionInfo>)
+- [type DrawingSketchInfo](<#DrawingSketchInfo>)
+- [type DrawingSketchResult](<#DrawingSketchResult>)
 - [type DrawingViewInfo](<#DrawingViewInfo>)
 - [type DriveDimensionArgs](<#DriveDimensionArgs>)
 - [type DriveFrame](<#DriveFrame>)
@@ -13085,6 +13136,7 @@ Every type here is plain data with stable JSON tags — no behavior, no dependen
 - [type ListDocumentsResult](<#ListDocumentsResult>)
 - [type ListDrawingAnnotationsResult](<#ListDrawingAnnotationsResult>)
 - [type ListDrawingDimensionsResult](<#ListDrawingDimensionsResult>)
+- [type ListDrawingSketchesResult](<#ListDrawingSketchesResult>)
 - [type ListDrawingViewsResult](<#ListDrawingViewsResult>)
 - [type ListEnvironmentsResult](<#ListEnvironmentsResult>)
 - [type ListErrorsResult](<#ListErrorsResult>)
@@ -13743,6 +13795,12 @@ const (
     MethodDrawingAnnotationsAddCustomTable   = "drawingAnnotations.addCustomTable"
     MethodDrawingAnnotationsAddHoleNotes     = "drawingAnnotations.addHoleNotes"
     MethodDrawingAnnotationsDelete           = "drawingAnnotations.delete"
+
+    // Drawing sketches (M14-F08 #638): 2D geometry drawn directly in sheet space (millimetres) on a
+    // sheet — linework and boundaries that hatch regions can fill.
+    MethodDrawingSketchesList      = "drawingSketches.list"
+    MethodDrawingSketchesAdd       = "drawingSketches.add"
+    MethodDrawingSketchesAddEntity = "drawingSketches.addEntity"
 
     // Drawing dimensions (M14-F03 PBI-141 #388): associative linear dimensions on a view,
     // snapped to projected model vertices so the measured value tracks the model.
@@ -14876,6 +14934,31 @@ type AddDrawingNoteArgs struct {
     Text      string  `json:"text"`
     LeaderXMM float64 `json:"leaderXmm,omitempty"`
     LeaderYMM float64 `json:"leaderYmm,omitempty"`
+}
+```
+
+<a name="AddDrawingSketchArgs"></a>
+## type AddDrawingSketchArgs
+
+AddDrawingSketchArgs is the request of [MethodDrawingSketchesAdd](<#MethodCommandsList>): a new empty sketch on the active sheet. A blank Name auto\-names it.
+
+```go
+type AddDrawingSketchArgs struct {
+    Name string `json:"name,omitempty"`
+}
+```
+
+<a name="AddDrawingSketchEntityArgs"></a>
+## type AddDrawingSketchEntityArgs
+
+AddDrawingSketchEntityArgs is the request of [MethodDrawingSketchesAddEntity](<#MethodCommandsList>): add one entity to the named sketch. Points are sheet\-millimetre \[x, y\] pairs — two for a line \(endpoints\) or rectangle \(opposite corners\), one for a circle \(centre, with Radius in millimetres\).
+
+```go
+type AddDrawingSketchEntityArgs struct {
+    SketchName string       `json:"sketchName"`
+    Kind       string       `json:"kind"`
+    Points     [][2]float64 `json:"points"`
+    Radius     float64      `json:"radiusMm,omitempty"`
 }
 ```
 
@@ -18444,6 +18527,30 @@ type DrawingDimensionInfo struct {
 }
 ```
 
+<a name="DrawingSketchInfo"></a>
+## type DrawingSketchInfo
+
+DrawingSketchInfo flattens a drawing sketch for the wire.
+
+```go
+type DrawingSketchInfo struct {
+    Name        string `json:"name"`
+    EntityCount int    `json:"entityCount"`
+    CurveCount  int    `json:"curveCount"`
+}
+```
+
+<a name="DrawingSketchResult"></a>
+## type DrawingSketchResult
+
+DrawingSketchResult is the response of the sketch add methods: the affected sketch.
+
+```go
+type DrawingSketchResult struct {
+    Sketch DrawingSketchInfo `json:"sketch"`
+}
+```
+
 <a name="DrawingViewInfo"></a>
 ## type DrawingViewInfo
 
@@ -20401,6 +20508,17 @@ ListDrawingDimensionsResult is the response of [MethodDrawingDimensionsList](<#M
 ```go
 type ListDrawingDimensionsResult struct {
     Dimensions []DrawingDimensionInfo `json:"dimensions"`
+}
+```
+
+<a name="ListDrawingSketchesResult"></a>
+## type ListDrawingSketchesResult
+
+ListDrawingSketchesResult is the response of [MethodDrawingSketchesList](<#MethodCommandsList>).
+
+```go
+type ListDrawingSketchesResult struct {
+    Sketches []DrawingSketchInfo `json:"sketches"`
 }
 ```
 
@@ -24866,6 +24984,7 @@ This is the out\-of\-runtime path: an add\-in links only the Apache\-2.0 /api mo
   - [func \(c \*Client\) Drawing\(\) Drawing](<#Client.Drawing>)
   - [func \(c \*Client\) DrawingAnnotations\(\) DrawingAnnotations](<#Client.DrawingAnnotations>)
   - [func \(c \*Client\) DrawingDimensions\(\) DrawingDimensions](<#Client.DrawingDimensions>)
+  - [func \(c \*Client\) DrawingSketches\(\) DrawingSketches](<#Client.DrawingSketches>)
   - [func \(c \*Client\) DrawingStyles\(\) DrawingStyles](<#Client.DrawingStyles>)
   - [func \(c \*Client\) DrawingViews\(\) DrawingViews](<#Client.DrawingViews>)
   - [func \(c \*Client\) Environment\(\) Environment](<#Client.Environment>)
@@ -25064,6 +25183,10 @@ This is the out\-of\-runtime path: an add\-in links only the Apache\-2.0 /api mo
   - [func \(d DrawingDimensions\) AddRadial\(args wire.AddRadialDimensionArgs\) \(wire.DimensionResult, error\)](<#DrawingDimensions.AddRadial>)
   - [func \(d DrawingDimensions\) Delete\(args wire.DeleteDimensionArgs\) \(wire.ListDrawingDimensionsResult, error\)](<#DrawingDimensions.Delete>)
   - [func \(d DrawingDimensions\) List\(\) \(wire.ListDrawingDimensionsResult, error\)](<#DrawingDimensions.List>)
+- [type DrawingSketches](<#DrawingSketches>)
+  - [func \(d DrawingSketches\) Add\(args wire.AddDrawingSketchArgs\) \(wire.DrawingSketchResult, error\)](<#DrawingSketches.Add>)
+  - [func \(d DrawingSketches\) AddEntity\(args wire.AddDrawingSketchEntityArgs\) \(wire.DrawingSketchResult, error\)](<#DrawingSketches.AddEntity>)
+  - [func \(d DrawingSketches\) List\(\) \(wire.ListDrawingSketchesResult, error\)](<#DrawingSketches.List>)
 - [type DrawingStyles](<#DrawingStyles>)
   - [func \(d DrawingStyles\) GetActiveStyle\(\) \(wire.StandardStyleResult, error\)](<#DrawingStyles.GetActiveStyle>)
   - [func \(d DrawingStyles\) ListStandards\(\) \(wire.ListStandardsResult, error\)](<#DrawingStyles.ListStandards>)
@@ -27078,6 +27201,15 @@ func (c *Client) DrawingDimensions() DrawingDimensions
 ```
 
 DrawingDimensions returns the drawing\-dimensions operation group.
+
+<a name="Client.DrawingSketches"></a>
+### func \(\*Client\) DrawingSketches
+
+```go
+func (c *Client) DrawingSketches() DrawingSketches
+```
+
+DrawingSketches returns the drawing\-sketches operation group.
 
 <a name="Client.DrawingStyles"></a>
 ### func \(\*Client\) DrawingStyles
@@ -29203,6 +29335,50 @@ func (d DrawingDimensions) List() (wire.ListDrawingDimensionsResult, error)
 List returns the active sheet's dimensions.
 
 mcp:tool drawing\_list\_dimensions mcp:summary List the active sheet's drawing dimensions \(name, type = aligned|horizontal|vertical, the view, measured value in mm, displayed text, curve count\).
+
+<a name="DrawingSketches"></a>
+## type DrawingSketches
+
+DrawingSketches is the drawing\-sketches operation group.
+
+```go
+type DrawingSketches struct {
+    // contains filtered or unexported fields
+}
+```
+
+<a name="DrawingSketches.Add"></a>
+### func \(DrawingSketches\) Add
+
+```go
+func (d DrawingSketches) Add(args wire.AddDrawingSketchArgs) (wire.DrawingSketchResult, error)
+```
+
+Add creates a new empty drawing sketch on the active sheet.
+
+mcp:tool drawing\_add\_sketch mcp:summary Add a new empty 2D sketch to the active sheet \(sheet\-millimetre space\); add geometry to it with drawing\_add\_sketch\_entity.
+
+<a name="DrawingSketches.AddEntity"></a>
+### func \(DrawingSketches\) AddEntity
+
+```go
+func (d DrawingSketches) AddEntity(args wire.AddDrawingSketchEntityArgs) (wire.DrawingSketchResult, error)
+```
+
+AddEntity adds one entity \(line, circle or rectangle\) to a drawing sketch.
+
+mcp:tool drawing\_add\_sketch\_entity mcp:summary Add an entity to a drawing sketch \(sketchName\): kind line|circle|rectangle, points = sheet\-mm \[x,y\] pairs \(2 for line endpoints / rectangle corners, 1 for a circle centre with radiusMm\).
+
+<a name="DrawingSketches.List"></a>
+### func \(DrawingSketches\) List
+
+```go
+func (d DrawingSketches) List() (wire.ListDrawingSketchesResult, error)
+```
+
+List returns the active sheet's drawing sketches.
+
+mcp:tool drawing\_list\_sketches mcp:summary List the active sheet's drawing sketches \(name, entity count, curve count\).
 
 <a name="DrawingStyles"></a>
 ## type DrawingStyles
