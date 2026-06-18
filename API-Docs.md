@@ -289,6 +289,9 @@ Types here are pure data — no dependency on the implementation, no methods tha
   - [func AllGroundShadows\(\) \[\]GroundShadowEnum](<#AllGroundShadows>)
   - [func \(g GroundShadowEnum\) IsValid\(\) bool](<#GroundShadowEnum.IsValid>)
   - [func \(g GroundShadowEnum\) String\(\) string](<#GroundShadowEnum.String>)
+- [type HatchPattern](<#HatchPattern>)
+  - [func ParseHatchPattern\(s string\) \(HatchPattern, bool\)](<#ParseHatchPattern>)
+  - [func \(p HatchPattern\) String\(\) string](<#HatchPattern.String>)
 - [type HealthStatus](<#HealthStatus>)
   - [func \(h HealthStatus\) String\(\) string](<#HealthStatus.String>)
 - [type HelicalShapeDefinitionKind](<#HelicalShapeDefinitionKind>)
@@ -4706,6 +4709,50 @@ func (g GroundShadowEnum) String() string
 ```
 
 String returns the ground\-shadow mode's user\-facing name.
+
+<a name="HatchPattern"></a>
+## type HatchPattern
+
+HatchPattern is a built\-in hatch line family. The zero value is HatchGeneral \(single 45° lines\).
+
+```go
+type HatchPattern int32
+```
+
+<a name="HatchGeneral"></a>
+
+```go
+const (
+    // HatchGeneral is the general-purpose single hatch: parallel lines at 45°.
+    HatchGeneral HatchPattern = iota
+    // HatchCross is cross-hatch: two perpendicular line families at ±45°.
+    HatchCross
+    // HatchANSI31 is the ANSI iron/general pattern: parallel lines at 45° (a closer spacing).
+    HatchANSI31
+)
+```
+
+<a name="ParseHatchPattern"></a>
+### func ParseHatchPattern
+
+```go
+func ParseHatchPattern(s string) (HatchPattern, bool)
+```
+
+ParseHatchPattern resolves a wire spelling back to its pattern.
+
+```
+p, ok := types.ParseHatchPattern("cross") // HatchCross, true
+```
+
+<a name="HatchPattern.String"></a>
+### func \(HatchPattern\) String
+
+```go
+func (p HatchPattern) String() string
+```
+
+String returns the pattern's wire spelling \("general", "cross", "ansi31"\).
 
 <a name="HealthStatus"></a>
 ## type HealthStatus
@@ -12737,6 +12784,7 @@ Every type here is plain data with stable JSON tags — no behavior, no dependen
 - [type AddFeatureControlFrameArgs](<#AddFeatureControlFrameArgs>)
 - [type AddFillRegionArgs](<#AddFillRegionArgs>)
 - [type AddFlushArgs](<#AddFlushArgs>)
+- [type AddHatchRegionArgs](<#AddHatchRegionArgs>)
 - [type AddHoleNotesArgs](<#AddHoleNotesArgs>)
 - [type AddHoleTableArgs](<#AddHoleTableArgs>)
 - [type AddInInfo](<#AddInInfo>)
@@ -13801,6 +13849,7 @@ const (
     MethodDrawingSketchesList      = "drawingSketches.list"
     MethodDrawingSketchesAdd       = "drawingSketches.add"
     MethodDrawingSketchesAddEntity = "drawingSketches.addEntity"
+    MethodDrawingSketchesAddHatch  = "drawingSketches.addHatchRegion"
 
     // Drawing dimensions (M14-F03 PBI-141 #388): associative linear dimensions on a view,
     // snapped to projected model vertices so the measured value tracks the model.
@@ -15036,6 +15085,23 @@ type AddFlushArgs struct {
     A      ConstraintGeomRef `json:"a"`
     B      ConstraintGeomRef `json:"b"`
     Offset float64           `json:"offset,omitempty"`
+}
+```
+
+<a name="AddHatchRegionArgs"></a>
+## type AddHatchRegionArgs
+
+AddHatchRegionArgs is the request of [MethodDrawingSketchesAddHatch](<#MethodCommandsList>): fill the rectangle at \(XMM, YMM\) of size WidthMM×HeightMM \(sheet millimetres\) with a hatch pattern. Pattern is the built\-in pattern name \("general", "cross", "ansi31"\); ScaleMm overrides the line spacing \(0 ⇒ the pattern default\). The region is added to the named sketch \(created if SketchName is blank\).
+
+```go
+type AddHatchRegionArgs struct {
+    SketchName string  `json:"sketchName,omitempty"`
+    XMM        float64 `json:"xmm"`
+    YMM        float64 `json:"ymm"`
+    WidthMM    float64 `json:"widthMm"`
+    HeightMM   float64 `json:"heightMm"`
+    Pattern    string  `json:"pattern,omitempty"`
+    ScaleMM    float64 `json:"scaleMm,omitempty"`
 }
 ```
 
@@ -25186,6 +25252,7 @@ This is the out\-of\-runtime path: an add\-in links only the Apache\-2.0 /api mo
 - [type DrawingSketches](<#DrawingSketches>)
   - [func \(d DrawingSketches\) Add\(args wire.AddDrawingSketchArgs\) \(wire.DrawingSketchResult, error\)](<#DrawingSketches.Add>)
   - [func \(d DrawingSketches\) AddEntity\(args wire.AddDrawingSketchEntityArgs\) \(wire.DrawingSketchResult, error\)](<#DrawingSketches.AddEntity>)
+  - [func \(d DrawingSketches\) AddHatchRegion\(args wire.AddHatchRegionArgs\) \(wire.DrawingSketchResult, error\)](<#DrawingSketches.AddHatchRegion>)
   - [func \(d DrawingSketches\) List\(\) \(wire.ListDrawingSketchesResult, error\)](<#DrawingSketches.List>)
 - [type DrawingStyles](<#DrawingStyles>)
   - [func \(d DrawingStyles\) GetActiveStyle\(\) \(wire.StandardStyleResult, error\)](<#DrawingStyles.GetActiveStyle>)
@@ -29368,6 +29435,17 @@ func (d DrawingSketches) AddEntity(args wire.AddDrawingSketchEntityArgs) (wire.D
 AddEntity adds one entity \(line, circle or rectangle\) to a drawing sketch.
 
 mcp:tool drawing\_add\_sketch\_entity mcp:summary Add an entity to a drawing sketch \(sketchName\): kind line|circle|rectangle, points = sheet\-mm \[x,y\] pairs \(2 for line endpoints / rectangle corners, 1 for a circle centre with radiusMm\).
+
+<a name="DrawingSketches.AddHatchRegion"></a>
+### func \(DrawingSketches\) AddHatchRegion
+
+```go
+func (d DrawingSketches) AddHatchRegion(args wire.AddHatchRegionArgs) (wire.DrawingSketchResult, error)
+```
+
+AddHatchRegion fills a rectangular region with a hatch pattern, on a drawing sketch.
+
+mcp:tool drawing\_add\_hatch\_region mcp:summary Fill a rectangle \(xmm/ymm/widthMm/heightMm, sheet mm\) with a hatch pattern \(general|cross|ansi31\) on a drawing sketch; scaleMm overrides the line spacing. The region's fill lines render as sketch curves.
 
 <a name="DrawingSketches.List"></a>
 ### func \(DrawingSketches\) List
