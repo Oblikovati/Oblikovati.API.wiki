@@ -13227,6 +13227,8 @@ Every type here is plain data with stable JSON tags — no behavior, no dependen
 - [type MapEntityResult](<#MapEntityResult>)
 - [type MarkingMenuItem](<#MarkingMenuItem>)
 - [type MarkingMenuView](<#MarkingMenuView>)
+- [type MassPropertiesArgs](<#MassPropertiesArgs>)
+- [type MassPropertiesResult](<#MassPropertiesResult>)
 - [type MaterialInfo](<#MaterialInfo>)
 - [type MeshColorsResult](<#MeshColorsResult>)
 - [type MessageEntry](<#MessageEntry>)
@@ -14176,6 +14178,10 @@ const (
     MethodScriptRun = "scripts.run"
 
     MethodLogsTail = "logs.tail"
+
+    // Analysis & measurement (M18-F01 #423): engineering analysis on the model. Mass properties
+    // (volume, surface area, centre of mass, mass) of the active part.
+    MethodAnalysisMassProperties = "analysis.massProperties"
 
     // Add-in registry & automation (M05-F01: #245, #251, #252).
     MethodAddInsList            = "addins.list"
@@ -21097,6 +21103,34 @@ type MarkingMenuView struct {
 }
 ```
 
+<a name="MassPropertiesArgs"></a>
+## type MassPropertiesArgs
+
+MassPropertiesArgs is the request of [MethodAnalysisMassProperties](<#MethodCommandsList>): compute the active part's mass properties. DensityGCm3 is the material density in g/cm³ used for the mass \(0 ⇒ 1.0, so the mass equals the volume in cm³\).
+
+```go
+type MassPropertiesArgs struct {
+    DensityGCm3 float64 `json:"densityGCm3,omitempty"`
+}
+```
+
+<a name="MassPropertiesResult"></a>
+## type MassPropertiesResult
+
+MassPropertiesResult is the response of [MethodAnalysisMassProperties](<#MethodCommandsList>): the part's combined geometry properties \(over all its solid bodies\) and mass. Lengths are millimetres.
+
+```go
+type MassPropertiesResult struct {
+    VolumeMm3      float64 `json:"volumeMm3"`
+    SurfaceAreaMm2 float64 `json:"surfaceAreaMm2"`
+    MassG          float64 `json:"massG"`
+    DensityGCm3    float64 `json:"densityGCm3"`
+    CentroidXMm    float64 `json:"centroidXMm"`
+    CentroidYMm    float64 `json:"centroidYMm"`
+    CentroidZMm    float64 `json:"centroidZMm"`
+}
+```
+
 <a name="MaterialInfo"></a>
 ## type MaterialInfo
 
@@ -24918,6 +24952,8 @@ This is the out\-of\-runtime path: an add\-in links only the Apache\-2.0 /api mo
   - [func \(a AddIns\) Get\(id string\) \(wire.AddInInfo, error\)](<#AddIns.Get>)
   - [func \(a AddIns\) List\(\) \(wire.ListAddInsResult, error\)](<#AddIns.List>)
   - [func \(a AddIns\) SetLoadBehavior\(id string, b types.AddInLoadBehavior\) \(wire.OKResult, error\)](<#AddIns.SetLoadBehavior>)
+- [type Analysis](<#Analysis>)
+  - [func \(a Analysis\) MassProperties\(args wire.MassPropertiesArgs\) \(wire.MassPropertiesResult, error\)](<#Analysis.MassProperties>)
 - [type Appearances](<#Appearances>)
   - [func \(a Appearances\) Assign\(args wire.AssignAppearanceArgs\) \(wire.OKResult, error\)](<#Appearances.Assign>)
   - [func \(a Appearances\) Create\(args wire.DuplicateAssetArgs\) \(wire.AppearanceInfo, error\)](<#Appearances.Create>)
@@ -25026,6 +25062,7 @@ This is the out\-of\-runtime path: an add\-in links only the Apache\-2.0 /api mo
 - [type Client](<#Client>)
   - [func New\(t Caller\) \*Client](<#New>)
   - [func \(c \*Client\) AddIns\(\) AddIns](<#Client.AddIns>)
+  - [func \(c \*Client\) Analysis\(\) Analysis](<#Client.Analysis>)
   - [func \(c \*Client\) Appearances\(\) Appearances](<#Client.Appearances>)
   - [func \(c \*Client\) Application\(\) Application](<#Client.Application>)
   - [func \(c \*Client\) Assembly\(\) Assembly](<#Client.Assembly>)
@@ -25856,6 +25893,28 @@ func (a AddIns) SetLoadBehavior(id string, b types.AddInLoadBehavior) (wire.OKRe
 SetLoadBehavior persists when the host activates the add\-in on future startups.
 
 mcp:tool addins\_set\_load\_behavior mcp:summary Persists when the host activates the add\-in on future startups.
+
+<a name="Analysis"></a>
+## type Analysis
+
+Analysis is the analysis operation group.
+
+```go
+type Analysis struct {
+    // contains filtered or unexported fields
+}
+```
+
+<a name="Analysis.MassProperties"></a>
+### func \(Analysis\) MassProperties
+
+```go
+func (a Analysis) MassProperties(args wire.MassPropertiesArgs) (wire.MassPropertiesResult, error)
+```
+
+MassProperties computes the active part's mass properties \(volume, surface area, centre of mass, mass\) for the given material density.
+
+mcp:tool analysis\_mass\_properties mcp:summary Compute the active part's mass properties — volume \(mm³\), surface area \(mm²\), centre of mass \(mm\) and mass \(g\) — over all its solid bodies. densityGCm3 is the material density in g/cm³ \(0 ⇒ 1.0\).
 
 <a name="Appearances"></a>
 ## type Appearances
@@ -27052,6 +27111,15 @@ func (c *Client) AddIns() AddIns
 ```
 
 AddIns returns the add\-in registry operation group.
+
+<a name="Client.Analysis"></a>
+### func \(\*Client\) Analysis
+
+```go
+func (c *Client) Analysis() Analysis
+```
+
+Analysis returns the analysis operation group.
 
 <a name="Client.Appearances"></a>
 ### func \(\*Client\) Appearances
