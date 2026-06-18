@@ -3553,6 +3553,8 @@ const (
     RadiusDimension
     // DiameterDimension measures the diameter of a circular edge (annotated "⌀<value>").
     DiameterDimension
+    // AngularDimension measures the angle between two straight edges, in degrees.
+    AngularDimension
 )
 ```
 
@@ -10573,8 +10575,10 @@ type DrawingDimension interface {
     // ViewName is the drawing view the dimension is attached to.
     ViewName() string
     // ValueMM is the measured model distance in millimetres — the true size, independent of the
-    // view scale.
+    // view scale. It is 0 for an angular dimension (see ValueDeg).
     ValueMM() float64
+    // ValueDeg is the measured angle in degrees for an angular dimension, and 0 otherwise.
+    ValueDeg() float64
     // Text is the displayed dimension text (the formatted value).
     Text() string
     // CurveCount is the number of drawing curves the dimension renders (its extension lines,
@@ -12508,6 +12512,7 @@ Every type here is plain data with stable JSON tags — no behavior, no dependen
 - [type ActivateViewArgs](<#ActivateViewArgs>)
 - [type ActivateViewTabArgs](<#ActivateViewTabArgs>)
 - [type AddAngleArgs](<#AddAngleArgs>)
+- [type AddAngularDimensionArgs](<#AddAngularDimensionArgs>)
 - [type AddAssemblyChamferArgs](<#AddAssemblyChamferArgs>)
 - [type AddAssemblyExtrudeArgs](<#AddAssemblyExtrudeArgs>)
 - [type AddAssemblyFeatureArgs](<#AddAssemblyFeatureArgs>)
@@ -13568,10 +13573,11 @@ const (
 
     // Drawing dimensions (M14-F03 PBI-141 #388): associative linear dimensions on a view,
     // snapped to projected model vertices so the measured value tracks the model.
-    MethodDrawingDimensionsList      = "drawingDimensions.list"
-    MethodDrawingDimensionsAddLinear = "drawingDimensions.addLinear"
-    MethodDrawingDimensionsAddRadial = "drawingDimensions.addRadial"
-    MethodDrawingDimensionsDelete    = "drawingDimensions.delete"
+    MethodDrawingDimensionsList       = "drawingDimensions.list"
+    MethodDrawingDimensionsAddLinear  = "drawingDimensions.addLinear"
+    MethodDrawingDimensionsAddRadial  = "drawingDimensions.addRadial"
+    MethodDrawingDimensionsAddAngular = "drawingDimensions.addAngular"
+    MethodDrawingDimensionsDelete     = "drawingDimensions.delete"
 
     // Thread table query + designation resolution (M09-F01 PBI-101, #325):
     // one source of truth for thread data across tapping and drawings.
@@ -14204,6 +14210,22 @@ type AddAngleArgs struct {
     B        ConstraintGeomRef `json:"b"`
     Angle    float64           `json:"angle"`
     Solution string            `json:"solution,omitempty"`
+}
+```
+
+<a name="AddAngularDimensionArgs"></a>
+## type AddAngularDimensionArgs
+
+AddAngularDimensionArgs is the request of [MethodDrawingDimensionsAddAngular](<#MethodCommandsList>): an angular dimension on ViewName between the two straight model edges nearest the pick points \(sheet mm\). The measured angle re\-derives when the model changes.
+
+```go
+type AddAngularDimensionArgs struct {
+    Name     string  `json:"name,omitempty"`
+    ViewName string  `json:"viewName"`
+    X1       float64 `json:"x1"`
+    Y1       float64 `json:"y1"`
+    X2       float64 `json:"x2"`
+    Y2       float64 `json:"y2"`
 }
 ```
 
@@ -17976,10 +17998,11 @@ DrawingDimensionInfo is the JSON shape of one drawing dimension.
 ```go
 type DrawingDimensionInfo struct {
     Name       string  `json:"name"`
-    Type       string  `json:"type"` // types.DrawingDimensionType: aligned|horizontal|vertical
+    Type       string  `json:"type"` // types.DrawingDimensionType: aligned|horizontal|vertical|radius|diameter|angular
     ViewName   string  `json:"viewName"`
-    ValueMM    float64 `json:"valueMm"` // measured model distance (mm), scale-independent
-    Text       string  `json:"text"`    // displayed dimension text
+    ValueMM    float64 `json:"valueMm"`            // measured model distance (mm), scale-independent; 0 for angular
+    ValueDeg   float64 `json:"valueDeg,omitempty"` // measured angle (degrees) for an angular dimension
+    Text       string  `json:"text"`               // displayed dimension text
     CurveCount int     `json:"curveCount"`
 }
 ```
@@ -24520,6 +24543,7 @@ This is the out\-of\-runtime path: an add\-in links only the Apache\-2.0 /api mo
   - [func \(d DrawingAnnotations\) Delete\(args wire.DeleteAnnotationArgs\) \(wire.ListDrawingAnnotationsResult, error\)](<#DrawingAnnotations.Delete>)
   - [func \(d DrawingAnnotations\) List\(\) \(wire.ListDrawingAnnotationsResult, error\)](<#DrawingAnnotations.List>)
 - [type DrawingDimensions](<#DrawingDimensions>)
+  - [func \(d DrawingDimensions\) AddAngular\(args wire.AddAngularDimensionArgs\) \(wire.DimensionResult, error\)](<#DrawingDimensions.AddAngular>)
   - [func \(d DrawingDimensions\) AddLinear\(args wire.AddLinearDimensionArgs\) \(wire.DimensionResult, error\)](<#DrawingDimensions.AddLinear>)
   - [func \(d DrawingDimensions\) AddRadial\(args wire.AddRadialDimensionArgs\) \(wire.DimensionResult, error\)](<#DrawingDimensions.AddRadial>)
   - [func \(d DrawingDimensions\) Delete\(args wire.DeleteDimensionArgs\) \(wire.ListDrawingDimensionsResult, error\)](<#DrawingDimensions.Delete>)
@@ -28419,6 +28443,17 @@ type DrawingDimensions struct {
     // contains filtered or unexported fields
 }
 ```
+
+<a name="DrawingDimensions.AddAngular"></a>
+### func \(DrawingDimensions\) AddAngular
+
+```go
+func (d DrawingDimensions) AddAngular(args wire.AddAngularDimensionArgs) (wire.DimensionResult, error)
+```
+
+AddAngular adds an angular dimension between the two straight edges nearest two pick points.
+
+mcp:tool drawing\_add\_angular\_dimension mcp:summary Add an angular dimension on a drawing view between the two straight model edges nearest the pick points \(x1,y1,x2,y2 sheet mm\). The measured angle \(degrees\) is reported in valueDeg and updates with the model.
 
 <a name="DrawingDimensions.AddLinear"></a>
 ### func \(DrawingDimensions\) AddLinear
