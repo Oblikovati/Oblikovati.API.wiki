@@ -12535,6 +12535,7 @@ Every type here is plain data with stable JSON tags — no behavior, no dependen
 - [type AddDetailViewArgs](<#AddDetailViewArgs>)
 - [type AddDimensionArgs](<#AddDimensionArgs>)
 - [type AddDimensionResult](<#AddDimensionResult>)
+- [type AddDimensionSetArgs](<#AddDimensionSetArgs>)
 - [type AddDocumentInterestArgs](<#AddDocumentInterestArgs>)
 - [type AddDraftViewArgs](<#AddDraftViewArgs>)
 - [type AddEntityIDResult](<#AddEntityIDResult>)
@@ -12766,6 +12767,7 @@ Every type here is plain data with stable JSON tags — no behavior, no dependen
 - [type Dimension3DInfo](<#Dimension3DInfo>)
 - [type DimensionInfo](<#DimensionInfo>)
 - [type DimensionResult](<#DimensionResult>)
+- [type DimensionSetResult](<#DimensionSetResult>)
 - [type DimensionStyleInfo](<#DimensionStyleInfo>)
 - [type DisplayHelpArgs](<#DisplayHelpArgs>)
 - [type DisplayModeInfo](<#DisplayModeInfo>)
@@ -13577,11 +13579,13 @@ const (
 
     // Drawing dimensions (M14-F03 PBI-141 #388): associative linear dimensions on a view,
     // snapped to projected model vertices so the measured value tracks the model.
-    MethodDrawingDimensionsList       = "drawingDimensions.list"
-    MethodDrawingDimensionsAddLinear  = "drawingDimensions.addLinear"
-    MethodDrawingDimensionsAddRadial  = "drawingDimensions.addRadial"
-    MethodDrawingDimensionsAddAngular = "drawingDimensions.addAngular"
-    MethodDrawingDimensionsDelete     = "drawingDimensions.delete"
+    MethodDrawingDimensionsList        = "drawingDimensions.list"
+    MethodDrawingDimensionsAddLinear   = "drawingDimensions.addLinear"
+    MethodDrawingDimensionsAddRadial   = "drawingDimensions.addRadial"
+    MethodDrawingDimensionsAddAngular  = "drawingDimensions.addAngular"
+    MethodDrawingDimensionsAddBaseline = "drawingDimensions.addBaseline"
+    MethodDrawingDimensionsAddChain    = "drawingDimensions.addChain"
+    MethodDrawingDimensionsDelete      = "drawingDimensions.delete"
 
     // Thread table query + designation resolution (M09-F01 PBI-101, #325):
     // one source of truth for thread data across tapping and drawings.
@@ -14565,6 +14569,19 @@ type AddDimensionResult struct {
     Parameter string  `json:"parameter"`
     Value     float64 `json:"value"`
     DOF       int     `json:"dof"`
+}
+```
+
+<a name="AddDimensionSetArgs"></a>
+## type AddDimensionSetArgs
+
+AddDimensionSetArgs is the request of [MethodDrawingDimensionsAddBaseline](<#MethodCommandsList>) / [MethodDrawingDimensionsAddChain](<#MethodCommandsList>): a set of linear dimensions on ViewName from a list of pick points \(each \[x,y\] sheet mm, snapped to the nearest projected model vertex\). A baseline set measures from the first point to each of the others \(stacked\); a chain set measures between consecutive points \(in a line\). Type selects the measured component \(aligned/horizontal/vertical\).
+
+```go
+type AddDimensionSetArgs struct {
+    ViewName string      `json:"viewName"`
+    Type     string      `json:"type,omitempty"`
+    Points   [][]float64 `json:"points"`
 }
 ```
 
@@ -17743,6 +17760,17 @@ DimensionResult is the response of [MethodDrawingDimensionsAddLinear](<#MethodCo
 ```go
 type DimensionResult struct {
     Dimension DrawingDimensionInfo `json:"dimension"`
+}
+```
+
+<a name="DimensionSetResult"></a>
+## type DimensionSetResult
+
+DimensionSetResult is the response of the dimension\-set methods: the created dimensions.
+
+```go
+type DimensionSetResult struct {
+    Dimensions []DrawingDimensionInfo `json:"dimensions"`
 }
 ```
 
@@ -24604,6 +24632,8 @@ This is the out\-of\-runtime path: an add\-in links only the Apache\-2.0 /api mo
   - [func \(d DrawingAnnotations\) List\(\) \(wire.ListDrawingAnnotationsResult, error\)](<#DrawingAnnotations.List>)
 - [type DrawingDimensions](<#DrawingDimensions>)
   - [func \(d DrawingDimensions\) AddAngular\(args wire.AddAngularDimensionArgs\) \(wire.DimensionResult, error\)](<#DrawingDimensions.AddAngular>)
+  - [func \(d DrawingDimensions\) AddBaseline\(args wire.AddDimensionSetArgs\) \(wire.DimensionSetResult, error\)](<#DrawingDimensions.AddBaseline>)
+  - [func \(d DrawingDimensions\) AddChain\(args wire.AddDimensionSetArgs\) \(wire.DimensionSetResult, error\)](<#DrawingDimensions.AddChain>)
   - [func \(d DrawingDimensions\) AddLinear\(args wire.AddLinearDimensionArgs\) \(wire.DimensionResult, error\)](<#DrawingDimensions.AddLinear>)
   - [func \(d DrawingDimensions\) AddRadial\(args wire.AddRadialDimensionArgs\) \(wire.DimensionResult, error\)](<#DrawingDimensions.AddRadial>)
   - [func \(d DrawingDimensions\) Delete\(args wire.DeleteDimensionArgs\) \(wire.ListDrawingDimensionsResult, error\)](<#DrawingDimensions.Delete>)
@@ -28516,6 +28546,28 @@ func (d DrawingDimensions) AddAngular(args wire.AddAngularDimensionArgs) (wire.D
 AddAngular adds an angular dimension between the two straight edges nearest two pick points.
 
 mcp:tool drawing\_add\_angular\_dimension mcp:summary Add an angular dimension on a drawing view between the two straight model edges nearest the pick points \(x1,y1,x2,y2 sheet mm\). The measured angle \(degrees\) is reported in valueDeg and updates with the model.
+
+<a name="DrawingDimensions.AddBaseline"></a>
+### func \(DrawingDimensions\) AddBaseline
+
+```go
+func (d DrawingDimensions) AddBaseline(args wire.AddDimensionSetArgs) (wire.DimensionSetResult, error)
+```
+
+AddBaseline adds a baseline set: linear dimensions from the first pick point to each of the others, stacked.
+
+mcp:tool drawing\_add\_baseline\_dimensions mcp:summary Add a baseline dimension set on a drawing view: linear dimensions from the first pick point to each of the other points \(each \[x,y\] sheet mm, snapped to model vertices\), stacked. type = aligned|horizontal|vertical. The values update with the model.
+
+<a name="DrawingDimensions.AddChain"></a>
+### func \(DrawingDimensions\) AddChain
+
+```go
+func (d DrawingDimensions) AddChain(args wire.AddDimensionSetArgs) (wire.DimensionSetResult, error)
+```
+
+AddChain adds a chain set: linear dimensions between consecutive pick points, in a line.
+
+mcp:tool drawing\_add\_chain\_dimensions mcp:summary Add a chain dimension set on a drawing view: linear dimensions between consecutive pick points \(each \[x,y\] sheet mm, snapped to model vertices\), running in a line. type = aligned|horizontal|vertical. The values update with the model.
 
 <a name="DrawingDimensions.AddLinear"></a>
 ### func \(DrawingDimensions\) AddLinear
