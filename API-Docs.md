@@ -3493,6 +3493,12 @@ const (
     // HoleTableAnnotation is a hole table: a row per circular edge in a base view, with its X/Y
     // position from a datum origin and its diameter, updating with the model.
     HoleTableAnnotation
+    // RevisionTableAnnotation is a revision table: a row per revision (revision, date, description),
+    // recording the drawing's change history.
+    RevisionTableAnnotation
+    // RevisionTagAnnotation is a revision tag: a triangle holding a revision letter, placed on the
+    // sheet to flag where that revision changed the drawing.
+    RevisionTagAnnotation
 )
 ```
 
@@ -12643,6 +12649,8 @@ Every type here is plain data with stable JSON tags — no behavior, no dependen
 - [type AddProxyCutFeatureArgs](<#AddProxyCutFeatureArgs>)
 - [type AddRadialDimensionArgs](<#AddRadialDimensionArgs>)
 - [type AddRevisionCloudArgs](<#AddRevisionCloudArgs>)
+- [type AddRevisionTableArgs](<#AddRevisionTableArgs>)
+- [type AddRevisionTagArgs](<#AddRevisionTagArgs>)
 - [type AddRotateRotateArgs](<#AddRotateRotateArgs>)
 - [type AddRotateTranslateArgs](<#AddRotateTranslateArgs>)
 - [type AddSectionArgs](<#AddSectionArgs>)
@@ -13171,6 +13179,7 @@ Every type here is plain data with stable JSON tags — no behavior, no dependen
 - [type RepresentationInfo](<#RepresentationInfo>)
 - [type ResetBindingArgs](<#ResetBindingArgs>)
 - [type ResolveThreadArgs](<#ResolveThreadArgs>)
+- [type RevisionTableRow](<#RevisionTableRow>)
 - [type RibbonControlInfo](<#RibbonControlInfo>)
 - [type RibbonItemInfo](<#RibbonItemInfo>)
 - [type RibbonPanelInfo](<#RibbonPanelInfo>)
@@ -13672,6 +13681,8 @@ const (
     MethodDrawingAnnotationsAddPartsList     = "drawingAnnotations.addPartsList"
     MethodDrawingAnnotationsAddBalloon       = "drawingAnnotations.addBalloon"
     MethodDrawingAnnotationsAddHoleTable     = "drawingAnnotations.addHoleTable"
+    MethodDrawingAnnotationsAddRevTable      = "drawingAnnotations.addRevisionTable"
+    MethodDrawingAnnotationsAddRevTag        = "drawingAnnotations.addRevisionTag"
     MethodDrawingAnnotationsDelete           = "drawingAnnotations.delete"
 
     // Drawing dimensions (M14-F03 PBI-141 #388): associative linear dimensions on a view,
@@ -15085,6 +15096,34 @@ type AddRevisionCloudArgs struct {
     WidthMM  float64 `json:"widthMm"`
     HeightMM float64 `json:"heightMm"`
     Tag      string  `json:"tag,omitempty"`
+}
+```
+
+<a name="AddRevisionTableArgs"></a>
+## type AddRevisionTableArgs
+
+AddRevisionTableArgs is the request of \[MethodDrawingAnnotationsAddRevisionTable\]: a revision table at \(XMM, YMM\) on the sheet \(its top\-left corner\), listing the given Rows \(revision, date, description\). The rows are user\-supplied drawing history, persisted with the drawing.
+
+```go
+type AddRevisionTableArgs struct {
+    Name string             `json:"name,omitempty"`
+    XMM  float64            `json:"xmm"`
+    YMM  float64            `json:"ymm"`
+    Rows []RevisionTableRow `json:"rows,omitempty"`
+}
+```
+
+<a name="AddRevisionTagArgs"></a>
+## type AddRevisionTagArgs
+
+AddRevisionTagArgs is the request of \[MethodDrawingAnnotationsAddRevisionTag\]: a revision tag \(a triangle holding the Revision letter\) centred at \(XMM, YMM\) on the sheet, flagging where that revision changed the drawing.
+
+```go
+type AddRevisionTagArgs struct {
+    Name     string  `json:"name,omitempty"`
+    XMM      float64 `json:"xmm"`
+    YMM      float64 `json:"ymm"`
+    Revision string  `json:"revision"`
 }
 ```
 
@@ -22185,6 +22224,19 @@ type ResolveThreadArgs struct {
 }
 ```
 
+<a name="RevisionTableRow"></a>
+## type RevisionTableRow
+
+RevisionTableRow is one row of a revision table: a revision identifier, its date, and a description of the change.
+
+```go
+type RevisionTableRow struct {
+    Revision    string `json:"revision"`
+    Date        string `json:"date,omitempty"`
+    Description string `json:"description,omitempty"`
+}
+```
+
 <a name="RibbonControlInfo"></a>
 ## type RibbonControlInfo
 
@@ -24885,6 +24937,8 @@ This is the out\-of\-runtime path: an add\-in links only the Apache\-2.0 /api mo
   - [func \(d DrawingAnnotations\) AddHoleTable\(args wire.AddHoleTableArgs\) \(wire.AnnotationResult, error\)](<#DrawingAnnotations.AddHoleTable>)
   - [func \(d DrawingAnnotations\) AddPartsList\(args wire.AddPartsListArgs\) \(wire.AnnotationResult, error\)](<#DrawingAnnotations.AddPartsList>)
   - [func \(d DrawingAnnotations\) AddRevisionCloud\(args wire.AddRevisionCloudArgs\) \(wire.AnnotationResult, error\)](<#DrawingAnnotations.AddRevisionCloud>)
+  - [func \(d DrawingAnnotations\) AddRevisionTable\(args wire.AddRevisionTableArgs\) \(wire.AnnotationResult, error\)](<#DrawingAnnotations.AddRevisionTable>)
+  - [func \(d DrawingAnnotations\) AddRevisionTag\(args wire.AddRevisionTagArgs\) \(wire.AnnotationResult, error\)](<#DrawingAnnotations.AddRevisionTag>)
   - [func \(d DrawingAnnotations\) AddSurfaceTexture\(args wire.AddSurfaceTextureArgs\) \(wire.AnnotationResult, error\)](<#DrawingAnnotations.AddSurfaceTexture>)
   - [func \(d DrawingAnnotations\) Delete\(args wire.DeleteAnnotationArgs\) \(wire.ListDrawingAnnotationsResult, error\)](<#DrawingAnnotations.Delete>)
   - [func \(d DrawingAnnotations\) List\(\) \(wire.ListDrawingAnnotationsResult, error\)](<#DrawingAnnotations.List>)
@@ -28839,6 +28893,28 @@ func (d DrawingAnnotations) AddRevisionCloud(args wire.AddRevisionCloudArgs) (wi
 AddRevisionCloud adds a scalloped revision cloud over a sheet region.
 
 mcp:tool drawing\_add\_revision\_cloud mcp:summary Add a revision cloud \(scalloped markup\) over the sheet rectangle xmm/ymm/widthMm/heightMm, with an optional revision tag.
+
+<a name="DrawingAnnotations.AddRevisionTable"></a>
+### func \(DrawingAnnotations\) AddRevisionTable
+
+```go
+func (d DrawingAnnotations) AddRevisionTable(args wire.AddRevisionTableArgs) (wire.AnnotationResult, error)
+```
+
+AddRevisionTable adds a revision table \(revision/date/description rows\) at a sheet point.
+
+mcp:tool drawing\_add\_revision\_table mcp:summary Add a revision table at a sheet point \(xmm/ymm = top\-left\) with rows of \{revision, date, description\}, recording the drawing's change history. The rowCount in the result is the revision count.
+
+<a name="DrawingAnnotations.AddRevisionTag"></a>
+### func \(DrawingAnnotations\) AddRevisionTag
+
+```go
+func (d DrawingAnnotations) AddRevisionTag(args wire.AddRevisionTagArgs) (wire.AnnotationResult, error)
+```
+
+AddRevisionTag adds a revision tag \(a triangle holding a revision letter\) at a sheet point.
+
+mcp:tool drawing\_add\_revision\_tag mcp:summary Add a revision tag \(a triangle holding the revision letter\) centred at a sheet point \(xmm/ymm\), flagging where that revision changed the drawing.
 
 <a name="DrawingAnnotations.AddSurfaceTexture"></a>
 ### func \(DrawingAnnotations\) AddSurfaceTexture
