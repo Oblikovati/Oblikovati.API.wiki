@@ -21261,7 +21261,7 @@ type MaterialInfo struct {
 <a name="MeasureArgs"></a>
 ## type MeasureArgs
 
-MeasureArgs is the request of [MethodAnalysisMeasure](<#MethodCommandsList>): measure an entity \(or pair\) of the active part's body BodyIndex, identified by hex reference key\(s\). Type selects the quantity: "length" \(edge KeyA\), "area" \(face KeyA\), or "distance" \(vertices KeyA and KeyB\).
+MeasureArgs is the request of [MethodAnalysisMeasure](<#MethodCommandsList>): measure an entity \(or pair\) of the active part's body BodyIndex, identified by reference key\(s\). Type selects the quantity: "length" \(edge KeyA\), "area" \(face KeyA\), or "distance" \(vertices KeyA and KeyB\).
 
 ```go
 type MeasureArgs struct {
@@ -26057,7 +26057,7 @@ func (a Analysis) Measure(args wire.MeasureArgs) (wire.MeasureResult, error)
 
 Measure reports a geometric quantity of one or two of the active part's entities.
 
-mcp:tool analysis\_measure mcp:summary Measure an entity of the active part's body \(bodyIndex\) by hex reference key: type "length" \(edge keyA\), "area" \(face keyA\), or "distance" \(between vertices keyA and keyB\). Returns the value with its unit \(mm or mm²\).
+mcp:tool analysis\_measure mcp:summary Measure an entity of the active part's body \(bodyIndex\) by reference key: type "length" \(edge keyA\), "area" \(face keyA\), or "distance" \(between vertices keyA and keyB\). Returns the value with its unit \(mm or mm²\).
 
 <a name="Appearances"></a>
 ## type Appearances
