@@ -12946,6 +12946,9 @@ Every type here is plain data with stable JSON tags — no behavior, no dependen
 - [type AssignAppearanceArgs](<#AssignAppearanceArgs>)
 - [type AssignMaterialArgs](<#AssignMaterialArgs>)
 - [type AttachmentInfo](<#AttachmentInfo>)
+- [type AttributeInfo](<#AttributeInfo>)
+- [type AttributeMatch](<#AttributeMatch>)
+- [type AttributeResult](<#AttributeResult>)
 - [type AutoDimensionResult](<#AutoDimensionResult>)
 - [type BOMExportArgs](<#BOMExportArgs>)
 - [type BOMExportResult](<#BOMExportResult>)
@@ -13082,6 +13085,8 @@ Every type here is plain data with stable JSON tags — no behavior, no dependen
 - [type DatabaseUnitsResult](<#DatabaseUnitsResult>)
 - [type DeleteAnnotationArgs](<#DeleteAnnotationArgs>)
 - [type DeleteAssemblyConstraintArgs](<#DeleteAssemblyConstraintArgs>)
+- [type DeleteAttributeArgs](<#DeleteAttributeArgs>)
+- [type DeleteAttributeResult](<#DeleteAttributeResult>)
 - [type DeleteBlockDefinitionArgs](<#DeleteBlockDefinitionArgs>)
 - [type DeleteBrowserPaneArgs](<#DeleteBrowserPaneArgs>)
 - [type DeleteCenterlineArgs](<#DeleteCenterlineArgs>)
@@ -13188,6 +13193,8 @@ Every type here is plain data with stable JSON tags — no behavior, no dependen
 - [type FileMetadataEntry](<#FileMetadataEntry>)
 - [type FileReferenceInfo](<#FileReferenceInfo>)
 - [type FileResolutionEventPayload](<#FileResolutionEventPayload>)
+- [type FindByAttributeArgs](<#FindByAttributeArgs>)
+- [type FindByAttributeResult](<#FindByAttributeResult>)
 - [type FindUsingRayArgs](<#FindUsingRayArgs>)
 - [type FindUsingRayResult](<#FindUsingRayResult>)
 - [type FlatBendLineInfo](<#FlatBendLineInfo>)
@@ -13198,6 +13205,7 @@ Every type here is plain data with stable JSON tags — no behavior, no dependen
 - [type FlatPatternSettings](<#FlatPatternSettings>)
 - [type FontFace](<#FontFace>)
 - [type GeneralOptionsView](<#GeneralOptionsView>)
+- [type GetAttributeArgs](<#GetAttributeArgs>)
 - [type GetCameraArgs](<#GetCameraArgs>)
 - [type GetDisplaySettingsArgs](<#GetDisplaySettingsArgs>)
 - [type GetFileArgs](<#GetFileArgs>)
@@ -13254,6 +13262,10 @@ Every type here is plain data with stable JSON tags — no behavior, no dependen
 - [type ListAppearancesResult](<#ListAppearancesResult>)
 - [type ListAttachmentsArgs](<#ListAttachmentsArgs>)
 - [type ListAttachmentsResult](<#ListAttachmentsResult>)
+- [type ListAttributeSetsArgs](<#ListAttributeSetsArgs>)
+- [type ListAttributeSetsResult](<#ListAttributeSetsResult>)
+- [type ListAttributesArgs](<#ListAttributesArgs>)
+- [type ListAttributesResult](<#ListAttributesResult>)
 - [type ListBindingsResult](<#ListBindingsResult>)
 - [type ListBlockDefinitionsResult](<#ListBlockDefinitionsResult>)
 - [type ListBlockInstancesResult](<#ListBlockInstancesResult>)
@@ -13456,6 +13468,7 @@ Every type here is plain data with stable JSON tags — no behavior, no dependen
 - [type SetAssemblyFeaturesSuppressedArgs](<#SetAssemblyFeaturesSuppressedArgs>)
 - [type SetAssemblyParticipantPathsArgs](<#SetAssemblyParticipantPathsArgs>)
 - [type SetAssemblyParticipantsArgs](<#SetAssemblyParticipantsArgs>)
+- [type SetAttributeArgs](<#SetAttributeArgs>)
 - [type SetBendOrderArgs](<#SetBendOrderArgs>)
 - [type SetBrowserPaneArgs](<#SetBrowserPaneArgs>)
 - [type SetCameraArgs](<#SetCameraArgs>)
@@ -13645,6 +13658,18 @@ const (
     MethodDocumentsListProperties = "documents.listProperties"
     MethodDocumentsGetProperty    = "documents.getProperty"
     MethodDocumentsSetProperty    = "documents.setProperty"
+
+    // Add-in attribute sets (#155) — named, typed values an add-in attaches to a document and
+    // that persist with it: the sanctioned mechanism for add-ins to store their own data and tag
+    // the model. set/get/list address a named attribute in a named set on a document; listSets
+    // enumerates the sets; delete removes an attribute (or a whole set); find locates the open
+    // documents carrying a given set/attribute.
+    MethodAttributesSet      = "attributes.set"
+    MethodAttributesGet      = "attributes.get"
+    MethodAttributesList     = "attributes.list"
+    MethodAttributesListSets = "attributes.listSets"
+    MethodAttributesDelete   = "attributes.delete"
+    MethodAttributesFind     = "attributes.find"
 
     // Document open/save lifecycle (#138) and the save policy layer around it:
     // SaveCopyAs and batch save (M03-F09, #610).
@@ -16305,6 +16330,43 @@ type AttachmentInfo struct {
 }
 ```
 
+<a name="AttributeInfo"></a>
+## type AttributeInfo
+
+AttributeInfo is the JSON shape of one attribute: the set it lives in, its name, and its value.
+
+```go
+type AttributeInfo struct {
+    Set   string        `json:"set"`
+    Name  string        `json:"name"`
+    Value types.Variant `json:"value"`
+}
+```
+
+<a name="AttributeMatch"></a>
+## type AttributeMatch
+
+AttributeMatch is one hit of [MethodAttributesFind](<#MethodCommandsList>): the document session id and the matching attribute on it.
+
+```go
+type AttributeMatch struct {
+    Document  uint64        `json:"document"`
+    Attribute AttributeInfo `json:"attribute"`
+}
+```
+
+<a name="AttributeResult"></a>
+## type AttributeResult
+
+AttributeResult is the response of [MethodAttributesGet](<#MethodCommandsList>) / [MethodAttributesSet](<#MethodCommandsList>): the addressed attribute and whether it was found \(false for a get that missed\).
+
+```go
+type AttributeResult struct {
+    Attribute AttributeInfo `json:"attribute"`
+    Found     bool          `json:"found"`
+}
+```
+
 <a name="AutoDimensionResult"></a>
 ## type AutoDimensionResult
 
@@ -18086,6 +18148,30 @@ type DeleteAssemblyConstraintArgs struct {
 }
 ```
 
+<a name="DeleteAttributeArgs"></a>
+## type DeleteAttributeArgs
+
+DeleteAttributeArgs is the request of [MethodAttributesDelete](<#MethodCommandsList>): remove the named attribute in the set, or the whole set when Name is empty.
+
+```go
+type DeleteAttributeArgs struct {
+    Document uint64 `json:"document"`
+    Set      string `json:"set"`
+    Name     string `json:"name,omitempty"`
+}
+```
+
+<a name="DeleteAttributeResult"></a>
+## type DeleteAttributeResult
+
+DeleteAttributeResult is the response of [MethodAttributesDelete](<#MethodCommandsList>): how many attributes were removed \(0 when nothing matched\).
+
+```go
+type DeleteAttributeResult struct {
+    Removed int `json:"removed"`
+}
+```
+
 <a name="DeleteBlockDefinitionArgs"></a>
 ## type DeleteBlockDefinitionArgs
 
@@ -19521,6 +19607,29 @@ type FileResolutionEventPayload struct {
 }
 ```
 
+<a name="FindByAttributeArgs"></a>
+## type FindByAttributeArgs
+
+FindByAttributeArgs is the request of [MethodAttributesFind](<#MethodCommandsList>): locate the open documents carrying an attribute in Set; restrict to a given Name when it is non\-empty.
+
+```go
+type FindByAttributeArgs struct {
+    Set  string `json:"set"`
+    Name string `json:"name,omitempty"`
+}
+```
+
+<a name="FindByAttributeResult"></a>
+## type FindByAttributeResult
+
+FindByAttributeResult is the response of [MethodAttributesFind](<#MethodCommandsList>): every match across open documents.
+
+```go
+type FindByAttributeResult struct {
+    Matches []AttributeMatch `json:"matches"`
+}
+```
+
 <a name="FindUsingRayArgs"></a>
 ## type FindUsingRayArgs
 
@@ -19653,6 +19762,19 @@ GeneralOptionsView is the "general" group: application\-level behavior.
 ```go
 type GeneralOptionsView struct {
     StartupAction types.StartupActionType `json:"startupAction"`
+}
+```
+
+<a name="GetAttributeArgs"></a>
+## type GetAttributeArgs
+
+GetAttributeArgs is the request of [MethodAttributesGet](<#MethodCommandsList>): address one attribute by its set and name on the document.
+
+```go
+type GetAttributeArgs struct {
+    Document uint64 `json:"document"`
+    Set      string `json:"set"`
+    Name     string `json:"name"`
 }
 ```
 
@@ -20433,6 +20555,51 @@ ListAttachmentsResult is the response of [MethodDocumentsListAttachments](<#Meth
 ```go
 type ListAttachmentsResult struct {
     Attachments []AttachmentInfo `json:"attachments"`
+}
+```
+
+<a name="ListAttributeSetsArgs"></a>
+## type ListAttributeSetsArgs
+
+ListAttributeSetsArgs is the request of [MethodAttributesListSets](<#MethodCommandsList>): the document whose attribute set names to enumerate.
+
+```go
+type ListAttributeSetsArgs struct {
+    Document uint64 `json:"document"`
+}
+```
+
+<a name="ListAttributeSetsResult"></a>
+## type ListAttributeSetsResult
+
+ListAttributeSetsResult is the response of [MethodAttributesListSets](<#MethodCommandsList>): the set names, sorted.
+
+```go
+type ListAttributeSetsResult struct {
+    Sets []string `json:"sets"`
+}
+```
+
+<a name="ListAttributesArgs"></a>
+## type ListAttributesArgs
+
+ListAttributesArgs is the request of [MethodAttributesList](<#MethodCommandsList>): every attribute on the document, or only those in Set when it is non\-empty.
+
+```go
+type ListAttributesArgs struct {
+    Document uint64 `json:"document"`
+    Set      string `json:"set,omitempty"`
+}
+```
+
+<a name="ListAttributesResult"></a>
+## type ListAttributesResult
+
+ListAttributesResult is the response of [MethodAttributesList](<#MethodCommandsList>): the matching attributes in set then insertion order.
+
+```go
+type ListAttributesResult struct {
+    Attributes []AttributeInfo `json:"attributes"`
 }
 ```
 
@@ -23006,6 +23173,20 @@ type SetAssemblyParticipantsArgs struct {
 }
 ```
 
+<a name="SetAttributeArgs"></a>
+## type SetAttributeArgs
+
+SetAttributeArgs is the request of [MethodAttributesSet](<#MethodCommandsList>): create or replace the named attribute in the named set on the document \(by session id from documents.list\) with the typed value. The set is created on first use.
+
+```go
+type SetAttributeArgs struct {
+    Document uint64        `json:"document"`
+    Set      string        `json:"set"`
+    Name     string        `json:"name"`
+    Value    types.Variant `json:"value"`
+}
+```
+
 <a name="SetBendOrderArgs"></a>
 ## type SetBendOrderArgs
 
@@ -25173,6 +25354,13 @@ This is the out\-of\-runtime path: an add\-in links only the Apache\-2.0 /api mo
   - [func \(a AssemblyJoints\) List\(\) \(wire.AssemblyJointsResult, error\)](<#AssemblyJoints.List>)
   - [func \(a AssemblyJoints\) SetFlip\(id uint64, flip bool\) \(wire.AssemblyJointResult, error\)](<#AssemblyJoints.SetFlip>)
   - [func \(a AssemblyJoints\) SetLimits\(args wire.SetJointLimitsArgs\) \(wire.AssemblyJointResult, error\)](<#AssemblyJoints.SetLimits>)
+- [type Attributes](<#Attributes>)
+  - [func \(a Attributes\) Delete\(document uint64, set, name string\) \(wire.DeleteAttributeResult, error\)](<#Attributes.Delete>)
+  - [func \(a Attributes\) Find\(set, name string\) \(wire.FindByAttributeResult, error\)](<#Attributes.Find>)
+  - [func \(a Attributes\) Get\(document uint64, set, name string\) \(wire.AttributeResult, error\)](<#Attributes.Get>)
+  - [func \(a Attributes\) List\(document uint64, set string\) \(wire.ListAttributesResult, error\)](<#Attributes.List>)
+  - [func \(a Attributes\) ListSets\(document uint64\) \(wire.ListAttributeSetsResult, error\)](<#Attributes.ListSets>)
+  - [func \(a Attributes\) Set\(document uint64, set, name string, value types.Variant\) \(wire.AttributeResult, error\)](<#Attributes.Set>)
 - [type Body](<#Body>)
   - [func \(b Body\) BindTransientKey\(bodyIndex int, transientKey uint64\) \(wire.BindTransientKeyResult, error\)](<#Body.BindTransientKey>)
   - [func \(b Body\) CalculateFacets\(args wire.CalculateFacetsArgs\) \(wire.FacetSetResult, error\)](<#Body.CalculateFacets>)
@@ -25209,6 +25397,7 @@ This is the out\-of\-runtime path: an add\-in links only the Apache\-2.0 /api mo
   - [func \(c \*Client\) AssemblyDrive\(\) AssemblyDrive](<#Client.AssemblyDrive>)
   - [func \(c \*Client\) AssemblyFeatures\(\) AssemblyFeatures](<#Client.AssemblyFeatures>)
   - [func \(c \*Client\) AssemblyJoints\(\) AssemblyJoints](<#Client.AssemblyJoints>)
+  - [func \(c \*Client\) Attributes\(\) Attributes](<#Client.Attributes>)
   - [func \(c \*Client\) Body\(\) Body](<#Client.Body>)
   - [func \(c \*Client\) Browser\(\) Browser](<#Client.Browser>)
   - [func \(c \*Client\) ClientApplications\(\) ClientApplications](<#Client.ClientApplications>)
@@ -26951,6 +27140,83 @@ SetLimits sets a joint's linear/angular bounds, e.g. SetLimits\(wire.SetJointLim
 
 mcp:tool set\_joint\_limits mcp:summary Set a joint's driven\-value limits — a linear range \(cm\) and/or an angular range \(radians\); each bound optional via its has\* flag. Returns the updated joint.
 
+<a name="Attributes"></a>
+## type Attributes
+
+Attributes is the add\-in attribute\-set operation group \(\#155\): named, typed values an add\-in attaches to a document and that persist with it — the sanctioned way to store add\-in data and tag the model. An attribute lives in a named set \(a namespace, conventionally the add\-in id\).
+
+```go
+type Attributes struct {
+    // contains filtered or unexported fields
+}
+```
+
+<a name="Attributes.Delete"></a>
+### func \(Attributes\) Delete
+
+```go
+func (a Attributes) Delete(document uint64, set, name string) (wire.DeleteAttributeResult, error)
+```
+
+Delete removes the named attribute in the set, or the whole set when name is empty; the result reports how many attributes were removed.
+
+mcp:tool delete\_attribute mcp:summary Delete an attribute \(or a whole set when name is empty\) on a document.
+
+<a name="Attributes.Find"></a>
+### func \(Attributes\) Find
+
+```go
+func (a Attributes) Find(set, name string) (wire.FindByAttributeResult, error)
+```
+
+Find locates the open documents carrying an attribute in set; restrict to a name when non\-empty.
+
+mcp:tool find\_by\_attribute mcp:summary Find the open documents carrying an attribute in a given set \(optionally by name\).
+
+<a name="Attributes.Get"></a>
+### func \(Attributes\) Get
+
+```go
+func (a Attributes) Get(document uint64, set, name string) (wire.AttributeResult, error)
+```
+
+Get reads one attribute by set and name on the document; Found is false when it is absent.
+
+mcp:tool get\_attribute mcp:summary Read a stored attribute by set and name on a document.
+
+<a name="Attributes.List"></a>
+### func \(Attributes\) List
+
+```go
+func (a Attributes) List(document uint64, set string) (wire.ListAttributesResult, error)
+```
+
+List returns every attribute on the document, or only those in set when set is non\-empty.
+
+mcp:tool list\_attributes mcp:summary List the attributes on a document \(optionally filtered to one set\).
+
+<a name="Attributes.ListSets"></a>
+### func \(Attributes\) ListSets
+
+```go
+func (a Attributes) ListSets(document uint64) (wire.ListAttributeSetsResult, error)
+```
+
+ListSets returns the document's attribute set names, sorted.
+
+mcp:tool list\_attribute\_sets mcp:summary List the attribute set names on a document.
+
+<a name="Attributes.Set"></a>
+### func \(Attributes\) Set
+
+```go
+func (a Attributes) Set(document uint64, set, name string, value types.Variant) (wire.AttributeResult, error)
+```
+
+Set creates or replaces the named attribute in the set on the document with the typed value.
+
+mcp:tool set\_attribute mcp:summary Store a typed value \(the add\-in's own data\) under a name in a named set on a document.
+
 <a name="Body"></a>
 ## type Body
 
@@ -27333,6 +27599,15 @@ func (c *Client) AssemblyJoints() AssemblyJoints
 ```
 
 AssemblyJoints returns the assembly joint operation group.
+
+<a name="Client.Attributes"></a>
+### func \(\*Client\) Attributes
+
+```go
+func (c *Client) Attributes() Attributes
+```
+
+Attributes returns the attribute\-set operation group.
 
 <a name="Client.Body"></a>
 ### func \(\*Client\) Body
