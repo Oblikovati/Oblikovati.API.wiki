@@ -13110,6 +13110,7 @@ Every type here is plain data with stable JSON tags — no behavior, no dependen
 - [type DerivedParameterTableDeleteArgs](<#DerivedParameterTableDeleteArgs>)
 - [type DerivedParameterTableInfo](<#DerivedParameterTableInfo>)
 - [type DerivedParameterTableSetLinkedArgs](<#DerivedParameterTableSetLinkedArgs>)
+- [type DeselectArgs](<#DeselectArgs>)
 - [type DesignViewInfo](<#DesignViewInfo>)
 - [type DesignViewResult](<#DesignViewResult>)
 - [type DesignViewsResult](<#DesignViewsResult>)
@@ -13462,6 +13463,7 @@ Every type here is plain data with stable JSON tags — no behavior, no dependen
 - [type ScriptRunResult](<#ScriptRunResult>)
 - [type SearchCommandsArgs](<#SearchCommandsArgs>)
 - [type SearchCommandsResult](<#SearchCommandsResult>)
+- [type SelectArgs](<#SelectArgs>)
 - [type SelectionChangedEvent](<#SelectionChangedEvent>)
 - [type SelectionResult](<#SelectionResult>)
 - [type SetActiveSheetArgs](<#SetActiveSheetArgs>)
@@ -13750,6 +13752,13 @@ const (
     MethodModelTree          = "model.tree"
     MethodModelSelection     = "model.selection"
     MethodModelReferenceKeys = "model.referenceKeys"
+
+    // Selection mutation (#157) — make the previously read-only selection writable: select the
+    // entities named by their reference strings (from a SelectionResult), remove them, or clear
+    // the whole set. The reply is the new SelectionResult.
+    MethodModelSelect         = "model.select"
+    MethodModelDeselect       = "model.deselect"
+    MethodModelClearSelection = "model.clearSelection"
 
     MethodImportDWG = "import.dwg"
     MethodImportDXF = "import.dxf"
@@ -18422,6 +18431,17 @@ type DerivedParameterTableSetLinkedArgs struct {
 }
 ```
 
+<a name="DeselectArgs"></a>
+## type DeselectArgs
+
+DeselectArgs is the request of [MethodModelDeselect](<#MethodCommandsList>) \(\#157\): remove the named entities from the current selection \(references not currently selected are ignored\). The reply is the new selection.
+
+```go
+type DeselectArgs struct {
+    Refs []string `json:"refs"`
+}
+```
+
 <a name="DesignViewInfo"></a>
 ## type DesignViewInfo
 
@@ -23083,6 +23103,18 @@ type SearchCommandsResult struct {
 }
 ```
 
+<a name="SelectArgs"></a>
+## type SelectArgs
+
+SelectArgs is the request of [MethodModelSelect](<#MethodCommandsList>) \(\#157\): select the entities named by Refs — reference strings as returned in a [SelectionResult](<#SelectionResult>) \(face/vertex\). Mode "add" extends the current selection; any other value \(or empty\) replaces it. The reply is the new selection.
+
+```go
+type SelectArgs struct {
+    Refs []string `json:"refs"`
+    Mode string   `json:"mode,omitempty"`
+}
+```
+
 <a name="SelectionChangedEvent"></a>
 ## type SelectionChangedEvent
 
@@ -25785,7 +25817,10 @@ This is the out\-of\-runtime path: an add\-in links only the Apache\-2.0 /api mo
   - [func \(m MiniToolbars\) Set\(tb wire.MiniToolbarSpec\) \(wire.OKResult, error\)](<#MiniToolbars.Set>)
   - [func \(m MiniToolbars\) Update\(id string, controls \[\]wire.MiniToolbarControlSpec\) \(wire.OKResult, error\)](<#MiniToolbars.Update>)
 - [type Model](<#Model>)
+  - [func \(m Model\) ClearSelection\(\) \(wire.SelectionResult, error\)](<#Model.ClearSelection>)
+  - [func \(m Model\) Deselect\(refs \[\]string\) \(wire.SelectionResult, error\)](<#Model.Deselect>)
   - [func \(m Model\) ReferenceKeys\(\) \(wire.ReferenceKeysResult, error\)](<#Model.ReferenceKeys>)
+  - [func \(m Model\) Select\(refs \[\]string, mode string\) \(wire.SelectionResult, error\)](<#Model.Select>)
   - [func \(m Model\) Selection\(\) \(wire.SelectionResult, error\)](<#Model.Selection>)
   - [func \(m Model\) Tree\(\) \(wire.ModelTreeResult, error\)](<#Model.Tree>)
 - [type ModelStates](<#ModelStates>)
@@ -31623,6 +31658,28 @@ type Model struct {
 }
 ```
 
+<a name="Model.ClearSelection"></a>
+### func \(Model\) ClearSelection
+
+```go
+func (m Model) ClearSelection() (wire.SelectionResult, error)
+```
+
+ClearSelection clears the whole selection. Returns the now\-empty selection.
+
+mcp:tool clear\_selection mcp:summary Clear the current selection.
+
+<a name="Model.Deselect"></a>
+### func \(Model\) Deselect
+
+```go
+func (m Model) Deselect(refs []string) (wire.SelectionResult, error)
+```
+
+Deselect removes the named entities from the current selection. Returns the new selection.
+
+mcp:tool deselect\_entities mcp:summary Remove model entities \(by reference string\) from the current selection.
+
 <a name="Model.ReferenceKeys"></a>
 ### func \(Model\) ReferenceKeys
 
@@ -31633,6 +31690,17 @@ func (m Model) ReferenceKeys() (wire.ReferenceKeysResult, error)
 ReferenceKeys returns the active part's topology \(faces/edges/vertices\) with their persistent reference keys — the keys consumed by Include / AddSurfaceCurve / Project / attributes. It is how an add\-in obtains a key without a viewport pick.
 
 mcp:tool get\_reference\_keys mcp:summary List the active part's persistent topology reference keys \(stable ids for faces/edges/vertices\) — the refs project\_geometry, include, and work planes consume.
+
+<a name="Model.Select"></a>
+### func \(Model\) Select
+
+```go
+func (m Model) Select(refs []string, mode string) (wire.SelectionResult, error)
+```
+
+Select selects the entities named by their reference strings \(from a SelectionResult\). Mode "add" extends the current selection; "replace" \(or empty\) replaces it. Returns the new selection.
+
+mcp:tool select\_entities mcp:summary Select model entities by their reference strings \(mode add|replace\).
 
 <a name="Model.Selection"></a>
 ### func \(Model\) Selection
