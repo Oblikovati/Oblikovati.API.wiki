@@ -367,6 +367,9 @@ Types here are pure data — no dependency on the implementation, no methods tha
   - [func \(m Matrix2d\) TransformVector\(v Vector2d\) Vector2d](<#Matrix2d.TransformVector>)
   - [func \(m Matrix2d\) Translation\(\) Vector2d](<#Matrix2d.Translation>)
   - [func \(m \*Matrix2d\) UnmarshalJSON\(b \[\]byte\) error](<#Matrix2d.UnmarshalJSON>)
+- [type MeasureType](<#MeasureType>)
+  - [func ParseMeasureType\(s string\) \(MeasureType, bool\)](<#ParseMeasureType>)
+  - [func \(m MeasureType\) String\(\) string](<#MeasureType.String>)
 - [type Mechanical](<#Mechanical>)
 - [type MeshResolution](<#MeshResolution>)
   - [func \(r MeshResolution\) Normalized\(\) MeshResolution](<#MeshResolution.Normalized>)
@@ -5656,6 +5659,46 @@ func (m *Matrix2d) UnmarshalJSON(b []byte) error
 ```
 
 UnmarshalJSON decodes a 9\-cell array.
+
+<a name="MeasureType"></a>
+## type MeasureType
+
+MeasureType is the quantity a measurement reports. The zero value is MeasureLength.
+
+```go
+type MeasureType int32
+```
+
+<a name="MeasureLength"></a>
+
+```go
+const (
+    // MeasureLength is the length of a single edge.
+    MeasureLength MeasureType = iota
+    // MeasureArea is the area of a single face.
+    MeasureArea
+    // MeasureDistance is the straight-line distance between two vertices.
+    MeasureDistance
+)
+```
+
+<a name="ParseMeasureType"></a>
+### func ParseMeasureType
+
+```go
+func ParseMeasureType(s string) (MeasureType, bool)
+```
+
+ParseMeasureType resolves a wire spelling back to its measure type.
+
+<a name="MeasureType.String"></a>
+### func \(MeasureType\) String
+
+```go
+func (m MeasureType) String() string
+```
+
+String returns the measure type's wire spelling \("length", "area", "distance"\).
 
 <a name="Mechanical"></a>
 ## type Mechanical
@@ -13273,6 +13316,8 @@ Every type here is plain data with stable JSON tags — no behavior, no dependen
 - [type MassPropertiesArgs](<#MassPropertiesArgs>)
 - [type MassPropertiesResult](<#MassPropertiesResult>)
 - [type MaterialInfo](<#MaterialInfo>)
+- [type MeasureArgs](<#MeasureArgs>)
+- [type MeasureResult](<#MeasureResult>)
 - [type MeshColorsResult](<#MeshColorsResult>)
 - [type MessageEntry](<#MessageEntry>)
 - [type MessageSectionView](<#MessageSectionView>)
@@ -14223,8 +14268,9 @@ const (
     MethodLogsTail = "logs.tail"
 
     // Analysis & measurement (M18-F01 #423): engineering analysis on the model. Mass properties
-    // (volume, surface area, centre of mass, mass) of the active part.
+    // (volume, surface area, centre of mass, mass) of the active part; measurement of entities.
     MethodAnalysisMassProperties = "analysis.massProperties"
+    MethodAnalysisMeasure        = "analysis.measure"
 
     // Add-in registry & automation (M05-F01: #245, #251, #252).
     MethodAddInsList            = "addins.list"
@@ -21212,6 +21258,33 @@ type MaterialInfo struct {
 }
 ```
 
+<a name="MeasureArgs"></a>
+## type MeasureArgs
+
+MeasureArgs is the request of [MethodAnalysisMeasure](<#MethodCommandsList>): measure an entity \(or pair\) of the active part's body BodyIndex, identified by hex reference key\(s\). Type selects the quantity: "length" \(edge KeyA\), "area" \(face KeyA\), or "distance" \(vertices KeyA and KeyB\).
+
+```go
+type MeasureArgs struct {
+    BodyIndex int    `json:"bodyIndex,omitempty"`
+    Type      string `json:"type"`
+    KeyA      string `json:"keyA"`
+    KeyB      string `json:"keyB,omitempty"`
+}
+```
+
+<a name="MeasureResult"></a>
+## type MeasureResult
+
+MeasureResult is the response of [MethodAnalysisMeasure](<#MethodCommandsList>): the measured value and its unit \("mm" for length/distance, "mm²" for area\).
+
+```go
+type MeasureResult struct {
+    Type  string  `json:"type"`
+    Value float64 `json:"value"`
+    Unit  string  `json:"unit"`
+}
+```
+
 <a name="MeshColorsResult"></a>
 ## type MeshColorsResult
 
@@ -25012,6 +25085,7 @@ This is the out\-of\-runtime path: an add\-in links only the Apache\-2.0 /api mo
   - [func \(a AddIns\) SetLoadBehavior\(id string, b types.AddInLoadBehavior\) \(wire.OKResult, error\)](<#AddIns.SetLoadBehavior>)
 - [type Analysis](<#Analysis>)
   - [func \(a Analysis\) MassProperties\(args wire.MassPropertiesArgs\) \(wire.MassPropertiesResult, error\)](<#Analysis.MassProperties>)
+  - [func \(a Analysis\) Measure\(args wire.MeasureArgs\) \(wire.MeasureResult, error\)](<#Analysis.Measure>)
 - [type Appearances](<#Appearances>)
   - [func \(a Appearances\) Assign\(args wire.AssignAppearanceArgs\) \(wire.OKResult, error\)](<#Appearances.Assign>)
   - [func \(a Appearances\) Create\(args wire.DuplicateAssetArgs\) \(wire.AppearanceInfo, error\)](<#Appearances.Create>)
@@ -25973,6 +26047,17 @@ func (a Analysis) MassProperties(args wire.MassPropertiesArgs) (wire.MassPropert
 MassProperties computes the active part's mass properties \(volume, surface area, centre of mass, mass\) for the given material density.
 
 mcp:tool analysis\_mass\_properties mcp:summary Compute the active part's mass properties over all its solid bodies — volume \(mm³\), surface area \(mm²\), centre of mass \(mm\), mass \(g\), and mass moment of inertia about the centroid \(g·mm²\) with principal moments/axes. densityGCm3 overrides the material density \(0 ⇒ the assigned material's, else 1.0\); accuracy is low|medium|high.
+
+<a name="Analysis.Measure"></a>
+### func \(Analysis\) Measure
+
+```go
+func (a Analysis) Measure(args wire.MeasureArgs) (wire.MeasureResult, error)
+```
+
+Measure reports a geometric quantity of one or two of the active part's entities.
+
+mcp:tool analysis\_measure mcp:summary Measure an entity of the active part's body \(bodyIndex\) by hex reference key: type "length" \(edge keyA\), "area" \(face keyA\), or "distance" \(between vertices keyA and keyB\). Returns the value with its unit \(mm or mm²\).
 
 <a name="Appearances"></a>
 ## type Appearances
