@@ -3484,6 +3484,9 @@ const (
     // SurfaceTextureAnnotation is an ISO 1302 surface texture symbol: the checkmark glyph with a
     // roughness value, stating a surface's finish requirement.
     SurfaceTextureAnnotation
+    // PartsListAnnotation is a parts list table sourced from the referenced assembly's BOM (item
+    // number, part number, description, quantity), updating with the assembly.
+    PartsListAnnotation
 )
 ```
 
@@ -12627,6 +12630,7 @@ Every type here is plain data with stable JSON tags — no behavior, no dependen
 - [type AddMateArgs](<#AddMateArgs>)
 - [type AddOrdinateDimensionsArgs](<#AddOrdinateDimensionsArgs>)
 - [type AddOrientationArgs](<#AddOrientationArgs>)
+- [type AddPartsListArgs](<#AddPartsListArgs>)
 - [type AddProjectedViewArgs](<#AddProjectedViewArgs>)
 - [type AddProxyCutFeatureArgs](<#AddProxyCutFeatureArgs>)
 - [type AddRadialDimensionArgs](<#AddRadialDimensionArgs>)
@@ -13657,6 +13661,7 @@ const (
     MethodDrawingAnnotationsAddFCF           = "drawingAnnotations.addFeatureControlFrame"
     MethodDrawingAnnotationsAddDatum         = "drawingAnnotations.addDatumFeature"
     MethodDrawingAnnotationsAddSurfaceText   = "drawingAnnotations.addSurfaceTexture"
+    MethodDrawingAnnotationsAddPartsList     = "drawingAnnotations.addPartsList"
     MethodDrawingAnnotationsDelete           = "drawingAnnotations.delete"
 
     // Drawing dimensions (M14-F03 PBI-141 #388): associative linear dimensions on a view,
@@ -14969,6 +14974,19 @@ type AddOrientationArgs struct {
     FlipAlignmentAxis bool    `json:"flipAlignmentAxis,omitempty"`
     FlipBaseFace      bool    `json:"flipBaseFace,omitempty"`
     Activate          bool    `json:"activate,omitempty"`
+}
+```
+
+<a name="AddPartsListArgs"></a>
+## type AddPartsListArgs
+
+AddPartsListArgs is the request of [MethodDrawingAnnotationsAddPartsList](<#MethodCommandsList>): a parts list table at \(XMM, YMM\) on the sheet \(its top\-left corner\), sourced from the referenced assembly's parts\-only BOM \(item number, part number, description, quantity\). The table updates with the assembly.
+
+```go
+type AddPartsListArgs struct {
+    Name string  `json:"name,omitempty"`
+    XMM  float64 `json:"xmm"`
+    YMM  float64 `json:"ymm"`
 }
 ```
 
@@ -18196,10 +18214,11 @@ DrawingAnnotationInfo is the JSON shape of one drawing annotation.
 ```go
 type DrawingAnnotationInfo struct {
     Name       string `json:"name"`
-    Kind       string `json:"kind"`               // types.DrawingAnnotationKind ("cog"/"revisionCloud"/"centerMark"/"centerline"/"featureControlFrame"/"datumFeature"/"surfaceTexture")
+    Kind       string `json:"kind"`               // types.DrawingAnnotationKind ("cog"/"revisionCloud"/"centerMark"/"centerline"/"featureControlFrame"/"datumFeature"/"surfaceTexture"/"partsList")
     ViewName   string `json:"viewName,omitempty"` // the view a CoG marker / centre mark is on
     Tag        string `json:"tag,omitempty"`      // a revision cloud's label
     CurveCount int    `json:"curveCount"`
+    RowCount   int    `json:"rowCount,omitempty"` // a parts list's data-row count (BOM items)
 }
 ```
 
@@ -24822,6 +24841,7 @@ This is the out\-of\-runtime path: an add\-in links only the Apache\-2.0 /api mo
   - [func \(d DrawingAnnotations\) AddCoGMarker\(args wire.AddCoGMarkerArgs\) \(wire.AnnotationResult, error\)](<#DrawingAnnotations.AddCoGMarker>)
   - [func \(d DrawingAnnotations\) AddDatumFeature\(args wire.AddDatumFeatureArgs\) \(wire.AnnotationResult, error\)](<#DrawingAnnotations.AddDatumFeature>)
   - [func \(d DrawingAnnotations\) AddFeatureControlFrame\(args wire.AddFeatureControlFrameArgs\) \(wire.AnnotationResult, error\)](<#DrawingAnnotations.AddFeatureControlFrame>)
+  - [func \(d DrawingAnnotations\) AddPartsList\(args wire.AddPartsListArgs\) \(wire.AnnotationResult, error\)](<#DrawingAnnotations.AddPartsList>)
   - [func \(d DrawingAnnotations\) AddRevisionCloud\(args wire.AddRevisionCloudArgs\) \(wire.AnnotationResult, error\)](<#DrawingAnnotations.AddRevisionCloud>)
   - [func \(d DrawingAnnotations\) AddSurfaceTexture\(args wire.AddSurfaceTextureArgs\) \(wire.AnnotationResult, error\)](<#DrawingAnnotations.AddSurfaceTexture>)
   - [func \(d DrawingAnnotations\) Delete\(args wire.DeleteAnnotationArgs\) \(wire.ListDrawingAnnotationsResult, error\)](<#DrawingAnnotations.Delete>)
@@ -28733,6 +28753,17 @@ func (d DrawingAnnotations) AddFeatureControlFrame(args wire.AddFeatureControlFr
 AddFeatureControlFrame adds a GD&T feature control frame at a sheet point.
 
 mcp:tool drawing\_add\_feature\_control\_frame mcp:summary Add a GD&T feature control frame at a sheet point \(xmm/ymm\): a boxed geometric\-tolerance callout with a characteristic \(types.GeometricCharacteristic wire spelling, e.g. position|flatness|perpendicularity|parallelism|straightness|circularity\), a tolerance value, and ordered datum reference letters.
+
+<a name="DrawingAnnotations.AddPartsList"></a>
+### func \(DrawingAnnotations\) AddPartsList
+
+```go
+func (d DrawingAnnotations) AddPartsList(args wire.AddPartsListArgs) (wire.AnnotationResult, error)
+```
+
+AddPartsList adds a parts list table sourced from the referenced assembly's BOM at a sheet point.
+
+mcp:tool drawing\_add\_parts\_list mcp:summary Add a parts list table at a sheet point \(xmm/ymm = top\-left\): a grid sourced from the referenced assembly's parts\-only BOM \(item number, part number, description, quantity\). The rowCount in the result is the number of BOM items; the table updates with the assembly.
 
 <a name="DrawingAnnotations.AddRevisionCloud"></a>
 ### func \(DrawingAnnotations\) AddRevisionCloud
