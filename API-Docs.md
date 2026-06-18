@@ -334,6 +334,9 @@ Types here are pure data — no dependency on the implementation, no methods tha
   - [func \(c LoftCondition\) IsSharp\(\) bool](<#LoftCondition.IsSharp>)
   - [func \(c LoftCondition\) IsTangentToPlane\(\) bool](<#LoftCondition.IsTangentToPlane>)
 - [type LoftType](<#LoftType>)
+- [type MassPropertiesAccuracy](<#MassPropertiesAccuracy>)
+  - [func ParseMassPropertiesAccuracy\(s string\) \(MassPropertiesAccuracy, bool\)](<#ParseMassPropertiesAccuracy>)
+  - [func \(a MassPropertiesAccuracy\) String\(\) string](<#MassPropertiesAccuracy.String>)
 - [type MateConstraintSolutionType](<#MateConstraintSolutionType>)
   - [func \(s MateConstraintSolutionType\) String\(\) string](<#MateConstraintSolutionType.String>)
 - [type MaterialRemoval](<#MaterialRemoval>)
@@ -5310,6 +5313,46 @@ const (
     LoftWithAreaGraphSections LoftType = "area-graph"
 )
 ```
+
+<a name="MassPropertiesAccuracy"></a>
+## type MassPropertiesAccuracy
+
+MassPropertiesAccuracy selects the tessellation fidelity a mass\-properties computation uses — trading speed for accuracy on curved geometry \(planar bodies are exact at any level\). The zero value is MassPropertiesMedium.
+
+```go
+type MassPropertiesAccuracy int32
+```
+
+<a name="MassPropertiesMedium"></a>
+
+```go
+const (
+    // MassPropertiesMedium is the default tessellation fidelity.
+    MassPropertiesMedium MassPropertiesAccuracy = iota
+    // MassPropertiesLow is a coarse, faster tessellation.
+    MassPropertiesLow
+    // MassPropertiesHigh is a fine, slower tessellation for tighter accuracy on curved bodies.
+    MassPropertiesHigh
+)
+```
+
+<a name="ParseMassPropertiesAccuracy"></a>
+### func ParseMassPropertiesAccuracy
+
+```go
+func ParseMassPropertiesAccuracy(s string) (MassPropertiesAccuracy, bool)
+```
+
+ParseMassPropertiesAccuracy resolves a wire spelling back to its accuracy level.
+
+<a name="MassPropertiesAccuracy.String"></a>
+### func \(MassPropertiesAccuracy\) String
+
+```go
+func (a MassPropertiesAccuracy) String() string
+```
+
+String returns the accuracy level's wire spelling \("medium", "low", "high"\).
 
 <a name="MateConstraintSolutionType"></a>
 ## type MateConstraintSolutionType
@@ -21110,14 +21153,18 @@ MassPropertiesArgs is the request of [MethodAnalysisMassProperties](<#MethodComm
 
 ```go
 type MassPropertiesArgs struct {
+    // DensityGCm3 overrides the material density (g/cm³). 0 ⇒ the part's assigned material density,
+    // falling back to 1.0 when no material is assigned.
     DensityGCm3 float64 `json:"densityGCm3,omitempty"`
+    // Accuracy is the tessellation fidelity ("low"/"medium"/"high"; empty ⇒ medium).
+    Accuracy string `json:"accuracy,omitempty"`
 }
 ```
 
 <a name="MassPropertiesResult"></a>
 ## type MassPropertiesResult
 
-MassPropertiesResult is the response of [MethodAnalysisMassProperties](<#MethodCommandsList>): the part's combined geometry properties \(over all its solid bodies\) and mass. Lengths are millimetres.
+MassPropertiesResult is the response of [MethodAnalysisMassProperties](<#MethodCommandsList>): the part's combined geometry properties \(over all its solid bodies\), mass, and mass moment of inertia about the centroid. Lengths are millimetres; inertia is g·mm².
 
 ```go
 type MassPropertiesResult struct {
@@ -21128,6 +21175,17 @@ type MassPropertiesResult struct {
     CentroidXMm    float64 `json:"centroidXMm"`
     CentroidYMm    float64 `json:"centroidYMm"`
     CentroidZMm    float64 `json:"centroidZMm"`
+    // Mass moment of inertia about the centroid (g·mm²); Ixy/Iyz/Izx are products of inertia.
+    InertiaXxGmm2 float64 `json:"inertiaXxGmm2"`
+    InertiaYyGmm2 float64 `json:"inertiaYyGmm2"`
+    InertiaZzGmm2 float64 `json:"inertiaZzGmm2"`
+    InertiaXyGmm2 float64 `json:"inertiaXyGmm2"`
+    InertiaYzGmm2 float64 `json:"inertiaYzGmm2"`
+    InertiaZxGmm2 float64 `json:"inertiaZxGmm2"`
+    // Principal moments of inertia (g·mm²) and their axes (unit vectors, rows aligned to the
+    // moments) about the centroid.
+    PrincipalMomentsGmm2 [3]float64    `json:"principalMomentsGmm2"`
+    PrincipalAxes        [3][3]float64 `json:"principalAxes"`
 }
 ```
 
@@ -25914,7 +25972,7 @@ func (a Analysis) MassProperties(args wire.MassPropertiesArgs) (wire.MassPropert
 
 MassProperties computes the active part's mass properties \(volume, surface area, centre of mass, mass\) for the given material density.
 
-mcp:tool analysis\_mass\_properties mcp:summary Compute the active part's mass properties — volume \(mm³\), surface area \(mm²\), centre of mass \(mm\) and mass \(g\) — over all its solid bodies. densityGCm3 is the material density in g/cm³ \(0 ⇒ 1.0\).
+mcp:tool analysis\_mass\_properties mcp:summary Compute the active part's mass properties over all its solid bodies — volume \(mm³\), surface area \(mm²\), centre of mass \(mm\), mass \(g\), and mass moment of inertia about the centroid \(g·mm²\) with principal moments/axes. densityGCm3 overrides the material density \(0 ⇒ the assigned material's, else 1.0\); accuracy is low|medium|high.
 
 <a name="Appearances"></a>
 ## type Appearances
