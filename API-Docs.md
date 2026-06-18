@@ -13219,6 +13219,10 @@ Every type here is plain data with stable JSON tags — no behavior, no dependen
 - [type TopologyRef](<#TopologyRef>)
 - [type TransactionBeginArgs](<#TransactionBeginArgs>)
 - [type TransactionEventPayload](<#TransactionEventPayload>)
+- [type TransactionHistory](<#TransactionHistory>)
+- [type TransactionHistoryArgs](<#TransactionHistoryArgs>)
+- [type TransactionHistoryEntry](<#TransactionHistoryEntry>)
+- [type TransactionJumpToArgs](<#TransactionJumpToArgs>)
 - [type Transform3DArgs](<#Transform3DArgs>)
 - [type Transform3DResult](<#Transform3DResult>)
 - [type TransformOccurrenceArgs](<#TransformOccurrenceArgs>)
@@ -13878,6 +13882,13 @@ const (
     // the model reverts to the group's pre-Begin state instead of committing it
     // (M04-F05, Oblikovati#613). Returns the resulting [UndoState].
     MethodTransactionAbort = "transaction.abort"
+    // MethodTransactionHistory reads one open document's whole undo stream for a history
+    // browser (every step since open, with save checkpoints flagged), without activating it.
+    // Returns [TransactionHistory].
+    MethodTransactionHistory = "transaction.history"
+    // MethodTransactionJumpTo moves one document's undo cursor to an absolute position,
+    // undoing or redoing as many steps as needed in one call. Returns [TransactionHistory].
+    MethodTransactionJumpTo = "transaction.jumpTo"
 
     MethodInteractionState     = "interaction.state"
     MethodInteractionSetNotice = "interaction.setNotice"
@@ -23708,6 +23719,55 @@ type TransactionEventPayload struct {
 }
 ```
 
+<a name="TransactionHistory"></a>
+## type TransactionHistory
+
+TransactionHistory is the response of [MethodTransactionHistory](<#MethodCommandsList>) and [MethodTransactionJumpTo](<#MethodCommandsList>): one open document's whole undo stream for a history browser. Entries lists every committed step oldest\-first; Position is the cursor — how many steps are currently applied, so Entries\[:Position\] are undoable past and Entries\[Position:\] are redoable future, and Position 0 is the document's open/baseline state. Saving does not truncate the stream, so a browser shows every event since the document was opened, with the save points flagged.
+
+```go
+type TransactionHistory struct {
+    Document uint64                    `json:"document"`
+    Name     string                    `json:"name"`
+    Position int                       `json:"position"`
+    Entries  []TransactionHistoryEntry `json:"entries"`
+}
+```
+
+<a name="TransactionHistoryArgs"></a>
+## type TransactionHistoryArgs
+
+TransactionHistoryArgs is the request of [MethodTransactionHistory](<#MethodCommandsList>): read the full undo stream of one open document for a history browser. Document is the document's id \(from documents.list\); 0 \(or omitted\) means the active document. Reading another document's history does not activate it — a history browser can show several documents' timelines side by side.
+
+```go
+type TransactionHistoryArgs struct {
+    Document uint64 `json:"document,omitempty"`
+}
+```
+
+<a name="TransactionHistoryEntry"></a>
+## type TransactionHistoryEntry
+
+TransactionHistoryEntry is one committed step in a document's undo stream, oldest first. Saved marks the steps after which the document was written to disk \(a save checkpoint\), so a browser can show which edits are persisted versus only in memory.
+
+```go
+type TransactionHistoryEntry struct {
+    Label string `json:"label"`
+    Saved bool   `json:"saved,omitempty"`
+}
+```
+
+<a name="TransactionJumpToArgs"></a>
+## type TransactionJumpToArgs
+
+TransactionJumpToArgs is the request of [MethodTransactionJumpTo](<#MethodCommandsList>): move one document's undo cursor to an absolute Position \(0 = open state, len\(Entries\) = latest\), undoing or redoing as many steps as needed in one call — the click\-to\-jump a history browser needs for a long stream. Document is the document's id; 0 \(or omitted\) means the active document.
+
+```go
+type TransactionJumpToArgs struct {
+    Document uint64 `json:"document,omitempty"`
+    Position int    `json:"position"`
+}
+```
+
 <a name="Transform3DArgs"></a>
 ## type Transform3DArgs
 
@@ -24958,6 +25018,8 @@ This is the out\-of\-runtime path: an add\-in links only the Apache\-2.0 /api mo
   - [func \(t Transactions\) Abort\(\) \(wire.UndoState, error\)](<#Transactions.Abort>)
   - [func \(t Transactions\) Begin\(label string\) \(wire.OKResult, error\)](<#Transactions.Begin>)
   - [func \(t Transactions\) End\(\) \(wire.UndoState, error\)](<#Transactions.End>)
+  - [func \(t Transactions\) History\(document uint64\) \(wire.TransactionHistory, error\)](<#Transactions.History>)
+  - [func \(t Transactions\) JumpTo\(document uint64, position int\) \(wire.TransactionHistory, error\)](<#Transactions.JumpTo>)
   - [func \(t Transactions\) Redo\(\) \(wire.UndoState, error\)](<#Transactions.Redo>)
   - [func \(t Transactions\) State\(\) \(wire.UndoState, error\)](<#Transactions.State>)
   - [func \(t Transactions\) Undo\(\) \(wire.UndoState, error\)](<#Transactions.Undo>)
@@ -32869,6 +32931,28 @@ func (t Transactions) End() (wire.UndoState, error)
 End closes the innermost open transaction and returns the resulting undo/redo state.
 
 mcp:tool transaction\_end mcp:summary Closes the innermost open transaction and returns the resulting undo/redo state.
+
+<a name="Transactions.History"></a>
+### func \(Transactions\) History
+
+```go
+func (t Transactions) History(document uint64) (wire.TransactionHistory, error)
+```
+
+History reads one open document's whole undo stream — every step since the document was opened, with the cursor position and the save checkpoints — for a history browser. Pass a document id from documents.list, or 0 for the active document. Reading does not activate the document, so a browser can show several documents' timelines side by side.
+
+mcp:tool get\_history mcp:summary Read a document's full undo history \(every step since it was opened, the cursor position, and which steps are saved\). document=0 means the active document.
+
+<a name="Transactions.JumpTo"></a>
+### func \(Transactions\) JumpTo
+
+```go
+func (t Transactions) JumpTo(document uint64, position int) (wire.TransactionHistory, error)
+```
+
+JumpTo moves one document's undo cursor to an absolute position \(0 = open state, len\(entries\) = latest\), undoing or redoing as many steps as needed in one call. It returns the document's resulting history. Pass a document id from documents.list, or 0 for the active document.
+
+mcp:tool jump\_to\_history mcp:summary Jump a document's undo cursor to an absolute position \(0=open state\), undoing/redoing as many steps as needed. document=0 means the active document.
 
 <a name="Transactions.Redo"></a>
 ### func \(Transactions\) Redo
