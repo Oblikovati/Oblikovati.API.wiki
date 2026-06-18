@@ -3555,6 +3555,10 @@ const (
     DiameterDimension
     // AngularDimension measures the angle between two straight edges, in degrees.
     AngularDimension
+    // OrdinateDimension measures a point's view-X or view-Y offset from a common datum, shown as a
+    // leader to the value with no dimension line (the running-coordinate callout). Which axis it
+    // measures is chosen when the dimension is created (the "axis" request field).
+    OrdinateDimension
 )
 ```
 
@@ -12551,6 +12555,7 @@ Every type here is plain data with stable JSON tags — no behavior, no dependen
 - [type AddLightArgs](<#AddLightArgs>)
 - [type AddLinearDimensionArgs](<#AddLinearDimensionArgs>)
 - [type AddMateArgs](<#AddMateArgs>)
+- [type AddOrdinateDimensionsArgs](<#AddOrdinateDimensionsArgs>)
 - [type AddOrientationArgs](<#AddOrientationArgs>)
 - [type AddProjectedViewArgs](<#AddProjectedViewArgs>)
 - [type AddProxyCutFeatureArgs](<#AddProxyCutFeatureArgs>)
@@ -13585,6 +13590,7 @@ const (
     MethodDrawingDimensionsAddAngular  = "drawingDimensions.addAngular"
     MethodDrawingDimensionsAddBaseline = "drawingDimensions.addBaseline"
     MethodDrawingDimensionsAddChain    = "drawingDimensions.addChain"
+    MethodDrawingDimensionsAddOrdinate = "drawingDimensions.addOrdinate"
     MethodDrawingDimensionsDelete      = "drawingDimensions.delete"
 
     // Thread table query + designation resolution (M09-F01 PBI-101, #325):
@@ -14787,6 +14793,20 @@ type AddMateArgs struct {
     B        ConstraintGeomRef `json:"b"`
     Offset   float64           `json:"offset,omitempty"`
     Solution string            `json:"solution,omitempty"`
+}
+```
+
+<a name="AddOrdinateDimensionsArgs"></a>
+## type AddOrdinateDimensionsArgs
+
+AddOrdinateDimensionsArgs is the request of [MethodDrawingDimensionsAddOrdinate](<#MethodCommandsList>): an ordinate dimension for each point in Points, each measuring that point's offset from the common Datum \(\[x,y\] sheet mm\) along Axis. Datum and every point are snapped to the nearest projected model vertex, so the values stay associative. Axis is "horizontal" \(the view\-X offset\) or "vertical" \(the view\-Y offset\). Each ordinate is drawn as a leader to its value with no dimension line.
+
+```go
+type AddOrdinateDimensionsArgs struct {
+    ViewName string      `json:"viewName"`
+    Axis     string      `json:"axis,omitempty"` // horizontal (default) | vertical
+    Datum    []float64   `json:"datum"`          // [x,y] sheet mm — the common origin
+    Points   [][]float64 `json:"points"`         // each [x,y] sheet mm
 }
 ```
 
@@ -18037,7 +18057,7 @@ DrawingDimensionInfo is the JSON shape of one drawing dimension.
 ```go
 type DrawingDimensionInfo struct {
     Name       string  `json:"name"`
-    Type       string  `json:"type"` // types.DrawingDimensionType: aligned|horizontal|vertical|radius|diameter|angular
+    Type       string  `json:"type"` // types.DrawingDimensionType: aligned|horizontal|vertical|radius|diameter|angular|ordinate
     ViewName   string  `json:"viewName"`
     ValueMM    float64 `json:"valueMm"`            // measured model distance (mm), scale-independent; 0 for angular
     ValueDeg   float64 `json:"valueDeg,omitempty"` // measured angle (degrees) for an angular dimension
@@ -24635,6 +24655,7 @@ This is the out\-of\-runtime path: an add\-in links only the Apache\-2.0 /api mo
   - [func \(d DrawingDimensions\) AddBaseline\(args wire.AddDimensionSetArgs\) \(wire.DimensionSetResult, error\)](<#DrawingDimensions.AddBaseline>)
   - [func \(d DrawingDimensions\) AddChain\(args wire.AddDimensionSetArgs\) \(wire.DimensionSetResult, error\)](<#DrawingDimensions.AddChain>)
   - [func \(d DrawingDimensions\) AddLinear\(args wire.AddLinearDimensionArgs\) \(wire.DimensionResult, error\)](<#DrawingDimensions.AddLinear>)
+  - [func \(d DrawingDimensions\) AddOrdinate\(args wire.AddOrdinateDimensionsArgs\) \(wire.DimensionSetResult, error\)](<#DrawingDimensions.AddOrdinate>)
   - [func \(d DrawingDimensions\) AddRadial\(args wire.AddRadialDimensionArgs\) \(wire.DimensionResult, error\)](<#DrawingDimensions.AddRadial>)
   - [func \(d DrawingDimensions\) Delete\(args wire.DeleteDimensionArgs\) \(wire.ListDrawingDimensionsResult, error\)](<#DrawingDimensions.Delete>)
   - [func \(d DrawingDimensions\) List\(\) \(wire.ListDrawingDimensionsResult, error\)](<#DrawingDimensions.List>)
@@ -28579,6 +28600,17 @@ func (d DrawingDimensions) AddLinear(args wire.AddLinearDimensionArgs) (wire.Dim
 AddLinear adds a linear dimension on a view between two pick points.
 
 mcp:tool drawing\_add\_linear\_dimension mcp:summary Add a linear dimension on a drawing view between two pick points \(x1,y1,x2,y2 in sheet mm, each snapped to the nearest projected model vertex\). type = aligned \(true distance, default\) | horizontal | vertical; offsetMm stands the dimension line off the points. The measured value is the true model size and updates with the model.
+
+<a name="DrawingDimensions.AddOrdinate"></a>
+### func \(DrawingDimensions\) AddOrdinate
+
+```go
+func (d DrawingDimensions) AddOrdinate(args wire.AddOrdinateDimensionsArgs) (wire.DimensionSetResult, error)
+```
+
+AddOrdinate adds an ordinate set: one leader\-to\-value dimension per point, each measuring that point's offset from a common datum along one axis.
+
+mcp:tool drawing\_add\_ordinate\_dimensions mcp:summary Add an ordinate dimension set on a drawing view: one dimension per point measuring its offset from a common datum \(\[x,y\] sheet mm, snapped to model vertices\) along axis = horizontal \(view\-X, default\) | vertical \(view\-Y\). Each is drawn as a leader to its value with no dimension line; the values update with the model.
 
 <a name="DrawingDimensions.AddRadial"></a>
 ### func \(DrawingDimensions\) AddRadial
