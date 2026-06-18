@@ -3467,6 +3467,8 @@ const (
     CoGMarkerAnnotation DrawingAnnotationKind = iota
     // RevisionCloudAnnotation is a scalloped cloud highlighting a changed sheet region.
     RevisionCloudAnnotation
+    // CenterMarkAnnotation is a crosshair at a circular edge's centre, associative to that edge.
+    CenterMarkAnnotation
 )
 ```
 
@@ -12534,6 +12536,7 @@ Every type here is plain data with stable JSON tags — no behavior, no dependen
 - [type AddBaseViewArgs](<#AddBaseViewArgs>)
 - [type AddBreakViewArgs](<#AddBreakViewArgs>)
 - [type AddBreakoutViewArgs](<#AddBreakoutViewArgs>)
+- [type AddCenterMarksArgs](<#AddCenterMarksArgs>)
 - [type AddCenterlineArgs](<#AddCenterlineArgs>)
 - [type AddCoGMarkerArgs](<#AddCoGMarkerArgs>)
 - [type AddConstraintArgs](<#AddConstraintArgs>)
@@ -12682,6 +12685,7 @@ Every type here is plain data with stable JSON tags — no behavior, no dependen
 - [type CaptureViewportResult](<#CaptureViewportResult>)
 - [type CaptureWindowArgs](<#CaptureWindowArgs>)
 - [type CaptureWindowResult](<#CaptureWindowResult>)
+- [type CenterMarksResult](<#CenterMarksResult>)
 - [type CenterlineInfo](<#CenterlineInfo>)
 - [type CenterlinesResult](<#CenterlinesResult>)
 - [type ClientApplicationInfo](<#ClientApplicationInfo>)
@@ -13584,6 +13588,7 @@ const (
     MethodDrawingAnnotationsList             = "drawingAnnotations.list"
     MethodDrawingAnnotationsAddCoG           = "drawingAnnotations.addCoG"
     MethodDrawingAnnotationsAddRevisionCloud = "drawingAnnotations.addRevisionCloud"
+    MethodDrawingAnnotationsAddCenterMarks   = "drawingAnnotations.addCenterMarks"
     MethodDrawingAnnotationsDelete           = "drawingAnnotations.delete"
 
     // Drawing dimensions (M14-F03 PBI-141 #388): associative linear dimensions on a view,
@@ -14453,6 +14458,17 @@ type AddBreakoutViewArgs struct {
     RadiusMM    float64 `json:"radiusMm"`
     CenterXMM   float64 `json:"centerXmm,omitempty"`
     CenterYMM   float64 `json:"centerYmm,omitempty"`
+}
+```
+
+<a name="AddCenterMarksArgs"></a>
+## type AddCenterMarksArgs
+
+AddCenterMarksArgs is the request of [MethodDrawingAnnotationsAddCenterMarks](<#MethodCommandsList>): a centre mark \(crosshair\) at the centre of every circular model edge in ViewName. Each mark attaches to its edge, so it re\-projects when the model changes. Coincident projections are marked once.
+
+```go
+type AddCenterMarksArgs struct {
+    ViewName string `json:"viewName"`
 }
 ```
 
@@ -16576,6 +16592,17 @@ type CaptureWindowResult struct {
 }
 ```
 
+<a name="CenterMarksResult"></a>
+## type CenterMarksResult
+
+CenterMarksResult is the response of [MethodDrawingAnnotationsAddCenterMarks](<#MethodCommandsList>): the marks created.
+
+```go
+type CenterMarksResult struct {
+    Annotations []DrawingAnnotationInfo `json:"annotations"`
+}
+```
+
 <a name="CenterlineInfo"></a>
 ## type CenterlineInfo
 
@@ -18044,8 +18071,8 @@ DrawingAnnotationInfo is the JSON shape of one drawing annotation.
 ```go
 type DrawingAnnotationInfo struct {
     Name       string `json:"name"`
-    Kind       string `json:"kind"`               // types.DrawingAnnotationKind ("cog"/"revisionCloud")
-    ViewName   string `json:"viewName,omitempty"` // the view a CoG marker is on
+    Kind       string `json:"kind"`               // types.DrawingAnnotationKind ("cog"/"revisionCloud"/"centerMark")
+    ViewName   string `json:"viewName,omitempty"` // the view a CoG marker / centre mark is on
     Tag        string `json:"tag,omitempty"`      // a revision cloud's label
     CurveCount int    `json:"curveCount"`
 }
@@ -24665,6 +24692,7 @@ This is the out\-of\-runtime path: an add\-in links only the Apache\-2.0 /api mo
   - [func \(d Drawing\) SetModelReference\(args wire.SetModelReferenceArgs\) \(wire.SetModelReferenceResult, error\)](<#Drawing.SetModelReference>)
   - [func \(d Drawing\) TitleBlockFields\(args wire.TitleBlockFieldsArgs\) \(wire.TitleBlockFieldsResult, error\)](<#Drawing.TitleBlockFields>)
 - [type DrawingAnnotations](<#DrawingAnnotations>)
+  - [func \(d DrawingAnnotations\) AddCenterMarks\(args wire.AddCenterMarksArgs\) \(wire.CenterMarksResult, error\)](<#DrawingAnnotations.AddCenterMarks>)
   - [func \(d DrawingAnnotations\) AddCoGMarker\(args wire.AddCoGMarkerArgs\) \(wire.AnnotationResult, error\)](<#DrawingAnnotations.AddCoGMarker>)
   - [func \(d DrawingAnnotations\) AddRevisionCloud\(args wire.AddRevisionCloudArgs\) \(wire.AnnotationResult, error\)](<#DrawingAnnotations.AddRevisionCloud>)
   - [func \(d DrawingAnnotations\) Delete\(args wire.DeleteAnnotationArgs\) \(wire.ListDrawingAnnotationsResult, error\)](<#DrawingAnnotations.Delete>)
@@ -28521,6 +28549,17 @@ type DrawingAnnotations struct {
     // contains filtered or unexported fields
 }
 ```
+
+<a name="DrawingAnnotations.AddCenterMarks"></a>
+### func \(DrawingAnnotations\) AddCenterMarks
+
+```go
+func (d DrawingAnnotations) AddCenterMarks(args wire.AddCenterMarksArgs) (wire.CenterMarksResult, error)
+```
+
+AddCenterMarks adds a centre mark \(crosshair\) at every circular model edge's centre in a view.
+
+mcp:tool drawing\_add\_center\_marks mcp:summary Add a centre mark \(crosshair\) at the centre of every circular model edge in a drawing view \(the auto centre\-mark\-all\-holes action\). Each mark attaches to its edge and re\-projects when the model changes.
 
 <a name="DrawingAnnotations.AddCoGMarker"></a>
 ### func \(DrawingAnnotations\) AddCoGMarker
