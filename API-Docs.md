@@ -13376,6 +13376,7 @@ Every type here is plain data with stable JSON tags — no behavior, no dependen
 - [type OrientationResult](<#OrientationResult>)
 - [type OrientationsResult](<#OrientationsResult>)
 - [type PanelControlSpec](<#PanelControlSpec>)
+- [type ParameterChangedEvent](<#ParameterChangedEvent>)
 - [type ParameterDetail](<#ParameterDetail>)
 - [type ParameterExportResult](<#ParameterExportResult>)
 - [type ParameterExpressionListArgs](<#ParameterExpressionListArgs>)
@@ -14471,6 +14472,9 @@ const (
     EventCommandStarted = "command.started"
     // EventSelectionChanged reports the selection set changing (M05-F12 #619).
     EventSelectionChanged = "selection.changed"
+    // EventParameterChanged reports a parameter's expression/value changing (#148) — the granular
+    // notification beyond the generic edit.committed; the payload carries the parameter's new state.
+    EventParameterChanged = "parameters.changed"
     // EventEnvironmentChanged reports the UI environment switching (M05-F12 #619).
     EventEnvironmentChanged = "ui.environmentChanged"
     // EventTriadDrag streams a triad gesture (see [TriadDragEvent], M05-F13 #620).
@@ -21963,6 +21967,19 @@ type PanelControlSpec struct {
     ID        string                 `json:"id,omitempty"`
     Text      string                 `json:"text,omitempty"`
     CommandID string                 `json:"commandId,omitempty"`
+}
+```
+
+<a name="ParameterChangedEvent"></a>
+## type ParameterChangedEvent
+
+ParameterChangedEvent is the JSON shape of an [EventParameterChanged](<#EventEditCommitted>) push event \(\#148\): a parameter's expression/value changed on a document. Like the other push events it is delivered to an add\-in's Notify entry point \(ADR\-0016\) with no request/response method — an add\-in matches on Type and reads the parameter's new state from Parameter \(so it need not re\-query\).
+
+```go
+type ParameterChangedEvent struct {
+    Type      string        `json:"type"` // always EventParameterChanged
+    Document  uint64        `json:"document"`
+    Parameter ParameterInfo `json:"parameter"`
 }
 ```
 
