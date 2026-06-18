@@ -3499,6 +3499,11 @@ const (
     // RevisionTagAnnotation is a revision tag: a triangle holding a revision letter, placed on the
     // sheet to flag where that revision changed the drawing.
     RevisionTagAnnotation
+    // DrawingNoteAnnotation is a free text note on the sheet, with an optional leader line to the
+    // point it annotates.
+    DrawingNoteAnnotation
+    // CustomTableAnnotation is a general-purpose table: arbitrary column headers and rows in a grid.
+    CustomTableAnnotation
 )
 ```
 
@@ -12619,6 +12624,7 @@ Every type here is plain data with stable JSON tags — no behavior, no dependen
 - [type AddConstraintArgs](<#AddConstraintArgs>)
 - [type AddConstraintResult](<#AddConstraintResult>)
 - [type AddCustomArgs](<#AddCustomArgs>)
+- [type AddCustomTableArgs](<#AddCustomTableArgs>)
 - [type AddDSJointArgs](<#AddDSJointArgs>)
 - [type AddDatumFeatureArgs](<#AddDatumFeatureArgs>)
 - [type AddDetailViewArgs](<#AddDetailViewArgs>)
@@ -12627,6 +12633,7 @@ Every type here is plain data with stable JSON tags — no behavior, no dependen
 - [type AddDimensionSetArgs](<#AddDimensionSetArgs>)
 - [type AddDocumentInterestArgs](<#AddDocumentInterestArgs>)
 - [type AddDraftViewArgs](<#AddDraftViewArgs>)
+- [type AddDrawingNoteArgs](<#AddDrawingNoteArgs>)
 - [type AddEntityIDResult](<#AddEntityIDResult>)
 - [type AddErrorMessageArgs](<#AddErrorMessageArgs>)
 - [type AddFeatureArgs](<#AddFeatureArgs>)
@@ -13683,6 +13690,8 @@ const (
     MethodDrawingAnnotationsAddHoleTable     = "drawingAnnotations.addHoleTable"
     MethodDrawingAnnotationsAddRevTable      = "drawingAnnotations.addRevisionTable"
     MethodDrawingAnnotationsAddRevTag        = "drawingAnnotations.addRevisionTag"
+    MethodDrawingAnnotationsAddNote          = "drawingAnnotations.addNote"
+    MethodDrawingAnnotationsAddCustomTable   = "drawingAnnotations.addCustomTable"
     MethodDrawingAnnotationsDelete           = "drawingAnnotations.delete"
 
     // Drawing dimensions (M14-F03 PBI-141 #388): associative linear dimensions on a view,
@@ -14670,6 +14679,21 @@ type AddCustomArgs struct {
 }
 ```
 
+<a name="AddCustomTableArgs"></a>
+## type AddCustomTableArgs
+
+AddCustomTableArgs is the request of [MethodDrawingAnnotationsAddCustomTable](<#MethodCommandsList>): a general\-purpose table at \(XMM, YMM\) on the sheet \(its top\-left corner\) with the given column Headers and Rows \(each row's cells align to the headers\). The table is user\-supplied content, persisted verbatim.
+
+```go
+type AddCustomTableArgs struct {
+    Name    string     `json:"name,omitempty"`
+    XMM     float64    `json:"xmm"`
+    YMM     float64    `json:"ymm"`
+    Headers []string   `json:"headers"`
+    Rows    [][]string `json:"rows,omitempty"`
+}
+```
+
 <a name="AddDSJointArgs"></a>
 ## type AddDSJointArgs
 
@@ -14786,6 +14810,22 @@ type AddDraftViewArgs struct {
     HeightMM  float64 `json:"heightMm"`
     CenterXMM float64 `json:"centerXmm,omitempty"`
     CenterYMM float64 `json:"centerYmm,omitempty"`
+}
+```
+
+<a name="AddDrawingNoteArgs"></a>
+## type AddDrawingNoteArgs
+
+AddDrawingNoteArgs is the request of [MethodDrawingAnnotationsAddNote](<#MethodCommandsList>): a free text note anchored at \(XMM, YMM\) on the sheet. If LeaderXMM/LeaderYMM are given \(non\-zero\), a leader is drawn from the note to that point — the feature it annotates.
+
+```go
+type AddDrawingNoteArgs struct {
+    Name      string  `json:"name,omitempty"`
+    XMM       float64 `json:"xmm"`
+    YMM       float64 `json:"ymm"`
+    Text      string  `json:"text"`
+    LeaderXMM float64 `json:"leaderXmm,omitempty"`
+    LeaderYMM float64 `json:"leaderYmm,omitempty"`
 }
 ```
 
@@ -24932,9 +24972,11 @@ This is the out\-of\-runtime path: an add\-in links only the Apache\-2.0 /api mo
   - [func \(d DrawingAnnotations\) AddCenterMarks\(args wire.AddCenterMarksArgs\) \(wire.CenterMarksResult, error\)](<#DrawingAnnotations.AddCenterMarks>)
   - [func \(d DrawingAnnotations\) AddCenterlines\(args wire.AddCenterlinesArgs\) \(wire.AnnotationResult, error\)](<#DrawingAnnotations.AddCenterlines>)
   - [func \(d DrawingAnnotations\) AddCoGMarker\(args wire.AddCoGMarkerArgs\) \(wire.AnnotationResult, error\)](<#DrawingAnnotations.AddCoGMarker>)
+  - [func \(d DrawingAnnotations\) AddCustomTable\(args wire.AddCustomTableArgs\) \(wire.AnnotationResult, error\)](<#DrawingAnnotations.AddCustomTable>)
   - [func \(d DrawingAnnotations\) AddDatumFeature\(args wire.AddDatumFeatureArgs\) \(wire.AnnotationResult, error\)](<#DrawingAnnotations.AddDatumFeature>)
   - [func \(d DrawingAnnotations\) AddFeatureControlFrame\(args wire.AddFeatureControlFrameArgs\) \(wire.AnnotationResult, error\)](<#DrawingAnnotations.AddFeatureControlFrame>)
   - [func \(d DrawingAnnotations\) AddHoleTable\(args wire.AddHoleTableArgs\) \(wire.AnnotationResult, error\)](<#DrawingAnnotations.AddHoleTable>)
+  - [func \(d DrawingAnnotations\) AddNote\(args wire.AddDrawingNoteArgs\) \(wire.AnnotationResult, error\)](<#DrawingAnnotations.AddNote>)
   - [func \(d DrawingAnnotations\) AddPartsList\(args wire.AddPartsListArgs\) \(wire.AnnotationResult, error\)](<#DrawingAnnotations.AddPartsList>)
   - [func \(d DrawingAnnotations\) AddRevisionCloud\(args wire.AddRevisionCloudArgs\) \(wire.AnnotationResult, error\)](<#DrawingAnnotations.AddRevisionCloud>)
   - [func \(d DrawingAnnotations\) AddRevisionTable\(args wire.AddRevisionTableArgs\) \(wire.AnnotationResult, error\)](<#DrawingAnnotations.AddRevisionTable>)
@@ -28839,6 +28881,17 @@ AddCoGMarker adds a centre\-of\-gravity marker on a view, positioned at the mode
 
 mcp:tool drawing\_add\_cog\_marker mcp:summary Add a centre\-of\-gravity marker on a drawing view \(viewName\); it is placed at the referenced model's centre of mass projected into that view and updates with the model.
 
+<a name="DrawingAnnotations.AddCustomTable"></a>
+### func \(DrawingAnnotations\) AddCustomTable
+
+```go
+func (d DrawingAnnotations) AddCustomTable(args wire.AddCustomTableArgs) (wire.AnnotationResult, error)
+```
+
+AddCustomTable adds a general\-purpose table \(arbitrary headers \+ rows\) at a sheet point.
+
+mcp:tool drawing\_add\_custom\_table mcp:summary Add a general\-purpose table at a sheet point \(xmm/ymm = top\-left\) with the given column headers and rows \(each row's cells align to the headers\). The rowCount in the result is the data\-row count.
+
 <a name="DrawingAnnotations.AddDatumFeature"></a>
 ### func \(DrawingAnnotations\) AddDatumFeature
 
@@ -28871,6 +28924,17 @@ func (d DrawingAnnotations) AddHoleTable(args wire.AddHoleTableArgs) (wire.Annot
 AddHoleTable adds a hole table for a base view's circular edges at a sheet point.
 
 mcp:tool drawing\_add\_hole\_table mcp:summary Add a hole table at a sheet point \(xmm/ymm = top\-left\) listing every circular edge in a base view: HOLE / X / Y \(from the view's datum origin\) / ⌀ \(diameter\). The rowCount in the result is the hole count; the table updates with the model.
+
+<a name="DrawingAnnotations.AddNote"></a>
+### func \(DrawingAnnotations\) AddNote
+
+```go
+func (d DrawingAnnotations) AddNote(args wire.AddDrawingNoteArgs) (wire.AnnotationResult, error)
+```
+
+AddNote adds a free text note \(with an optional leader\) at a sheet point.
+
+mcp:tool drawing\_add\_note mcp:summary Add a free text note anchored at a sheet point \(xmm/ymm\); if leaderXmm/leaderYmm are given, a leader is drawn from the note to that point.
 
 <a name="DrawingAnnotations.AddPartsList"></a>
 ### func \(DrawingAnnotations\) AddPartsList
