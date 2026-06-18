@@ -5679,6 +5679,9 @@ const (
     MeasureArea
     // MeasureDistance is the straight-line distance between two vertices.
     MeasureDistance
+    // MeasureMinDistance is the minimum distance between two entities of any kind
+    // (vertex, edge or face) — their closest approach. Zero when they touch or intersect.
+    MeasureMinDistance
 )
 ```
 
@@ -5698,7 +5701,7 @@ ParseMeasureType resolves a wire spelling back to its measure type.
 func (m MeasureType) String() string
 ```
 
-String returns the measure type's wire spelling \("length", "area", "distance"\).
+String returns the measure type's wire spelling \("length", "area", "distance", "minDistance"\).
 
 <a name="Mechanical"></a>
 ## type Mechanical
@@ -21261,7 +21264,7 @@ type MaterialInfo struct {
 <a name="MeasureArgs"></a>
 ## type MeasureArgs
 
-MeasureArgs is the request of [MethodAnalysisMeasure](<#MethodCommandsList>): measure an entity \(or pair\) of the active part's body BodyIndex, identified by reference key\(s\). Type selects the quantity: "length" \(edge KeyA\), "area" \(face KeyA\), or "distance" \(vertices KeyA and KeyB\).
+MeasureArgs is the request of [MethodAnalysisMeasure](<#MethodCommandsList>): measure an entity \(or pair\) of the active part's body BodyIndex, identified by reference key\(s\). Type selects the quantity: "length" \(edge KeyA\), "area" \(face KeyA\), "distance" \(straight line between vertices KeyA and KeyB\), or "minDistance" \(closest approach between the two entities KeyA and KeyB, each a vertex/edge/face\).
 
 ```go
 type MeasureArgs struct {
@@ -26057,7 +26060,7 @@ func (a Analysis) Measure(args wire.MeasureArgs) (wire.MeasureResult, error)
 
 Measure reports a geometric quantity of one or two of the active part's entities.
 
-mcp:tool analysis\_measure mcp:summary Measure an entity of the active part's body \(bodyIndex\) by reference key: type "length" \(edge keyA\), "area" \(face keyA\), or "distance" \(between vertices keyA and keyB\). Returns the value with its unit \(mm or mm²\).
+mcp:tool analysis\_measure mcp:summary Measure an entity of the active part's body \(bodyIndex\) by reference key: type "length" \(edge keyA\), "area" \(face keyA\), "distance" \(between vertices keyA and keyB\), or "minDistance" \(closest approach between two entities keyA and keyB, each a vertex/edge/face\). Returns the value with its unit \(mm or mm²\).
 
 <a name="Appearances"></a>
 ## type Appearances
