@@ -13185,6 +13185,7 @@ Every type here is plain data with stable JSON tags — no behavior, no dependen
 - [type FacetTolerancesResult](<#FacetTolerancesResult>)
 - [type FeatureDetail](<#FeatureDetail>)
 - [type FeatureDetailResult](<#FeatureDetailResult>)
+- [type FeatureHealth](<#FeatureHealth>)
 - [type FeatureInfo](<#FeatureInfo>)
 - [type FeatureKindInfo](<#FeatureKindInfo>)
 - [type FeatureRefArgs](<#FeatureRefArgs>)
@@ -13348,6 +13349,8 @@ Every type here is plain data with stable JSON tags — no behavior, no dependen
 - [type MiniToolbarSpec](<#MiniToolbarSpec>)
 - [type MirrorComponentsArgs](<#MirrorComponentsArgs>)
 - [type MirrorIntoPartArgs](<#MirrorIntoPartArgs>)
+- [type ModelHealthArgs](<#ModelHealthArgs>)
+- [type ModelHealthResult](<#ModelHealthResult>)
 - [type ModelStateInfo](<#ModelStateInfo>)
 - [type ModelStateResult](<#ModelStateResult>)
 - [type ModelStatesResult](<#ModelStatesResult>)
@@ -14314,6 +14317,8 @@ const (
     // (volume, surface area, centre of mass, mass) of the active part; measurement of entities.
     MethodAnalysisMassProperties = "analysis.massProperties"
     MethodAnalysisMeasure        = "analysis.measure"
+    // Model health aggregation (M18-F02 #430): enumerate the active part's unhealthy features.
+    MethodAnalysisModelHealth = "analysis.modelHealth"
 
     // Add-in registry & automation (M05-F01: #245, #251, #252).
     MethodAddInsList            = "addins.list"
@@ -19469,6 +19474,19 @@ type FeatureDetailResult struct {
 }
 ```
 
+<a name="FeatureHealth"></a>
+## type FeatureHealth
+
+FeatureHealth is one feature's health on the wire: its Name, Status \("ok"/"warning"/"sick"/ "suppressed", matching [oblikovati.org/api/types.HealthStatus](<https://pkg.go.dev/oblikovati.org/api/types/#HealthStatus>)\) and a Reason when not OK.
+
+```go
+type FeatureHealth struct {
+    Name   string `json:"name"`
+    Status string `json:"status"`
+    Reason string `json:"reason,omitempty"`
+}
+```
+
 <a name="FeatureInfo"></a>
 ## type FeatureInfo
 
@@ -21617,6 +21635,28 @@ type MirrorIntoPartArgs struct {
     Sources []uint64   `json:"sources"`
     Origin  [3]float64 `json:"origin"`
     Normal  [3]float64 `json:"normal"`
+}
+```
+
+<a name="ModelHealthArgs"></a>
+## type ModelHealthArgs
+
+ModelHealthArgs is the request of [MethodAnalysisModelHealth](<#MethodCommandsList>): aggregate the active part's feature health. It has no fields — it inspects the active document.
+
+```go
+type ModelHealthArgs struct{}
+```
+
+<a name="ModelHealthResult"></a>
+## type ModelHealthResult
+
+ModelHealthResult is the response of [MethodAnalysisModelHealth](<#MethodCommandsList>): the overall \(worst\) status across the part's features, the count of sick features, and every feature that is not OK so the UI can list them for repair.
+
+```go
+type ModelHealthResult struct {
+    Overall   string          `json:"overall"`
+    SickCount int             `json:"sickCount"`
+    Unhealthy []FeatureHealth `json:"unhealthy,omitempty"`
 }
 ```
 
@@ -25325,6 +25365,7 @@ This is the out\-of\-runtime path: an add\-in links only the Apache\-2.0 /api mo
 - [type Analysis](<#Analysis>)
   - [func \(a Analysis\) MassProperties\(args wire.MassPropertiesArgs\) \(wire.MassPropertiesResult, error\)](<#Analysis.MassProperties>)
   - [func \(a Analysis\) Measure\(args wire.MeasureArgs\) \(wire.MeasureResult, error\)](<#Analysis.Measure>)
+  - [func \(a Analysis\) ModelHealth\(args wire.ModelHealthArgs\) \(wire.ModelHealthResult, error\)](<#Analysis.ModelHealth>)
 - [type Appearances](<#Appearances>)
   - [func \(a Appearances\) Assign\(args wire.AssignAppearanceArgs\) \(wire.OKResult, error\)](<#Appearances.Assign>)
   - [func \(a Appearances\) Create\(args wire.DuplicateAssetArgs\) \(wire.AppearanceInfo, error\)](<#Appearances.Create>)
@@ -26308,6 +26349,17 @@ func (a Analysis) Measure(args wire.MeasureArgs) (wire.MeasureResult, error)
 Measure reports a geometric quantity of one or two of the active part's entities.
 
 mcp:tool analysis\_measure mcp:summary Measure an entity of the active part's body \(bodyIndex\) by reference key: type "length" \(edge keyA\), "area" \(face keyA\), "distance" \(between vertices keyA and keyB\), "minDistance" \(closest approach between two entities keyA and keyB, each a vertex/edge/face\), "angle" \(between two entities keyA and keyB, an edge direction or planar\-face normal; or with keyC, the angle at apex vertex keyB between vertices keyA and keyC\), or "loopLength" \(the perimeter of face keyA\). Returns the value with its unit \(mm, mm² or deg\).
+
+<a name="Analysis.ModelHealth"></a>
+### func \(Analysis\) ModelHealth
+
+```go
+func (a Analysis) ModelHealth(args wire.ModelHealthArgs) (wire.ModelHealthResult, error)
+```
+
+ModelHealth aggregates the active part's feature health — the overall status, the sick count, and every feature that is not OK.
+
+mcp:tool analysis\_model\_health mcp:summary Aggregate the active part's model health: the overall \(worst\) status across its features, the count of sick features, and every feature that is not "ok" \(with its status and reason\) so they can be listed for repair.
 
 <a name="Appearances"></a>
 ## type Appearances
