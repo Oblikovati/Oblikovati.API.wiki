@@ -13449,6 +13449,8 @@ Every type here is plain data with stable JSON tags — no behavior, no dependen
 - [type RepresentationEventPayload](<#RepresentationEventPayload>)
 - [type RepresentationInfo](<#RepresentationInfo>)
 - [type ResetBindingArgs](<#ResetBindingArgs>)
+- [type ResolveSketchReferenceArgs](<#ResolveSketchReferenceArgs>)
+- [type ResolveSketchReferenceResult](<#ResolveSketchReferenceResult>)
 - [type ResolveThreadArgs](<#ResolveThreadArgs>)
 - [type RevisionTableRow](<#RevisionTableRow>)
 - [type RibbonControlInfo](<#RibbonControlInfo>)
@@ -13561,6 +13563,7 @@ Every type here is plain data with stable JSON tags — no behavior, no dependen
 - [type SketchOptionsView](<#SketchOptionsView>)
 - [type SketchRectangleArgs](<#SketchRectangleArgs>)
 - [type SketchRectangleResult](<#SketchRectangleResult>)
+- [type SketchReferenceKeyResult](<#SketchReferenceKeyResult>)
 - [type SketchTextResult](<#SketchTextResult>)
 - [type SlotRepick](<#SlotRepick>)
 - [type SnapConstraintArgs](<#SnapConstraintArgs>)
@@ -13825,6 +13828,12 @@ const (
 
     // Spline tangency handles (M06-F11, #626).
     MethodSketchSetSplineHandle = "sketch.setSplineHandle"
+
+    // Persistent reference keys for a sketch and its entities (#153):
+    // referenceKey returns a sketch's own durable key; resolveReference rebinds a
+    // stored sketch/entity key to its current location.
+    MethodSketchReferenceKey     = "sketch.referenceKey"
+    MethodSketchResolveReference = "sketch.resolveReference"
 
     MethodSketch3DCreate           = "sketch3d.create"
     MethodSketch3DList             = "sketch3d.list"
@@ -22920,6 +22929,31 @@ type ResetBindingArgs struct {
 }
 ```
 
+<a name="ResolveSketchReferenceArgs"></a>
+## type ResolveSketchReferenceArgs
+
+ResolveSketchReferenceArgs is the request of [MethodSketchResolveReference](<#MethodCommandsList>): a previously obtained persistent key \(a sketch's key or a sketch\-entity's key\).
+
+```go
+type ResolveSketchReferenceArgs struct {
+    ReferenceKey string `json:"referenceKey"`
+}
+```
+
+<a name="ResolveSketchReferenceResult"></a>
+## type ResolveSketchReferenceResult
+
+ResolveSketchReferenceResult is the response of [MethodSketchResolveReference](<#MethodCommandsList>). Found is false when no current sketch/entity matches the key \(a legitimate, non\-fatal outcome — the referent was deleted\). Kind is "sketch" or "sketchEntity"; SketchIndex locates the owning sketch; EntityID is the matched entity's current session id \(0 when Kind is "sketch"\).
+
+```go
+type ResolveSketchReferenceResult struct {
+    Found       bool   `json:"found"`
+    Kind        string `json:"kind,omitempty"`
+    SketchIndex int    `json:"sketchIndex"`
+    EntityID    uint64 `json:"entityId,omitempty"`
+}
+```
+
 <a name="ResolveThreadArgs"></a>
 ## type ResolveThreadArgs
 
@@ -24308,14 +24342,18 @@ SketchEntityInfo is one enumerated entity from [MethodSketchEntities](<#MethodCo
 
 ```go
 type SketchEntityInfo struct {
-    Index          int         `json:"index"`
-    ID             uint64      `json:"id"`
-    Kind           string      `json:"kind"`
-    Construction   bool        `json:"construction"`
-    Points         [][]float64 `json:"points"`
-    Radius         float64     `json:"radius,omitempty"`
-    MoveableStatus string      `json:"moveableStatus,omitempty"`
-    FitMethod      string      `json:"fitMethod,omitempty"`
+    Index        int         `json:"index"`
+    ID           uint64      `json:"id"`
+    Kind         string      `json:"kind"`
+    Construction bool        `json:"construction"`
+    Points       [][]float64 `json:"points"`
+    Radius       float64     `json:"radius,omitempty"`
+    // ReferenceKey is the entity's persistent reference key (Oblikovati/Oblikovati#153): a
+    // document-scoped UUID stable across save/load and edits, unlike the session ID. Store
+    // it to refer to this entity durably; rebind it with [MethodSketchResolveReference].
+    ReferenceKey   string `json:"referenceKey,omitempty"`
+    MoveableStatus string `json:"moveableStatus,omitempty"`
+    FitMethod      string `json:"fitMethod,omitempty"`
 }
 ```
 
@@ -24378,6 +24416,17 @@ SketchRectangleResult is the response of [MethodSketchRectangle](<#MethodCommand
 type SketchRectangleResult struct {
     SketchIndex int `json:"sketchIndex"`
     Profiles    int `json:"profiles"`
+}
+```
+
+<a name="SketchReferenceKeyResult"></a>
+## type SketchReferenceKeyResult
+
+SketchReferenceKeyResult is the response of [MethodSketchReferenceKey](<#MethodCommandsList>): the persistent reference key of the sketch addressed by \[SketchArgs.SketchIndex\].
+
+```go
+type SketchReferenceKeyResult struct {
+    ReferenceKey string `json:"referenceKey"`
 }
 ```
 
@@ -26024,7 +26073,9 @@ This is the out\-of\-runtime path: an add\-in links only the Apache\-2.0 /api mo
   - [func \(s Sketch\) Profiles\(index int\) \(wire.ListProfilesResult, error\)](<#Sketch.Profiles>)
   - [func \(s Sketch\) Project\(index int, refs \[\]string, mode string\) \(wire.ProjectGeometryResult, error\)](<#Sketch.Project>)
   - [func \(s Sketch\) Rectangle\(args wire.SketchRectangleArgs\) \(wire.SketchRectangleResult, error\)](<#Sketch.Rectangle>)
+  - [func \(s Sketch\) ReferenceKey\(index int\) \(wire.SketchReferenceKeyResult, error\)](<#Sketch.ReferenceKey>)
   - [func \(s Sketch\) RegionProperties\(index, profileIndex int, accuracy types.Accuracy\) \(wire.RegionPropertiesResult, error\)](<#Sketch.RegionProperties>)
+  - [func \(s Sketch\) ResolveReference\(key string\) \(wire.ResolveSketchReferenceResult, error\)](<#Sketch.ResolveReference>)
   - [func \(s Sketch\) Rotate\(index int, entities \[\]uint64, center \[\]float64, angle string\) \(wire.TransformSketchResult, error\)](<#Sketch.Rotate>)
   - [func \(s Sketch\) SetColor\(index int, color string\) \(wire.SketchInfo, error\)](<#Sketch.SetColor>)
   - [func \(s Sketch\) SetCustomLineType\(args wire.SetSketchCustomLineTypeArgs\) \(wire.SketchCustomLineTypeResult, error\)](<#Sketch.SetCustomLineType>)
@@ -33433,6 +33484,17 @@ Rectangle adds a closed rectangle \(one profile\) to a sketch.
 
 mcp:tool sketch\_rectangle mcp:summary Add a closed rectangle to a sketch \(width, height as unit expressions, e.g. "40 mm"\), forming a profile to extrude.
 
+<a name="Sketch.ReferenceKey"></a>
+### func \(Sketch\) ReferenceKey
+
+```go
+func (s Sketch) ReferenceKey(index int) (wire.SketchReferenceKeyResult, error)
+```
+
+ReferenceKey returns the sketch's persistent reference key \(\#153\): a document\-scoped UUID stable across save/load and edits. Store it to refer to the sketch durably; rebind it with [Sketch.ResolveReference](<#Sketch.ResolveReference>).
+
+mcp:tool sketch\_reference\_key mcp:summary Get a sketch's persistent reference key — a document\-scoped UUID stable across save/load, for durable references.
+
 <a name="Sketch.RegionProperties"></a>
 ### func \(Sketch\) RegionProperties
 
@@ -33443,6 +33505,17 @@ func (s Sketch) RegionProperties(index, profileIndex int, accuracy types.Accurac
 RegionProperties computes the full section property set \(area, perimeter, centroid, moments of inertia, principal axes\) of a closed profile at the given accuracy \(M06\-F08, Oblikovati/Oblikovati\#623\).
 
 mcp:tool sketch\_region\_properties mcp:summary Computes the full section property set \(area, perimeter, centroid, moments of inertia, principal axes\) of a closed profile at the given accuracy \(M06\-F08, Oblikovati/Oblikovati\#623\).
+
+<a name="Sketch.ResolveReference"></a>
+### func \(Sketch\) ResolveReference
+
+```go
+func (s Sketch) ResolveReference(key string) (wire.ResolveSketchReferenceResult, error)
+```
+
+ResolveReference rebinds a previously stored persistent key \(a sketch's or an entity's, \#153\) to its current location. Found is false when the referent was deleted.
+
+mcp:tool resolve\_sketch\_reference mcp:summary Rebind a stored persistent sketch/entity reference key to its current sketch index and entity id.
 
 <a name="Sketch.Rotate"></a>
 ### func \(Sketch\) Rotate
