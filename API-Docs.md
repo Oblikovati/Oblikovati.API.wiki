@@ -13867,6 +13867,11 @@ const (
     // 3D spline tangency handles (M06-F11, #626).
     MethodSketch3DSetSplineHandle = "sketch3d.setSplineHandle"
 
+    // A 3D sketch's own persistent reference key (#153). 3D entity keys are reported by
+    // MethodSketch3DEntities, and any key (2D or 3D) rebinds through
+    // MethodSketchResolveReference.
+    MethodSketch3DReferenceKey = "sketch3d.referenceKey"
+
     MethodFeaturesList = "features.list"
     MethodFeaturesAdd  = "features.add"
 
@@ -22943,7 +22948,7 @@ type ResolveSketchReferenceArgs struct {
 <a name="ResolveSketchReferenceResult"></a>
 ## type ResolveSketchReferenceResult
 
-ResolveSketchReferenceResult is the response of [MethodSketchResolveReference](<#MethodCommandsList>). Found is false when no current sketch/entity matches the key \(a legitimate, non\-fatal outcome — the referent was deleted\). Kind is "sketch" or "sketchEntity"; SketchIndex locates the owning sketch; EntityID is the matched entity's current session id \(0 when Kind is "sketch"\).
+ResolveSketchReferenceResult is the response of [MethodSketchResolveReference](<#MethodCommandsList>). Found is false when no current sketch/entity matches the key \(a legitimate, non\-fatal outcome — the referent was deleted\). Kind is "sketch" / "sketchEntity" for a 2D sketch or its entity, or "sketch3d" / "sketch3dEntity" for a 3D sketch or its entity; SketchIndex locates the owning sketch within its own \(2D or 3D\) collection; EntityID is the matched entity's current session id \(0 when Kind names a sketch\).
 
 ```go
 type ResolveSketchReferenceResult struct {
@@ -24249,13 +24254,17 @@ Sketch3DEntityInfo is one enumerated entity from [MethodSketch3DEntities](<#Meth
 
 ```go
 type Sketch3DEntityInfo struct {
-    Index          int         `json:"index"`
-    ID             uint64      `json:"id"`
-    Kind           string      `json:"kind"`
-    Construction   bool        `json:"construction,omitempty"`
-    Points         [][]float64 `json:"points,omitempty"`
-    Radius         float64     `json:"radius,omitempty"`
-    MoveableStatus string      `json:"moveableStatus,omitempty"`
+    Index        int         `json:"index"`
+    ID           uint64      `json:"id"`
+    Kind         string      `json:"kind"`
+    Construction bool        `json:"construction,omitempty"`
+    Points       [][]float64 `json:"points,omitempty"`
+    Radius       float64     `json:"radius,omitempty"`
+    // ReferenceKey is the entity's persistent reference key (Oblikovati/Oblikovati#153): a
+    // document-scoped UUID stable across save/load and edits, unlike the session ID. Store
+    // it to refer to this entity durably; rebind it with [MethodSketchResolveReference].
+    ReferenceKey   string `json:"referenceKey,omitempty"`
+    MoveableStatus string `json:"moveableStatus,omitempty"`
 }
 ```
 
@@ -26143,6 +26152,7 @@ This is the out\-of\-runtime path: an add\-in links only the Apache\-2.0 /api mo
   - [func \(s Sketch3D\) PointPlaneDistance\(index int, point uint64, plane, value string\) \(wire.AddSketch3DDimensionResult, error\)](<#Sketch3D.PointPlaneDistance>)
   - [func \(s Sketch3D\) Profiles\(index int\) \(wire.ListProfiles3DResult, error\)](<#Sketch3D.Profiles>)
   - [func \(s Sketch3D\) Radius\(index int, circle uint64, value string\) \(wire.AddSketch3DDimensionResult, error\)](<#Sketch3D.Radius>)
+  - [func \(s Sketch3D\) ReferenceKey\(index int\) \(wire.SketchReferenceKeyResult, error\)](<#Sketch3D.ReferenceKey>)
   - [func \(s Sketch3D\) RegionProperties\(index, profileIndex int, accuracy types.Accuracy\) \(wire.RegionPropertiesResult, error\)](<#Sketch3D.RegionProperties>)
   - [func \(s Sketch3D\) Rotate\(index int, entities \[\]uint64, center, axis \[\]float64, angle string\) \(wire.Transform3DResult, error\)](<#Sketch3D.Rotate>)
   - [func \(s Sketch3D\) SetColor\(index int, color string\) \(wire.Sketch3DInfo, error\)](<#Sketch3D.SetColor>)
@@ -34180,6 +34190,17 @@ func (s Sketch3D) Radius(index int, circle uint64, value string) (wire.AddSketch
 ```
 
 
+
+<a name="Sketch3D.ReferenceKey"></a>
+### func \(Sketch3D\) ReferenceKey
+
+```go
+func (s Sketch3D) ReferenceKey(index int) (wire.SketchReferenceKeyResult, error)
+```
+
+ReferenceKey returns the 3D sketch's persistent reference key \(\#153\): a document\-scoped UUID stable across save/load and edits. Store it to refer to the sketch durably; rebind it \(or any 3D entity key from Entities\) with [Sketch.ResolveReference](<#Sketch.ResolveReference>).
+
+mcp:tool sketch3d\_reference\_key mcp:summary Get a 3D sketch's persistent reference key — a document\-scoped UUID stable across save/load, for durable references.
 
 <a name="Sketch3D.RegionProperties"></a>
 ### func \(Sketch3D\) RegionProperties
