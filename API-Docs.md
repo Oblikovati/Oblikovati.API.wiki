@@ -3490,6 +3490,9 @@ const (
     // BalloonAnnotation is a balloon: a circle holding a parts-list item number, with an optional
     // leader to the component it tags.
     BalloonAnnotation
+    // HoleTableAnnotation is a hole table: a row per circular edge in a base view, with its X/Y
+    // position from a datum origin and its diameter, updating with the model.
+    HoleTableAnnotation
 )
 ```
 
@@ -12624,6 +12627,7 @@ Every type here is plain data with stable JSON tags — no behavior, no dependen
 - [type AddFeatureControlFrameArgs](<#AddFeatureControlFrameArgs>)
 - [type AddFillRegionArgs](<#AddFillRegionArgs>)
 - [type AddFlushArgs](<#AddFlushArgs>)
+- [type AddHoleTableArgs](<#AddHoleTableArgs>)
 - [type AddInInfo](<#AddInInfo>)
 - [type AddInManifest](<#AddInManifest>)
 - [type AddInRefArgs](<#AddInRefArgs>)
@@ -13667,6 +13671,7 @@ const (
     MethodDrawingAnnotationsAddSurfaceText   = "drawingAnnotations.addSurfaceTexture"
     MethodDrawingAnnotationsAddPartsList     = "drawingAnnotations.addPartsList"
     MethodDrawingAnnotationsAddBalloon       = "drawingAnnotations.addBalloon"
+    MethodDrawingAnnotationsAddHoleTable     = "drawingAnnotations.addHoleTable"
     MethodDrawingAnnotationsDelete           = "drawingAnnotations.delete"
 
     // Drawing dimensions (M14-F03 PBI-141 #388): associative linear dimensions on a view,
@@ -14847,6 +14852,20 @@ type AddFlushArgs struct {
     A      ConstraintGeomRef `json:"a"`
     B      ConstraintGeomRef `json:"b"`
     Offset float64           `json:"offset,omitempty"`
+}
+```
+
+<a name="AddHoleTableArgs"></a>
+## type AddHoleTableArgs
+
+AddHoleTableArgs is the request of [MethodDrawingAnnotationsAddHoleTable](<#MethodCommandsList>): a hole table at \(XMM, YMM\) on the sheet \(its top\-left corner\), listing every circular edge in the base view ViewName with its X/Y position from the view's datum origin and its diameter. The table updates with the model \(rowCount in the result is the hole count\).
+
+```go
+type AddHoleTableArgs struct {
+    Name     string  `json:"name,omitempty"`
+    ViewName string  `json:"viewName"`
+    XMM      float64 `json:"xmm"`
+    YMM      float64 `json:"ymm"`
 }
 ```
 
@@ -18235,7 +18254,7 @@ DrawingAnnotationInfo is the JSON shape of one drawing annotation.
 ```go
 type DrawingAnnotationInfo struct {
     Name       string `json:"name"`
-    Kind       string `json:"kind"`               // types.DrawingAnnotationKind ("cog"/"revisionCloud"/"centerMark"/"centerline"/"featureControlFrame"/"datumFeature"/"surfaceTexture"/"partsList"/"balloon")
+    Kind       string `json:"kind"`               // types.DrawingAnnotationKind ("cog"/"revisionCloud"/"centerMark"/"centerline"/"featureControlFrame"/"datumFeature"/"surfaceTexture"/"partsList"/"balloon"/"holeTable")
     ViewName   string `json:"viewName,omitempty"` // the view a CoG marker / centre mark is on
     Tag        string `json:"tag,omitempty"`      // a revision cloud's label
     CurveCount int    `json:"curveCount"`
@@ -24863,6 +24882,7 @@ This is the out\-of\-runtime path: an add\-in links only the Apache\-2.0 /api mo
   - [func \(d DrawingAnnotations\) AddCoGMarker\(args wire.AddCoGMarkerArgs\) \(wire.AnnotationResult, error\)](<#DrawingAnnotations.AddCoGMarker>)
   - [func \(d DrawingAnnotations\) AddDatumFeature\(args wire.AddDatumFeatureArgs\) \(wire.AnnotationResult, error\)](<#DrawingAnnotations.AddDatumFeature>)
   - [func \(d DrawingAnnotations\) AddFeatureControlFrame\(args wire.AddFeatureControlFrameArgs\) \(wire.AnnotationResult, error\)](<#DrawingAnnotations.AddFeatureControlFrame>)
+  - [func \(d DrawingAnnotations\) AddHoleTable\(args wire.AddHoleTableArgs\) \(wire.AnnotationResult, error\)](<#DrawingAnnotations.AddHoleTable>)
   - [func \(d DrawingAnnotations\) AddPartsList\(args wire.AddPartsListArgs\) \(wire.AnnotationResult, error\)](<#DrawingAnnotations.AddPartsList>)
   - [func \(d DrawingAnnotations\) AddRevisionCloud\(args wire.AddRevisionCloudArgs\) \(wire.AnnotationResult, error\)](<#DrawingAnnotations.AddRevisionCloud>)
   - [func \(d DrawingAnnotations\) AddSurfaceTexture\(args wire.AddSurfaceTextureArgs\) \(wire.AnnotationResult, error\)](<#DrawingAnnotations.AddSurfaceTexture>)
@@ -28786,6 +28806,17 @@ func (d DrawingAnnotations) AddFeatureControlFrame(args wire.AddFeatureControlFr
 AddFeatureControlFrame adds a GD&T feature control frame at a sheet point.
 
 mcp:tool drawing\_add\_feature\_control\_frame mcp:summary Add a GD&T feature control frame at a sheet point \(xmm/ymm\): a boxed geometric\-tolerance callout with a characteristic \(types.GeometricCharacteristic wire spelling, e.g. position|flatness|perpendicularity|parallelism|straightness|circularity\), a tolerance value, and ordered datum reference letters.
+
+<a name="DrawingAnnotations.AddHoleTable"></a>
+### func \(DrawingAnnotations\) AddHoleTable
+
+```go
+func (d DrawingAnnotations) AddHoleTable(args wire.AddHoleTableArgs) (wire.AnnotationResult, error)
+```
+
+AddHoleTable adds a hole table for a base view's circular edges at a sheet point.
+
+mcp:tool drawing\_add\_hole\_table mcp:summary Add a hole table at a sheet point \(xmm/ymm = top\-left\) listing every circular edge in a base view: HOLE / X / Y \(from the view's datum origin\) / ⌀ \(diameter\). The rowCount in the result is the hole count; the table updates with the model.
 
 <a name="DrawingAnnotations.AddPartsList"></a>
 ### func \(DrawingAnnotations\) AddPartsList
