@@ -3559,6 +3559,9 @@ const (
     // leader to the value with no dimension line (the running-coordinate callout). Which axis it
     // measures is chosen when the dimension is created (the "axis" request field).
     OrdinateDimension
+    // ArcLengthDimension measures the length along a circular edge — the arc's swept length, or a
+    // full circle's circumference — with the dimension line following the arc.
+    ArcLengthDimension
 )
 ```
 
@@ -12517,6 +12520,7 @@ Every type here is plain data with stable JSON tags — no behavior, no dependen
 - [type ActivateViewTabArgs](<#ActivateViewTabArgs>)
 - [type AddAngleArgs](<#AddAngleArgs>)
 - [type AddAngularDimensionArgs](<#AddAngularDimensionArgs>)
+- [type AddArcLengthDimensionArgs](<#AddArcLengthDimensionArgs>)
 - [type AddAssemblyChamferArgs](<#AddAssemblyChamferArgs>)
 - [type AddAssemblyExtrudeArgs](<#AddAssemblyExtrudeArgs>)
 - [type AddAssemblyFeatureArgs](<#AddAssemblyFeatureArgs>)
@@ -13584,14 +13588,15 @@ const (
 
     // Drawing dimensions (M14-F03 PBI-141 #388): associative linear dimensions on a view,
     // snapped to projected model vertices so the measured value tracks the model.
-    MethodDrawingDimensionsList        = "drawingDimensions.list"
-    MethodDrawingDimensionsAddLinear   = "drawingDimensions.addLinear"
-    MethodDrawingDimensionsAddRadial   = "drawingDimensions.addRadial"
-    MethodDrawingDimensionsAddAngular  = "drawingDimensions.addAngular"
-    MethodDrawingDimensionsAddBaseline = "drawingDimensions.addBaseline"
-    MethodDrawingDimensionsAddChain    = "drawingDimensions.addChain"
-    MethodDrawingDimensionsAddOrdinate = "drawingDimensions.addOrdinate"
-    MethodDrawingDimensionsDelete      = "drawingDimensions.delete"
+    MethodDrawingDimensionsList         = "drawingDimensions.list"
+    MethodDrawingDimensionsAddLinear    = "drawingDimensions.addLinear"
+    MethodDrawingDimensionsAddRadial    = "drawingDimensions.addRadial"
+    MethodDrawingDimensionsAddAngular   = "drawingDimensions.addAngular"
+    MethodDrawingDimensionsAddBaseline  = "drawingDimensions.addBaseline"
+    MethodDrawingDimensionsAddChain     = "drawingDimensions.addChain"
+    MethodDrawingDimensionsAddOrdinate  = "drawingDimensions.addOrdinate"
+    MethodDrawingDimensionsAddArcLength = "drawingDimensions.addArcLength"
+    MethodDrawingDimensionsDelete       = "drawingDimensions.delete"
 
     // Thread table query + designation resolution (M09-F01 PBI-101, #325):
     // one source of truth for thread data across tapping and drawings.
@@ -14247,6 +14252,20 @@ type AddAngularDimensionArgs struct {
     Y1       float64 `json:"y1"`
     X2       float64 `json:"x2"`
     Y2       float64 `json:"y2"`
+}
+```
+
+<a name="AddArcLengthDimensionArgs"></a>
+## type AddArcLengthDimensionArgs
+
+AddArcLengthDimensionArgs is the request of [MethodDrawingDimensionsAddArcLength](<#MethodCommandsList>): an arc\-length dimension on ViewName, attached to the circular/arc model edge nearest the pick point \(sheet mm\). It measures the edge's swept length \(a full circle's circumference\) with the dimension line following the arc; the value re\-measures when the model changes.
+
+```go
+type AddArcLengthDimensionArgs struct {
+    Name     string  `json:"name,omitempty"`
+    ViewName string  `json:"viewName"`
+    PickXMM  float64 `json:"pickXmm"`
+    PickYMM  float64 `json:"pickYmm"`
 }
 ```
 
@@ -18057,7 +18076,7 @@ DrawingDimensionInfo is the JSON shape of one drawing dimension.
 ```go
 type DrawingDimensionInfo struct {
     Name       string  `json:"name"`
-    Type       string  `json:"type"` // types.DrawingDimensionType: aligned|horizontal|vertical|radius|diameter|angular|ordinate
+    Type       string  `json:"type"` // types.DrawingDimensionType: aligned|horizontal|vertical|radius|diameter|angular|ordinate|arcLength
     ViewName   string  `json:"viewName"`
     ValueMM    float64 `json:"valueMm"`            // measured model distance (mm), scale-independent; 0 for angular
     ValueDeg   float64 `json:"valueDeg,omitempty"` // measured angle (degrees) for an angular dimension
@@ -24652,6 +24671,7 @@ This is the out\-of\-runtime path: an add\-in links only the Apache\-2.0 /api mo
   - [func \(d DrawingAnnotations\) List\(\) \(wire.ListDrawingAnnotationsResult, error\)](<#DrawingAnnotations.List>)
 - [type DrawingDimensions](<#DrawingDimensions>)
   - [func \(d DrawingDimensions\) AddAngular\(args wire.AddAngularDimensionArgs\) \(wire.DimensionResult, error\)](<#DrawingDimensions.AddAngular>)
+  - [func \(d DrawingDimensions\) AddArcLength\(args wire.AddArcLengthDimensionArgs\) \(wire.DimensionResult, error\)](<#DrawingDimensions.AddArcLength>)
   - [func \(d DrawingDimensions\) AddBaseline\(args wire.AddDimensionSetArgs\) \(wire.DimensionSetResult, error\)](<#DrawingDimensions.AddBaseline>)
   - [func \(d DrawingDimensions\) AddChain\(args wire.AddDimensionSetArgs\) \(wire.DimensionSetResult, error\)](<#DrawingDimensions.AddChain>)
   - [func \(d DrawingDimensions\) AddLinear\(args wire.AddLinearDimensionArgs\) \(wire.DimensionResult, error\)](<#DrawingDimensions.AddLinear>)
@@ -28567,6 +28587,17 @@ func (d DrawingDimensions) AddAngular(args wire.AddAngularDimensionArgs) (wire.D
 AddAngular adds an angular dimension between the two straight edges nearest two pick points.
 
 mcp:tool drawing\_add\_angular\_dimension mcp:summary Add an angular dimension on a drawing view between the two straight model edges nearest the pick points \(x1,y1,x2,y2 sheet mm\). The measured angle \(degrees\) is reported in valueDeg and updates with the model.
+
+<a name="DrawingDimensions.AddArcLength"></a>
+### func \(DrawingDimensions\) AddArcLength
+
+```go
+func (d DrawingDimensions) AddArcLength(args wire.AddArcLengthDimensionArgs) (wire.DimensionResult, error)
+```
+
+AddArcLength adds an arc\-length dimension on the circular/arc edge nearest a pick point.
+
+mcp:tool drawing\_add\_arc\_length\_dimension mcp:summary Add an arc\-length dimension on a drawing view, attached to the circular/arc model edge nearest the pick point \(pickXmm/pickYmm sheet mm\). It measures the edge's swept length \(a full circle's circumference\) with the dimension line following the arc. The value is the true model size and updates with the model.
 
 <a name="DrawingDimensions.AddBaseline"></a>
 ### func \(DrawingDimensions\) AddBaseline
