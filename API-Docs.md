@@ -3487,6 +3487,9 @@ const (
     // PartsListAnnotation is a parts list table sourced from the referenced assembly's BOM (item
     // number, part number, description, quantity), updating with the assembly.
     PartsListAnnotation
+    // BalloonAnnotation is a balloon: a circle holding a parts-list item number, with an optional
+    // leader to the component it tags.
+    BalloonAnnotation
 )
 ```
 
@@ -12596,6 +12599,7 @@ Every type here is plain data with stable JSON tags — no behavior, no dependen
 - [type AddAssemblySweepArgs](<#AddAssemblySweepArgs>)
 - [type AddAttachmentArgs](<#AddAttachmentArgs>)
 - [type AddAuxiliaryViewArgs](<#AddAuxiliaryViewArgs>)
+- [type AddBalloonArgs](<#AddBalloonArgs>)
 - [type AddBaseViewArgs](<#AddBaseViewArgs>)
 - [type AddBreakViewArgs](<#AddBreakViewArgs>)
 - [type AddBreakoutViewArgs](<#AddBreakoutViewArgs>)
@@ -13662,6 +13666,7 @@ const (
     MethodDrawingAnnotationsAddDatum         = "drawingAnnotations.addDatumFeature"
     MethodDrawingAnnotationsAddSurfaceText   = "drawingAnnotations.addSurfaceTexture"
     MethodDrawingAnnotationsAddPartsList     = "drawingAnnotations.addPartsList"
+    MethodDrawingAnnotationsAddBalloon       = "drawingAnnotations.addBalloon"
     MethodDrawingAnnotationsDelete           = "drawingAnnotations.delete"
 
     // Drawing dimensions (M14-F03 PBI-141 #388): associative linear dimensions on a view,
@@ -14481,6 +14486,22 @@ type AddAuxiliaryViewArgs struct {
     FoldAngleDeg float64 `json:"foldAngleDeg"`
     CenterXMM    float64 `json:"centerXmm,omitempty"`
     CenterYMM    float64 `json:"centerYmm,omitempty"`
+}
+```
+
+<a name="AddBalloonArgs"></a>
+## type AddBalloonArgs
+
+AddBalloonArgs is the request of [MethodDrawingAnnotationsAddBalloon](<#MethodCommandsList>): a balloon \(a circle holding the parts\-list Item number\) centred at \(XMM, YMM\) on the sheet. If LeaderXMM/LeaderYMM are given \(non\-zero\), a leader is drawn from the balloon to that point — the component it tags.
+
+```go
+type AddBalloonArgs struct {
+    Name      string  `json:"name,omitempty"`
+    XMM       float64 `json:"xmm"`
+    YMM       float64 `json:"ymm"`
+    Item      int     `json:"item"`
+    LeaderXMM float64 `json:"leaderXmm,omitempty"`
+    LeaderYMM float64 `json:"leaderYmm,omitempty"`
 }
 ```
 
@@ -18214,7 +18235,7 @@ DrawingAnnotationInfo is the JSON shape of one drawing annotation.
 ```go
 type DrawingAnnotationInfo struct {
     Name       string `json:"name"`
-    Kind       string `json:"kind"`               // types.DrawingAnnotationKind ("cog"/"revisionCloud"/"centerMark"/"centerline"/"featureControlFrame"/"datumFeature"/"surfaceTexture"/"partsList")
+    Kind       string `json:"kind"`               // types.DrawingAnnotationKind ("cog"/"revisionCloud"/"centerMark"/"centerline"/"featureControlFrame"/"datumFeature"/"surfaceTexture"/"partsList"/"balloon")
     ViewName   string `json:"viewName,omitempty"` // the view a CoG marker / centre mark is on
     Tag        string `json:"tag,omitempty"`      // a revision cloud's label
     CurveCount int    `json:"curveCount"`
@@ -24836,6 +24857,7 @@ This is the out\-of\-runtime path: an add\-in links only the Apache\-2.0 /api mo
   - [func \(d Drawing\) SetModelReference\(args wire.SetModelReferenceArgs\) \(wire.SetModelReferenceResult, error\)](<#Drawing.SetModelReference>)
   - [func \(d Drawing\) TitleBlockFields\(args wire.TitleBlockFieldsArgs\) \(wire.TitleBlockFieldsResult, error\)](<#Drawing.TitleBlockFields>)
 - [type DrawingAnnotations](<#DrawingAnnotations>)
+  - [func \(d DrawingAnnotations\) AddBalloon\(args wire.AddBalloonArgs\) \(wire.AnnotationResult, error\)](<#DrawingAnnotations.AddBalloon>)
   - [func \(d DrawingAnnotations\) AddCenterMarks\(args wire.AddCenterMarksArgs\) \(wire.CenterMarksResult, error\)](<#DrawingAnnotations.AddCenterMarks>)
   - [func \(d DrawingAnnotations\) AddCenterlines\(args wire.AddCenterlinesArgs\) \(wire.AnnotationResult, error\)](<#DrawingAnnotations.AddCenterlines>)
   - [func \(d DrawingAnnotations\) AddCoGMarker\(args wire.AddCoGMarkerArgs\) \(wire.AnnotationResult, error\)](<#DrawingAnnotations.AddCoGMarker>)
@@ -28698,6 +28720,17 @@ type DrawingAnnotations struct {
     // contains filtered or unexported fields
 }
 ```
+
+<a name="DrawingAnnotations.AddBalloon"></a>
+### func \(DrawingAnnotations\) AddBalloon
+
+```go
+func (d DrawingAnnotations) AddBalloon(args wire.AddBalloonArgs) (wire.AnnotationResult, error)
+```
+
+AddBalloon adds a balloon \(a circled parts\-list item number with an optional leader\) at a sheet point.
+
+mcp:tool drawing\_add\_balloon mcp:summary Add a balloon at a sheet point \(xmm/ymm = circle centre\): a circle holding the parts\-list item number, with an optional leader to the component it tags \(leaderXmm/leaderYmm\). Balloons reference parts\-list items.
 
 <a name="DrawingAnnotations.AddCenterMarks"></a>
 ### func \(DrawingAnnotations\) AddCenterMarks
