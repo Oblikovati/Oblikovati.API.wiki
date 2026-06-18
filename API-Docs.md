@@ -3549,6 +3549,10 @@ const (
     HorizontalDimension
     // VerticalDimension measures the vertical (view-Y) component of the distance.
     VerticalDimension
+    // RadiusDimension measures the radius of a circular edge (annotated "R<value>").
+    RadiusDimension
+    // DiameterDimension measures the diameter of a circular edge (annotated "⌀<value>").
+    DiameterDimension
 )
 ```
 
@@ -12544,6 +12548,7 @@ Every type here is plain data with stable JSON tags — no behavior, no dependen
 - [type AddOrientationArgs](<#AddOrientationArgs>)
 - [type AddProjectedViewArgs](<#AddProjectedViewArgs>)
 - [type AddProxyCutFeatureArgs](<#AddProxyCutFeatureArgs>)
+- [type AddRadialDimensionArgs](<#AddRadialDimensionArgs>)
 - [type AddRevisionCloudArgs](<#AddRevisionCloudArgs>)
 - [type AddRotateRotateArgs](<#AddRotateRotateArgs>)
 - [type AddRotateTranslateArgs](<#AddRotateTranslateArgs>)
@@ -13565,6 +13570,7 @@ const (
     // snapped to projected model vertices so the measured value tracks the model.
     MethodDrawingDimensionsList      = "drawingDimensions.list"
     MethodDrawingDimensionsAddLinear = "drawingDimensions.addLinear"
+    MethodDrawingDimensionsAddRadial = "drawingDimensions.addRadial"
     MethodDrawingDimensionsDelete    = "drawingDimensions.delete"
 
     // Thread table query + designation resolution (M09-F01 PBI-101, #325):
@@ -14775,6 +14781,21 @@ AddProxyCutFeatureArgs is the request of [MethodAssemblyFeaturesAddProxyCut](<#M
 type AddProxyCutFeatureArgs struct {
     Source    uint64 `json:"source"`
     Operation string `json:"operation"`
+}
+```
+
+<a name="AddRadialDimensionArgs"></a>
+## type AddRadialDimensionArgs
+
+AddRadialDimensionArgs is the request of [MethodDrawingDimensionsAddRadial](<#MethodCommandsList>): a radius or diameter dimension on ViewName, attached to the circular model edge nearest the pick point \(sheet mm\). Type is "radius" or "diameter". The dimension re\-measures when the model changes.
+
+```go
+type AddRadialDimensionArgs struct {
+    Name     string  `json:"name,omitempty"`
+    ViewName string  `json:"viewName"`
+    Type     string  `json:"type,omitempty"` // radius (default) | diameter
+    PickXMM  float64 `json:"pickXmm"`
+    PickYMM  float64 `json:"pickYmm"`
 }
 ```
 
@@ -24500,6 +24521,7 @@ This is the out\-of\-runtime path: an add\-in links only the Apache\-2.0 /api mo
   - [func \(d DrawingAnnotations\) List\(\) \(wire.ListDrawingAnnotationsResult, error\)](<#DrawingAnnotations.List>)
 - [type DrawingDimensions](<#DrawingDimensions>)
   - [func \(d DrawingDimensions\) AddLinear\(args wire.AddLinearDimensionArgs\) \(wire.DimensionResult, error\)](<#DrawingDimensions.AddLinear>)
+  - [func \(d DrawingDimensions\) AddRadial\(args wire.AddRadialDimensionArgs\) \(wire.DimensionResult, error\)](<#DrawingDimensions.AddRadial>)
   - [func \(d DrawingDimensions\) Delete\(args wire.DeleteDimensionArgs\) \(wire.ListDrawingDimensionsResult, error\)](<#DrawingDimensions.Delete>)
   - [func \(d DrawingDimensions\) List\(\) \(wire.ListDrawingDimensionsResult, error\)](<#DrawingDimensions.List>)
 - [type DrawingStyles](<#DrawingStyles>)
@@ -28408,6 +28430,17 @@ func (d DrawingDimensions) AddLinear(args wire.AddLinearDimensionArgs) (wire.Dim
 AddLinear adds a linear dimension on a view between two pick points.
 
 mcp:tool drawing\_add\_linear\_dimension mcp:summary Add a linear dimension on a drawing view between two pick points \(x1,y1,x2,y2 in sheet mm, each snapped to the nearest projected model vertex\). type = aligned \(true distance, default\) | horizontal | vertical; offsetMm stands the dimension line off the points. The measured value is the true model size and updates with the model.
+
+<a name="DrawingDimensions.AddRadial"></a>
+### func \(DrawingDimensions\) AddRadial
+
+```go
+func (d DrawingDimensions) AddRadial(args wire.AddRadialDimensionArgs) (wire.DimensionResult, error)
+```
+
+AddRadial adds a radius or diameter dimension on the circular edge nearest a pick point.
+
+mcp:tool drawing\_add\_radial\_dimension mcp:summary Add a radius or diameter dimension on a drawing view, attached to the circular model edge nearest the pick point \(pickXmm/pickYmm sheet mm\). type = radius \(default\) | diameter. The value is the true model size and updates with the model.
 
 <a name="DrawingDimensions.Delete"></a>
 ### func \(DrawingDimensions\) Delete
