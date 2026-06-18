@@ -13189,7 +13189,9 @@ Every type here is plain data with stable JSON tags — no behavior, no dependen
 - [type FeatureInfo](<#FeatureInfo>)
 - [type FeatureKindInfo](<#FeatureKindInfo>)
 - [type FeatureRefArgs](<#FeatureRefArgs>)
+- [type FeatureRepick](<#FeatureRepick>)
 - [type FeatureScalar](<#FeatureScalar>)
+- [type FeatureSlot](<#FeatureSlot>)
 - [type FileDialogChosenEvent](<#FileDialogChosenEvent>)
 - [type FileDialogHookPayload](<#FileDialogHookPayload>)
 - [type FileDirtyEventPayload](<#FileDirtyEventPayload>)
@@ -19052,12 +19054,13 @@ type EditCommittedEvent struct {
 <a name="EditFeatureArgs"></a>
 ## type EditFeatureArgs
 
-EditFeatureArgs is the request of [MethodFeaturesEdit](<#MethodCommandsList>): set editable scalars of the feature in place \(an in\-place edit\-feature\). Every edit is validated before any is applied, then the part recomputes once. Scalar indices come from \[FeatureDetail.Scalars\]; values are unit\-bearing expressions \("5 mm", "30 deg"\).
+EditFeatureArgs is the request of [MethodFeaturesEdit](<#MethodCommandsList>): edit the feature in place — set editable scalars AND/OR re\-pick its geometric references. Every edit \(scalar parse, slot resolution\) is validated before ANY is applied, so a failed batch \(bad value, unbindable key, wrong slot kind\) leaves the definition untouched; then the part recomputes once. Scalar indices come from \[FeatureDetail.Scalars\]; Repick slot indices from \[FeatureDetail.Slots\].
 
 ```go
 type EditFeatureArgs struct {
-    ID      uint64       `json:"id"`
-    Scalars []ScalarEdit `json:"scalars"`
+    ID      uint64          `json:"id"`
+    Scalars []ScalarEdit    `json:"scalars,omitempty"`
+    Repick  []FeatureRepick `json:"repick,omitempty"`
 }
 ```
 
@@ -19467,13 +19470,14 @@ type FacetTolerancesResult struct {
 <a name="FeatureDetail"></a>
 ## type FeatureDetail
 
-FeatureDetail is one placed feature with its history position and the editable scalar inputs [MethodFeaturesEdit](<#MethodCommandsList>) accepts. Scalars is empty for features whose definition exposes nothing editable \(e.g. cosmetic features\).
+FeatureDetail is one placed feature with its history position and the editable inputs [MethodFeaturesEdit](<#MethodCommandsList>) accepts: scalar fields \([FeatureScalar](<#FeatureScalar>)\) and re\-pickable geometry slots \([FeatureSlot](<#FeatureSlot>)\). Both are empty for features whose definition exposes nothing of that kind \(e.g. a cosmetic feature has neither\).
 
 ```go
 type FeatureDetail struct {
     FeatureInfo
     Index   int             `json:"index"`
     Scalars []FeatureScalar `json:"scalars,omitempty"`
+    Slots   []FeatureSlot   `json:"slots,omitempty"`
 }
 ```
 
@@ -19540,6 +19544,27 @@ type FeatureRefArgs struct {
 }
 ```
 
+<a name="FeatureRepick"></a>
+## type FeatureRepick
+
+FeatureRepick re\-points one geometric Slot \(a [FeatureSlot](<#FeatureSlot>) index\) of a placed feature. The fields read by the slot's Kind:
+
+- edges/faces/face: Ref is a topology reference key from [MethodModelReferenceKeys](<#MethodCommandsList>).
+- profile: SketchIndex \+ ProfileIndex name a sketch region \(from model.tree / sketch.profiles\).
+- plane: Ref is a planar\-face key, a work\-plane ref \("plane/N"\), or an origin plane \("origin/plane/xy"\).
+
+Clear empties a clearable multi\-slot \(edges/faces\) and ignores the other fields.
+
+```go
+type FeatureRepick struct {
+    Slot         int    `json:"slot"`
+    Ref          string `json:"ref,omitempty"`
+    SketchIndex  int    `json:"sketchIndex,omitempty"`
+    ProfileIndex int    `json:"profileIndex,omitempty"`
+    Clear        bool   `json:"clear,omitempty"`
+}
+```
+
 <a name="FeatureScalar"></a>
 ## type FeatureScalar
 
@@ -19552,6 +19577,21 @@ type FeatureScalar struct {
     Unit    string  `json:"unit,omitempty"`
     Value   float64 `json:"value"`
     Integer bool    `json:"integer,omitempty"`
+}
+```
+
+<a name="FeatureSlot"></a>
+## type FeatureSlot
+
+FeatureSlot describes one re\-pickable geometric input of a placed feature — the edges of a fillet, the removed faces of a shell, a hole's face, an extrude's profile, a mirror's plane. Index addresses it in a [FeatureRepick](<#FeatureRepick>); Kind \("edges"|"faces"|"face"| "profile"|"plane"\) says what reference it accepts; Multi marks a slot that accumulates several references \(edges/faces\) and can be cleared; Count is how many it currently holds.
+
+```go
+type FeatureSlot struct {
+    Index int    `json:"index"`
+    Label string `json:"label"`
+    Kind  string `json:"kind"`
+    Multi bool   `json:"multi,omitempty"`
+    Count int    `json:"count"`
 }
 ```
 
@@ -30524,9 +30564,9 @@ mcp:tool features\_delete mcp:summary Removes a placed feature from the history 
 func (f Features) Edit(args wire.EditFeatureArgs) (wire.FeatureDetailResult, error)
 ```
 
-Edit sets editable scalars of a placed feature in place and recomputes, e.g. Edit\(wire.EditFeatureArgs\{ID: 7, Scalars: \[\]wire.ScalarEdit\{\{Index: 0, Value: "5 mm"\}\}\}\).
+Edit edits a placed feature in place and recomputes: set editable scalars and/or re\-pick its geometric references \(a fillet's edges, an extrude's profile, a mirror's plane\). E.g. Edit\(wire.EditFeatureArgs\{ID: 7, Scalars: \[\]wire.ScalarEdit\{\{Index: 0, Value: "5 mm"\}\}\}\) or Edit\(wire.EditFeatureArgs\{ID: 7, Repick: \[\]wire.FeatureRepick\{\{Slot: 0, Ref: edgeKey\}\}\}\).
 
-mcp:tool features\_edit mcp:summary Sets editable scalars of a placed feature in place and recomputes, e.g.
+mcp:tool features\_edit mcp:summary Edit a placed feature in place — set scalars and/or re\-pick its geometric references \(edges/faces/profile/plane\) — then recompute.
 
 <a name="Features.Get"></a>
 ### func \(Features\) Get
