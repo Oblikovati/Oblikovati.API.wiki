@@ -294,6 +294,9 @@ Types here are pure data — no dependency on the implementation, no methods tha
 - [type HelixEndKind](<#HelixEndKind>)
   - [func ParseHelixEndKind\(s string\) \(HelixEndKind, bool\)](<#ParseHelixEndKind>)
   - [func \(k HelixEndKind\) String\(\) string](<#HelixEndKind.String>)
+- [type HoleNoteQuantity](<#HoleNoteQuantity>)
+  - [func ParseHoleNoteQuantity\(s string\) \(HoleNoteQuantity, bool\)](<#ParseHoleNoteQuantity>)
+  - [func \(q HoleNoteQuantity\) String\(\) string](<#HoleNoteQuantity.String>)
 - [type IsotropyClass](<#IsotropyClass>)
   - [func \(c IsotropyClass\) Anisotropic\(\) bool](<#IsotropyClass.Anisotropic>)
 - [type KeyChord](<#KeyChord>)
@@ -4771,6 +4774,48 @@ func (k HelixEndKind) String() string
 ```
 
 String returns the end kind's wire spelling.
+
+<a name="HoleNoteQuantity"></a>
+## type HoleNoteQuantity
+
+HoleNoteQuantity is how hole notes treat multiple holes of the same size. The zero value is HoleNotePerHole \(one callout per hole\).
+
+```go
+type HoleNoteQuantity int32
+```
+
+<a name="HoleNotePerHole"></a>
+
+```go
+const (
+    // HoleNotePerHole gives every hole its own diameter callout.
+    HoleNotePerHole HoleNoteQuantity = iota
+    // HoleNoteCombined groups holes by diameter into one "<n>x Ø<d>" callout per distinct diameter.
+    HoleNoteCombined
+)
+```
+
+<a name="ParseHoleNoteQuantity"></a>
+### func ParseHoleNoteQuantity
+
+```go
+func ParseHoleNoteQuantity(s string) (HoleNoteQuantity, bool)
+```
+
+ParseHoleNoteQuantity resolves a wire spelling back to its quantity mode.
+
+```
+q, ok := types.ParseHoleNoteQuantity("combined") // HoleNoteCombined, true
+```
+
+<a name="HoleNoteQuantity.String"></a>
+### func \(HoleNoteQuantity\) String
+
+```go
+func (q HoleNoteQuantity) String() string
+```
+
+String returns the quantity mode's wire spelling \("perHole", "combined"\).
 
 <a name="IsotropyClass"></a>
 ## type IsotropyClass
@@ -14920,6 +14965,9 @@ AddHoleNotesArgs is the request of [MethodDrawingAnnotationsAddHoleNotes](<#Meth
 type AddHoleNotesArgs struct {
     Name     string `json:"name,omitempty"`
     ViewName string `json:"viewName"`
+    // Quantity is the grouping mode ("perHole" = one callout per hole, the default; "combined" =
+    // one "<n>x Ø<d>" callout per distinct diameter). Empty means perHole.
+    Quantity string `json:"quantity,omitempty"`
 }
 ```
 
@@ -28941,7 +28989,7 @@ func (d DrawingAnnotations) AddHoleNotes(args wire.AddHoleNotesArgs) (wire.Annot
 
 AddHoleNotes adds a feature note on each hole in a base view: a leadered diameter callout.
 
-mcp:tool drawing\_add\_hole\_notes mcp:summary Add hole notes to a base view \(viewName\): a leadered Ø\-diameter callout on every hole, computed from the hole's circular edge and re\-resolved when the model changes. The rowCount in the result is the hole count.
+mcp:tool drawing\_add\_hole\_notes mcp:summary Add hole notes to a base view \(viewName\): a leadered Ø\-diameter callout computed from each hole's circular edge and re\-resolved when the model changes. quantity "combined" groups holes by diameter into one "\<n\>x Ø\<d\>" callout per size \(default "perHole" = one per hole\). The rowCount in the result is the callout count.
 
 <a name="DrawingAnnotations.AddHoleTable"></a>
 ### func \(DrawingAnnotations\) AddHoleTable
