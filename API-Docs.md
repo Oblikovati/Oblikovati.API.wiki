@@ -5682,6 +5682,9 @@ const (
     // MeasureMinDistance is the minimum distance between two entities of any kind
     // (vertex, edge or face) — their closest approach. Zero when they touch or intersect.
     MeasureMinDistance
+    // MeasureAngle is the angle in degrees between two entities (an edge's direction or a planar
+    // face's normal), or — with a third vertex — the angle at the apex of three vertices.
+    MeasureAngle
 )
 ```
 
@@ -5701,7 +5704,7 @@ ParseMeasureType resolves a wire spelling back to its measure type.
 func (m MeasureType) String() string
 ```
 
-String returns the measure type's wire spelling \("length", "area", "distance", "minDistance"\).
+String returns the measure type's wire spelling \("length", "area", "distance", "minDistance", "angle"\).
 
 <a name="Mechanical"></a>
 ## type Mechanical
@@ -21264,7 +21267,7 @@ type MaterialInfo struct {
 <a name="MeasureArgs"></a>
 ## type MeasureArgs
 
-MeasureArgs is the request of [MethodAnalysisMeasure](<#MethodCommandsList>): measure an entity \(or pair\) of the active part's body BodyIndex, identified by reference key\(s\). Type selects the quantity: "length" \(edge KeyA\), "area" \(face KeyA\), "distance" \(straight line between vertices KeyA and KeyB\), or "minDistance" \(closest approach between the two entities KeyA and KeyB, each a vertex/edge/face\).
+MeasureArgs is the request of [MethodAnalysisMeasure](<#MethodCommandsList>): measure an entity \(or pair\) of the active part's body BodyIndex, identified by reference key\(s\). Type selects the quantity: "length" \(edge KeyA\), "area" \(face KeyA\), "distance" \(straight line between vertices KeyA and KeyB\), "minDistance" \(closest approach between the two entities KeyA and KeyB, each a vertex/edge/face\), or "angle" \(between two entities KeyA and KeyB — an edge's direction or a planar face's normal — or, when KeyC is given, the angle at apex vertex KeyB between vertices KeyA and KeyC\).
 
 ```go
 type MeasureArgs struct {
@@ -21272,13 +21275,14 @@ type MeasureArgs struct {
     Type      string `json:"type"`
     KeyA      string `json:"keyA"`
     KeyB      string `json:"keyB,omitempty"`
+    KeyC      string `json:"keyC,omitempty"`
 }
 ```
 
 <a name="MeasureResult"></a>
 ## type MeasureResult
 
-MeasureResult is the response of [MethodAnalysisMeasure](<#MethodCommandsList>): the measured value and its unit \("mm" for length/distance, "mm²" for area\).
+MeasureResult is the response of [MethodAnalysisMeasure](<#MethodCommandsList>): the measured value and its unit \("mm" for length/distance/minDistance, "mm²" for area, "deg" for angle\).
 
 ```go
 type MeasureResult struct {
@@ -26060,7 +26064,7 @@ func (a Analysis) Measure(args wire.MeasureArgs) (wire.MeasureResult, error)
 
 Measure reports a geometric quantity of one or two of the active part's entities.
 
-mcp:tool analysis\_measure mcp:summary Measure an entity of the active part's body \(bodyIndex\) by reference key: type "length" \(edge keyA\), "area" \(face keyA\), "distance" \(between vertices keyA and keyB\), or "minDistance" \(closest approach between two entities keyA and keyB, each a vertex/edge/face\). Returns the value with its unit \(mm or mm²\).
+mcp:tool analysis\_measure mcp:summary Measure an entity of the active part's body \(bodyIndex\) by reference key: type "length" \(edge keyA\), "area" \(face keyA\), "distance" \(between vertices keyA and keyB\), "minDistance" \(closest approach between two entities keyA and keyB, each a vertex/edge/face\), or "angle" \(between two entities keyA and keyB, an edge direction or planar\-face normal; or with keyC, the angle at apex vertex keyB between vertices keyA and keyC\). Returns the value with its unit \(mm, mm² or deg\).
 
 <a name="Appearances"></a>
 ## type Appearances
