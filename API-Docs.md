@@ -5685,6 +5685,8 @@ const (
     // MeasureAngle is the angle in degrees between two entities (an edge's direction or a planar
     // face's normal), or — with a third vertex — the angle at the apex of three vertices.
     MeasureAngle
+    // MeasureLoopLength is the length of a face's outer boundary loop — its perimeter.
+    MeasureLoopLength
 )
 ```
 
@@ -5704,7 +5706,7 @@ ParseMeasureType resolves a wire spelling back to its measure type.
 func (m MeasureType) String() string
 ```
 
-String returns the measure type's wire spelling \("length", "area", "distance", "minDistance", "angle"\).
+String returns the measure type's wire spelling \("length", "area", "distance", "minDistance", "angle", "loopLength"\).
 
 <a name="Mechanical"></a>
 ## type Mechanical
@@ -21434,7 +21436,7 @@ type MaterialInfo struct {
 <a name="MeasureArgs"></a>
 ## type MeasureArgs
 
-MeasureArgs is the request of [MethodAnalysisMeasure](<#MethodCommandsList>): measure an entity \(or pair\) of the active part's body BodyIndex, identified by reference key\(s\). Type selects the quantity: "length" \(edge KeyA\), "area" \(face KeyA\), "distance" \(straight line between vertices KeyA and KeyB\), "minDistance" \(closest approach between the two entities KeyA and KeyB, each a vertex/edge/face\), or "angle" \(between two entities KeyA and KeyB — an edge's direction or a planar face's normal — or, when KeyC is given, the angle at apex vertex KeyB between vertices KeyA and KeyC\).
+MeasureArgs is the request of [MethodAnalysisMeasure](<#MethodCommandsList>): measure an entity \(or pair\) of the active part's body BodyIndex, identified by reference key\(s\). Type selects the quantity: "length" \(edge KeyA\), "area" \(face KeyA\), "distance" \(straight line between vertices KeyA and KeyB\), "minDistance" \(closest approach between the two entities KeyA and KeyB, each a vertex/edge/face\), "angle" \(between two entities KeyA and KeyB — an edge's direction or a planar face's normal — or, when KeyC is given, the angle at apex vertex KeyB between vertices KeyA and KeyC\), or "loopLength" \(the perimeter of face KeyA — its outer boundary loop length\).
 
 ```go
 type MeasureArgs struct {
@@ -26253,7 +26255,7 @@ func (a Analysis) Measure(args wire.MeasureArgs) (wire.MeasureResult, error)
 
 Measure reports a geometric quantity of one or two of the active part's entities.
 
-mcp:tool analysis\_measure mcp:summary Measure an entity of the active part's body \(bodyIndex\) by reference key: type "length" \(edge keyA\), "area" \(face keyA\), "distance" \(between vertices keyA and keyB\), "minDistance" \(closest approach between two entities keyA and keyB, each a vertex/edge/face\), or "angle" \(between two entities keyA and keyB, an edge direction or planar\-face normal; or with keyC, the angle at apex vertex keyB between vertices keyA and keyC\). Returns the value with its unit \(mm, mm² or deg\).
+mcp:tool analysis\_measure mcp:summary Measure an entity of the active part's body \(bodyIndex\) by reference key: type "length" \(edge keyA\), "area" \(face keyA\), "distance" \(between vertices keyA and keyB\), "minDistance" \(closest approach between two entities keyA and keyB, each a vertex/edge/face\), "angle" \(between two entities keyA and keyB, an edge direction or planar\-face normal; or with keyC, the angle at apex vertex keyB between vertices keyA and keyC\), or "loopLength" \(the perimeter of face keyA\). Returns the value with its unit \(mm, mm² or deg\).
 
 <a name="Appearances"></a>
 ## type Appearances
