@@ -241,6 +241,7 @@ Types here are pure data — no dependency on the implementation, no methods tha
   - [func \(e Environment\) String\(\) string](<#Environment.String>)
 - [type ExchangeFormat](<#ExchangeFormat>)
   - [func \(f ExchangeFormat\) IsMesh\(\) bool](<#ExchangeFormat.IsMesh>)
+  - [func \(f ExchangeFormat\) IsPointCloud\(\) bool](<#ExchangeFormat.IsPointCloud>)
   - [func \(f ExchangeFormat\) IsSketch\(\) bool](<#ExchangeFormat.IsSketch>)
 - [type FeatureApproximationType](<#FeatureApproximationType>)
   - [func ParseFeatureApproximationType\(s string\) \(FeatureApproximationType, bool\)](<#ParseFeatureApproximationType>)
@@ -254,6 +255,10 @@ Types here are pure data — no dependency on the implementation, no methods tha
 - [type FilletCornerType](<#FilletCornerType>)
   - [func ParseFilletCornerType\(s string\) \(FilletCornerType, bool\)](<#ParseFilletCornerType>)
   - [func \(t FilletCornerType\) String\(\) string](<#FilletCornerType.String>)
+- [type FilletCrossSection](<#FilletCrossSection>)
+  - [func ParseFilletCrossSection\(s string\) \(FilletCrossSection, bool\)](<#ParseFilletCrossSection>)
+  - [func \(c FilletCrossSection\) IsArc\(\) bool](<#FilletCrossSection.IsArc>)
+  - [func \(c FilletCrossSection\) String\(\) string](<#FilletCrossSection.String>)
 - [type FilletType](<#FilletType>)
   - [func ParseFilletType\(s string\) \(FilletType, bool\)](<#ParseFilletType>)
   - [func \(t FilletType\) String\(\) string](<#FilletType.String>)
@@ -285,6 +290,9 @@ Types here are pure data — no dependency on the implementation, no methods tha
   - [func AllGraphicsVisibilities\(\) \[\]GraphicsVisibilityEnum](<#AllGraphicsVisibilities>)
   - [func \(g GraphicsVisibilityEnum\) IsValid\(\) bool](<#GraphicsVisibilityEnum.IsValid>)
   - [func \(g GraphicsVisibilityEnum\) String\(\) string](<#GraphicsVisibilityEnum.String>)
+- [type GridCell](<#GridCell>)
+- [type GridTrack](<#GridTrack>)
+- [type GridTrackKind](<#GridTrackKind>)
 - [type GroundShadowEnum](<#GroundShadowEnum>)
   - [func AllGroundShadows\(\) \[\]GroundShadowEnum](<#AllGroundShadows>)
   - [func \(g GroundShadowEnum\) IsValid\(\) bool](<#GroundShadowEnum.IsValid>)
@@ -327,6 +335,7 @@ Types here are pure data — no dependency on the implementation, no methods tha
   - [func \(l LineDefinitionSpaceEnum\) String\(\) string](<#LineDefinitionSpaceEnum.String>)
 - [type LoftAreaStop](<#LoftAreaStop>)
 - [type LoftCondition](<#LoftCondition>)
+  - [func \(c LoftCondition\) ContinuityOrder\(\) int](<#LoftCondition.ContinuityOrder>)
   - [func \(c LoftCondition\) CurvesViaAngle\(\) bool](<#LoftCondition.CurvesViaAngle>)
   - [func \(c LoftCondition\) IsFaceContinuity\(\) bool](<#LoftCondition.IsFaceContinuity>)
   - [func \(c LoftCondition\) IsFree\(\) bool](<#LoftCondition.IsFree>)
@@ -334,6 +343,9 @@ Types here are pure data — no dependency on the implementation, no methods tha
   - [func \(c LoftCondition\) IsSharp\(\) bool](<#LoftCondition.IsSharp>)
   - [func \(c LoftCondition\) IsTangentToPlane\(\) bool](<#LoftCondition.IsTangentToPlane>)
 - [type LoftType](<#LoftType>)
+- [type Magnetic](<#Magnetic>)
+  - [func \(m Magnetic\) IsMagnetic\(\) bool](<#Magnetic.IsMagnetic>)
+- [type MagneticClass](<#MagneticClass>)
 - [type MassPropertiesAccuracy](<#MassPropertiesAccuracy>)
   - [func ParseMassPropertiesAccuracy\(s string\) \(MassPropertiesAccuracy, bool\)](<#ParseMassPropertiesAccuracy>)
   - [func \(a MassPropertiesAccuracy\) String\(\) string](<#MassPropertiesAccuracy.String>)
@@ -391,6 +403,7 @@ Types here are pure data — no dependency on the implementation, no methods tha
   - [func AllNormalBindings\(\) \[\]NormalBindingEnum](<#AllNormalBindings>)
   - [func \(n NormalBindingEnum\) IsValid\(\) bool](<#NormalBindingEnum.IsValid>)
   - [func \(n NormalBindingEnum\) String\(\) string](<#NormalBindingEnum.String>)
+- [type ObjectKind](<#ObjectKind>)
 - [type ObjectRef](<#ObjectRef>)
   - [func NewObjectRef\(kind string, id uint64\) ObjectRef](<#NewObjectRef>)
 - [type OffsetCornerClosureType](<#OffsetCornerClosureType>)
@@ -507,6 +520,8 @@ Types here are pure data — no dependency on the implementation, no methods tha
 - [type SketchPointInferenceKind](<#SketchPointInferenceKind>)
   - [func ParseSketchPointInferenceKind\(s string\) \(SketchPointInferenceKind, bool\)](<#ParseSketchPointInferenceKind>)
   - [func \(k SketchPointInferenceKind\) String\(\) string](<#SketchPointInferenceKind.String>)
+- [type SketchSettings](<#SketchSettings>)
+  - [func DefaultSketchSettings\(\) SketchSettings](<#DefaultSketchSettings>)
 - [type SketchTextStyle](<#SketchTextStyle>)
 - [type SolutionNature](<#SolutionNature>)
   - [func \(n SolutionNature\) String\(\) string](<#SolutionNature.String>)
@@ -522,6 +537,10 @@ Types here are pure data — no dependency on the implementation, no methods tha
   - [func AllStyleLocations\(\) \[\]StyleLocationEnum](<#AllStyleLocations>)
   - [func \(s StyleLocationEnum\) IsValid\(\) bool](<#StyleLocationEnum.IsValid>)
   - [func \(s StyleLocationEnum\) String\(\) string](<#StyleLocationEnum.String>)
+- [type SurfaceContinuity](<#SurfaceContinuity>)
+  - [func ParseSurfaceContinuity\(s string, fallback SurfaceContinuity\) \(SurfaceContinuity, bool\)](<#ParseSurfaceContinuity>)
+  - [func \(c SurfaceContinuity\) Order\(\) int](<#SurfaceContinuity.Order>)
+  - [func \(c SurfaceContinuity\) String\(\) string](<#SurfaceContinuity.String>)
 - [type SurfaceGeometryForm](<#SurfaceGeometryForm>)
 - [type SurfaceType](<#SurfaceType>)
   - [func \(t SurfaceType\) String\(\) string](<#SurfaceType.String>)
@@ -547,6 +566,8 @@ Types here are pure data — no dependency on the implementation, no methods tha
 - [type ThumbnailSaveOption](<#ThumbnailSaveOption>)
   - [func ParseThumbnailSaveOption\(s string\) \(ThumbnailSaveOption, bool\)](<#ParseThumbnailSaveOption>)
   - [func \(o ThumbnailSaveOption\) String\(\) string](<#ThumbnailSaveOption.String>)
+- [type Tolerance](<#Tolerance>)
+  - [func \(t Tolerance\) Kind\(\) ToleranceType](<#Tolerance.Kind>)
 - [type ToleranceType](<#ToleranceType>)
   - [func ParseToleranceType\(s string\) \(ToleranceType, bool\)](<#ParseToleranceType>)
   - [func \(t ToleranceType\) String\(\) string](<#ToleranceType.String>)
@@ -2829,6 +2850,10 @@ const (
     DimConstraintOffset          DimensionConstraintKind = "offsetDim"
     DimConstraintThreePointAngle DimensionConstraintKind = "threePointAngle"
     DimConstraintEllipseRadius   DimensionConstraintKind = "ellipseRadius"
+    // DimConstraintTangentDistance dimensions the distance from a line to a circle/arc
+    // measured to its tangent point — the near side by default, the far side with
+    // AddDimensionArgs.FarSide (Oblikovati/Oblikovati#152).
+    DimConstraintTangentDistance DimensionConstraintKind = "tangentDistance"
     DimConstraintUnknown         DimensionConstraintKind = "unknown"
 )
 ```
@@ -3888,9 +3913,13 @@ type Environment uint8
 const (
     // BaseEnvironment is the document's normal environment; its controls always show.
     BaseEnvironment Environment = 0
-    // SketchEnvironment is active while a sketch is open for editing; its controls form the
+    // SketchEnvironment is active while a 2D sketch is open for editing; its controls form the
     // contextual Sketch tab and show only then.
     SketchEnvironment Environment = 1
+    // Sketch3DEnvironment is active while a 3D sketch is open for editing; its controls form the
+    // contextual 3D Sketch tab and show only then. Distinct from SketchEnvironment so the 2D and
+    // 3D sketch tabs never appear together.
+    Sketch3DEnvironment Environment = 2
 )
 ```
 
@@ -3928,6 +3957,21 @@ const (
     FormatOBJ ExchangeFormat = "obj"
     // Format3MF is the 3D Manufacturing Format (a ZIP container around a 3D-model XML part).
     Format3MF ExchangeFormat = "3mf"
+    // FormatPLY is the Stanford PLY format (ASCII or binary), the common export of 3D scanners
+    // (structured-light / photogrammetry). It carries a vertex list (and, for a mesh, faces); the
+    // host imports it as a POINT CLOUD — as-built reference scan data — not as a solid/mesh body,
+    // so it is a point-cloud format (IsPointCloud), not a mesh format (#645).
+    FormatPLY ExchangeFormat = "ply"
+    // FormatE57 is the ASTM E2807 (E57) format, the vendor-neutral, structured export of most
+    // laser/structured-light scanners (its points live in a bit-packed CompressedVector inside a
+    // checksummed-page container). Like PLY the host imports it as a POINT CLOUD — as-built scan
+    // data — so it is a point-cloud format (IsPointCloud), not a mesh format (#645).
+    FormatE57 ExchangeFormat = "e57"
+    // FormatLAS is the ASPRS LAS format, the standard interchange for LiDAR point data (airborne
+    // and terrestrial surveys); each fixed-length record carries a scaled-integer XYZ. The host
+    // imports it as a POINT CLOUD — scan data — so it is a point-cloud format (IsPointCloud), not a
+    // mesh format. The compressed LAZ variant is not handled (#645).
+    FormatLAS ExchangeFormat = "las"
     // FormatSTEP reserves the ISO 10303 B-rep format (translator ships separately, M17-F02).
     FormatSTEP ExchangeFormat = "step"
     // FormatDWG is the AutoCAD DWG drawing format. Unlike the mesh/B-rep formats it
@@ -3938,6 +3982,12 @@ const (
     // DWG it carries curve geometry and imports into a sketch; on export the version is
     // selectable (see DXFVersion).
     FormatDXF ExchangeFormat = "dxf"
+    // FormatPDF is a vector PDF whose page content was generated from a CAD drawing
+    // (e.g. an AutoCAD plot-to-PDF). Like DWG/DXF it carries 2D curve geometry — page
+    // paths (lines and cubic Béziers) — so it imports into a sketch (one 2D Sketch per
+    // page on the chosen plane) rather than into surface bodies. Text and raster images
+    // in the page are skipped; only vector paths become sketch curves.
+    FormatPDF ExchangeFormat = "pdf"
 )
 ```
 
@@ -3950,6 +4000,15 @@ func (f ExchangeFormat) IsMesh() bool
 
 IsMesh reports whether the format is a faceted\-mesh format \(STL/OBJ/3MF\) — the set the mesh\-exchange translator handles. STEP is a B\-rep format \(a different translator\).
 
+<a name="ExchangeFormat.IsPointCloud"></a>
+### func \(ExchangeFormat\) IsPointCloud
+
+```go
+func (f ExchangeFormat) IsPointCloud() bool
+```
+
+IsPointCloud reports whether the format imports as point\-cloud scan data \(a referenced display object the design is modeled against\) rather than as a body or sketch — the 3D\-scanner / LiDAR formats \(PLY, E57, LAS\). Such an import attaches a point cloud, not a solid \(\#645\).
+
 <a name="ExchangeFormat.IsSketch"></a>
 ### func \(ExchangeFormat\) IsSketch
 
@@ -3957,7 +4016,7 @@ IsMesh reports whether the format is a faceted\-mesh format \(STL/OBJ/3MF\) — 
 func (f ExchangeFormat) IsSketch() bool
 ```
 
-IsSketch reports whether the format imports as sketch curve geometry \(DWG/DXF\) rather than as surface bodies \(mesh/STEP\). Such an import targets a sketch and, when 2D, a chosen work plane.
+IsSketch reports whether the format imports as sketch curve geometry \(DWG/DXF/PDF\) rather than as surface bodies \(mesh/STEP\). Such an import targets a sketch and, when 2D, a chosen work plane.
 
 <a name="FeatureApproximationType"></a>
 ## type FeatureApproximationType
@@ -4132,6 +4191,55 @@ func (t FilletCornerType) String() string
 ```
 
 String returns the corner type's wire spelling.
+
+<a name="FilletCrossSection"></a>
+## type FilletCrossSection
+
+FilletCrossSection selects the shape of an edge blend's cross\-section profile \(M36\-F08\): the default circular arc \(G1 — tangent to both walls\), a curvature\-continuous G2 profile \(zero curvature at the tangency lines, so a blend between flat walls has no curvature jump\), or a conic \(rho\-controlled\) profile whose shoulder fullness is set by a separate rho parameter. It is a string enum so the empty value reads as the arc default; the kernel maps it to its blend builder.
+
+```go
+type FilletCrossSection string
+```
+
+<a name="FilletSectionArc"></a>
+
+```go
+const (
+    // FilletSectionArc is the circular rolling-ball cross-section (G1; the empty/default value).
+    FilletSectionArc FilletCrossSection = "arc"
+    // FilletSectionG2 is a curvature-continuous cross-section (no curvature jump at the tangency lines).
+    FilletSectionG2 FilletCrossSection = "g2"
+    // FilletSectionConic is a conic (rho-controlled) cross-section; pair it with a rho fullness value.
+    FilletSectionConic FilletCrossSection = "conic"
+)
+```
+
+<a name="ParseFilletCrossSection"></a>
+### func ParseFilletCrossSection
+
+```go
+func ParseFilletCrossSection(s string) (FilletCrossSection, bool)
+```
+
+ParseFilletCrossSection resolves a wire spelling to a cross\-section; the empty string is the arc.
+
+<a name="FilletCrossSection.IsArc"></a>
+### func \(FilletCrossSection\) IsArc
+
+```go
+func (c FilletCrossSection) IsArc() bool
+```
+
+IsArc reports whether the cross\-section is the circular arc \(the empty/default value or "arc"\).
+
+<a name="FilletCrossSection.String"></a>
+### func \(FilletCrossSection\) String
+
+```go
+func (c FilletCrossSection) String() string
+```
+
+String returns the cross\-section's wire spelling \("arc" for the empty default\).
 
 <a name="FilletType"></a>
 ## type FilletType
@@ -4664,6 +4772,61 @@ func (g GraphicsVisibilityEnum) String() string
 ```
 
 String returns the visibility's user\-facing name.
+
+<a name="GridCell"></a>
+## type GridCell
+
+GridCell is the explicit placement of one child inside its parent grid. Col is the 0\-based column; ColSpan \(\>=1; 0 is treated as 1\) is how many columns the child covers. A child with no Cell \(nil pointer on the wire\) auto\-flows into the next free cell.
+
+Row and RowSpan are reserved for a later slice: the wire shape accepts them so it stays forward\-stable, but the host renders rows as content\-height auto\-flow, so RowSpan must be 1 in this version \(the router rejects RowSpan \> 1\).
+
+```go
+type GridCell struct {
+    Col     int `json:"col,omitempty"`
+    Row     int `json:"row,omitempty"`
+    ColSpan int `json:"colSpan,omitempty"`
+    RowSpan int `json:"rowSpan,omitempty"`
+}
+```
+
+<a name="GridTrack"></a>
+## type GridTrack
+
+GridTrack is one column track of a grid. Value is pixels when Fixed and the fraction weight when Fraction \(ignored when Auto\). MinPx/MaxPx \(0 = unset\) clamp the resolved width, expressing CSS minmax\(\): e.g. a 1fr track that never shrinks below 80px is \{Kind: GridTrackFraction, Value: 1, MinPx: 80\}.
+
+Example: a label/field form is two tracks — TrackAuto\(\) for labels, TrackFr\(1\) for fields.
+
+```go
+type GridTrack struct {
+    Kind  GridTrackKind `json:"kind,omitempty"`
+    Value float64       `json:"value,omitempty"`
+    MinPx float64       `json:"minPx,omitempty"`
+    MaxPx float64       `json:"maxPx,omitempty"`
+}
+```
+
+<a name="GridTrackKind"></a>
+## type GridTrackKind
+
+GridTrackKind is how one grid column track is sized.
+
+```go
+type GridTrackKind uint8
+```
+
+<a name="GridTrackAuto"></a>
+
+```go
+const (
+    // GridTrackAuto sizes the track to its content (the zero value).
+    GridTrackAuto GridTrackKind = 0
+    // GridTrackFixed sizes the track to exactly Value pixels.
+    GridTrackFixed GridTrackKind = 1
+    // GridTrackFraction sizes the track to a share of the leftover space; Value is the
+    // fraction weight (CSS "fr"): a 2fr track gets twice the leftover a 1fr track gets.
+    GridTrackFraction GridTrackKind = 2
+)
+```
 
 <a name="GroundShadowEnum"></a>
 ## type GroundShadowEnum
@@ -5230,12 +5393,23 @@ const (
     LoftTangent LoftCondition = "tangent"
     // LoftSmooth imposes curvature (G2) continuity with the adjacent faces.
     LoftSmooth LoftCondition = "smooth"
+    // LoftG3 imposes curvature-rate (G3) continuity with the adjacent faces (a level beyond Smooth).
+    LoftG3 LoftCondition = "g3"
     // LoftSharpPoint ends the loft in a sharp point (a point section).
     LoftSharpPoint LoftCondition = "sharp"
     // LoftTangentToPlane makes the surface tangent to a plane at a point section.
     LoftTangentToPlane LoftCondition = "tangent-to-plane"
 )
 ```
+
+<a name="LoftCondition.ContinuityOrder"></a>
+### func \(LoftCondition\) ContinuityOrder
+
+```go
+func (c LoftCondition) ContinuityOrder() int
+```
+
+ContinuityOrder is the geometric\-continuity order a face\-continuity condition imposes across the section edge: Tangent = 1 \(G1\), Smooth = 2 \(G2\), G3 = 3. Non\-face conditions return 0.
 
 <a name="LoftCondition.CurvesViaAngle"></a>
 ### func \(LoftCondition\) CurvesViaAngle
@@ -5253,7 +5427,7 @@ CurvesViaAngle reports whether the condition is the angle/direction takeoff — 
 func (c LoftCondition) IsFaceContinuity() bool
 ```
 
-IsFaceContinuity reports the conditions that continue an adjacent face's surface across the section edge: Tangent \(G1\) and Smooth \(G2\). They require the section to be a body face.
+IsFaceContinuity reports the conditions that continue an adjacent face's surface across the section edge: Tangent \(G1\), Smooth \(G2\) and G3. They require the section to be a body face.
 
 <a name="LoftCondition.IsFree"></a>
 ### func \(LoftCondition\) IsFree
@@ -5314,6 +5488,78 @@ const (
     LoftWithCenterline LoftType = "centerline"
     // LoftWithAreaGraphSections places sections by an area graph along a centerline (reserved).
     LoftWithAreaGraphSections LoftType = "area-graph"
+)
+```
+
+<a name="Magnetic"></a>
+## type Magnetic
+
+Magnetic groups a material's magnetic properties — the constitutive data a 2D/3D magnetostatics solver \(e.g. the FEMM bridge add\-in\) needs to assign a block material. It serves both soft\-magnetic cores and permanent magnets, distinguished by \[Class\]:
+
+- Soft\-magnetic: RelativePermeability is the \(initial/amplitude\) μr and SaturationFluxDensity caps the linear region; Remanence/Coercivity are zero.
+- Hard\-magnetic \(PM\): Remanence \(Br\) and Coercivity \(Hc\) define the demagnetisation line, and RelativePermeability is the recoil μr ≈ Br/\(μ0·Hc\) \(typically \~1.05\).
+
+The zero value \(Class == "", all fields 0\) is a non\-magnetic material; the solver treats it as free space \(μr = 1\). Existing materials therefore need no migration.
+
+Example \(NdFeB N42 permanent magnet\):
+
+```
+Magnetic{Class: HardMagnetic, Remanence: 1.30, Coercivity: 915, RelativePermeability: 1.05}
+```
+
+```go
+type Magnetic struct {
+    // Class selects the constitutive model (soft vs hard); "" == non-magnetic.
+    Class MagneticClass `json:"class,omitempty" yaml:"class,omitempty"`
+    // RelativePermeability is μr [-]: the amplitude permeability for a soft-magnetic core,
+    // or the recoil permeability for a permanent magnet (≈ 1.05 for sintered NdFeB).
+    RelativePermeability float64 `json:"relativePermeability,omitempty" yaml:"relativePermeability,omitempty"`
+    // Remanence is the residual flux density Br [T] of a permanent magnet (0 for soft iron).
+    Remanence float64 `json:"remanence,omitempty" yaml:"remanence,omitempty"`
+    // Coercivity is the (intrinsic) coercive field Hc [kA/m] of a permanent magnet, the
+    // field that drives B to zero — the demagnetisation margin a motor design checks.
+    Coercivity float64 `json:"coercivity,omitempty" yaml:"coercivity,omitempty"`
+    // SaturationFluxDensity is Bsat [T] where a soft-magnetic core leaves its linear region
+    // (~1.5–2.0 T for electrical steels, ~2.3 T for cobalt iron). 0 when not applicable.
+    SaturationFluxDensity float64 `json:"saturationFluxDensity,omitempty" yaml:"saturationFluxDensity,omitempty"`
+    // CoreLoss is the specific iron loss at 1.5 T, 50 Hz [W/kg] of a lamination grade
+    // (the W15/50 figure), for downstream loss estimation. 0 when unknown/not applicable.
+    CoreLoss float64 `json:"coreLoss,omitempty" yaml:"coreLoss,omitempty"`
+}
+```
+
+<a name="Magnetic.IsMagnetic"></a>
+### func \(Magnetic\) IsMagnetic
+
+```go
+func (m Magnetic) IsMagnetic() bool
+```
+
+IsMagnetic reports whether the material carries a meaningful magnetic model — i.e. it is soft\- or hard\-magnetic, not the non\-magnetic default. A solver branches on this to decide whether to read the group or treat the region as free space.
+
+<a name="MagneticClass"></a>
+## type MagneticClass
+
+MagneticClass declares how a material responds to a magnetic field, telling a magnetostatics \(FEA\) solver which constitutive law to apply. The zero value \(""\) means the material is effectively non\-magnetic \(μr ≈ 1, no remanence\), so the overwhelming majority of materials — plastics, woods, non\-ferrous metals — carry no [Magnetic](<#Magnetic>) group and need no migration. Only soft\-magnetic cores and permanent magnets declare a class.
+
+```go
+type MagneticClass string
+```
+
+<a name="NonMagnetic"></a>
+
+```go
+const (
+    // NonMagnetic is the default: μr ≈ 1, treated as free space by the solver.
+    NonMagnetic MagneticClass = "non-magnetic"
+    // SoftMagnetic is a linear/saturating core material (electrical steel, soft iron,
+    // ferrite cores) — high permeability, negligible remanence. The solver reads
+    // [Magnetic.RelativePermeability] (and saturates at SaturationFluxDensity).
+    SoftMagnetic MagneticClass = "soft-magnetic"
+    // HardMagnetic is a permanent magnet (NdFeB, SmCo, ferrite, AlNiCo): the solver reads
+    // the linear-recoil model from [Magnetic.Remanence], [Magnetic.Coercivity] and the
+    // recoil [Magnetic.RelativePermeability].
+    HardMagnetic MagneticClass = "hard-magnetic"
 )
 ```
 
@@ -6023,6 +6269,32 @@ func (n NormalBindingEnum) String() string
 
 String returns the normal\-binding's user\-facing name.
 
+<a name="ObjectKind"></a>
+## type ObjectKind
+
+ObjectKind identifies the kind of document object a metadata\-mutation event concerns \(Oblikovati/Oblikovati\#1644\): a body, sketch, feature, occurrence, or the document itself. It is the discriminator carried by object.renamed and property.changed so ONE generic event serves every rename / property change instead of a bespoke event per mutation — an add\-in matches on Kind to route the event to the right mirror of the document structure.
+
+```go
+type ObjectKind string
+```
+
+<a name="ObjectKindBody"></a>
+
+```go
+const (
+    // ObjectKindBody is a solid/surface body in a part.
+    ObjectKindBody ObjectKind = "body"
+    // ObjectKindSketch is a 2D or 3D sketch.
+    ObjectKindSketch ObjectKind = "sketch"
+    // ObjectKindFeature is a history feature (extrude, fillet, work plane, …).
+    ObjectKindFeature ObjectKind = "feature"
+    // ObjectKindOccurrence is an assembly component occurrence.
+    ObjectKindOccurrence ObjectKind = "occurrence"
+    // ObjectKindDocument is the document itself.
+    ObjectKindDocument ObjectKind = "document"
+)
+```
+
 <a name="ObjectRef"></a>
 ## type ObjectRef
 
@@ -6158,7 +6430,7 @@ Corners returns the eight corner points.
 <a name="PanelControlKind"></a>
 ## type PanelControlKind
 
-PanelControlKind is the kind of one declarative control inside an add\-in panel surface \(a dockable window today; M05\-F07 mini\-toolbars extend the vocabulary\). The set is deliberately small: a panel is declared data the host renders, not a widget toolkit \(M05\-F03, \#247\).
+PanelControlKind is the kind of one declarative control inside an add\-in panel surface \(a dockable window; also mini\-toolbars, M05\-F07\). A panel is declared data the host renders, not a widget toolkit \(M05\-F03, \#247\). The editable kinds mirror a conventional mini\-toolbar control set \(check box / combo box / dropdown / value editor / slider / text box\) so add\-ins get a familiar form vocabulary. Each editable control carries an ID; when the user changes it the host pushes a \[PanelValueChangedEvent\] to the add\-in.
 
 ```go
 type PanelControlKind uint8
@@ -6175,6 +6447,35 @@ const (
     PanelButton PanelControlKind = 1
     // PanelSeparator is a horizontal rule between control groups.
     PanelSeparator PanelControlKind = 2
+    // PanelTextBox is a single-line free-text input (Value = current text).
+    PanelTextBox PanelControlKind = 3
+    // PanelValueEditor is a unit-bearing numeric value editor for a dimension/parameter
+    // (Value = a unit expression, e.g. "46.7 mm"); the natural input for parametric drivers.
+    PanelValueEditor PanelControlKind = 4
+    // PanelCheckBox is a boolean toggle (Value = "true"/"false").
+    PanelCheckBox PanelControlKind = 5
+    // PanelDropdown selects exactly one of Options (Value = the selected item).
+    PanelDropdown PanelControlKind = 6
+    // PanelComboBox is an editable dropdown: pick from Options or type a value (Value = text).
+    PanelComboBox PanelControlKind = 7
+    // PanelSlider is a bounded numeric slider (Value = number, bounded by Min/Max, step Step).
+    PanelSlider PanelControlKind = 8
+    // PanelGrid is a container that lays its Children out in a CSS-grid-like grid: Columns
+    // declares the column tracks, each child may carry a Cell placement, otherwise children
+    // auto-flow left-to-right wrapping at the column count (ADR-0019). Rows are content-height.
+    PanelGrid PanelControlKind = 9
+    // PanelGroup is a titled box (Title is the caption) that stacks its Children vertically —
+    // the QGroupBox of this vocabulary.
+    PanelGroup PanelControlKind = 10
+    // PanelTabs is a tab strip: each direct child is one tab whose Title is the tab caption and
+    // whose own content (typically a grid or group) is the pane.
+    PanelTabs PanelControlKind = 11
+    // PanelReferenceList is a list of picked host geometry references (faces/edges/
+    // vertices) with host-driven Add-from-selection and per-row Remove. Rows holds the
+    // current refs; Accepts limits which selection kinds may be added (empty = any).
+    // Editing the rows pushes a [PanelReferencesChangedEvent] — NOT the scalar
+    // PanelValueChangedEvent — because the value is a set, not one string.
+    PanelReferenceList PanelControlKind = 12
 )
 ```
 
@@ -7514,26 +7815,31 @@ type SketchEntityKind string
 
 ```go
 const (
-    SketchEntityLine           SketchEntityKind = "line"
-    SketchEntityPoint          SketchEntityKind = "point"
-    SketchEntityCircle         SketchEntityKind = "circle"
-    SketchEntityArc            SketchEntityKind = "arc"
-    SketchEntityEllipse        SketchEntityKind = "ellipse"
-    SketchEntityEllipticalArc  SketchEntityKind = "ellipticalArc"
-    SketchEntitySpline         SketchEntityKind = "spline"
-    SketchEntityRectangle      SketchEntityKind = "rectangle"
-    SketchEntityPolygon        SketchEntityKind = "polygon"
-    SketchEntitySlot           SketchEntityKind = "slot"
-    SketchEntityFillet         SketchEntityKind = "fillet"
-    SketchEntityChamfer        SketchEntityKind = "chamfer"
-    SketchEntityImage          SketchEntityKind = "image"
-    SketchEntityFillRegion     SketchEntityKind = "fillRegion"
-    SketchEntityText           SketchEntityKind = "text"
-    SketchEntityEquationCurve  SketchEntityKind = "equationCurve"
-    SketchEntityFixedSpline    SketchEntityKind = "fixedSpline"
-    SketchEntityOffsetSpline   SketchEntityKind = "offsetSpline"
-    SketchEntityProjectedPoint SketchEntityKind = "projectedPoint"
-    SketchEntityProjectedCurve SketchEntityKind = "projectedCurve"
+    SketchEntityLine          SketchEntityKind = "line"
+    SketchEntityPoint         SketchEntityKind = "point"
+    SketchEntityCircle        SketchEntityKind = "circle"
+    SketchEntityArc           SketchEntityKind = "arc"
+    SketchEntityEllipse       SketchEntityKind = "ellipse"
+    SketchEntityEllipticalArc SketchEntityKind = "ellipticalArc"
+    // SketchEntitySpline interpolates its points (a fit spline);
+    // SketchEntityControlPointSpline approximates them (a control-point spline, the 2D
+    // analog of Sketch3DEntityControlPointSpline). sketch.addEntity accepts either kind;
+    // enumeration reports which mode a spline is in (Oblikovati/Oblikovati#150).
+    SketchEntitySpline             SketchEntityKind = "spline"
+    SketchEntityControlPointSpline SketchEntityKind = "controlPointSpline"
+    SketchEntityRectangle          SketchEntityKind = "rectangle"
+    SketchEntityPolygon            SketchEntityKind = "polygon"
+    SketchEntitySlot               SketchEntityKind = "slot"
+    SketchEntityFillet             SketchEntityKind = "fillet"
+    SketchEntityChamfer            SketchEntityKind = "chamfer"
+    SketchEntityImage              SketchEntityKind = "image"
+    SketchEntityFillRegion         SketchEntityKind = "fillRegion"
+    SketchEntityText               SketchEntityKind = "text"
+    SketchEntityEquationCurve      SketchEntityKind = "equationCurve"
+    SketchEntityFixedSpline        SketchEntityKind = "fixedSpline"
+    SketchEntityOffsetSpline       SketchEntityKind = "offsetSpline"
+    SketchEntityProjectedPoint     SketchEntityKind = "projectedPoint"
+    SketchEntityProjectedCurve     SketchEntityKind = "projectedCurve"
     // SketchEntitySplineHandle is the tangency handle attached to one fit
     // point of an interpolation spline (M06-F11, Oblikovati/Oblikovati#626).
     SketchEntitySplineHandle SketchEntityKind = "splineHandle"
@@ -7627,6 +7933,33 @@ func (k SketchPointInferenceKind) String() string
 ```
 
 String returns the inference kind's wire spelling.
+
+<a name="SketchSettings"></a>
+## type SketchSettings
+
+SketchSettings is a part document's persisted sketch\-authoring defaults \(\#147\) — the per\-document surface of the Document Settings dialog's Sketch tab. It lifts the constraint\-inference preferences that were previously session\-only into the document \(persisted in the .obk\), so each part keeps its own: whether inference snaps points and auto\-applies constraints while sketching, and which constraint family wins when two could apply. \(3D\-sketch and modeling settings are separate future objects; this starts with the inference toggles the sketch tools already read.\)
+
+```go
+type SketchSettings struct {
+    // InferConstraints runs point snapping (endpoint → existing point, intersection, midpoint, …)
+    // while sketching, surfacing inferred relations.
+    InferConstraints bool `json:"inferConstraints"`
+    // AutoApplyConstraints commits the inferred constraints automatically as geometry is placed
+    // (off leaves the snap as a hint without persisting the relation).
+    AutoApplyConstraints bool `json:"autoApplyConstraints"`
+    // ConstraintPriority picks the constraint family when the inference engine could apply either.
+    ConstraintPriority ConstraintInferencePriority `json:"constraintPriority"`
+}
+```
+
+<a name="DefaultSketchSettings"></a>
+### func DefaultSketchSettings
+
+```go
+func DefaultSketchSettings() SketchSettings
+```
+
+DefaultSketchSettings is the out\-of\-the\-box configuration: inference and auto\-apply on, with horizontal/vertical preferred — matching a new document's behaviour before this surface existed.
 
 <a name="SketchTextStyle"></a>
 ## type SketchTextStyle
@@ -7843,6 +8176,57 @@ func (s StyleLocationEnum) String() string
 ```
 
 String returns the style\-location's user\-facing name.
+
+<a name="SurfaceContinuity"></a>
+## type SurfaceContinuity
+
+SurfaceContinuity is the geometric\-continuity order a Class\-A surfacing operation holds to its neighbours across a seam: G0 \(position\), G1 \(tangent\), G2 \(curvature\), G3 \(curvature\-rate\). It is the public vocabulary for operations that take a continuity choice — the boundary fill \(M36\-F07\), and reusable by match/extend. It is a string enum so it reads self\-describingly on the wire; the kernel maps it to its internal derivative order via [SurfaceContinuity.Order](<#SurfaceContinuity.Order>).
+
+```go
+type SurfaceContinuity string
+```
+
+<a name="ContinuityG0"></a>
+
+```go
+const (
+    // ContinuityG0 holds position only (the surfaces meet at the seam; tangents may break).
+    ContinuityG0 SurfaceContinuity = "g0"
+    // ContinuityG1 holds tangency (a shared tangent plane along the seam).
+    ContinuityG1 SurfaceContinuity = "g1"
+    // ContinuityG2 holds curvature (no curvature jump across the seam) — the common Class-A choice.
+    ContinuityG2 SurfaceContinuity = "g2"
+    // ContinuityG3 holds curvature-rate (a level beyond G2).
+    ContinuityG3 SurfaceContinuity = "g3"
+)
+```
+
+<a name="ParseSurfaceContinuity"></a>
+### func ParseSurfaceContinuity
+
+```go
+func ParseSurfaceContinuity(s string, fallback SurfaceContinuity) (SurfaceContinuity, bool)
+```
+
+ParseSurfaceContinuity resolves a wire spelling to a continuity; the empty string maps to the supplied fallback so a caller can pick its own default \(e.g. the fill op defaults to G2\).
+
+<a name="SurfaceContinuity.Order"></a>
+### func \(SurfaceContinuity\) Order
+
+```go
+func (c SurfaceContinuity) Order() int
+```
+
+Order returns the derivative order the continuity imposes: G0→0, G1→1, G2→2, G3→3. An empty or unrecognized value returns \-1 \(use [ParseSurfaceContinuity](<#ParseSurfaceContinuity>) to validate and default first\).
+
+<a name="SurfaceContinuity.String"></a>
+### func \(SurfaceContinuity\) String
+
+```go
+func (c SurfaceContinuity) String() string
+```
+
+String returns the continuity's wire spelling.
 
 <a name="SurfaceGeometryForm"></a>
 ## type SurfaceGeometryForm
@@ -8275,6 +8659,28 @@ func (o ThumbnailSaveOption) String() string
 ```
 
 String returns the thumbnail option's wire spelling.
+
+<a name="Tolerance"></a>
+## type Tolerance
+
+Tolerance is an engineering tolerance: a flavor plus the deviation band from the nominal value \(Upper, Lower, database units\). The zero Tolerance means "standard/default tolerance, no explicit band"; [Tolerance.Kind](<#Tolerance.Kind>) maps the zero Type onto [ToleranceDefault](<#ToleranceDefault>), so a \`t \!= Tolerance\{\}\` has\-explicit\-tolerance check keeps working. Which value within the band the model consumes is the parameter's [ModelValueType](<#ModelValueType>) \(the reference API splits Tolerance.ToleranceType from Parameter.ModelValueType\).
+
+```go
+type Tolerance struct {
+    Type  ToleranceType
+    Upper float64
+    Lower float64
+}
+```
+
+<a name="Tolerance.Kind"></a>
+### func \(Tolerance\) Kind
+
+```go
+func (t Tolerance) Kind() ToleranceType
+```
+
+Kind returns the tolerance flavor, mapping the zero value to ToleranceDefault.
 
 <a name="ToleranceType"></a>
 ## type ToleranceType
@@ -9605,6 +10011,7 @@ Package contract's sketch interfaces are the in\-process Go view of a 2D sketch 
 - [type BSplineCurve](<#BSplineCurve>)
 - [type BSplineCurve2d](<#BSplineCurve2d>)
 - [type BSplineSurface](<#BSplineSurface>)
+- [type BackgroundDisplaySettings](<#BackgroundDisplaySettings>)
 - [type BatchSave](<#BatchSave>)
 - [type BatchSaveOutcome](<#BatchSaveOutcome>)
 - [type BodyQueries](<#BodyQueries>)
@@ -9641,8 +10048,11 @@ Package contract's sketch interfaces are the in\-process Go view of a 2D sketch 
 - [type DisplayOptions](<#DisplayOptions>)
 - [type DisplaySettings](<#DisplaySettings>)
 - [type Document](<#Document>)
+- [type DocumentDirtyState](<#DocumentDirtyState>)
+- [type DocumentIdentity](<#DocumentIdentity>)
 - [type DocumentInterest](<#DocumentInterest>)
 - [type DocumentInterests](<#DocumentInterests>)
+- [type DocumentLifecycle](<#DocumentLifecycle>)
 - [type DrawingBorder](<#DrawingBorder>)
 - [type DrawingDimension](<#DrawingDimension>)
 - [type DrawingDimensionStyle](<#DrawingDimensionStyle>)
@@ -9654,6 +10064,7 @@ Package contract's sketch interfaces are the in\-process Go view of a 2D sketch 
 - [type DrawingTitleBlock](<#DrawingTitleBlock>)
 - [type DrawingView](<#DrawingView>)
 - [type DriveSettings](<#DriveSettings>)
+- [type EdgeDisplaySettings](<#EdgeDisplaySettings>)
 - [type EllipseFull](<#EllipseFull>)
 - [type EllipseFull2d](<#EllipseFull2d>)
 - [type EllipticalArc](<#EllipticalArc>)
@@ -9661,12 +10072,16 @@ Package contract's sketch interfaces are the in\-process Go view of a 2D sketch 
 - [type EllipticalCone](<#EllipticalCone>)
 - [type EllipticalCylinder](<#EllipticalCylinder>)
 - [type EndOfFeatures](<#EndOfFeatures>)
+- [type EndOfPart](<#EndOfPart>)
 - [type FaceShell](<#FaceShell>)
 - [type FaceShells](<#FaceShells>)
 - [type File](<#File>)
 - [type FileAttachment](<#FileAttachment>)
 - [type FileAttachments](<#FileAttachments>)
 - [type FileDescriptor](<#FileDescriptor>)
+- [type FileReferenceIdentity](<#FileReferenceIdentity>)
+- [type FileReferenceRepair](<#FileReferenceRepair>)
+- [type FileReferenceStatus](<#FileReferenceStatus>)
 - [type FlushConstraint](<#FlushConstraint>)
 - [type GraphicsColorMapper](<#GraphicsColorMapper>)
 - [type GraphicsColorSet](<#GraphicsColorSet>)
@@ -9679,6 +10094,7 @@ Package contract's sketch interfaces are the in\-process Go view of a 2D sketch 
 - [type GraphicsPrimitive](<#GraphicsPrimitive>)
 - [type GraphicsTextureCoordinateSet](<#GraphicsTextureCoordinateSet>)
 - [type GroundPlaneSettings](<#GroundPlaneSettings>)
+- [type GroundShadowSettings](<#GroundShadowSettings>)
 - [type HelicalCurveDefinition](<#HelicalCurveDefinition>)
 - [type Helix](<#Helix>)
 - [type ImageGraphics](<#ImageGraphics>)
@@ -9733,8 +10149,12 @@ Package contract's sketch interfaces are the in\-process Go view of a 2D sketch 
 - [type Sphere](<#Sphere>)
 - [type StyleManager](<#StyleManager>)
 - [type Surface](<#Surface>)
+- [type SurfaceDifferential](<#SurfaceDifferential>)
 - [type SurfaceEvaluator](<#SurfaceEvaluator>)
+- [type SurfaceExtents](<#SurfaceExtents>)
 - [type SurfaceGraphics](<#SurfaceGraphics>)
+- [type SurfaceIso](<#SurfaceIso>)
+- [type SurfaceProjection](<#SurfaceProjection>)
 - [type SweepGraphics](<#SweepGraphics>)
 - [type TangentConstraint](<#TangentConstraint>)
 - [type TextGraphics](<#TextGraphics>)
@@ -9742,13 +10162,17 @@ Package contract's sketch interfaces are the in\-process Go view of a 2D sketch 
 - [type Torus](<#Torus>)
 - [type TransientBRep](<#TransientBRep>)
 - [type TransientBody](<#TransientBody>)
+- [type TransientCurves2d](<#TransientCurves2d>)
+- [type TransientCurves3d](<#TransientCurves3d>)
 - [type TransientGeometry](<#TransientGeometry>)
 - [type TransientObjects](<#TransientObjects>)
+- [type TransientSurfaces](<#TransientSurfaces>)
 - [type TransitionalConstraint](<#TransitionalConstraint>)
 - [type TranslateTranslateConstraint](<#TranslateTranslateConstraint>)
 - [type TriangleFanGraphics](<#TriangleFanGraphics>)
 - [type TriangleGraphics](<#TriangleGraphics>)
 - [type TriangleStripGraphics](<#TriangleStripGraphics>)
+- [type WindowDisplaySettings](<#WindowDisplaySettings>)
 - [type Wire](<#Wire>)
 - [type WireframeDisplayOptions](<#WireframeDisplayOptions>)
 - [type Wires](<#Wires>)
@@ -10109,6 +10533,20 @@ BSplineSurface is a NURBS surface.
 type BSplineSurface interface {
     Surface
     Definition() types.BSplineSurfaceDef
+}
+```
+
+<a name="BackgroundDisplaySettings"></a>
+## type BackgroundDisplaySettings
+
+BackgroundDisplaySettings is how the viewport background and appearance textures are painted.
+
+```go
+type BackgroundDisplaySettings interface {
+    // BackgroundType is how the viewport background is painted (solid/gradient/image).
+    BackgroundType() types.BackgroundTypeEnum
+    // TexturesOn reports whether appearance textures are displayed.
+    TexturesOn() bool
 }
 ```
 
@@ -10747,40 +11185,14 @@ type DisplayOptions interface {
 <a name="DisplaySettings"></a>
 ## type DisplaySettings
 
-DisplaySettings is the in\-process contract for a document's per\-document display settings — the home for background, edge color, ground\-plane, and shadow state. The GPL app satisfies it \(compile\-time asserted there\).
+DisplaySettings is the in\-process contract for a document's per\-document display settings — the home for background, edge color, ground\-plane, and shadow state. It is segregated into four embedded capability families \([BackgroundDisplaySettings](<#BackgroundDisplaySettings>), [EdgeDisplaySettings](<#EdgeDisplaySettings>), [WindowDisplaySettings](<#WindowDisplaySettings>), [GroundShadowSettings](<#GroundShadowSettings>)\) so a consumer that only reads, say, the shadow state does not depend on the edge/window width \(audit I9\). DisplaySettings stays their union \(compile\-time asserted in the GPL app\) — every existing implementer and caller is unaffected.
 
 ```go
 type DisplaySettings interface {
-    // BackgroundType is how the viewport background is painted (solid/gradient/image).
-    BackgroundType() types.BackgroundTypeEnum
-    // EdgeColor is the document's model-edge color override.
-    EdgeColor() types.Color
-    // DepthDimming reports whether distant geometry is dimmed.
-    DepthDimming() bool
-    // DisplaySilhouettes reports whether silhouette edges are drawn.
-    DisplaySilhouettes() bool
-    // HiddenLineDimmingPercent is the 0–100 dimming applied to hidden lines.
-    HiddenLineDimmingPercent() int
-    // NewWindowDisplayMode is the display mode new views of this document open in.
-    NewWindowDisplayMode() types.DisplayModeEnum
-    // DisplayModeSource is whether the display mode is the default or a per-view override.
-    DisplayModeSource() types.DisplayModeSourceTypeEnum
-    // NewWindowProjection is the projection new views of this document open in.
-    NewWindowProjection() types.ProjectionTypeEnum
-    // GroundPlane returns the document's ground-plane settings.
-    GroundPlane() GroundPlaneSettings
-    // GroundShadow is the ground-shadow style (none/standard/x-ray).
-    GroundShadow() types.GroundShadowEnum
-    // ShadowDirection is the light source shadows are cast from.
-    ShadowDirection() types.ShadowDirectionEnum
-    // ShowGroundReflections reports whether the ground plane mirrors the model.
-    ShowGroundReflections() bool
-    // ShowObjectShadows reports whether objects cast shadows on each other.
-    ShowObjectShadows() bool
-    // ShowAmbientShadows reports whether ambient-occlusion shadows are drawn.
-    ShowAmbientShadows() bool
-    // TexturesOn reports whether appearance textures are displayed.
-    TexturesOn() bool
+    BackgroundDisplaySettings
+    EdgeDisplaySettings
+    WindowDisplaySettings
+    GroundShadowSettings
 }
 ```
 
@@ -10791,8 +11203,37 @@ Document is the in\-process contract for an open document's identity and state �
 
 Navigation into a document's content \(component definition, parameters, features, sketches\) is intentionally NOT here yet: those return collections and sub\-objects, and Go interfaces are invariant in return position, so exposing them as a contract requires generics or adapters — a deliberate later step. Out\-of\-process add\-ins reach that structure through [oblikovati.org/api/wire](<https://pkg.go.dev/oblikovati.org/api/wire/>) today.
 
+The surface is segregated into three embedded capability families \([DocumentIdentity](<#DocumentIdentity>), [DocumentDirtyState](<#DocumentDirtyState>), [DocumentLifecycle](<#DocumentLifecycle>)\) so a consumer that only reads identity does not depend on the dirty/lifecycle verbs \(audit I9\). Document stays their union — every existing implementer and caller is unaffected.
+
 ```go
 type Document interface {
+    DocumentIdentity
+    DocumentDirtyState
+    DocumentLifecycle
+}
+```
+
+<a name="DocumentDirtyState"></a>
+## type DocumentDirtyState
+
+DocumentDirtyState is a document's unsaved\-changes flag.
+
+```go
+type DocumentDirtyState interface {
+    // Dirty reports unsaved changes; MarkDirty/ClearDirty toggle it.
+    Dirty() bool
+    MarkDirty()
+    ClearDirty()
+}
+```
+
+<a name="DocumentIdentity"></a>
+## type DocumentIdentity
+
+DocumentIdentity is a document's naming and kind — the read\-mostly identity surface.
+
+```go
+type DocumentIdentity interface {
     // DocumentType is the kind discriminator (part/assembly/drawing/presentation).
     DocumentType() types.DocumentType
 
@@ -10809,25 +11250,6 @@ type Document interface {
     // path form.
     FullDocumentName() string
     FullFileName() string
-
-    // Dirty reports unsaved changes; MarkDirty/ClearDirty toggle it.
-    Dirty() bool
-    MarkDirty()
-    ClearDirty()
-
-    // Open reports whether the document's content is paged in (false for an
-    // unopened reference stub); IsReferenceStub is the inverse predicate.
-    Open() bool
-    IsReferenceStub() bool
-
-    // Visible reports whether the document is shown (an open document may be
-    // hidden); Referenced reports whether other open documents depend on it.
-    Visible() bool
-    SetVisible(visible bool)
-    Referenced() bool
-
-    // Compacted reports whether the saved package is in compacted form.
-    Compacted() bool
 }
 ```
 
@@ -10871,6 +11293,29 @@ type DocumentInterests interface {
     Add(record types.DocumentInterestRecord) error
     // Remove deletes the (clientID, name) record, reporting whether it existed.
     Remove(clientID, name string) bool
+}
+```
+
+<a name="DocumentLifecycle"></a>
+## type DocumentLifecycle
+
+DocumentLifecycle is a document's load, visibility and packaging state.
+
+```go
+type DocumentLifecycle interface {
+    // Open reports whether the document's content is paged in (false for an
+    // unopened reference stub); IsReferenceStub is the inverse predicate.
+    Open() bool
+    IsReferenceStub() bool
+
+    // Visible reports whether the document is shown (an open document may be
+    // hidden); Referenced reports whether other open documents depend on it.
+    Visible() bool
+    SetVisible(visible bool)
+    Referenced() bool
+
+    // Compacted reports whether the saved package is in compacted form.
+    Compacted() bool
 }
 ```
 
@@ -11088,6 +11533,24 @@ type DriveSettings interface {
 }
 ```
 
+<a name="EdgeDisplaySettings"></a>
+## type EdgeDisplaySettings
+
+EdgeDisplaySettings is the document's edge, silhouette and hidden\-line appearance.
+
+```go
+type EdgeDisplaySettings interface {
+    // EdgeColor is the document's model-edge color override.
+    EdgeColor() types.Color
+    // DepthDimming reports whether distant geometry is dimmed.
+    DepthDimming() bool
+    // DisplaySilhouettes reports whether silhouette edges are drawn.
+    DisplaySilhouettes() bool
+    // HiddenLineDimmingPercent is the 0–100 dimming applied to hidden lines.
+    HiddenLineDimmingPercent() int
+}
+```
+
 <a name="EllipseFull"></a>
 ## type EllipseFull
 
@@ -11200,6 +11663,26 @@ type EndOfFeatures interface {
     IsRolledBack() bool
     // SetEndOfFeatures moves the marker to position (negative restores it to the end).
     SetEndOfFeatures(position int)
+    // RollToEnd moves the marker back to the end, re-including every feature.
+    RollToEnd()
+}
+```
+
+<a name="EndOfPart"></a>
+## type EndOfPart
+
+EndOfPart is a part's rollback marker \(the "end\-of\-part" marker, \#141\) — how far down the part feature program the model evaluates. Moving it up rolls the part back, suppressing the trailing features from evaluation so a user can inspect an earlier state or author a feature mid\-history. It is the part analogue of [EndOfFeatures](<#EndOfFeatures>) \(which is the assembly's marker\); the host implementation lives in /source \(compdef.PartComponentDefinition\).
+
+```go
+type EndOfPart interface {
+    // EndOfPartPosition returns the feature index evaluated up to, or -1 when the whole program
+    // is evaluated (the marker is at the end).
+    EndOfPartPosition() int
+    // IsRolledBack reports whether the marker sits before the end of the program, so some trailing
+    // features are currently suppressed.
+    IsRolledBack() bool
+    // SetEndOfPart moves the marker to position (a negative index restores it to the end).
+    SetEndOfPart(position int)
     // RollToEnd moves the marker back to the end, re-including every feature.
     RollToEnd()
 }
@@ -11327,8 +11810,23 @@ type FileAttachments interface {
 
 FileDescriptor is the persisted "as\-saved" record of one file\-to\-file reference held by a file: the logical \(relative \+ library\) name, where it resolved this session, and the flags explaining a broken reference.
 
+It is segregated into three embedded capability families \([FileReferenceIdentity](<#FileReferenceIdentity>), [FileReferenceStatus](<#FileReferenceStatus>), [FileReferenceRepair](<#FileReferenceRepair>)\) so a read\-only consumer of a reference's status does not depend on the repair mutation \(audit I9\). FileDescriptor stays their union — every existing implementer and caller is unaffected.
+
 ```go
 type FileDescriptor interface {
+    FileReferenceIdentity
+    FileReferenceStatus
+    FileReferenceRepair
+}
+```
+
+<a name="FileReferenceIdentity"></a>
+## type FileReferenceIdentity
+
+FileReferenceIdentity is a file reference's as\-saved logical and resolved names.
+
+```go
+type FileReferenceIdentity interface {
     // FullFileName returns the reference's as-saved full file name.
     FullFileName() string
     // RelativeFileName returns the workspace-relative spelling, "" when the
@@ -11346,6 +11844,29 @@ type FileDescriptor interface {
     // FileSaveCounter returns the target's save counter as saved, for
     // out-of-date detection.
     FileSaveCounter() int
+}
+```
+
+<a name="FileReferenceRepair"></a>
+## type FileReferenceRepair
+
+FileReferenceRepair re\-points a broken reference — the mutation a read\-only consumer of a reference's status never depends on.
+
+```go
+type FileReferenceRepair interface {
+    // ReplaceReference re-points this record at fullFileName (a repair),
+    // erroring when the replacement cannot be loaded.
+    ReplaceReference(fullFileName string) error
+}
+```
+
+<a name="FileReferenceStatus"></a>
+## type FileReferenceStatus
+
+FileReferenceStatus is a file reference's resolution state — the derived status and the flags that explain a broken reference.
+
+```go
+type FileReferenceStatus interface {
     // Status derives the single status vocabulary from the flags below.
     Status() types.ReferenceStatus
     // ReferenceMissing reports that the target cannot be found anywhere.
@@ -11359,9 +11880,6 @@ type FileDescriptor interface {
     // ReferenceInternalNameDifferent reports the found file carries a
     // different identity GUID than the one saved against.
     ReferenceInternalNameDifferent() bool
-    // ReplaceReference re-points this record at fullFileName (a repair),
-    // erroring when the replacement cannot be loaded.
-    ReplaceReference(fullFileName string) error
 }
 ```
 
@@ -11543,6 +12061,28 @@ type GroundPlaneSettings interface {
     Opacity() float64
     // Reflectivity is the mirror reflection strength in [0,1].
     Reflectivity() float64
+}
+```
+
+<a name="GroundShadowSettings"></a>
+## type GroundShadowSettings
+
+GroundShadowSettings is the document's ground\-plane, shadow and reflection state.
+
+```go
+type GroundShadowSettings interface {
+    // GroundPlane returns the document's ground-plane settings.
+    GroundPlane() GroundPlaneSettings
+    // GroundShadow is the ground-shadow style (none/standard/x-ray).
+    GroundShadow() types.GroundShadowEnum
+    // ShadowDirection is the light source shadows are cast from.
+    ShadowDirection() types.ShadowDirectionEnum
+    // ShowGroundReflections reports whether the ground plane mirrors the model.
+    ShowGroundReflections() bool
+    // ShowObjectShadows reports whether objects cast shadows on each other.
+    ShowObjectShadows() bool
+    // ShowAmbientShadows reports whether ambient-occlusion shadows are drawn.
+    ShowAmbientShadows() bool
 }
 ```
 
@@ -11866,6 +12406,9 @@ type Material interface {
     Thermal() types.Thermal
     // Electrical returns the electrical properties.
     Electrical() types.Electrical
+    // Magnetic returns the magnetostatics properties (μr, Br, Hc, Bsat). The zero value is
+    // a non-magnetic material; soft-magnetic cores and permanent magnets carry a class.
+    Magnetic() types.Magnetic
     // IsotropyClass declares the material's elastic symmetry. An isotropic material is
     // fully described by Mechanical; orthotropic / transversely-isotropic materials also
     // carry Anisotropic. Never returns the empty string — an unset class reports Isotropic.
@@ -12067,9 +12610,9 @@ type OccurrencePatternElement interface {
 <a name="Parameter"></a>
 ## type Parameter
 
-Parameter is the in\-process contract for one parametric variable: the authored expression, its category, and the value the model consumes. The GPL implementation's model/param.Parameter satisfies it \(compile\-time asserted there\).
+Parameter is the in\-process contract for one parametric variable: the authored expression, its category, the value the model consumes, the unit category, the engineering tolerance, and the evaluation health. The GPL implementation's model/param.Parameter satisfies it \(compile\-time asserted there\).
 
-The evaluated \[Quantity\], unit, tolerance, and health are not on the contract yet — they return implementation value types that will move into [oblikovati.org/api/types](<https://pkg.go.dev/oblikovati.org/api/types/>) as the contract grows. The JSON view of a parameter \(expression \+ formatted value \+ health\) is available now via [oblikovati.org/api/wire.ParameterInfo](<https://pkg.go.dev/oblikovati.org/api/wire/#ParameterInfo>).
+The unit\-bearing value is projected leanly: \[Parameter.NominalValue\] \+ \[Parameter.UnitName\] give value and dimensional category without dragging the host's dimensional\-arithmetic Quantity type across the boundary. The JSON view of a parameter \(expression \+ formatted value \+ health\) is also available via [oblikovati.org/api/wire.ParameterInfo](<https://pkg.go.dev/oblikovati.org/api/wire/#ParameterInfo>).
 
 ```go
 type Parameter interface {
@@ -12079,9 +12622,25 @@ type Parameter interface {
     Kind() types.ParameterKind
     // Expression is the authored expression source (e.g. "width * 2").
     Expression() string
+    // NominalValue is the evaluated value before the tolerance is applied (database
+    // units); [Parameter.ModelValue] applies the tolerance.
+    NominalValue() float64
     // ModelValue is the value the model consumes after the tolerance is applied
     // (database units).
     ModelValue() float64
+    // UnitName is the parameter's dimensional unit category (e.g. "Length", "Angle",
+    // "Unitless") — the reference API's Parameter.Units. It is the category, not the
+    // document's display unit; format a display string via the host where needed.
+    UnitName() string
+    // Tolerance is the engineering-tolerance band; the zero value is the standard
+    // tolerance (see [types.Tolerance]).
+    Tolerance() types.Tolerance
+    // IsHealthy reports whether the parameter evaluated cleanly. The full status enum is a
+    // host-internal concept (#1501); the contract exposes only this flag plus the reason.
+    IsHealthy() bool
+    // HealthReason is the human-readable reason when the parameter is not healthy ("" when
+    // healthy) — a failed expression, a cycle, or a removed derived source.
+    HealthReason() string
     // SetExpression replaces the expression; it errors for read-only kinds and for
     // malformed source (see [types.ParameterKind.Editable]).
     SetExpression(src string) error
@@ -12478,23 +13037,13 @@ type Surface interface {
 }
 ```
 
-<a name="SurfaceEvaluator"></a>
-## type SurfaceEvaluator
+<a name="SurfaceDifferential"></a>
+## type SurfaceDifferential
 
-SurfaceEvaluator is the member\-level query surface of a transient surface.
+SurfaceDifferential is a surface's differential geometry — tangents, partials, curvatures.
 
 ```go
-type SurfaceEvaluator interface {
-    // RangeBox returns a box enclosing the surface (±Inf faces when unbounded;
-    // a NURBS box is the control-net box, enclosing but not minimal).
-    RangeBox() types.Box
-    // ParamRangeRect returns the (u, v) parameter domain as a 2D box.
-    ParamRangeRect() types.Box2d
-    // Area returns the total surface area: exact for closed analytic surfaces
-    // (sphere, torus), +Inf for unbounded ones, numeric quadrature for NURBS.
-    Area() float64
-    // Continuity returns the largest maintained continuity order.
-    Continuity() int
+type SurfaceDifferential interface {
     // Tangents returns the unit tangents along u and v at (u, v) (zero at
     // degeneracies such as a sphere pole).
     Tangents(u, v float64) (uTangent, vTangent types.Vector)
@@ -12507,18 +13056,40 @@ type SurfaceEvaluator interface {
     // Curvatures returns the principal curvatures at (u, v) and the unit
     // direction of the maximum one.
     Curvatures(u, v float64) (maxDirection types.Vector, maxCurvature, minCurvature float64)
-    // ParamAtPoint returns the (u, v) of the point on the surface closest to
-    // p, classifying how many equally close answers exist.
-    ParamAtPoint(p types.Point) (u, v float64, nature types.SolutionNature)
-    // NormalAtPoint returns the unit surface normal at the point on the
-    // surface closest to p.
-    NormalAtPoint(p types.Point) types.Vector
-    // IsoCurve extracts the curve of constant parameter: u = param when
-    // uDirection (the curve runs along v), else v = param.
-    IsoCurve(uDirection bool, param float64) (Curve, error)
-    // ParamAnomaly reports periodicity, singularities and unboundedness of
-    // each parameter direction.
-    ParamAnomaly() (u, v types.ParamAnomaly)
+}
+```
+
+<a name="SurfaceEvaluator"></a>
+## type SurfaceEvaluator
+
+SurfaceEvaluator is the member\-level query surface of a transient surface. It is segregated into four embedded capability families \([SurfaceExtents](<#SurfaceExtents>), [SurfaceDifferential](<#SurfaceDifferential>), [SurfaceProjection](<#SurfaceProjection>), [SurfaceIso](<#SurfaceIso>)\) so a consumer that only needs, say, the projection queries does not depend on the differential\-geometry width \(audit I9\). SurfaceEvaluator stays their union — every existing implementer and caller is unaffected.
+
+```go
+type SurfaceEvaluator interface {
+    SurfaceExtents
+    SurfaceDifferential
+    SurfaceProjection
+    SurfaceIso
+}
+```
+
+<a name="SurfaceExtents"></a>
+## type SurfaceExtents
+
+SurfaceExtents is a surface's bounding, parameter domain, area and continuity.
+
+```go
+type SurfaceExtents interface {
+    // RangeBox returns a box enclosing the surface (±Inf faces when unbounded;
+    // a NURBS box is the control-net box, enclosing but not minimal).
+    RangeBox() types.Box
+    // ParamRangeRect returns the (u, v) parameter domain as a 2D box.
+    ParamRangeRect() types.Box2d
+    // Area returns the total surface area: exact for closed analytic surfaces
+    // (sphere, torus), +Inf for unbounded ones, numeric quadrature for NURBS.
+    Area() float64
+    // Continuity returns the largest maintained continuity order.
+    Continuity() int
 }
 ```
 
@@ -12532,6 +13103,38 @@ type SurfaceGraphics interface {
     GraphicsPrimitive
     // BodyKey is the persistent reference key of the rendered body/face.
     BodyKey() string
+}
+```
+
+<a name="SurfaceIso"></a>
+## type SurfaceIso
+
+SurfaceIso is a surface's iso\-curve extraction and parameter\-domain anomalies.
+
+```go
+type SurfaceIso interface {
+    // IsoCurve extracts the curve of constant parameter: u = param when
+    // uDirection (the curve runs along v), else v = param.
+    IsoCurve(uDirection bool, param float64) (Curve, error)
+    // ParamAnomaly reports periodicity, singularities and unboundedness of
+    // each parameter direction.
+    ParamAnomaly() (u, v types.ParamAnomaly)
+}
+```
+
+<a name="SurfaceProjection"></a>
+## type SurfaceProjection
+
+SurfaceProjection is a surface's closest\-point queries — inversion and normal at a point.
+
+```go
+type SurfaceProjection interface {
+    // ParamAtPoint returns the (u, v) of the point on the surface closest to
+    // p, classifying how many equally close answers exist.
+    ParamAtPoint(p types.Point) (u, v float64, nature types.SolutionNature)
+    // NormalAtPoint returns the unit surface normal at the point on the
+    // surface closest to p.
+    NormalAtPoint(p types.Point) types.Vector
 }
 ```
 
@@ -12654,21 +13257,32 @@ type TransientBody interface {
 }
 ```
 
-<a name="TransientGeometry"></a>
-## type TransientGeometry
+<a name="TransientCurves2d"></a>
+## type TransientCurves2d
 
-TransientGeometry is the single discoverable construction point for the transient\-geometry vocabulary \(M01\-F05, \#602\) — the reference factory of the same name. Value types \(points, vectors, matrices, boxes\) are pure data with their math implemented in [oblikovati.org/api/types](<https://pkg.go.dev/oblikovati.org/api/types/>); this factory exists for the curve/surface objects, whose construction validates inputs and whose evaluation runs against the host kernel. Constructors error on degenerate input \(zero directions, non\-positive radii, malformed knot vectors\) — they never return a half\-valid curve.
-
-Example:
-
-```
-circle, err := tg.CreateCircle(types.NewPoint(0, 0, 0), zAxis, 2.5)
-p := circle.Evaluate(0.25) // a quarter of the way around
-```
+TransientCurves2d constructs the 2D \(sketch\-space\) transient curves.
 
 ```go
-type TransientGeometry interface {
-    // 3D curves.
+type TransientCurves2d interface {
+    CreateLine2d(root types.Point2d, direction types.UnitVector2d) (Line2d, error)
+    CreateLineSegment2d(start, end types.Point2d) (LineSegment2d, error)
+    CreateCircle2d(center types.Point2d, radius float64) (Circle2d, error)
+    CreateArc2d(center types.Point2d, radius, startAngle, sweepAngle float64) (Arc2d, error)
+    CreateEllipseFull2d(center types.Point2d, majorAxis types.UnitVector2d, majorRadius, minorRadius float64) (EllipseFull2d, error)
+    CreateEllipticalArc2d(center types.Point2d, majorAxis types.UnitVector2d, majorRadius, minorRadius, startAngle, sweepAngle float64) (EllipticalArc2d, error)
+    CreatePolyline2d(points []types.Point2d) (Polyline2d, error)
+    CreateBSplineCurve2d(def types.BSplineCurve2dDef) (BSplineCurve2d, error)
+    CreateFittedBSplineCurve2d(through []types.Point2d) (BSplineCurve2d, error)
+}
+```
+
+<a name="TransientCurves3d"></a>
+## type TransientCurves3d
+
+TransientCurves3d constructs the 3D transient curves. Constructors error on degenerate input \(zero directions, non\-positive radii, malformed knot vectors\).
+
+```go
+type TransientCurves3d interface {
     CreateLine(root types.Point, direction types.UnitVector) (Line, error)
     CreateLineSegment(start, end types.Point) (LineSegment, error)
     CreateCircle(center types.Point, normal types.UnitVector, radius float64) (Circle, error)
@@ -12681,28 +13295,28 @@ type TransientGeometry interface {
     CreateBSplineCurve(def types.BSplineCurveDef) (BSplineCurve, error)
     CreateFittedBSplineCurve(through []types.Point) (BSplineCurve, error)
     CreateHelix(base types.Point, axis, reference types.UnitVector, startRadius, pitch, taperPerTurn, turns float64, clockwise bool) (Helix, error)
+}
+```
 
-    // 2D curves.
-    CreateLine2d(root types.Point2d, direction types.UnitVector2d) (Line2d, error)
-    CreateLineSegment2d(start, end types.Point2d) (LineSegment2d, error)
-    CreateCircle2d(center types.Point2d, radius float64) (Circle2d, error)
-    CreateArc2d(center types.Point2d, radius, startAngle, sweepAngle float64) (Arc2d, error)
-    CreateEllipseFull2d(center types.Point2d, majorAxis types.UnitVector2d, majorRadius, minorRadius float64) (EllipseFull2d, error)
-    CreateEllipticalArc2d(center types.Point2d, majorAxis types.UnitVector2d, majorRadius, minorRadius, startAngle, sweepAngle float64) (EllipticalArc2d, error)
-    CreatePolyline2d(points []types.Point2d) (Polyline2d, error)
-    CreateBSplineCurve2d(def types.BSplineCurve2dDef) (BSplineCurve2d, error)
-    CreateFittedBSplineCurve2d(through []types.Point2d) (BSplineCurve2d, error)
+<a name="TransientGeometry"></a>
+## type TransientGeometry
 
-    // Surfaces.
-    CreatePlane(root types.Point, normal types.UnitVector) (Plane, error)
-    CreatePlaneByThreePoints(a, b, c types.Point) (Plane, error)
-    CreateCylinder(base types.Point, axis types.UnitVector, radius float64) (Cylinder, error)
-    CreateCone(apex types.Point, axis types.UnitVector, halfAngle float64) (Cone, error)
-    CreateSphere(center types.Point, radius float64) (Sphere, error)
-    CreateTorus(center types.Point, axis types.UnitVector, majorRadius, minorRadius float64) (Torus, error)
-    CreateEllipticalCylinder(base types.Point, axis, majorAxis types.UnitVector, majorRadius, minorRadius float64) (EllipticalCylinder, error)
-    CreateEllipticalCone(apex types.Point, axis, majorAxis types.UnitVector, majorHalfAngle, minorHalfAngle float64) (EllipticalCone, error)
-    CreateBSplineSurface(def types.BSplineSurfaceDef) (BSplineSurface, error)
+TransientGeometry is the single discoverable construction point for the transient\-geometry vocabulary \(M01\-F05, \#602\) — the reference factory of the same name. Value types \(points, vectors, matrices, boxes\) are pure data with their math implemented in [oblikovati.org/api/types](<https://pkg.go.dev/oblikovati.org/api/types/>); this factory exists for the curve/surface objects, whose construction validates inputs and whose evaluation runs against the host kernel. Constructors error on degenerate input \(zero directions, non\-positive radii, malformed knot vectors\) — they never return a half\-valid curve.
+
+Example:
+
+```
+circle, err := tg.CreateCircle(types.NewPoint(0, 0, 0), zAxis, 2.5)
+p := circle.Evaluate(0.25) // a quarter of the way around
+```
+
+The vocabulary is segregated into three embedded capability families \([TransientCurves3d](<#TransientCurves3d>), [TransientCurves2d](<#TransientCurves2d>), [TransientSurfaces](<#TransientSurfaces>)\) so a consumer or fake that needs only one axis depends only on that family \(Interface Segregation, audit I9\). TransientGeometry stays their union, so every existing implementer and caller is unaffected — new host code and add\-in helpers should accept the narrowest family they use, not the whole union.
+
+```go
+type TransientGeometry interface {
+    TransientCurves3d
+    TransientCurves2d
+    TransientSurfaces
 }
 ```
 
@@ -12719,6 +13333,25 @@ type TransientObjects interface {
     CreateObjectCollection(refs ...types.ObjectRef) ObjectCollection
     // CreateObjectCollectionByVariant returns an empty keyed collection.
     CreateObjectCollectionByVariant() ObjectCollectionByVariant
+}
+```
+
+<a name="TransientSurfaces"></a>
+## type TransientSurfaces
+
+TransientSurfaces constructs the transient surfaces \(analytic and NURBS\).
+
+```go
+type TransientSurfaces interface {
+    CreatePlane(root types.Point, normal types.UnitVector) (Plane, error)
+    CreatePlaneByThreePoints(a, b, c types.Point) (Plane, error)
+    CreateCylinder(base types.Point, axis types.UnitVector, radius float64) (Cylinder, error)
+    CreateCone(apex types.Point, axis types.UnitVector, halfAngle float64) (Cone, error)
+    CreateSphere(center types.Point, radius float64) (Sphere, error)
+    CreateTorus(center types.Point, axis types.UnitVector, majorRadius, minorRadius float64) (Torus, error)
+    CreateEllipticalCylinder(base types.Point, axis, majorAxis types.UnitVector, majorRadius, minorRadius float64) (EllipticalCylinder, error)
+    CreateEllipticalCone(apex types.Point, axis, majorAxis types.UnitVector, majorHalfAngle, minorHalfAngle float64) (EllipticalCone, error)
+    CreateBSplineSurface(def types.BSplineSurfaceDef) (BSplineSurface, error)
 }
 ```
 
@@ -12775,6 +13408,22 @@ TriangleStripGraphics is a triangle\-strip primitive.
 type TriangleStripGraphics interface{ TriangleGraphics }
 ```
 
+<a name="WindowDisplaySettings"></a>
+## type WindowDisplaySettings
+
+WindowDisplaySettings is the display mode and projection new views of this document open in.
+
+```go
+type WindowDisplaySettings interface {
+    // NewWindowDisplayMode is the display mode new views of this document open in.
+    NewWindowDisplayMode() types.DisplayModeEnum
+    // DisplayModeSource is whether the display mode is the default or a per-view override.
+    DisplayModeSource() types.DisplayModeSourceTypeEnum
+    // NewWindowProjection is the projection new views of this document open in.
+    NewWindowProjection() types.ProjectionTypeEnum
+}
+```
+
 <a name="Wire"></a>
 ## type Wire
 
@@ -12823,6 +13472,8 @@ type Wires interface {
 ```go
 import "oblikovati.org/api/wire"
 ```
+
+Package wire is the host↔add\-in transport contract: one method\-name constant and a pair of JSON request/response DTOs per operation. It is the single place either side of the C ABI declares a method's name or payload shape — the GPL application's router serves these methods keyed on the constants, and add\-ins call them through the typed client package rather than raw JSON \(ADR\-0016/ADR\-0018\). DTOs are plain data with json tags only; wire has no behavior and imports nothing but types.
 
 Package wire is the JSON method contract: the canonical method\-name constants and the request/response DTOs that travel across the host↔add\-in boundary \(today the in\-process C ABI of ADR\-0016; tomorrow gRPC or a socket — the DTOs are transport agnostic\). These shapes ARE the public automation surface; the GPL host \(/source/addin/router\) marshals model state into them, and the typed client \([oblikovati.org/api/client](<https://pkg.go.dev/oblikovati.org/api/client/>)\) marshals add\-in calls out of them.
 
@@ -12892,6 +13543,7 @@ Every type here is plain data with stable JSON tags — no behavior, no dependen
 - [type AddOrdinateDimensionsArgs](<#AddOrdinateDimensionsArgs>)
 - [type AddOrientationArgs](<#AddOrientationArgs>)
 - [type AddPartsListArgs](<#AddPartsListArgs>)
+- [type AddPointCloudCropArgs](<#AddPointCloudCropArgs>)
 - [type AddProjectedViewArgs](<#AddProjectedViewArgs>)
 - [type AddProxyCutFeatureArgs](<#AddProxyCutFeatureArgs>)
 - [type AddRadialDimensionArgs](<#AddRadialDimensionArgs>)
@@ -12947,6 +13599,7 @@ Every type here is plain data with stable JSON tags — no behavior, no dependen
 - [type AssetRefArgs](<#AssetRefArgs>)
 - [type AssignAppearanceArgs](<#AssignAppearanceArgs>)
 - [type AssignMaterialArgs](<#AssignMaterialArgs>)
+- [type AttachPointCloudArgs](<#AttachPointCloudArgs>)
 - [type AttachmentInfo](<#AttachmentInfo>)
 - [type AttributeInfo](<#AttributeInfo>)
 - [type AttributeMatch](<#AttributeMatch>)
@@ -12978,9 +13631,13 @@ Every type here is plain data with stable JSON tags — no behavior, no dependen
 - [type BindingInfo](<#BindingInfo>)
 - [type BodyIndexArgs](<#BodyIndexArgs>)
 - [type BodyInfo](<#BodyInfo>)
+- [type BodyInfoResult](<#BodyInfoResult>)
 - [type BodyListResult](<#BodyListResult>)
+- [type BodyPhysicalPropertiesArgs](<#BodyPhysicalPropertiesArgs>)
 - [type BodyRangeBoxArgs](<#BodyRangeBoxArgs>)
 - [type BodyRangeBoxResult](<#BodyRangeBoxResult>)
+- [type BodyRenameArgs](<#BodyRenameArgs>)
+- [type BodySetVisibleArgs](<#BodySetVisibleArgs>)
 - [type BodyShellsResult](<#BodyShellsResult>)
 - [type BodyTopology](<#BodyTopology>)
 - [type BodyWiresResult](<#BodyWiresResult>)
@@ -12998,12 +13655,14 @@ Every type here is plain data with stable JSON tags — no behavior, no dependen
 - [type BrepImprintArgs](<#BrepImprintArgs>)
 - [type BrepImprintResult](<#BrepImprintResult>)
 - [type BrepListResult](<#BrepListResult>)
+- [type BrepOffsetFacesArgs](<#BrepOffsetFacesArgs>)
 - [type BrepRuledSurfaceArgs](<#BrepRuledSurfaceArgs>)
 - [type BrepSectionArgs](<#BrepSectionArgs>)
 - [type BrepSilhouetteArgs](<#BrepSilhouetteArgs>)
 - [type BrepTransformArgs](<#BrepTransformArgs>)
 - [type BrepWireRef](<#BrepWireRef>)
 - [type BrepWiresResult](<#BrepWiresResult>)
+- [type BrowserMenuItem](<#BrowserMenuItem>)
 - [type BrowserNodeEvent](<#BrowserNodeEvent>)
 - [type BrowserNodeSpec](<#BrowserNodeSpec>)
 - [type BrowserPaneSpec](<#BrowserPaneSpec>)
@@ -13022,12 +13681,14 @@ Every type here is plain data with stable JSON tags — no behavior, no dependen
 - [type CenterMarksResult](<#CenterMarksResult>)
 - [type CenterlineInfo](<#CenterlineInfo>)
 - [type CenterlinesResult](<#CenterlinesResult>)
+- [type CircularPatternFeatureArgs](<#CircularPatternFeatureArgs>)
 - [type ClientApplicationInfo](<#ClientApplicationInfo>)
 - [type ClientGraphicsInfo](<#ClientGraphicsInfo>)
 - [type ClientOperationEvent](<#ClientOperationEvent>)
 - [type CloseAllDocumentsArgs](<#CloseAllDocumentsArgs>)
 - [type CloseDocumentArgs](<#CloseDocumentArgs>)
 - [type CloseDocumentsResult](<#CloseDocumentsResult>)
+- [type CloseTaskPanelArgs](<#CloseTaskPanelArgs>)
 - [type CloseViewArgs](<#CloseViewArgs>)
 - [type CloseViewTabArgs](<#CloseViewTabArgs>)
 - [type CloseWebDialogArgs](<#CloseWebDialogArgs>)
@@ -13063,11 +13724,14 @@ Every type here is plain data with stable JSON tags — no behavior, no dependen
 - [type ConvexityEdgesArgs](<#ConvexityEdgesArgs>)
 - [type ConvexityEdgesResult](<#ConvexityEdgesResult>)
 - [type CopyComponentsArgs](<#CopyComponentsArgs>)
+- [type CopySketchArgs](<#CopySketchArgs>)
+- [type CopySketchResult](<#CopySketchResult>)
 - [type CreaseFreeformEdgesArgs](<#CreaseFreeformEdgesArgs>)
 - [type CreateBlockDefinitionArgs](<#CreateBlockDefinitionArgs>)
 - [type CreateCommandArgs](<#CreateCommandArgs>)
 - [type CreateContactSetArgs](<#CreateContactSetArgs>)
 - [type CreateDocumentArgs](<#CreateDocumentArgs>)
+- [type CreateHighlightSetArgs](<#CreateHighlightSetArgs>)
 - [type CreateModelStateArgs](<#CreateModelStateArgs>)
 - [type CreatePatternArgs](<#CreatePatternArgs>)
 - [type CreatePrimitiveArgs](<#CreatePrimitiveArgs>)
@@ -13100,12 +13764,15 @@ Every type here is plain data with stable JSON tags — no behavior, no dependen
 - [type DeleteFeatureResult](<#DeleteFeatureResult>)
 - [type DeleteJointArgs](<#DeleteJointArgs>)
 - [type DeleteOrientationArgs](<#DeleteOrientationArgs>)
+- [type DeletePointCloudCropResult](<#DeletePointCloudCropResult>)
+- [type DeletePointCloudResult](<#DeletePointCloudResult>)
 - [type DeleteSketch3DConstraintArgs](<#DeleteSketch3DConstraintArgs>)
 - [type DeleteViewArgs](<#DeleteViewArgs>)
 - [type DeriveBreakLinkArgs](<#DeriveBreakLinkArgs>)
 - [type DeriveCreateArgs](<#DeriveCreateArgs>)
 - [type DeriveStatusArgs](<#DeriveStatusArgs>)
 - [type DeriveStatusResult](<#DeriveStatusResult>)
+- [type DerivedParameterReference](<#DerivedParameterReference>)
 - [type DerivedParameterTableAddArgs](<#DerivedParameterTableAddArgs>)
 - [type DerivedParameterTableDeleteArgs](<#DerivedParameterTableDeleteArgs>)
 - [type DerivedParameterTableInfo](<#DerivedParameterTableInfo>)
@@ -13158,6 +13825,7 @@ Every type here is plain data with stable JSON tags — no behavior, no dependen
 - [type EditTextArgs](<#EditTextArgs>)
 - [type EndMessageSectionArgs](<#EndMessageSectionArgs>)
 - [type EndOfFeaturesResult](<#EndOfFeaturesResult>)
+- [type EndOfPartResult](<#EndOfPartResult>)
 - [type EndProgressArgs](<#EndProgressArgs>)
 - [type EnumerateEntities3DResult](<#EnumerateEntities3DResult>)
 - [type EnumerateEntitiesResult](<#EnumerateEntitiesResult>)
@@ -13178,6 +13846,8 @@ Every type here is plain data with stable JSON tags — no behavior, no dependen
 - [type ExpressionListInfo](<#ExpressionListInfo>)
 - [type ExpressionValidResult](<#ExpressionValidResult>)
 - [type ExpressionWithTypeArgs](<#ExpressionWithTypeArgs>)
+- [type FaceEvaluateArgs](<#FaceEvaluateArgs>)
+- [type FaceEvaluateResult](<#FaceEvaluateResult>)
 - [type FaceFacetsArgs](<#FaceFacetsArgs>)
 - [type FaceShellInfo](<#FaceShellInfo>)
 - [type FacesResult](<#FacesResult>)
@@ -13185,9 +13855,11 @@ Every type here is plain data with stable JSON tags — no behavior, no dependen
 - [type FacetTolerancesResult](<#FacetTolerancesResult>)
 - [type FeatureDetail](<#FeatureDetail>)
 - [type FeatureDetailResult](<#FeatureDetailResult>)
+- [type FeatureError](<#FeatureError>)
 - [type FeatureHealth](<#FeatureHealth>)
 - [type FeatureInfo](<#FeatureInfo>)
 - [type FeatureKindInfo](<#FeatureKindInfo>)
+- [type FeatureLifecycleEvent](<#FeatureLifecycleEvent>)
 - [type FeatureRefArgs](<#FeatureRefArgs>)
 - [type FeatureRepick](<#FeatureRepick>)
 - [type FeatureScalar](<#FeatureScalar>)
@@ -13203,6 +13875,8 @@ Every type here is plain data with stable JSON tags — no behavior, no dependen
 - [type FindByAttributeResult](<#FindByAttributeResult>)
 - [type FindUsingRayArgs](<#FindUsingRayArgs>)
 - [type FindUsingRayResult](<#FindUsingRayResult>)
+- [type FitPointCloudPlaneArgs](<#FitPointCloudPlaneArgs>)
+- [type FitPointCloudPlaneResult](<#FitPointCloudPlaneResult>)
 - [type FlatBendLineInfo](<#FlatBendLineInfo>)
 - [type FlatEdgeInfo](<#FlatEdgeInfo>)
 - [type FlatFaceInfo](<#FlatFaceInfo>)
@@ -13218,6 +13892,7 @@ Every type here is plain data with stable JSON tags — no behavior, no dependen
 - [type GetMarkingMenuArgs](<#GetMarkingMenuArgs>)
 - [type GetOptionGroupArgs](<#GetOptionGroupArgs>)
 - [type GetPropertyArgs](<#GetPropertyArgs>)
+- [type GetSketchSettingsArgs](<#GetSketchSettingsArgs>)
 - [type GetStyleArgs](<#GetStyleArgs>)
 - [type GetTextArgs](<#GetTextArgs>)
 - [type GraphicsColorMapper](<#GraphicsColorMapper>)
@@ -13231,10 +13906,15 @@ Every type here is plain data with stable JSON tags — no behavior, no dependen
 - [type HelixEndCondition](<#HelixEndCondition>)
 - [type HelixShapeRow](<#HelixShapeRow>)
 - [type HelpPathResult](<#HelpPathResult>)
+- [type HighlightSetInfo](<#HighlightSetInfo>)
+- [type HighlightSetItemsArgs](<#HighlightSetItemsArgs>)
+- [type HighlightSetRefArgs](<#HighlightSetRefArgs>)
 - [type ImportDWGArgs](<#ImportDWGArgs>)
 - [type ImportDWGResult](<#ImportDWGResult>)
 - [type ImportDXFArgs](<#ImportDXFArgs>)
 - [type ImportDXFResult](<#ImportDXFResult>)
+- [type ImportPDFArgs](<#ImportPDFArgs>)
+- [type ImportPDFResult](<#ImportPDFResult>)
 - [type ImportRequest](<#ImportRequest>)
 - [type ImportResponse](<#ImportResponse>)
 - [type ImportStyleLibraryArgs](<#ImportStyleLibraryArgs>)
@@ -13301,12 +13981,16 @@ Every type here is plain data with stable JSON tags — no behavior, no dependen
 - [type ListFeatureKindsResult](<#ListFeatureKindsResult>)
 - [type ListFileReferencesResult](<#ListFileReferencesResult>)
 - [type ListFontsResult](<#ListFontsResult>)
+- [type ListHighlightSetsResult](<#ListHighlightSetsResult>)
 - [type ListMaterialsResult](<#ListMaterialsResult>)
 - [type ListMiniToolbarsResult](<#ListMiniToolbarsResult>)
 - [type ListOptionGroupsResult](<#ListOptionGroupsResult>)
 - [type ListParameterGroupsResult](<#ListParameterGroupsResult>)
 - [type ListParametersResult](<#ListParametersResult>)
 - [type ListPaths3DResult](<#ListPaths3DResult>)
+- [type ListPointCloudCropsArgs](<#ListPointCloudCropsArgs>)
+- [type ListPointCloudCropsResult](<#ListPointCloudCropsResult>)
+- [type ListPointCloudsResult](<#ListPointCloudsResult>)
 - [type ListProfiles3DResult](<#ListProfiles3DResult>)
 - [type ListProfilesResult](<#ListProfilesResult>)
 - [type ListPropertiesArgs](<#ListPropertiesArgs>)
@@ -13349,8 +14033,12 @@ Every type here is plain data with stable JSON tags — no behavior, no dependen
 - [type MiniToolbarCommittedEvent](<#MiniToolbarCommittedEvent>)
 - [type MiniToolbarControlSpec](<#MiniToolbarControlSpec>)
 - [type MiniToolbarSpec](<#MiniToolbarSpec>)
+- [type MinimumDistanceArgs](<#MinimumDistanceArgs>)
+- [type MinimumDistanceResult](<#MinimumDistanceResult>)
 - [type MirrorComponentsArgs](<#MirrorComponentsArgs>)
+- [type MirrorFeatureArgs](<#MirrorFeatureArgs>)
 - [type MirrorIntoPartArgs](<#MirrorIntoPartArgs>)
+- [type ModelChangedEvent](<#ModelChangedEvent>)
 - [type ModelHealthArgs](<#ModelHealthArgs>)
 - [type ModelHealthResult](<#ModelHealthResult>)
 - [type ModelStateInfo](<#ModelStateInfo>)
@@ -13363,10 +14051,13 @@ Every type here is plain data with stable JSON tags — no behavior, no dependen
 - [type NamedViewInfo](<#NamedViewInfo>)
 - [type NamedViewRefArgs](<#NamedViewRefArgs>)
 - [type NamedViewsResult](<#NamedViewsResult>)
+- [type NearestPointArgs](<#NearestPointArgs>)
+- [type NearestPointResult](<#NearestPointResult>)
 - [type NewOccurrencesResult](<#NewOccurrencesResult>)
 - [type NormalDebugResult](<#NormalDebugResult>)
 - [type OKResult](<#OKResult>)
 - [type ObjectRefList](<#ObjectRefList>)
+- [type ObjectRenamedEvent](<#ObjectRenamedEvent>)
 - [type ObjectVisibilityView](<#ObjectVisibilityView>)
 - [type OccurrenceDOFInfo](<#OccurrenceDOFInfo>)
 - [type OccurrenceEventPayload](<#OccurrenceEventPayload>)
@@ -13382,6 +14073,9 @@ Every type here is plain data with stable JSON tags — no behavior, no dependen
 - [type OrientationResult](<#OrientationResult>)
 - [type OrientationsResult](<#OrientationsResult>)
 - [type PanelControlSpec](<#PanelControlSpec>)
+- [type PanelReferenceRow](<#PanelReferenceRow>)
+- [type PanelReferencesChangedEvent](<#PanelReferencesChangedEvent>)
+- [type PanelValueChangedEvent](<#PanelValueChangedEvent>)
 - [type ParameterChangedEvent](<#ParameterChangedEvent>)
 - [type ParameterDetail](<#ParameterDetail>)
 - [type ParameterExportResult](<#ParameterExportResult>)
@@ -13411,6 +14105,12 @@ Every type here is plain data with stable JSON tags — no behavior, no dependen
 - [type PlaceOccurrenceArgs](<#PlaceOccurrenceArgs>)
 - [type PlateInfo](<#PlateInfo>)
 - [type PlatesResult](<#PlatesResult>)
+- [type PointCloudCropArgs](<#PointCloudCropArgs>)
+- [type PointCloudCropInfo](<#PointCloudCropInfo>)
+- [type PointCloudInfo](<#PointCloudInfo>)
+- [type PointCloudNameArgs](<#PointCloudNameArgs>)
+- [type PointCloudSpaceArgs](<#PointCloudSpaceArgs>)
+- [type PointCloudSpaceResult](<#PointCloudSpaceResult>)
 - [type PositionalInfo](<#PositionalInfo>)
 - [type PositionalResult](<#PositionalResult>)
 - [type PositionalsResult](<#PositionalsResult>)
@@ -13421,8 +14121,10 @@ Every type here is plain data with stable JSON tags — no behavior, no dependen
 - [type ProjectGeometryArgs](<#ProjectGeometryArgs>)
 - [type ProjectGeometryResult](<#ProjectGeometryResult>)
 - [type PromptAnsweredEvent](<#PromptAnsweredEvent>)
+- [type PropertyChangedEvent](<#PropertyChangedEvent>)
 - [type PropertyInfo](<#PropertyInfo>)
 - [type PropertyResult](<#PropertyResult>)
+- [type RectangularPatternFeatureArgs](<#RectangularPatternFeatureArgs>)
 - [type RedefineWorkPlaneArgs](<#RedefineWorkPlaneArgs>)
 - [type RedefineWorkPlaneResult](<#RedefineWorkPlaneResult>)
 - [type ReferenceKeysResult](<#ReferenceKeysResult>)
@@ -13450,6 +14152,7 @@ Every type here is plain data with stable JSON tags — no behavior, no dependen
 - [type ReplaceOccurrenceArgs](<#ReplaceOccurrenceArgs>)
 - [type RepresentationEventPayload](<#RepresentationEventPayload>)
 - [type RepresentationInfo](<#RepresentationInfo>)
+- [type RequiresUpdateResult](<#RequiresUpdateResult>)
 - [type ResetBindingArgs](<#ResetBindingArgs>)
 - [type ResolveSketchReferenceArgs](<#ResolveSketchReferenceArgs>)
 - [type ResolveSketchReferenceResult](<#ResolveSketchReferenceResult>)
@@ -13495,15 +14198,19 @@ Every type here is plain data with stable JSON tags — no behavior, no dependen
 - [type SetDisplayModeArgs](<#SetDisplayModeArgs>)
 - [type SetDisplaySettingsArgs](<#SetDisplaySettingsArgs>)
 - [type SetDockableWindowArgs](<#SetDockableWindowArgs>)
+- [type SetDockableWindowReferencesArgs](<#SetDockableWindowReferencesArgs>)
+- [type SetDockableWindowValueArgs](<#SetDockableWindowValueArgs>)
 - [type SetDockableWindowVisibleArgs](<#SetDockableWindowVisibleArgs>)
 - [type SetDocumentUnitsArgs](<#SetDocumentUnitsArgs>)
 - [type SetEndOfFeaturesArgs](<#SetEndOfFeaturesArgs>)
+- [type SetEndOfPartArgs](<#SetEndOfPartArgs>)
 - [type SetEnvironmentArgs](<#SetEnvironmentArgs>)
 - [type SetFeatureSuppressedArgs](<#SetFeatureSuppressedArgs>)
 - [type SetFlexibleArgs](<#SetFlexibleArgs>)
 - [type SetFlexibleChildArgs](<#SetFlexibleChildArgs>)
 - [type SetFlexibleOccurrenceArgs](<#SetFlexibleOccurrenceArgs>)
 - [type SetFreeformLevelArgs](<#SetFreeformLevelArgs>)
+- [type SetHighlightSetColorArgs](<#SetHighlightSetColorArgs>)
 - [type SetImposedMotionArgs](<#SetImposedMotionArgs>)
 - [type SetJointFlipArgs](<#SetJointFlipArgs>)
 - [type SetJointLimitsArgs](<#SetJointLimitsArgs>)
@@ -13523,6 +14230,11 @@ Every type here is plain data with stable JSON tags — no behavior, no dependen
 - [type SetNoticeArgs](<#SetNoticeArgs>)
 - [type SetObjectVisibilityArgs](<#SetObjectVisibilityArgs>)
 - [type SetOrientationArgs](<#SetOrientationArgs>)
+- [type SetPointCloudCropActiveArgs](<#SetPointCloudCropActiveArgs>)
+- [type SetPointCloudDensityArgs](<#SetPointCloudDensityArgs>)
+- [type SetPointCloudScaleArgs](<#SetPointCloudScaleArgs>)
+- [type SetPointCloudTransformArgs](<#SetPointCloudTransformArgs>)
+- [type SetPointCloudVisibleArgs](<#SetPointCloudVisibleArgs>)
 - [type SetPositionalOverrideArgs](<#SetPositionalOverrideArgs>)
 - [type SetPropertyArgs](<#SetPropertyArgs>)
 - [type SetSettingsArgs](<#SetSettingsArgs>)
@@ -13530,6 +14242,7 @@ Every type here is plain data with stable JSON tags — no behavior, no dependen
 - [type SetSketch3DPropertyArgs](<#SetSketch3DPropertyArgs>)
 - [type SetSketchCustomLineTypeArgs](<#SetSketchCustomLineTypeArgs>)
 - [type SetSketchPropertyArgs](<#SetSketchPropertyArgs>)
+- [type SetSketchSettingsArgs](<#SetSketchSettingsArgs>)
 - [type SetSplineHandleArgs](<#SetSplineHandleArgs>)
 - [type SetStandardArgs](<#SetStandardArgs>)
 - [type SetStatusTextArgs](<#SetStatusTextArgs>)
@@ -13550,6 +14263,7 @@ Every type here is plain data with stable JSON tags — no behavior, no dependen
 - [type ShowFileDialogArgs](<#ShowFileDialogArgs>)
 - [type ShowPromptArgs](<#ShowPromptArgs>)
 - [type ShowPromptResult](<#ShowPromptResult>)
+- [type ShowTaskPanelArgs](<#ShowTaskPanelArgs>)
 - [type ShowTriadArgs](<#ShowTriadArgs>)
 - [type ShowWebDialogArgs](<#ShowWebDialogArgs>)
 - [type ShrinkwrapCreateArgs](<#ShrinkwrapCreateArgs>)
@@ -13560,12 +14274,16 @@ Every type here is plain data with stable JSON tags — no behavior, no dependen
 - [type SketchBlockDefinitionInfo](<#SketchBlockDefinitionInfo>)
 - [type SketchBlockInfo](<#SketchBlockInfo>)
 - [type SketchCustomLineTypeResult](<#SketchCustomLineTypeResult>)
+- [type SketchDependent](<#SketchDependent>)
+- [type SketchDependentsResult](<#SketchDependentsResult>)
+- [type SketchEditEvent](<#SketchEditEvent>)
 - [type SketchEntityInfo](<#SketchEntityInfo>)
 - [type SketchInfo](<#SketchInfo>)
 - [type SketchOptionsView](<#SketchOptionsView>)
 - [type SketchRectangleArgs](<#SketchRectangleArgs>)
 - [type SketchRectangleResult](<#SketchRectangleResult>)
 - [type SketchReferenceKeyResult](<#SketchReferenceKeyResult>)
+- [type SketchSettingsResult](<#SketchSettingsResult>)
 - [type SketchTextResult](<#SketchTextResult>)
 - [type SlotRepick](<#SlotRepick>)
 - [type SnapConstraintArgs](<#SnapConstraintArgs>)
@@ -13584,6 +14302,8 @@ Every type here is plain data with stable JSON tags — no behavior, no dependen
 - [type SubmitCommandLineArgs](<#SubmitCommandLineArgs>)
 - [type SubstituteComponentsArgs](<#SubstituteComponentsArgs>)
 - [type SuppressOccurrenceArgs](<#SuppressOccurrenceArgs>)
+- [type TaskPanelClosedEvent](<#TaskPanelClosedEvent>)
+- [type TaskPanelSpec](<#TaskPanelSpec>)
 - [type TextStyleInfo](<#TextStyleInfo>)
 - [type ThemeSummary](<#ThemeSummary>)
 - [type ThemeView](<#ThemeView>)
@@ -13615,6 +14335,8 @@ Every type here is plain data with stable JSON tags — no behavior, no dependen
 - [type UnitsTypeArgs](<#UnitsTypeArgs>)
 - [type UnitsTypeResult](<#UnitsTypeResult>)
 - [type UnregisterClientApplicationArgs](<#UnregisterClientApplicationArgs>)
+- [type UpdateDocumentArgs](<#UpdateDocumentArgs>)
+- [type UpdateDocumentResult](<#UpdateDocumentResult>)
 - [type UpdateInteractionGraphicsArgs](<#UpdateInteractionGraphicsArgs>)
 - [type UpdateMiniToolbarArgs](<#UpdateMiniToolbarArgs>)
 - [type UpdateProgressArgs](<#UpdateProgressArgs>)
@@ -13643,6 +14365,27 @@ Every type here is plain data with stable JSON tags — no behavior, no dependen
 
 ## Constants
 
+<a name="FaceEvalPointAtParam"></a>Face\-evaluation modes for \[FaceEvaluateArgs.Mode\]. They select which query the host runs over the supplied inputs and which result arrays come back. pointAtParam, normalAtParam and tangents take \(u, v\) parameter pairs; closestPoint takes \(x, y, z\) points and projects each onto the face.
+
+```go
+const (
+    FaceEvalPointAtParam  = "pointAtParam"  // (u,v) → Points
+    FaceEvalNormalAtParam = "normalAtParam" // (u,v) → Points + Normals
+    FaceEvalTangents      = "tangents"      // (u,v) → Points + UTangents + VTangents
+    FaceEvalClosestPoint  = "closestPoint"  // (x,y,z) → Points + UVs (the projected params)
+)
+```
+
+<a name="FeatureKindPatternCircular"></a>Feature\-pattern kinds for [MethodFeaturesAdd](<#MethodCommandsList>) \(\#189\): the part\-feature replication operations, addressed by these kind strings. They replicate one or more existing features \(referenced by tree name\) rather than bodies — the canonical parametric workflow "model one slot, cut it, pattern it N = \`slots\`".
+
+```go
+const (
+    FeatureKindPatternCircular    = "patternCircular"
+    FeatureKindPatternRectangular = "patternRectangular"
+    FeatureKindMirror             = "mirror"
+)
+```
+
 <a name="MethodCommandsList"></a>Method names. These string constants are the wire identity of each operation; the host router keys its dispatch table on them and the client sends them. Treat the string values as frozen \(clients and saved automations depend on them\).
 
 ```go
@@ -13656,13 +14399,16 @@ const (
 
     MethodRibbonList = "ribbon.list"
 
-    MethodDocumentsList     = "documents.list"
-    MethodDocumentsCreate   = "documents.create"
-    MethodDocumentsActivate = "documents.activate"
-    MethodDocumentsClose    = "documents.close"
-    MethodDocumentsCloseAll = "documents.closeAll"
-    MethodDocumentsImport   = "documents.import"
-    MethodDocumentsExport   = "documents.export"
+    MethodDocumentsList           = "documents.list"
+    MethodDocumentsUpdate         = "documents.update"
+    MethodDocumentsRebuild        = "documents.rebuild"
+    MethodDocumentsRequiresUpdate = "documents.requiresUpdate"
+    MethodDocumentsCreate         = "documents.create"
+    MethodDocumentsActivate       = "documents.activate"
+    MethodDocumentsClose          = "documents.close"
+    MethodDocumentsCloseAll       = "documents.closeAll"
+    MethodDocumentsImport         = "documents.import"
+    MethodDocumentsExport         = "documents.export"
     // Flavored document subtypes (M05-F15, Oblikovati#665).
     MethodDocumentsRegisterSubType = "documents.registerSubType"
     MethodDocumentsListSubTypes    = "documents.listSubTypes"
@@ -13671,6 +14417,16 @@ const (
     MethodDocumentsListProperties = "documents.listProperties"
     MethodDocumentsGetProperty    = "documents.getProperty"
     MethodDocumentsSetProperty    = "documents.setProperty"
+
+    // Per-document settings (#147) — the Document Settings dialog's persisted defaults. Starts with
+    // the Sketch tab (the constraint-inference preferences the sketch tools read).
+    MethodDocumentGetSketchSettings = "document.getSketchSettings"
+    MethodDocumentSetSketchSettings = "document.setSketchSettings"
+
+    // Part end-of-part rollback marker (#141) — inspect / move how far down the feature program the
+    // active part evaluates (authoring features mid-history, design inspection).
+    MethodDocumentGetEndOfPart = "document.getEndOfPart"
+    MethodDocumentSetEndOfPart = "document.setEndOfPart"
 
     // Add-in attribute sets (#155) — named, typed values an add-in attaches to a document and
     // that persist with it: the sanctioned mechanism for add-ins to store their own data and tag
@@ -13768,8 +14524,17 @@ const (
     MethodModelDeselect       = "model.deselect"
     MethodModelClearSelection = "model.clearSelection"
 
+    // Highlight sets (#157): named, colored emphasis groups the viewport outlines without
+    // selecting — an add-in guides the user. create/delete/addItems/setColor/list.
+    MethodModelHighlightSetCreate   = "model.highlightSets.create"
+    MethodModelHighlightSetDelete   = "model.highlightSets.delete"
+    MethodModelHighlightSetAddItems = "model.highlightSets.addItems"
+    MethodModelHighlightSetSetColor = "model.highlightSets.setColor"
+    MethodModelHighlightSetList     = "model.highlightSets.list"
+
     MethodImportDWG = "import.dwg"
     MethodImportDXF = "import.dxf"
+    MethodImportPDF = "import.pdf"
     MethodExportDXF = "export.dxf"
 
     MethodSketchCreate    = "sketch.create"
@@ -13777,6 +14542,7 @@ const (
 
     MethodSketchList        = "sketch.list"
     MethodSketchGet         = "sketch.get"
+    MethodSketchDependents  = "sketch.dependents"
     MethodSketchEdit        = "sketch.edit"
     MethodSketchExitEdit    = "sketch.exitEdit"
     MethodSketchSolve       = "sketch.solve"
@@ -13801,6 +14567,7 @@ const (
     MethodSketchConstraintStatus = "sketch.constraintStatus"
     MethodSketchProfiles         = "sketch.profiles"
     MethodSketchTransform        = "sketch.transform"
+    MethodSketchCopyTo           = "sketch.copyTo"
     MethodSketchAddPattern       = "sketch.addPattern"
     MethodSketchOffset           = "sketch.offset"
     MethodSketchAddImage         = "sketch.addImage"
@@ -14248,6 +15015,10 @@ const (
 
     // Body topology and queries (M07-F06/F07, Oblikovati/Oblikovati#629/#630).
     MethodBodyList             = "body.list"
+    MethodBodySetVisible       = "body.setVisible"
+    MethodBodyRename           = "body.rename"
+    MethodBodyDelete           = "body.delete"
+    MethodBodyPhysicalProps    = "body.physicalProperties"
     MethodBodyShells           = "body.shells"
     MethodBodyWires            = "body.wires"
     MethodWireOffsetPlanar     = "wire.offsetPlanar"
@@ -14255,6 +15026,7 @@ const (
     MethodBodyFindUsingRay     = "body.findUsingRay"
     MethodBodyIsPointInside    = "body.isPointInside"
     MethodBodyConvexityEdges   = "body.convexityEdges"
+    MethodBodyMinimumDistance  = "body.minimumDistance"
     MethodBodyValidate         = "body.validate"
     MethodBodyRangeBox         = "body.rangeBox"
     MethodBodyBindTransientKey = "body.bindTransientKey"
@@ -14271,6 +15043,12 @@ const (
     MethodFaceCalculateFacets  = "face.calculateFacets"
     MethodFaceCalculateStrokes = "face.calculateStrokes"
 
+    // Batched surface evaluation of one document face by reference key (point,
+    // normal, tangents, and point projection) — the out-of-process projection of
+    // the in-proc surface-evaluator contract, for surface-following toolpaths and
+    // point-projection queries.
+    MethodBodyFaceEvaluate = "body.faceEvaluate"
+
     // The transient B-rep factory (M07-F05, Oblikovati/Oblikovati#628):
     // ownerless bodies addressed by session handles.
     MethodBrepCreatePrimitive      = "brep.createPrimitive"
@@ -14281,6 +15059,7 @@ const (
     MethodBrepDeleteFaces          = "brep.deleteFaces"
     MethodBrepSilhouette           = "brep.silhouette"
     MethodBrepRuledSurface         = "brep.ruledSurface"
+    MethodBrepOffsetFaces          = "brep.offsetFaces"
     MethodBrepImprint              = "brep.imprint"
     MethodBrepIdenticalBodies      = "brep.identicalBodies"
     MethodBrepCreateFromDefinition = "brep.createFromDefinition"
@@ -14360,10 +15139,12 @@ const (
     MethodBrowserListPanes  = "browser.listPanes"
 
     // Add-in dockable windows (M05-F03, #247).
-    MethodDockableWindowsSet        = "dockableWindows.set"
-    MethodDockableWindowsSetVisible = "dockableWindows.setVisible"
-    MethodDockableWindowsDelete     = "dockableWindows.delete"
-    MethodDockableWindowsList       = "dockableWindows.list"
+    MethodDockableWindowsSet           = "dockableWindows.set"
+    MethodDockableWindowsSetVisible    = "dockableWindows.setVisible"
+    MethodDockableWindowsSetValue      = "dockableWindows.setValue"
+    MethodDockableWindowsDelete        = "dockableWindows.delete"
+    MethodDockableWindowsList          = "dockableWindows.list"
+    MethodDockableWindowsSetReferences = "dockableWindows.setReferences"
 
     // UI environments (M05-F03, #247; add-in environments: Oblikovati#667).
     MethodUIListEnvironments = "ui.listEnvironments"
@@ -14409,6 +15190,10 @@ const (
     MethodDialogsShowWebDialog  = "dialogs.showWebDialog"
     MethodDialogsCloseWebDialog = "dialogs.closeWebDialog"
     MethodDialogsListWebViews   = "dialogs.listWebViews"
+
+    // Modal task panels built from declarative controls (FEM/parametric editing).
+    MethodTaskPanelShow  = "taskPanel.show"
+    MethodTaskPanelClose = "taskPanel.close"
 
     // Document windows: frames & tabs (M05-F10, #617).
     MethodWindowsListFrames  = "windows.listFrames"
@@ -14463,6 +15248,30 @@ const (
     MethodStylesDelete        = "styles.delete"
     MethodStylesListLibraries = "styles.listLibraries"
     MethodStylesImportLibrary = "styles.importLibrary"
+
+    // Attached point clouds (M17-F06, Oblikovati/Oblikovati#645): laser-scan / photogrammetry
+    // references on the active part — attach, query, place, and budget their display. They
+    // operate on the active part's cloud collection, keyed by unique name.
+    MethodPointCloudsAttach         = "pointClouds.attach"
+    MethodPointCloudsList           = "pointClouds.list"
+    MethodPointCloudsGet            = "pointClouds.get"
+    MethodPointCloudsDelete         = "pointClouds.delete"
+    MethodPointCloudsSetVisible     = "pointClouds.setVisible"
+    MethodPointCloudsSetTransform   = "pointClouds.setTransform"
+    MethodPointCloudsSetScale       = "pointClouds.setScale"
+    MethodPointCloudsSetDensity     = "pointClouds.setDensity"
+    MethodPointCloudsToModelSpace   = "pointClouds.toModelSpace"
+    MethodPointCloudsFromModelSpace = "pointClouds.fromModelSpace"
+
+    // Crop volumes that limit a cloud's display to a working region (M17-F06, #645).
+    MethodPointCloudsAddCrop       = "pointClouds.addCrop"
+    MethodPointCloudsListCrops     = "pointClouds.listCrops"
+    MethodPointCloudsDeleteCrop    = "pointClouds.deleteCrop"
+    MethodPointCloudsSetCropActive = "pointClouds.setCropActive"
+
+    // Derive model geometry from a cloud's scanned points (M17-F06, #645).
+    MethodPointCloudsFitPlane     = "pointClouds.fitPlane"
+    MethodPointCloudsNearestPoint = "pointClouds.nearestPoint"
 )
 ```
 
@@ -14471,6 +15280,17 @@ const (
 ```go
 const (
     EventEditCommitted = "edit.committed"
+
+    // Document lifecycle + modeling events (#148): the DocumentEvents/ApplicationEvents/
+    // ModelingEvents wave. Created/Opened/Saved/Closed/Activated fire as a document moves
+    // through its life; ModelChanged carries a committed batch of model changes (features,
+    // sketches, parameters) on a document — an add-in re-queries the affected document.
+    EventDocumentCreated   = "document.created"
+    EventDocumentOpened    = "document.opened"
+    EventDocumentSaved     = "document.saved"
+    EventDocumentClosed    = "document.closed"
+    EventDocumentActivated = "document.activated"
+    EventModelChanged      = "model.changed"
     // EventBrowserNode notifies an add-in of interaction with one of its browser
     // pane nodes (see [BrowserNodeEvent], M05-F03 #256).
     EventBrowserNode = "browser.node"
@@ -14498,8 +15318,21 @@ const (
     // EventWebDialogChanged notifies a web view was shown or closed
     // (see [WebDialogChangedEvent], M05-F08 #615).
     EventWebDialogChanged = "webDialog.changed"
+    // EventTaskPanelClosed delivers a modal task panel's accept/cancel
+    // (see [TaskPanelClosedEvent]).
+    EventTaskPanelClosed = "taskPanel.closed"
     // EventCommandStarted reports a command beginning (M05-F12 #619).
     EventCommandStarted = "command.started"
+    // EventCommandEnded reports a command finishing (M05-F12 #619); the payload carries the command id
+    // and whether it failed. The host emits it as the after-pair of EventCommandStarted.
+    EventCommandEnded = "command.ended"
+    // EventPanelValueChanged reports the user editing an editable dockable-window control
+    // (M05-F03): the add-in receives the window id, control id, and new value.
+    EventPanelValueChanged = "panel.valueChanged"
+    // EventPanelReferencesChanged reports a referenceList control's row set changing
+    // (see [PanelReferencesChangedEvent]): the add-in receives the window id, control id, and
+    // the full new ref set.
+    EventPanelReferencesChanged = "panel.referencesChanged"
     // EventSelectionChanged reports the selection set changing (M05-F12 #619).
     EventSelectionChanged = "selection.changed"
     // EventParameterChanged reports a parameter's expression/value changing (#148) — the granular
@@ -14581,6 +15414,24 @@ const (
     // camera moved (orbit/pan/zoom/fit/named-view restore) — collaboration and overlay add-ins
     // re-sync to the new frame.
     EventCameraChanged = "camera.changed"
+
+    // Modeling events (#148): the ModelingEvents/SketchEvents wave, granular beyond the batched
+    // model.changed. A feature was created, edited, or deleted (see [FeatureLifecycleEvent]); the
+    // document's sketch-edit mode was entered or exited (see [SketchEditEvent]). Like edit.committed
+    // (ADR-0004), the v1 scope is the host method router: feature events fire for features.add/edit/
+    // delete, and sketch-edit events fire whenever the host enters/exits a sketch (UI or add-in driven).
+    EventFeatureAdded      = "feature.added"
+    EventFeatureEdited     = "feature.edited"
+    EventFeatureDeleted    = "feature.deleted"
+    EventSketchEditEntered = "sketch.editEntered"
+    EventSketchEditExited  = "sketch.editExited"
+
+    // Metadata-mutation events (see [ObjectRenamedEvent] / [PropertyChangedEvent], S10
+    // Oblikovati#1644): a document object was renamed, or a property (suppression, a sketch
+    // setting) changed — the mutation class add-ins previously could not observe. Fire for both
+    // UI- and add-in-driven edits (emitted at the host model/session seams).
+    EventObjectRenamed   = "object.renamed"
+    EventPropertyChanged = "property.changed"
 )
 ```
 
@@ -15074,6 +15925,9 @@ type AddDimensionArgs struct {
     Kind        string   `json:"kind"`
     Entities    []uint64 `json:"entities"`
     Expression  string   `json:"expression"`
+    // FarSide selects the far tangent point for a "tangentDistance" dimension (line→circle/arc);
+    // the default (false) dimensions to the near side. Ignored by other kinds (#152).
+    FarSide bool `json:"farSide,omitempty"`
 }
 ```
 
@@ -15461,6 +16315,19 @@ type AddPartsListArgs struct {
 }
 ```
 
+<a name="AddPointCloudCropArgs"></a>
+## type AddPointCloudCropArgs
+
+AddPointCloudCropArgs is the request of [MethodPointCloudsAddCrop](<#MethodCommandsList>): add an active crop over the model\-space box \[Min, Max\] on the named cloud. The host mints the crop name.
+
+```go
+type AddPointCloudCropArgs struct {
+    Cloud string      `json:"cloud"`
+    Min   types.Point `json:"min"`
+    Max   types.Point `json:"max"`
+}
+```
+
 <a name="AddProjectedViewArgs"></a>
 ## type AddProjectedViewArgs
 
@@ -15823,13 +16690,20 @@ AddSketchEntityArgs is the request of [MethodSketchAddEntity](<#MethodCommandsLi
 
 ```go
 type AddSketchEntityArgs struct {
-    SketchIndex  int         `json:"sketchIndex"`
-    Kind         string      `json:"kind"`
-    Variant      string      `json:"variant,omitempty"`
-    Points       [][]float64 `json:"points,omitempty"`
-    Radius       string      `json:"radius,omitempty"`
-    CCW          bool        `json:"ccw,omitempty"`
-    Construction bool        `json:"construction,omitempty"`
+    SketchIndex int         `json:"sketchIndex"`
+    Kind        string      `json:"kind"`
+    Variant     string      `json:"variant,omitempty"`
+    Points      [][]float64 `json:"points,omitempty"`
+    // PointExprs is the parameter-expression form of Points (#189): each entry is the
+    // defining point as ["x-expr","y-expr"], evaluated through the document's parameter
+    // engine ("bore_r + 2 mm") and yielding a length in cm — so generated line/arc/point
+    // geometry is parametric at construction, consistent with Radius/Width. When set it
+    // supersedes Points; a unitless literal ("12.5") is read as cm. The two forms may be
+    // mixed across a kind's points only via PointExprs (set every point as expressions).
+    PointExprs   [][]string `json:"pointExprs,omitempty"`
+    Radius       string     `json:"radius,omitempty"`
+    CCW          bool       `json:"ccw,omitempty"`
+    Construction bool       `json:"construction,omitempty"`
 
     // Conic fields (ellipse / ellipticalArc): Points[0] is the center, Axis is the
     // major-axis direction [x,y], MajorRadius/MinorRadius are unit-bearing lengths, and
@@ -16348,6 +17222,18 @@ type AssignMaterialArgs struct {
 }
 ```
 
+<a name="AttachPointCloudArgs"></a>
+## type AttachPointCloudArgs
+
+AttachPointCloudArgs is the request of [MethodPointCloudsAttach](<#MethodCommandsList>): read the scan file at FullFileName and attach it to the active part. Name is the unique cloud name; when empty the host mints one \(Cloud1, Cloud2, …\).
+
+```go
+type AttachPointCloudArgs struct {
+    Name         string `json:"name,omitempty"`
+    FullFileName string `json:"fullFileName"`
+}
+```
+
 <a name="AttachmentInfo"></a>
 ## type AttachmentInfo
 
@@ -16369,13 +17255,14 @@ type AttachmentInfo struct {
 <a name="AttributeInfo"></a>
 ## type AttributeInfo
 
-AttributeInfo is the JSON shape of one attribute: the set it lives in, its name, and its value.
+AttributeInfo is the JSON shape of one attribute: the set it lives in, its name, its value, and the target it is anchored to \(empty for the document itself\).
 
 ```go
 type AttributeInfo struct {
-    Set   string        `json:"set"`
-    Name  string        `json:"name"`
-    Value types.Variant `json:"value"`
+    Set    string        `json:"set"`
+    Name   string        `json:"name"`
+    Value  types.Variant `json:"value"`
+    Target string        `json:"target,omitempty"`
 }
 ```
 
@@ -16730,17 +17617,33 @@ type BodyIndexArgs struct {
 <a name="BodyInfo"></a>
 ## type BodyInfo
 
-BodyInfo is one body's summary in [MethodBodyList](<#MethodCommandsList>)'s result.
+BodyInfo is one body's summary in [MethodBodyList](<#MethodCommandsList>)'s result. Name is the body's display name \("Solid1" by default, overridable with [MethodBodyRename](<#MethodCommandsList>)\); Visible reports whether it is shown, toggled with [MethodBodySetVisible](<#MethodCommandsList>) — the body\-level API multi\-body workflows \(Combine, Split, Mold\) need to enumerate, rename and show/hide their results. Key is the body's persistent reference key \(stable across recompute\), the handle used to assign a color style; Style is the assigned color\-style name, empty when the body wears its plain appearance. MaterialID is the body's effective assigned material id — its own override if set, else the part\-default material — and is empty when no material is assigned; resolve it to properties with [MethodMaterialsGet](<#MethodCommandsList>). It is the read\-back counterpart of [MethodModelAssignMaterial](<#MethodCommandsList>) \(write\-only\), letting an analysis add\-in build a per\-body material model.
 
 ```go
 type BodyInfo struct {
-    Index    int  `json:"index"`
-    Solid    bool `json:"solid"`
-    Faces    int  `json:"faces"`
-    Edges    int  `json:"edges"`
-    Vertices int  `json:"vertices"`
-    Shells   int  `json:"shells"`
-    Wires    int  `json:"wires"`
+    Index      int    `json:"index"`
+    Name       string `json:"name"`
+    Solid      bool   `json:"solid"`
+    Visible    bool   `json:"visible"`
+    Faces      int    `json:"faces"`
+    Edges      int    `json:"edges"`
+    Vertices   int    `json:"vertices"`
+    Shells     int    `json:"shells"`
+    Wires      int    `json:"wires"`
+    Key        string `json:"key,omitempty"`
+    Style      string `json:"style,omitempty"`
+    MaterialID string `json:"materialID,omitempty"`
+}
+```
+
+<a name="BodyInfoResult"></a>
+## type BodyInfoResult
+
+BodyInfoResult is the response of [MethodBodySetVisible](<#MethodCommandsList>): the body's refreshed summary.
+
+```go
+type BodyInfoResult struct {
+    Body BodyInfo `json:"body"`
 }
 ```
 
@@ -16752,6 +17655,19 @@ BodyListResult is the response of [MethodBodyList](<#MethodCommandsList>).
 ```go
 type BodyListResult struct {
     Bodies []BodyInfo `json:"bodies,omitempty"`
+}
+```
+
+<a name="BodyPhysicalPropertiesArgs"></a>
+## type BodyPhysicalPropertiesArgs
+
+BodyPhysicalPropertiesArgs is the request of \[MethodBodyPhysicalProperties\]: the geometry and mass properties of one body \(the per\-body counterpart of [MethodModelPhysicalProperties](<#MethodCommandsList>), which sums all bodies\). DensityGCm3 0 ⇒ the part's assigned material density \(1.0 g/cm³ when none\); Accuracy is "low"/"medium"/"high" \(empty ⇒ medium\).
+
+```go
+type BodyPhysicalPropertiesArgs struct {
+    BodyIndex   int     `json:"bodyIndex"`
+    DensityGCm3 float64 `json:"densityGCm3,omitempty"`
+    Accuracy    string  `json:"accuracy,omitempty"`
 }
 ```
 
@@ -16781,6 +17697,30 @@ type BodyRangeBoxResult struct {
     DirectionOne   []float64 `json:"directionOne,omitempty"`
     DirectionTwo   []float64 `json:"directionTwo,omitempty"`
     DirectionThree []float64 `json:"directionThree,omitempty"`
+}
+```
+
+<a name="BodyRenameArgs"></a>
+## type BodyRenameArgs
+
+BodyRenameArgs is the request of [MethodBodyRename](<#MethodCommandsList>): set the display name of the body at BodyIndex \(from [MethodBodyList](<#MethodCommandsList>)\). The name is stored per body \(keyed by its reference key\), survives recompute, and round\-trips in the .obk; an empty name reverts to the index\-derived default \("Solid\{N\}"\).
+
+```go
+type BodyRenameArgs struct {
+    BodyIndex int    `json:"bodyIndex"`
+    Name      string `json:"name"`
+}
+```
+
+<a name="BodySetVisibleArgs"></a>
+## type BodySetVisibleArgs
+
+BodySetVisibleArgs is the request of [MethodBodySetVisible](<#MethodCommandsList>): show or hide the body at BodyIndex \(from [MethodBodyList](<#MethodCommandsList>)\). Visible is set, not toggled, so the call is idempotent.
+
+```go
+type BodySetVisibleArgs struct {
+    BodyIndex int  `json:"bodyIndex"`
+    Visible   bool `json:"visible"`
 }
 ```
 
@@ -17002,6 +17942,23 @@ type BrepListResult struct {
 }
 ```
 
+<a name="BrepOffsetFacesArgs"></a>
+## type BrepOffsetFacesArgs
+
+BrepOffsetFacesArgs is the request of [MethodBrepOffsetFaces](<#MethodCommandsList>): offset the faces of Source named by reference key outward by Distance along their surface normals, returning a transient body of the offset faces \(addressable by the other brep.\* methods — e.g. tessellate or [MethodBodyFaceEvaluate](<#MethodCommandsList>) to sample it\). CAM uses it for 3D surfacing tool compensation: offset the part surface by the tool radius, then drop the tool onto the offset. The offset is exact for analytic surfaces \(plane, cylinder, sphere, cone, torus\) and a tolerant parallel surface otherwise.
+
+The parameters are Distance, Reverse \(offset the opposite way, into the solid\), and Tolerance \(the chordal tolerance for offsetting a freeform surface; 0 ⇒ a kernel default\).
+
+```go
+type BrepOffsetFacesArgs struct {
+    Source    BrepBodyRef `json:"source"`
+    FaceKeys  []string    `json:"faceKeys"`
+    Distance  float64     `json:"distance"`
+    Reverse   bool        `json:"reverse,omitempty"`
+    Tolerance float64     `json:"tolerance,omitempty"`
+}
+```
+
 <a name="BrepRuledSurfaceArgs"></a>
 ## type BrepRuledSurfaceArgs
 
@@ -17078,31 +18035,47 @@ type BrepWiresResult struct {
 }
 ```
 
+<a name="BrowserMenuItem"></a>
+## type BrowserMenuItem
+
+BrowserMenuItem is one entry of a node's right\-click context menu. ID names the item in the [BrowserNodeEvent](<#BrowserNodeEvent>) when chosen; Label is what's shown; Disabled greys it out \(the zero value is enabled, the common case\).
+
+```go
+type BrowserMenuItem struct {
+    ID       string `json:"id"`
+    Label    string `json:"label"`
+    Disabled bool   `json:"disabled,omitempty"`
+}
+```
+
 <a name="BrowserNodeEvent"></a>
 ## type BrowserNodeEvent
 
-BrowserNodeEvent is the push event \(type [EventBrowserNode](<#EventEditCommitted>)\) an add\-in receives when the user interacts with one of its pane nodes. Gesture is "select", "double", "expand" or "collapse".
+BrowserNodeEvent is the push event \(type [EventBrowserNode](<#EventEditCommitted>)\) an add\-in receives when the user interacts with one of its pane nodes. Gesture is "select", "double", "expand", "collapse", or "menu". For "menu", MenuItem is the chosen item's ID.
 
 ```go
 type BrowserNodeEvent struct {
-    Type    string `json:"type"` // always EventBrowserNode
-    Pane    string `json:"pane"`
-    Node    string `json:"node"`
-    Gesture string `json:"gesture"`
+    Type     string `json:"type"` // always EventBrowserNode
+    Pane     string `json:"pane"`
+    Node     string `json:"node"`
+    Gesture  string `json:"gesture"`
+    MenuItem string `json:"menuItem,omitempty"` // chosen context-menu item id (Gesture "menu")
 }
 ```
 
 <a name="BrowserNodeSpec"></a>
 ## type BrowserNodeSpec
 
-BrowserNodeSpec is one node of an add\-in browser pane: a label with an optional icon key and children. ID must be unique within its pane — it names the node in the [BrowserNodeEvent](<#BrowserNodeEvent>) the add\-in receives when the user interacts with it. Expanded is the node's initial state; the user's expansion is kept across re\-sets of the pane \(the spec declares content, not view state\).
+BrowserNodeSpec is one node of an add\-in browser pane: a label with an optional icon and children, drawn like a built\-in document\-tree node. ID must be unique within its pane — it names the node in the [BrowserNodeEvent](<#BrowserNodeEvent>) the add\-in receives when the user interacts with it. Expanded is the node's initial state; the user's expansion is kept across re\-sets of the pane \(the spec declares content, not view state\). IconSVG is an inline themed glyph \(the ribbon's sentinel\-colour SVG convention\) the host rasterises beside the label, so an add\-in node looks like a document node. Menu is the node's right\-click context menu; choosing an item reports a [BrowserNodeEvent](<#BrowserNodeEvent>) with Gesture "menu" and MenuItem set.
 
 ```go
 type BrowserNodeSpec struct {
     ID       string            `json:"id"`
     Label    string            `json:"label"`
-    Icon     string            `json:"icon,omitempty"`
+    Icon     string            `json:"icon,omitempty"`    // built-in icon key (host nodes)
+    IconSVG  string            `json:"iconSVG,omitempty"` // inline themed glyph (add-in nodes)
     Expanded bool              `json:"expanded,omitempty"`
+    Menu     []BrowserMenuItem `json:"menu,omitempty"`
     Children []BrowserNodeSpec `json:"children,omitempty"`
 }
 ```
@@ -17306,6 +18279,22 @@ type CenterlinesResult struct {
 }
 ```
 
+<a name="CircularPatternFeatureArgs"></a>
+## type CircularPatternFeatureArgs
+
+CircularPatternFeatureArgs is the args object for a [FeatureKindPatternCircular](<#FeatureKindPatternCircular>) [MethodFeaturesAdd](<#MethodCommandsList>) call: replicate SourceFeatures \(tree names\) in a circular array about an axis. Count is the occurrence count; CountExpr is its parameter\-expression form \("slots", "poles/2"\) evaluated through the document's parameter engine and, when set, supersedes Count — so the pattern count is parameter\-driven \(\#189\). Angle is the unit\-bearing total sweep \("360 deg"\). AxisPoint/AxisDir default to the origin and \+Z.
+
+```go
+type CircularPatternFeatureArgs struct {
+    SourceFeatures []string  `json:"sourceFeatures"`
+    Count          int       `json:"count,omitempty"`
+    CountExpr      string    `json:"countExpr,omitempty"`
+    Angle          string    `json:"angle,omitempty"`
+    AxisPoint      []float64 `json:"axisPoint,omitempty"`
+    AxisDir        []float64 `json:"axisDir,omitempty"`
+}
+```
+
 <a name="ClientApplicationInfo"></a>
 ## type ClientApplicationInfo
 
@@ -17378,6 +18367,17 @@ CloseDocumentsResult is the response of [MethodDocumentsClose](<#MethodCommandsL
 ```go
 type CloseDocumentsResult struct {
     Closed int `json:"closed"`
+}
+```
+
+<a name="CloseTaskPanelArgs"></a>
+## type CloseTaskPanelArgs
+
+CloseTaskPanelArgs is the request of [MethodTaskPanelClose](<#MethodCommandsList>) \(programmatic dismissal\).
+
+```go
+type CloseTaskPanelArgs struct {
+    ID string `json:"id"`
 }
 ```
 
@@ -17515,11 +18515,14 @@ type CommandInfo struct {
     Tooltip     string            `json:"tooltip,omitempty"`
     // TooltipTitle / TooltipExpanded are the progressive tooltip (M05-F09): the
     // title heads the hover tip; the expanded text appears after a longer hover.
-    TooltipTitle    string            `json:"tooltipTitle,omitempty"`
-    TooltipExpanded string            `json:"tooltipExpanded,omitempty"`
-    Icon            string            `json:"icon,omitempty"`
-    ButtonStyle     types.ButtonStyle `json:"buttonStyle,omitempty"`
-    Enabled         bool              `json:"enabled"`
+    TooltipTitle    string `json:"tooltipTitle,omitempty"`
+    TooltipExpanded string `json:"tooltipExpanded,omitempty"`
+    Icon            string `json:"icon,omitempty"`
+    // IconSVG is inline SVG markup the add-in supplied for this button (see
+    // [CreateCommandArgs.IconSVG]); empty when the button uses a host-bundled Icon key.
+    IconSVG     string            `json:"iconSvg,omitempty"`
+    ButtonStyle types.ButtonStyle `json:"buttonStyle,omitempty"`
+    Enabled     bool              `json:"enabled"`
 }
 ```
 
@@ -17830,6 +18833,32 @@ type CopyComponentsArgs struct {
 }
 ```
 
+<a name="CopySketchArgs"></a>
+## type CopySketchArgs
+
+CopySketchArgs is the request of [MethodSketchCopyTo](<#MethodCommandsList>). SourceIndex/TargetIndex are the sketches' indices. EntityIDs selects the source entities to copy \(from sketch.entities\); empty copies the whole sketch's contents. Position \(target\-plane \[x, y\] in cm\) offsets the copies; absent \(nil\) copies in place.
+
+```go
+type CopySketchArgs struct {
+    SourceIndex int       `json:"sourceIndex"`
+    TargetIndex int       `json:"targetIndex"`
+    EntityIDs   []uint64  `json:"entityIds,omitempty"`
+    Position    []float64 `json:"position,omitempty"`
+}
+```
+
+<a name="CopySketchResult"></a>
+## type CopySketchResult
+
+CopySketchResult is the response of [MethodSketchCopyTo](<#MethodCommandsList>): the session ids of the entities created in the target sketch, and their count. The geometric constraints and dimensions whose operands lie entirely within the copied set are carried over too — remapped onto the clones — while relations that reference geometry outside the set are dropped \(Oblikovati/Oblikovati\#1083\). A copied driving dimension mints a fresh parameter in the target.
+
+```go
+type CopySketchResult struct {
+    Created []uint64 `json:"created"`
+    Count   int      `json:"count"`
+}
+```
+
 <a name="CreaseFreeformEdgesArgs"></a>
 ## type CreaseFreeformEdgesArgs
 
@@ -17875,12 +18904,19 @@ type CreateCommandArgs struct {
     Tooltip     string            `json:"tooltip,omitempty"`
     // The progressive tooltip (M05-F09): title heads the hover tip; the expanded
     // text appears after a longer hover.
-    TooltipTitle    string            `json:"tooltipTitle,omitempty"`
-    TooltipExpanded string            `json:"tooltipExpanded,omitempty"`
-    Icon            string            `json:"icon,omitempty"`
-    ButtonStyle     types.ButtonStyle `json:"buttonStyle,omitempty"`
-    Kind            types.ControlKind `json:"kind,omitempty"`
-    Items           []string          `json:"items,omitempty"`
+    TooltipTitle    string `json:"tooltipTitle,omitempty"`
+    TooltipExpanded string `json:"tooltipExpanded,omitempty"`
+    Icon            string `json:"icon,omitempty"`
+    // IconSVG lets an add-in ship its own button glyph as inline SVG markup instead of
+    // referencing a host-bundled Icon key — so an add-in is not limited to the icons the
+    // host happens to embed. When set it takes precedence over Icon. The markup should
+    // follow the host's glyph conventions: a square (24×24) viewBox and the theme's sentinel
+    // paints (the outline, a fill role, and an accent role), which the host recolours per
+    // theme. Oversized markup is rejected by the host. (Oblikovati#671)
+    IconSVG     string            `json:"iconSvg,omitempty"`
+    ButtonStyle types.ButtonStyle `json:"buttonStyle,omitempty"`
+    Kind        types.ControlKind `json:"kind,omitempty"`
+    Items       []string          `json:"items,omitempty"`
 }
 ```
 
@@ -17905,6 +18941,18 @@ type CreateDocumentArgs struct {
     Type    string `json:"type"`
     Name    string `json:"name"`
     SubType string `json:"subType,omitempty"`
+}
+```
+
+<a name="CreateHighlightSetArgs"></a>
+## type CreateHighlightSetArgs
+
+CreateHighlightSetArgs is the request of [MethodModelHighlightSetCreate](<#MethodCommandsList>): a unique Name and a "\#rrggbb" Color. The set starts empty; add references with [MethodModelHighlightSetAddItems](<#MethodCommandsList>).
+
+```go
+type CreateHighlightSetArgs struct {
+    Name  string `json:"name"`
+    Color string `json:"color"`
 }
 ```
 
@@ -18187,13 +19235,14 @@ type DeleteAssemblyConstraintArgs struct {
 <a name="DeleteAttributeArgs"></a>
 ## type DeleteAttributeArgs
 
-DeleteAttributeArgs is the request of [MethodAttributesDelete](<#MethodCommandsList>): remove the named attribute in the set, or the whole set when Name is empty.
+DeleteAttributeArgs is the request of [MethodAttributesDelete](<#MethodCommandsList>): remove the named attribute in the set, or the whole set when Name is empty, on the target \(empty = the document itself\).
 
 ```go
 type DeleteAttributeArgs struct {
     Document uint64 `json:"document"`
     Set      string `json:"set"`
     Name     string `json:"name,omitempty"`
+    Target   string `json:"target,omitempty"`
 }
 ```
 
@@ -18331,6 +19380,30 @@ type DeleteOrientationArgs struct {
 }
 ```
 
+<a name="DeletePointCloudCropResult"></a>
+## type DeletePointCloudCropResult
+
+DeletePointCloudCropResult is the response of [MethodPointCloudsDeleteCrop](<#MethodCommandsList>).
+
+```go
+type DeletePointCloudCropResult struct {
+    Crop    string `json:"crop"`
+    Deleted bool   `json:"deleted"`
+}
+```
+
+<a name="DeletePointCloudResult"></a>
+## type DeletePointCloudResult
+
+DeletePointCloudResult is the response of [MethodPointCloudsDelete](<#MethodCommandsList>).
+
+```go
+type DeletePointCloudResult struct {
+    Name    string `json:"name"`
+    Deleted bool   `json:"deleted"`
+}
+```
+
 <a name="DeleteSketch3DConstraintArgs"></a>
 ## type DeleteSketch3DConstraintArgs
 
@@ -18402,6 +19475,19 @@ type DeriveStatusResult struct {
 }
 ```
 
+<a name="DerivedParameterReference"></a>
+## type DerivedParameterReference
+
+DerivedParameterReference is one derived parameter's link back to its source — the JSON projection of the reference API's DerivedParameter.ReferencedEntity \(\#1561\): the local derived parameter's name, the document it derives from, and the source parameter's name there.
+
+```go
+type DerivedParameterReference struct {
+    Parameter       string `json:"parameter"`
+    SourceDocument  string `json:"sourceDocument"`
+    SourceParameter string `json:"sourceParameter"`
+}
+```
+
 <a name="DerivedParameterTableAddArgs"></a>
 ## type DerivedParameterTableAddArgs
 
@@ -18428,7 +19514,7 @@ type DerivedParameterTableDeleteArgs struct {
 <a name="DerivedParameterTableInfo"></a>
 ## type DerivedParameterTableInfo
 
-DerivedParameterTableInfo is the JSON shape of one table: its stable id, the source document \(full document name\), the linked source\-parameter names, the source parameters available to link \(the candidates\), and the table's health — "" when every link resolves, otherwise a reason \(e.g. the source document is missing or a linked parameter was removed at the source\).
+DerivedParameterTableInfo is the JSON shape of one table: its stable id, the source document \(full document name\), the linked source\-parameter names, the source parameters available to link \(the candidates\), the table's health — "" when every link resolves, otherwise a reason \(e.g. the source document is missing or a linked parameter was removed at the source\) — the per\-derived\-parameter references back to their source \(the reference API's DerivedParameter.ReferencedEntity\), and the table's provenance.
 
 ```go
 type DerivedParameterTableInfo struct {
@@ -18437,6 +19523,16 @@ type DerivedParameterTableInfo struct {
     Linked         []string `json:"linked,omitempty"`
     Available      []string `json:"available,omitempty"`
     Health         string   `json:"health,omitempty"`
+    // References pairs each produced derived parameter with the source parameter
+    // it tracks (#1561). One entry per linked-and-produced parameter.
+    References []DerivedParameterReference `json:"references,omitempty"`
+    // HasReferenceComponent reports whether this table was created by a derived
+    // component (the reference API's DerivedParameterTable.HasReferenceComponent).
+    // Such a table dies with its component and cannot be deleted directly.
+    HasReferenceComponent bool `json:"hasReferenceComponent,omitempty"`
+    // ReferenceComponent is the document the owning derived component sources from,
+    // when HasReferenceComponent; "" otherwise.
+    ReferenceComponent string `json:"referenceComponent,omitempty"`
 }
 ```
 
@@ -18758,6 +19854,12 @@ type DocumentUnitsInfo struct {
     LengthDisplayPrecision int    `json:"lengthDisplayPrecision"`
     AngleDisplayPrecision  int    `json:"angleDisplayPrecision"`
     LengthDisplayFormat    string `json:"lengthDisplayFormat,omitempty"`
+    // WorkingScaleCm is the centimetre size of one stored (working) length unit (ADR-0042
+    // Phase 2). The kernel stores and reports geometry in working units; 1.0 means they are
+    // centimetres (the default). A document centred on an extreme unit (µm/pm, km) reports a
+    // different value, so an add-in reading raw geometry quantities multiplies by the
+    // appropriate power of this to recover centimetres. Omitted (0) means the centimetre default.
+    WorkingScaleCm float64 `json:"workingScaleCm,omitempty"`
 }
 ```
 
@@ -19153,6 +20255,18 @@ type EndOfFeaturesResult struct {
 }
 ```
 
+<a name="EndOfPartResult"></a>
+## type EndOfPartResult
+
+EndOfPartResult is the reply of [MethodDocumentGetEndOfPart](<#MethodCommandsList>) and [MethodDocumentSetEndOfPart](<#MethodCommandsList>): the marker position \(\-1 at the end\) and whether the part is currently rolled back.
+
+```go
+type EndOfPartResult struct {
+    Position   int  `json:"position"`
+    RolledBack bool `json:"rolledBack"`
+}
+```
+
 <a name="EndProgressArgs"></a>
 ## type EndProgressArgs
 
@@ -19392,6 +20506,36 @@ type ExpressionWithTypeArgs struct {
 }
 ```
 
+<a name="FaceEvaluateArgs"></a>
+## type FaceEvaluateArgs
+
+FaceEvaluateArgs is the request of [MethodBodyFaceEvaluate](<#MethodCommandsList>): a batched evaluation of one face's surface, addressed by reference key. Inputs is a flat array — \(u, v\) parameter pairs for the parametric modes, or \(x, y, z\) point triples \(database units, cm\) for closestPoint. Batching matters: callers that sample a surface densely \(surface\-following toolpaths, drop\-cutter projection\) issue one request, not one per point.
+
+```go
+type FaceEvaluateArgs struct {
+    BodyIndex int       `json:"bodyIndex"`
+    FaceKey   string    `json:"faceKey"`
+    Mode      string    `json:"mode"`
+    Inputs    []float64 `json:"inputs,omitempty"`
+}
+```
+
+<a name="FaceEvaluateResult"></a>
+## type FaceEvaluateResult
+
+FaceEvaluateResult is the response of [MethodBodyFaceEvaluate](<#MethodCommandsList>). Only the arrays relevant to the requested mode are populated; each is flat and parallel to the inputs \(xyz triples for points/normals/tangents, uv pairs for UVs\). ParamRange is always returned as \[uMin, vMin, uMax, vMax\] \(infinite surface domains are clamped to a finite window\). Points and tangents are in database units \(cm\); normals are unit vectors.
+
+```go
+type FaceEvaluateResult struct {
+    Points     []float64 `json:"points,omitempty"`
+    Normals    []float64 `json:"normals,omitempty"`
+    UTangents  []float64 `json:"uTangents,omitempty"`
+    VTangents  []float64 `json:"vTangents,omitempty"`
+    UVs        []float64 `json:"uvs,omitempty"`
+    ParamRange []float64 `json:"paramRange"`
+}
+```
+
 <a name="FaceFacetsArgs"></a>
 ## type FaceFacetsArgs
 
@@ -19492,6 +20636,20 @@ type FeatureDetailResult struct {
 }
 ```
 
+<a name="FeatureError"></a>
+## type FeatureError
+
+FeatureError is one feature that failed to evaluate during an update/rebuild: its stable id \(from model.tree\), display name, kind, and the reason it is sick.
+
+```go
+type FeatureError struct {
+    ID      uint64 `json:"id"`
+    Name    string `json:"name"`
+    Kind    string `json:"kind"`
+    Message string `json:"message,omitempty"`
+}
+```
+
 <a name="FeatureHealth"></a>
 ## type FeatureHealth
 
@@ -19530,6 +20688,23 @@ type FeatureKindInfo struct {
     Kind    string          `json:"kind"`
     Summary string          `json:"summary"`
     Schema  json.RawMessage `json:"schema"`
+}
+```
+
+<a name="FeatureLifecycleEvent"></a>
+## type FeatureLifecycleEvent
+
+FeatureLifecycleEvent is the JSON shape of the [EventFeatureAdded](<#EventEditCommitted>) / [EventFeatureEdited](<#EventEditCommitted>) / [EventFeatureDeleted](<#EventEditCommitted>) push events \(\#148\): a feature was created, modified, or removed on a document. Delivered to an add\-in's Notify entry point \(ADR\-0016\) with no request/response — an add\-in matches on Type and reads the affected feature's identity from the payload \(so it need not diff model.tree\). Kind is the feature's operation kind \(e.g. "extrude", "circular\- pattern"\); Name is its tree name. The Feature id is stable across rename/reorder.
+
+Fires for both UI\-driven and add\-in\-driven feature creation, editing, and deletion — the host emits at its session\-level feature seams, so an interactive extrude and a features.add call alike reach the add\-in \(Oblikovati/Oblikovati\#1085, lifting \#148's router\-only v1 scope\). The batched [ModelChangedEvent](<#ModelChangedEvent>) remains the coarse signal that also covers other model paths.
+
+```go
+type FeatureLifecycleEvent struct {
+    Type     string `json:"type"` // EventFeatureAdded, EventFeatureEdited, or EventFeatureDeleted
+    Document uint64 `json:"document"`
+    Feature  uint64 `json:"feature"`
+    Name     string `json:"name,omitempty"`
+    Kind     string `json:"kind,omitempty"`
 }
 ```
 
@@ -19755,6 +20930,30 @@ type FindUsingRayResult struct {
 }
 ```
 
+<a name="FitPointCloudPlaneArgs"></a>
+## type FitPointCloudPlaneArgs
+
+FitPointCloudPlaneArgs is the request of [MethodPointCloudsFitPlane](<#MethodCommandsList>): fit a work plane to the named cloud's currently displayed points — those in model space passing the cloud's active crops — so cropping to a planar region first selects what the plane is fitted to.
+
+```go
+type FitPointCloudPlaneArgs struct {
+    Cloud string `json:"cloud"`
+}
+```
+
+<a name="FitPointCloudPlaneResult"></a>
+## type FitPointCloudPlaneResult
+
+FitPointCloudPlaneResult is the response of [MethodPointCloudsFitPlane](<#MethodCommandsList>): the created work plane's browser name, and the fitted plane's Origin \(the points' centroid\) and unit Normal \(the least\-variance direction\). Normal is a direction, not a position.
+
+```go
+type FitPointCloudPlaneResult struct {
+    WorkPlane string      `json:"workPlane"`
+    Origin    types.Point `json:"origin"`
+    Normal    types.Point `json:"normal"`
+}
+```
+
 <a name="FlatBendLineInfo"></a>
 ## type FlatBendLineInfo
 
@@ -19866,13 +21065,14 @@ type GeneralOptionsView struct {
 <a name="GetAttributeArgs"></a>
 ## type GetAttributeArgs
 
-GetAttributeArgs is the request of [MethodAttributesGet](<#MethodCommandsList>): address one attribute by its set and name on the document.
+GetAttributeArgs is the request of [MethodAttributesGet](<#MethodCommandsList>): address one attribute by its set and name on the document, anchored to Target \(empty = the document itself\).
 
 ```go
 type GetAttributeArgs struct {
     Document uint64 `json:"document"`
     Set      string `json:"set"`
     Name     string `json:"name"`
+    Target   string `json:"target,omitempty"`
 }
 ```
 
@@ -19941,6 +21141,17 @@ type GetPropertyArgs struct {
     Document uint64 `json:"document"`
     Set      string `json:"set"`
     Name     string `json:"name"`
+}
+```
+
+<a name="GetSketchSettingsArgs"></a>
+## type GetSketchSettingsArgs
+
+GetSketchSettingsArgs is the request of [MethodDocumentGetSketchSettings](<#MethodCommandsList>): the document whose sketch settings to read.
+
+```go
+type GetSketchSettingsArgs struct {
+    Document uint64 `json:"document"`
 }
 ```
 
@@ -20175,6 +21386,42 @@ type HelpPathResult struct {
 }
 ```
 
+<a name="HighlightSetInfo"></a>
+## type HighlightSetInfo
+
+HighlightSetInfo is one highlight set's summary: its name, "\#rrggbb" colour, and how many references it holds. The response of create/addItems/setColor and a row of the list.
+
+```go
+type HighlightSetInfo struct {
+    Name  string `json:"name"`
+    Color string `json:"color"`
+    Count int    `json:"count"`
+}
+```
+
+<a name="HighlightSetItemsArgs"></a>
+## type HighlightSetItemsArgs
+
+HighlightSetItemsArgs is the request of [MethodModelHighlightSetAddItems](<#MethodCommandsList>): add the given model references \(from model.referenceKeys\) to the named set.
+
+```go
+type HighlightSetItemsArgs struct {
+    Name string   `json:"name"`
+    Refs []string `json:"refs"`
+}
+```
+
+<a name="HighlightSetRefArgs"></a>
+## type HighlightSetRefArgs
+
+HighlightSetRefArgs addresses a highlight set by Name \([MethodModelHighlightSetDelete](<#MethodCommandsList>)\).
+
+```go
+type HighlightSetRefArgs struct {
+    Name string `json:"name"`
+}
+```
+
 <a name="ImportDWGArgs"></a>
 ## type ImportDWGArgs
 
@@ -20219,6 +21466,31 @@ ImportDXFResult is the response of [MethodImportDXF](<#MethodCommandsList>): whe
 
 ```go
 type ImportDXFResult struct {
+    Is3D        bool     `json:"is3D"`
+    EntityCount int      `json:"entityCount"`
+    Warnings    []string `json:"warnings,omitempty"`
+}
+```
+
+<a name="ImportPDFArgs"></a>
+## type ImportPDFArgs
+
+ImportPDFArgs is the request of [MethodImportPDF](<#MethodCommandsList>): the host\-side path of a vector .pdf file and the target work plane for its 2D geometry. Plane names a plane from list\_work\_planes \(e.g. "XY Plane", or a user work plane\); empty defaults to the first origin plane. Every page imports onto the same plane \(one 2D sketch per page\), the PDF page origin mapping onto the plane origin.
+
+```go
+type ImportPDFArgs struct {
+    Path  string `json:"path"`
+    Plane string `json:"plane,omitempty"`
+}
+```
+
+<a name="ImportPDFResult"></a>
+## type ImportPDFResult
+
+ImportPDFResult is the response of [MethodImportPDF](<#MethodCommandsList>): whether any page landed in a 3D sketch \(always false for the page\-flat PDFs this importer targets, but kept parallel to the DWG/DXF results\), how many curve entities were added across all pages, and any per\-page warnings \(unsupported operators, skipped text/raster content, or pages that could not be decoded\).
+
+```go
+type ImportPDFResult struct {
     Is3D        bool     `json:"is3D"`
     EntityCount int      `json:"entityCount"`
     Warnings    []string `json:"warnings,omitempty"`
@@ -20681,12 +21953,14 @@ type ListAttributeSetsResult struct {
 <a name="ListAttributesArgs"></a>
 ## type ListAttributesArgs
 
-ListAttributesArgs is the request of [MethodAttributesList](<#MethodCommandsList>): every attribute on the document, or only those in Set when it is non\-empty.
+ListAttributesArgs is the request of [MethodAttributesList](<#MethodCommandsList>): every attribute on the document, or only those in Set when it is non\-empty. By default it lists the document\-scoped attributes; set Target to list a specific entity's attributes, or set AllTargets to list every attribute on every target \(each carrying its Target in the result\).
 
 ```go
 type ListAttributesArgs struct {
-    Document uint64 `json:"document"`
-    Set      string `json:"set,omitempty"`
+    Document   uint64 `json:"document"`
+    Set        string `json:"set,omitempty"`
+    Target     string `json:"target,omitempty"`
+    AllTargets bool   `json:"allTargets,omitempty"`
 }
 ```
 
@@ -21023,6 +22297,17 @@ type ListFontsResult struct {
 }
 ```
 
+<a name="ListHighlightSetsResult"></a>
+## type ListHighlightSetsResult
+
+ListHighlightSetsResult is the response of [MethodModelHighlightSetList](<#MethodCommandsList>).
+
+```go
+type ListHighlightSetsResult struct {
+    Sets []HighlightSetInfo `json:"sets"`
+}
+```
+
 <a name="ListMaterialsResult"></a>
 ## type ListMaterialsResult
 
@@ -21086,6 +22371,39 @@ ListPaths3DResult is the response of [MethodSketch3DPaths](<#MethodCommandsList>
 ```go
 type ListPaths3DResult struct {
     Paths []Path3DInfo `json:"paths"`
+}
+```
+
+<a name="ListPointCloudCropsArgs"></a>
+## type ListPointCloudCropsArgs
+
+ListPointCloudCropsArgs is the request of [MethodPointCloudsListCrops](<#MethodCommandsList>): the owning cloud's name.
+
+```go
+type ListPointCloudCropsArgs struct {
+    Cloud string `json:"cloud"`
+}
+```
+
+<a name="ListPointCloudCropsResult"></a>
+## type ListPointCloudCropsResult
+
+ListPointCloudCropsResult is the response of [MethodPointCloudsListCrops](<#MethodCommandsList>).
+
+```go
+type ListPointCloudCropsResult struct {
+    Crops []PointCloudCropInfo `json:"crops"`
+}
+```
+
+<a name="ListPointCloudsResult"></a>
+## type ListPointCloudsResult
+
+ListPointCloudsResult is the response of [MethodPointCloudsList](<#MethodCommandsList>).
+
+```go
+type ListPointCloudsResult struct {
+    PointClouds []PointCloudInfo `json:"pointClouds"`
 }
 ```
 
@@ -21520,6 +22838,9 @@ type MaterialInfo struct {
     Mechanical  types.Mechanical `json:"mechanical"`
     Thermal     types.Thermal    `json:"thermal"`
     Electrical  types.Electrical `json:"electrical"`
+    // Magnetic carries the magnetostatics constitutive data (μr, Br, Hc, Bsat) for
+    // soft-magnetic cores and permanent magnets; the zero value is a non-magnetic material.
+    Magnetic types.Magnetic `json:"magnetic"`
     // IsotropyClass is "isotropic" (or empty), "orthotropic", or "transversely-isotropic".
     IsotropyClass string `json:"isotropyClass,omitempty"`
     // Anisotropic carries the direction-dependent elastic constants when IsotropyClass is
@@ -21666,6 +22987,30 @@ type MiniToolbarSpec struct {
 }
 ```
 
+<a name="MinimumDistanceArgs"></a>
+## type MinimumDistanceArgs
+
+MinimumDistanceArgs is the request of [MethodBodyMinimumDistance](<#MethodCommandsList>): the closest approach between the body and a transient probe polyline \(e.g. a CAM travel path\) — the out\-of\-process minimum\-distance measurement for a transient operand. Points is a flat \[x,y,z, x,y,z, ...\] list in database units \(cm\); consecutive pairs are the probe's segments, and a lone point measures that point to the body. Radius \(cm\) widens the probe into a swept\-cylinder cross\-section \(the tool\), subtracted from the raw distance and clamped at 0 — 0 leaves the probe a bare polyline.
+
+```go
+type MinimumDistanceArgs struct {
+    BodyIndex int       `json:"bodyIndex"`
+    Points    []float64 `json:"points"`
+    Radius    float64   `json:"radius,omitempty"`
+}
+```
+
+<a name="MinimumDistanceResult"></a>
+## type MinimumDistanceResult
+
+MinimumDistanceResult is the response of [MethodBodyMinimumDistance](<#MethodCommandsList>): the minimum distance in database units \(cm\), 0 when the probe \(after Radius\) touches or enters the body's material.
+
+```go
+type MinimumDistanceResult struct {
+    Distance float64 `json:"distance"`
+}
+```
+
 <a name="MirrorComponentsArgs"></a>
 ## type MirrorComponentsArgs
 
@@ -21679,6 +23024,19 @@ type MirrorComponentsArgs struct {
 }
 ```
 
+<a name="MirrorFeatureArgs"></a>
+## type MirrorFeatureArgs
+
+MirrorFeatureArgs is the args object for a [FeatureKindMirror](<#FeatureKindPatternCircular>) [MethodFeaturesAdd](<#MethodCommandsList>) call: mirror SourceFeatures across the plane through Origin \(default origin\) with the given Normal \(\[x,y,z\], e.g. \[1,0,0\] for the YZ plane\) \(\#189\).
+
+```go
+type MirrorFeatureArgs struct {
+    SourceFeatures []string  `json:"sourceFeatures"`
+    Origin         []float64 `json:"origin,omitempty"`
+    Normal         []float64 `json:"normal"`
+}
+```
+
 <a name="MirrorIntoPartArgs"></a>
 ## type MirrorIntoPartArgs
 
@@ -21689,6 +23047,19 @@ type MirrorIntoPartArgs struct {
     Sources []uint64   `json:"sources"`
     Origin  [3]float64 `json:"origin"`
     Normal  [3]float64 `json:"normal"`
+}
+```
+
+<a name="ModelChangedEvent"></a>
+## type ModelChangedEvent
+
+ModelChangedEvent is the [EventModelChanged](<#EventEditCommitted>) push payload \(\#148\): a committed batch of model changes on a document — feature/sketch/parameter mutations the engine just applied. Document is the affected document's display name; Changes is how many changes were in the batch. An add\-in matches on Type and re\-queries the document's state.
+
+```go
+type ModelChangedEvent struct {
+    Type     string `json:"type"`
+    Document string `json:"document,omitempty"`
+    Changes  int    `json:"changes,omitempty"`
 }
 ```
 
@@ -21836,6 +23207,31 @@ type NamedViewsResult struct {
 }
 ```
 
+<a name="NearestPointArgs"></a>
+## type NearestPointArgs
+
+NearestPointArgs is the request of [MethodPointCloudsNearestPoint](<#MethodCommandsList>): snap the model\-space query Point onto the named cloud — find its scan point nearest the query. The whole cloud is searched \(placement\-transformed but not crop\-limited\), so a snap finds a point even outside an active crop.
+
+```go
+type NearestPointArgs struct {
+    Cloud string      `json:"cloud"`
+    Point types.Point `json:"point"`
+}
+```
+
+<a name="NearestPointResult"></a>
+## type NearestPointResult
+
+NearestPointResult is the response of [MethodPointCloudsNearestPoint](<#MethodCommandsList>): the nearest scan point in model space and the distance to the query. Found is false only for an empty cloud.
+
+```go
+type NearestPointResult struct {
+    Point    types.Point `json:"point"`
+    Distance float64     `json:"distance"`
+    Found    bool        `json:"found"`
+}
+```
+
 <a name="NewOccurrencesResult"></a>
 ## type NewOccurrencesResult
 
@@ -21876,6 +23272,22 @@ ObjectRefList is the ordered object\-reference list accepted wherever the refere
 
 ```go
 type ObjectRefList []types.ObjectRef
+```
+
+<a name="ObjectRenamedEvent"></a>
+## type ObjectRenamedEvent
+
+ObjectRenamedEvent is the JSON shape of the [EventObjectRenamed](<#EventEditCommitted>) push event: a document object's name changed. Kind is the object kind \(body/sketch/feature/occurrence/document\); Key is the object's stable reference key \(empty for the document itself\); OldName/NewName are the prior and new names.
+
+```go
+type ObjectRenamedEvent struct {
+    Type     string           `json:"type"` // always EventObjectRenamed
+    Document uint64           `json:"document"`
+    Kind     types.ObjectKind `json:"kind"`
+    Key      string           `json:"key,omitempty"`
+    OldName  string           `json:"oldName,omitempty"`
+    NewName  string           `json:"newName"`
+}
 ```
 
 <a name="ObjectVisibilityView"></a>
@@ -22073,7 +23485,9 @@ type OrientationsResult struct {
 <a name="PanelControlSpec"></a>
 ## type PanelControlSpec
 
-PanelControlSpec is one declarative control of a dockable window's content. A PanelButton executes CommandID when clicked, so the add\-in observes it through the ordinary command\-ended event — no separate click plumbing. Text is the label/button caption; ID names the control for later content updates.
+PanelControlSpec is one declarative control of a dockable window's content. A PanelButton executes CommandID when clicked, so the add\-in observes it through the ordinary command\-ended event — no separate click plumbing. Text is the label/button caption \(or the field label for editable controls\); ID names the control. Editable controls \(textBox/valueEditor/checkBox/dropdown/comboBox/slider\) carry their current Value; dropdown/comboBox list their choices in Options; slider and valueEditor bound the input with Min/Max/Step. When the user edits an editable control the host pushes a [PanelValueChangedEvent](<#PanelValueChangedEvent>) carrying the control's ID \+ new Value.
+
+Container kinds \(grid/group/tabs, ADR\-0019\) nest: they own Children and are laid out rather than drawn. A grid declares its column tracks in Columns with ColumnGap/RowGap spacing, and each child may carry a Cell placement \(nil = auto\-flow\). A group is a titled vertical stack \(Title is its caption\). Tabs treats each child as one tab whose Title is the caption. All these fields are omitempty, so a leaf control marshals exactly as before — older hosts ignore the unknown fields and degrade an unknown kind to its Text.
 
 ```go
 type PanelControlSpec struct {
@@ -22081,6 +23495,63 @@ type PanelControlSpec struct {
     ID        string                 `json:"id,omitempty"`
     Text      string                 `json:"text,omitempty"`
     CommandID string                 `json:"commandId,omitempty"`
+    Value     string                 `json:"value,omitempty"`   // current value of an editable control
+    Options   []string               `json:"options,omitempty"` // choices for dropdown/comboBox
+    Min       float64                `json:"min,omitempty"`     // slider/valueEditor lower bound
+    Max       float64                `json:"max,omitempty"`     // slider/valueEditor upper bound
+    Step      float64                `json:"step,omitempty"`    // slider/valueEditor increment
+
+    // Container fields (grid/group/tabs only).
+    Title     string             `json:"title,omitempty"`     // group/tab caption
+    Children  []PanelControlSpec `json:"children,omitempty"`  // nested controls of a container
+    Columns   []types.GridTrack  `json:"columns,omitempty"`   // grid: column tracks (rows are auto-height)
+    ColumnGap float64            `json:"columnGap,omitempty"` // grid: px gap between columns
+    RowGap    float64            `json:"rowGap,omitempty"`    // grid: px gap between rows
+    Cell      *types.GridCell    `json:"cell,omitempty"`      // this control's placement in its parent grid
+
+    Rows    []PanelReferenceRow `json:"rows,omitempty"`    // referenceList: current picked refs
+    Accepts []string            `json:"accepts,omitempty"` // referenceList: allowed kinds ("face"/"edge"/"vertex"); empty = any
+}
+```
+
+<a name="PanelReferenceRow"></a>
+## type PanelReferenceRow
+
+PanelReferenceRow is one row of a referenceList control: a host geometry selection reference plus an optional display label \(the host derives one, e.g. "Face3", when empty\).
+
+```go
+type PanelReferenceRow struct {
+    Ref   string `json:"ref"`
+    Label string `json:"label,omitempty"`
+}
+```
+
+<a name="PanelReferencesChangedEvent"></a>
+## type PanelReferencesChangedEvent
+
+PanelReferencesChangedEvent is the push event \(type [EventPanelReferencesChanged](<#EventEditCommitted>)\) fired when a referenceList control's rows change — by the user's Add\-from\-selection / per\-row Remove or by [MethodDockableWindowsSetReferences](<#MethodCommandsList>). Refs is the FULL new set \(bulk\-state, matching the rest of the panel model\); Action is "add"/"remove" for diagnostics only.
+
+```go
+type PanelReferencesChangedEvent struct {
+    Type      string   `json:"type"` // always EventPanelReferencesChanged
+    WindowId  string   `json:"windowId"`
+    ControlId string   `json:"controlId"`
+    Refs      []string `json:"refs"`
+    Action    string   `json:"action,omitempty"`
+}
+```
+
+<a name="PanelValueChangedEvent"></a>
+## type PanelValueChangedEvent
+
+PanelValueChangedEvent is the push event \(type [EventPanelValueChanged](<#EventEditCommitted>)\) fired when the user edits an editable control of an add\-in dockable window \(M05\-F03\). It carries the owning window's id, the control's id, and the control's new Value — the add\-in updates its model from it \(and may re\-Set the window to refresh derived labels\). This is the editable\- panel counterpart of CommandStartedEvent \(which still observes button clicks\).
+
+```go
+type PanelValueChangedEvent struct {
+    Type      string `json:"type"` // always EventPanelValueChanged
+    WindowId  string `json:"windowId"`
+    ControlId string `json:"controlId"`
+    Value     string `json:"value"`
 }
 ```
 
@@ -22472,6 +23943,86 @@ type PlatesResult struct {
 }
 ```
 
+<a name="PointCloudCropArgs"></a>
+## type PointCloudCropArgs
+
+PointCloudCropArgs names one crop on a cloud — the request of [MethodPointCloudsDeleteCrop](<#MethodCommandsList>).
+
+```go
+type PointCloudCropArgs struct {
+    Cloud string `json:"cloud"`
+    Crop  string `json:"crop"`
+}
+```
+
+<a name="PointCloudCropInfo"></a>
+## type PointCloudCropInfo
+
+PointCloudCropInfo is one crop volume: the owning cloud, the crop name, whether it is active, and its model\-space box corners.
+
+```go
+type PointCloudCropInfo struct {
+    Cloud  string      `json:"cloud"`
+    Crop   string      `json:"crop"`
+    Active bool        `json:"active"`
+    Min    types.Point `json:"min"`
+    Max    types.Point `json:"max"`
+}
+```
+
+<a name="PointCloudInfo"></a>
+## type PointCloudInfo
+
+PointCloudInfo is one attached cloud's state. Transform is the cloud→model placement; Scale is the uniform cloud→model factor. TotalPointCount is the scan's size; DisplayedPointCount is how many render after MaximumPointCount is applied \(0 = unbounded\).
+
+```go
+type PointCloudInfo struct {
+    Name                string       `json:"name"`
+    Source              string       `json:"source,omitempty"`
+    Visible             bool         `json:"visible"`
+    Scale               float64      `json:"scale"`
+    Transform           types.Matrix `json:"transform"`
+    TotalPointCount     int          `json:"totalPointCount"`
+    DisplayedPointCount int          `json:"displayedPointCount"`
+    MaximumPointCount   int          `json:"maximumPointCount,omitempty"`
+}
+```
+
+<a name="PointCloudNameArgs"></a>
+## type PointCloudNameArgs
+
+PointCloudNameArgs names a single cloud — the request of [MethodPointCloudsGet](<#MethodCommandsList>) and [MethodPointCloudsDelete](<#MethodCommandsList>).
+
+```go
+type PointCloudNameArgs struct {
+    Name string `json:"name"`
+}
+```
+
+<a name="PointCloudSpaceArgs"></a>
+## type PointCloudSpaceArgs
+
+PointCloudSpaceArgs is the request of [MethodPointCloudsToModelSpace](<#MethodCommandsList>) / [MethodPointCloudsFromModelSpace](<#MethodCommandsList>): a point to map between cloud and model space.
+
+```go
+type PointCloudSpaceArgs struct {
+    Name  string      `json:"name"`
+    Point types.Point `json:"point"`
+}
+```
+
+<a name="PointCloudSpaceResult"></a>
+## type PointCloudSpaceResult
+
+PointCloudSpaceResult is the response of the space\-conversion methods: the mapped point. OK is false from fromModelSpace when the cloud's placement is non\-invertible.
+
+```go
+type PointCloudSpaceResult struct {
+    Point types.Point `json:"point"`
+    OK    bool        `json:"ok"`
+}
+```
+
 <a name="PositionalInfo"></a>
 ## type PositionalInfo
 
@@ -22599,6 +24150,23 @@ type PromptAnsweredEvent struct {
 }
 ```
 
+<a name="PropertyChangedEvent"></a>
+## type PropertyChangedEvent
+
+PropertyChangedEvent is the JSON shape of the [EventPropertyChanged](<#EventEditCommitted>) push event: a document object's property changed \(e.g. suppression toggled, a sketch setting edited\). Kind and Key identify the object as in [ObjectRenamedEvent](<#ObjectRenamedEvent>); Property names the property \(e.g. "suppressed"\); OldValue/NewValue are its prior and new values rendered as strings \(a bool as "true"/"false"\), so one generic event carries any property without a bespoke DTO per setting.
+
+```go
+type PropertyChangedEvent struct {
+    Type     string           `json:"type"` // always EventPropertyChanged
+    Document uint64           `json:"document"`
+    Kind     types.ObjectKind `json:"kind"`
+    Key      string           `json:"key,omitempty"`
+    Property string           `json:"property"`
+    OldValue string           `json:"oldValue,omitempty"`
+    NewValue string           `json:"newValue,omitempty"`
+}
+```
+
 <a name="PropertyInfo"></a>
 ## type PropertyInfo
 
@@ -22621,6 +24189,23 @@ PropertyResult is the response of [MethodDocumentsGetProperty](<#MethodCommandsL
 ```go
 type PropertyResult struct {
     Property PropertyInfo `json:"property"`
+}
+```
+
+<a name="RectangularPatternFeatureArgs"></a>
+## type RectangularPatternFeatureArgs
+
+RectangularPatternFeatureArgs is the args object for a [FeatureKindPatternRectangular](<#FeatureKindPatternCircular>) [MethodFeaturesAdd](<#MethodCommandsList>) call: replicate SourceFeatures on a grid. CountX/CountY are the per\- direction counts; CountXExpr/CountYExpr are their parameter\-expression forms \(when set, they supersede the numeric counts\) \(\#189\). StepX/StepY are the per\-direction spacing vectors \[x,y,z\] in cm \(StepY optional for a 1\-D pattern\).
+
+```go
+type RectangularPatternFeatureArgs struct {
+    SourceFeatures []string  `json:"sourceFeatures"`
+    CountX         int       `json:"countX,omitempty"`
+    CountY         int       `json:"countY,omitempty"`
+    CountXExpr     string    `json:"countXExpr,omitempty"`
+    CountYExpr     string    `json:"countYExpr,omitempty"`
+    StepX          []float64 `json:"stepX,omitempty"`
+    StepY          []float64 `json:"stepY,omitempty"`
 }
 ```
 
@@ -22963,6 +24548,17 @@ type RepresentationInfo struct {
 }
 ```
 
+<a name="RequiresUpdateResult"></a>
+## type RequiresUpdateResult
+
+RequiresUpdateResult is the response of [MethodDocumentsRequiresUpdate](<#MethodCommandsList>): the read\-only flag telling a client the active document has out\-of\-date features a recompute would change.
+
+```go
+type RequiresUpdateResult struct {
+    RequiresUpdate bool `json:"requiresUpdate"`
+}
+```
+
 <a name="ResetBindingArgs"></a>
 ## type ResetBindingArgs
 
@@ -23225,7 +24821,7 @@ type SearchCommandsResult struct {
 <a name="SelectArgs"></a>
 ## type SelectArgs
 
-SelectArgs is the request of [MethodModelSelect](<#MethodCommandsList>) \(\#157\): select the entities named by Refs — reference strings as returned in a [SelectionResult](<#SelectionResult>) \(face/vertex\). Mode "add" extends the current selection; any other value \(or empty\) replaces it. The reply is the new selection.
+SelectArgs is the request of [MethodModelSelect](<#MethodCommandsList>) \(\#157\): select the entities named by Refs — reference strings as returned in a [SelectionResult](<#SelectionResult>) \(face/vertex/body, \#1492\). Mode "add" extends the current selection; any other value \(or empty\) replaces it. The reply is the new selection.
 
 ```go
 type SelectArgs struct {
@@ -23249,7 +24845,14 @@ type SelectionChangedEvent struct {
 <a name="SelectionResult"></a>
 ## type SelectionResult
 
-SelectionResult is the response of [MethodModelSelection](<#MethodCommandsList>): how many entities are selected, their selection kinds, and — parallel to Kinds — each entity's work\-feature reference \(a datum plane/axis/point key, or a face/vertex reference\) for entities that have one, empty otherwise. A client reads Refs to feed a selected face/point/plane into [MethodWorkPlanesCreate](<#MethodCommandsList>).
+SelectionResult is the response of [MethodModelSelection](<#MethodCommandsList>): how many entities are selected, their selection kinds, and — parallel to Kinds — each entity's work\-feature reference for entities that have one, empty otherwise. A reference is one of:
+
+- a datum plane/axis/point key \(a work\-feature key\);
+- "face/\<url\-base64\(key\)\>" — a picked B\-rep face;
+- "vertex/\<url\-base64\(key\)\>" — a picked B\-rep vertex;
+- "body/\<url\-base64\(key\)\>" — a picked whole body, the same recompute\-stable key as \[BodyInfo.Key\] \(\#1492\), so an add\-in can tell which body was selected.
+
+A client reads Refs to feed a selected face/point/plane into [MethodWorkPlanesCreate](<#MethodCommandsList>), or a selected body into a body\-scoped operation; all forms round\-trip through [MethodModelSelect](<#MethodCommandsList>).
 
 ```go
 type SelectionResult struct {
@@ -23346,7 +24949,7 @@ type SetAssemblyParticipantsArgs struct {
 <a name="SetAttributeArgs"></a>
 ## type SetAttributeArgs
 
-SetAttributeArgs is the request of [MethodAttributesSet](<#MethodCommandsList>): create or replace the named attribute in the named set on the document \(by session id from documents.list\) with the typed value. The set is created on first use.
+SetAttributeArgs is the request of [MethodAttributesSet](<#MethodCommandsList>): create or replace the named attribute in the named set on the document \(by session id from documents.list\) with the typed value, anchored to Target \(empty = the document itself\). The set is created on first use.
 
 ```go
 type SetAttributeArgs struct {
@@ -23354,6 +24957,7 @@ type SetAttributeArgs struct {
     Set      string        `json:"set"`
     Name     string        `json:"name"`
     Value    types.Variant `json:"value"`
+    Target   string        `json:"target,omitempty"`
 }
 ```
 
@@ -23530,6 +25134,32 @@ type SetDockableWindowArgs struct {
 }
 ```
 
+<a name="SetDockableWindowReferencesArgs"></a>
+## type SetDockableWindowReferencesArgs
+
+SetDockableWindowReferencesArgs is the request of [MethodDockableWindowsSetReferences](<#MethodCommandsList>): it replaces a referenceList control's rows exactly as an Add\-from\-selection would, and notifies the owning add\-in with a [PanelReferencesChangedEvent](<#PanelReferencesChangedEvent>). Refs is the full new set.
+
+```go
+type SetDockableWindowReferencesArgs struct {
+    WindowId  string   `json:"windowId"`
+    ControlId string   `json:"controlId"`
+    Refs      []string `json:"refs"`
+}
+```
+
+<a name="SetDockableWindowValueArgs"></a>
+## type SetDockableWindowValueArgs
+
+SetDockableWindowValueArgs is the request of [MethodDockableWindowsSetValue](<#MethodCommandsList>): it drives one editable control of an add\-in dockable window to a value, exactly as a user edit would — the host updates the stored control and notifies the owning add\-in \(which may react, e.g. re\-render the window\). Value is the control's string form: the option text for a dropdown/combo, "true"/"false" for a checkbox, the number for a value editor/slider, the text for a text box.
+
+```go
+type SetDockableWindowValueArgs struct {
+    WindowId  string `json:"windowId"`
+    ControlId string `json:"controlId"`
+    Value     string `json:"value"`
+}
+```
+
 <a name="SetDockableWindowVisibleArgs"></a>
 ## type SetDockableWindowVisibleArgs
 
@@ -23566,6 +25196,17 @@ SetEndOfFeaturesArgs is the request of [MethodAssemblySetEndOfFeatures](<#Method
 
 ```go
 type SetEndOfFeaturesArgs struct {
+    Position int `json:"position"`
+}
+```
+
+<a name="SetEndOfPartArgs"></a>
+## type SetEndOfPartArgs
+
+SetEndOfPartArgs is the request of [MethodDocumentSetEndOfPart](<#MethodCommandsList>): move the marker to Position \(a negative index restores it to the end, re\-including every feature\).
+
+```go
+type SetEndOfPartArgs struct {
     Position int `json:"position"`
 }
 ```
@@ -23643,6 +25284,18 @@ SetFreeformLevelArgs is the request of [MethodFreeformSetLevel](<#MethodCommands
 type SetFreeformLevelArgs struct {
     ID    uint64 `json:"id"`
     Level int    `json:"level"`
+}
+```
+
+<a name="SetHighlightSetColorArgs"></a>
+## type SetHighlightSetColorArgs
+
+SetHighlightSetColorArgs is the request of [MethodModelHighlightSetSetColor](<#MethodCommandsList>): re\-colour the named set to a "\#rrggbb" Color.
+
+```go
+type SetHighlightSetColorArgs struct {
+    Name  string `json:"name"`
+    Color string `json:"color"`
 }
 ```
 
@@ -23873,6 +25526,67 @@ type SetOrientationArgs struct {
 }
 ```
 
+<a name="SetPointCloudCropActiveArgs"></a>
+## type SetPointCloudCropActiveArgs
+
+SetPointCloudCropActiveArgs is the request of [MethodPointCloudsSetCropActive](<#MethodCommandsList>): toggle whether a named crop limits the cloud's display.
+
+```go
+type SetPointCloudCropActiveArgs struct {
+    Cloud  string `json:"cloud"`
+    Crop   string `json:"crop"`
+    Active bool   `json:"active"`
+}
+```
+
+<a name="SetPointCloudDensityArgs"></a>
+## type SetPointCloudDensityArgs
+
+SetPointCloudDensityArgs is the request of [MethodPointCloudsSetDensity](<#MethodCommandsList>): the display budget \(MaximumPointCount\); 0 shows every point.
+
+```go
+type SetPointCloudDensityArgs struct {
+    Name              string `json:"name"`
+    MaximumPointCount int    `json:"maximumPointCount"`
+}
+```
+
+<a name="SetPointCloudScaleArgs"></a>
+## type SetPointCloudScaleArgs
+
+SetPointCloudScaleArgs is the request of [MethodPointCloudsSetScale](<#MethodCommandsList>): the new uniform cloud→model scale, which must be positive.
+
+```go
+type SetPointCloudScaleArgs struct {
+    Name  string  `json:"name"`
+    Scale float64 `json:"scale"`
+}
+```
+
+<a name="SetPointCloudTransformArgs"></a>
+## type SetPointCloudTransformArgs
+
+SetPointCloudTransformArgs is the request of [MethodPointCloudsSetTransform](<#MethodCommandsList>): the new cloud→model placement.
+
+```go
+type SetPointCloudTransformArgs struct {
+    Name      string       `json:"name"`
+    Transform types.Matrix `json:"transform"`
+}
+```
+
+<a name="SetPointCloudVisibleArgs"></a>
+## type SetPointCloudVisibleArgs
+
+SetPointCloudVisibleArgs is the request of [MethodPointCloudsSetVisible](<#MethodCommandsList>).
+
+```go
+type SetPointCloudVisibleArgs struct {
+    Name    string `json:"name"`
+    Visible bool   `json:"visible"`
+}
+```
+
 <a name="SetPositionalOverrideArgs"></a>
 ## type SetPositionalOverrideArgs
 
@@ -23967,6 +25681,18 @@ type SetSketchPropertyArgs struct {
     SketchIndex int    `json:"sketchIndex"`
     Property    string `json:"property"`
     Value       string `json:"value"`
+}
+```
+
+<a name="SetSketchSettingsArgs"></a>
+## type SetSketchSettingsArgs
+
+SetSketchSettingsArgs is the request of [MethodDocumentSetSketchSettings](<#MethodCommandsList>): replace the document's sketch settings with the given values.
+
+```go
+type SetSketchSettingsArgs struct {
+    Document uint64               `json:"document"`
+    Settings types.SketchSettings `json:"settings"`
 }
 ```
 
@@ -24238,6 +25964,17 @@ type ShowPromptResult struct {
 }
 ```
 
+<a name="ShowTaskPanelArgs"></a>
+## type ShowTaskPanelArgs
+
+ShowTaskPanelArgs is the request of [MethodTaskPanelShow](<#MethodCommandsList>).
+
+```go
+type ShowTaskPanelArgs struct {
+    Panel TaskPanelSpec `json:"panel"`
+}
+```
+
 <a name="ShowTriadArgs"></a>
 ## type ShowTriadArgs
 
@@ -24323,8 +26060,11 @@ type Sketch3DInfo struct {
     DOF               int    `json:"dof"`
     Editing           bool   `json:"editing"`
     Healthy           bool   `json:"healthy"`
-    Color             string `json:"color,omitempty"`
-    DeferUpdates      bool   `json:"deferUpdates,omitempty"`
+    // Shared reports the "share sketch" flag. (A 3D sketch's consumed/ownedBy state
+    // awaits the 3D path→sketch dependency link; see the 2D [SketchInfo] for those notions.)
+    Shared       bool   `json:"shared,omitempty"`
+    Color        string `json:"color,omitempty"`
+    DeferUpdates bool   `json:"deferUpdates,omitempty"`
 }
 ```
 
@@ -24384,6 +26124,44 @@ type SketchCustomLineTypeResult struct {
 }
 ```
 
+<a name="SketchDependent"></a>
+## type SketchDependent
+
+SketchDependent is one thing that depends on a sketch — today a feature that consumes it, addressed by its stable id \(from model.tree\), with its display name and kind.
+
+```go
+type SketchDependent struct {
+    ID   uint64 `json:"id"`
+    Name string `json:"name"`
+    Kind string `json:"kind"`
+}
+```
+
+<a name="SketchDependentsResult"></a>
+## type SketchDependentsResult
+
+SketchDependentsResult is the response of [MethodSketchDependents](<#MethodCommandsList>): every dependent of the sketch addressed by \[SketchArgs.SketchIndex\], in history order \(empty when nothing uses it\).
+
+```go
+type SketchDependentsResult struct {
+    Dependents []SketchDependent `json:"dependents"`
+}
+```
+
+<a name="SketchEditEvent"></a>
+## type SketchEditEvent
+
+SketchEditEvent is the JSON shape of the [EventSketchEditEntered](<#EventEditCommitted>) / [EventSketchEditExited](<#EventEditCommitted>) push events \(\#148\): the host entered or left the edit mode of a sketch — the SketchEvents surface. It is delivered to an add\-in's Notify entry point \(ADR\-0016\); an add\-in matches on Type and reads the sketch identity from the payload. On exit the Sketch id is the sketch just left. Fires for both UI\-driven and add\-in\-driven sketch\-edit transitions.
+
+```go
+type SketchEditEvent struct {
+    Type     string `json:"type"` // EventSketchEditEntered or EventSketchEditExited
+    Document uint64 `json:"document"`
+    Sketch   uint64 `json:"sketch"`
+    Name     string `json:"name,omitempty"`
+}
+```
+
 <a name="SketchEntityInfo"></a>
 ## type SketchEntityInfo
 
@@ -24413,14 +26191,21 @@ SketchInfo is one row of [MethodSketchList](<#MethodCommandsList>) and the resul
 
 ```go
 type SketchInfo struct {
-    Index        int     `json:"index"`
-    Name         string  `json:"name"`
-    Plane        string  `json:"plane"`
-    Visible      bool    `json:"visible"`
-    EntityCount  int     `json:"entityCount"`
-    DOF          int     `json:"dof"`
-    Editing      bool    `json:"editing"`
-    Healthy      bool    `json:"healthy"`
+    Index       int    `json:"index"`
+    Name        string `json:"name"`
+    Plane       string `json:"plane"`
+    Visible     bool   `json:"visible"`
+    EntityCount int    `json:"entityCount"`
+    DOF         int    `json:"dof"`
+    Editing     bool   `json:"editing"`
+    Healthy     bool   `json:"healthy"`
+    // Consumed reports whether a feature has consumed this sketch (drives browser nesting and
+    // the delete guard); OwnedBy names the consuming feature ("" when not consumed); Shared
+    // reports the "share sketch" flag (a shared sketch stays top-level and reusable by
+    // several features). Enumerate the full dependent set with [MethodSketchDependents].
+    Consumed     bool    `json:"consumed,omitempty"`
+    OwnedBy      string  `json:"ownedBy,omitempty"`
+    Shared       bool    `json:"shared,omitempty"`
     Color        string  `json:"color,omitempty"`
     LineType     string  `json:"lineType,omitempty"`
     LineWeight   float64 `json:"lineWeight,omitempty"`
@@ -24476,6 +26261,17 @@ SketchReferenceKeyResult is the response of [MethodSketchReferenceKey](<#MethodC
 ```go
 type SketchReferenceKeyResult struct {
     ReferenceKey string `json:"referenceKey"`
+}
+```
+
+<a name="SketchSettingsResult"></a>
+## type SketchSettingsResult
+
+SketchSettingsResult is the response of [MethodDocumentGetSketchSettings](<#MethodCommandsList>) and [MethodDocumentSetSketchSettings](<#MethodCommandsList>): the document's current sketch settings.
+
+```go
+type SketchSettingsResult struct {
+    Settings types.SketchSettings `json:"settings"`
 }
 ```
 
@@ -24702,6 +26498,34 @@ SuppressOccurrenceArgs is the request of [MethodAssemblySuppress](<#MethodComman
 type SuppressOccurrenceArgs struct {
     ID         uint64 `json:"id"`
     Suppressed bool   `json:"suppressed"`
+}
+```
+
+<a name="TaskPanelClosedEvent"></a>
+## type TaskPanelClosedEvent
+
+TaskPanelClosedEvent is the push event \(type [EventTaskPanelClosed](<#EventEditCommitted>)\) delivering the user's accept/cancel. Accepted is true for OK, false for Cancel/close. Control values are NOT echoed — they already arrived incrementally via the value/references events while the panel was open.
+
+```go
+type TaskPanelClosedEvent struct {
+    Type     string `json:"type"` // always EventTaskPanelClosed
+    ID       string `json:"id"`
+    Accepted bool   `json:"accepted"`
+}
+```
+
+<a name="TaskPanelSpec"></a>
+## type TaskPanelSpec
+
+TaskPanelSpec is a modal task panel that takes over the host task area \(FreeCAD Task\-dialog semantics\): declarative PanelControlSpec content with OK/Cancel. Showing is asynchronous — like file dialogs it must never block the session goroutine — so the user's accept/cancel arrives as a [TaskPanelClosedEvent](<#TaskPanelClosedEvent>). While open, edits to its controls push the same PanelValueChangedEvent / PanelReferencesChangedEvent keyed on this panel's ID. Unlike WebDialogSpec it is built from the shared control vocabulary, so a referenceList composes inside it.
+
+```go
+type TaskPanelSpec struct {
+    ID          string             `json:"id"`
+    Title       string             `json:"title"`
+    Controls    []PanelControlSpec `json:"controls,omitempty"`
+    OKLabel     string             `json:"okLabel,omitempty"`     // default "OK"
+    CancelLabel string             `json:"cancelLabel,omitempty"` // default "Cancel"
 }
 ```
 
@@ -25122,6 +26946,29 @@ type UnregisterClientApplicationArgs struct {
 }
 ```
 
+<a name="UpdateDocumentArgs"></a>
+## type UpdateDocumentArgs
+
+UpdateDocumentArgs is the request of [MethodDocumentsUpdate](<#MethodCommandsList>) and [MethodDocumentsRebuild](<#MethodCommandsList>). AcceptErrorsAndContinue mirrors Update2/Rebuild2: when true the call succeeds and reports any sick features in \[UpdateDocumentResult.Errors\]; when false \(the default\) a sick feature makes the call fail instead.
+
+```go
+type UpdateDocumentArgs struct {
+    AcceptErrorsAndContinue bool `json:"acceptErrorsAndContinue,omitempty"`
+}
+```
+
+<a name="UpdateDocumentResult"></a>
+## type UpdateDocumentResult
+
+UpdateDocumentResult is the response of [MethodDocumentsUpdate](<#MethodCommandsList>) and [MethodDocumentsRebuild](<#MethodCommandsList>): whether the document still requires an update \(false after a successful recompute\) and the features that ended up sick \(only populated when AcceptErrorsAndContinue was set\).
+
+```go
+type UpdateDocumentResult struct {
+    RequiresUpdate bool           `json:"requiresUpdate"`
+    Errors         []FeatureError `json:"errors,omitempty"`
+}
+```
+
 <a name="UpdateInteractionGraphicsArgs"></a>
 ## type UpdateInteractionGraphicsArgs
 
@@ -25453,6 +27300,26 @@ This is the out\-of\-runtime path: an add\-in links only the Apache\-2.0 /api mo
 
 ## Index
 
+- [func AddFeature\[A featureargs.Arg\]\(f Features, a A\) \(json.RawMessage, error\)](<#AddFeature>)
+- [func PanelButton\(id, text, commandID string\) wire.PanelControlSpec](<#PanelButton>)
+- [func PanelCheckBox\(id, text string, checked bool\) wire.PanelControlSpec](<#PanelCheckBox>)
+- [func PanelComboBox\(id, text string, options \[\]string, value string\) wire.PanelControlSpec](<#PanelComboBox>)
+- [func PanelDropdown\(id, text string, options \[\]string, selected string\) wire.PanelControlSpec](<#PanelDropdown>)
+- [func PanelGrid\(id string, columns \[\]types.GridTrack, colGap, rowGap float64, children ...wire.PanelControlSpec\) wire.PanelControlSpec](<#PanelGrid>)
+- [func PanelGroup\(id, title string, children ...wire.PanelControlSpec\) wire.PanelControlSpec](<#PanelGroup>)
+- [func PanelLabel\(id, text string\) wire.PanelControlSpec](<#PanelLabel>)
+- [func PanelReferenceList\(id, text string, accepts \[\]string, rows \[\]wire.PanelReferenceRow\) wire.PanelControlSpec](<#PanelReferenceList>)
+- [func PanelSeparator\(\) wire.PanelControlSpec](<#PanelSeparator>)
+- [func PanelSlider\(id, text string, value, min, max, step float64\) wire.PanelControlSpec](<#PanelSlider>)
+- [func PanelTab\(title string, content ...wire.PanelControlSpec\) wire.PanelControlSpec](<#PanelTab>)
+- [func PanelTabs\(id string, panes ...wire.PanelControlSpec\) wire.PanelControlSpec](<#PanelTabs>)
+- [func PanelTextBox\(id, text, value string\) wire.PanelControlSpec](<#PanelTextBox>)
+- [func PanelValueEditor\(id, text, value string\) wire.PanelControlSpec](<#PanelValueEditor>)
+- [func PlaceAt\(control wire.PanelControlSpec, col, colSpan int\) wire.PanelControlSpec](<#PlaceAt>)
+- [func TrackAuto\(\) types.GridTrack](<#TrackAuto>)
+- [func TrackFixed\(px float64\) types.GridTrack](<#TrackFixed>)
+- [func TrackFr\(weight float64\) types.GridTrack](<#TrackFr>)
+- [func TrackMinMax\(base types.GridTrack, minPx, maxPx float64\) types.GridTrack](<#TrackMinMax>)
 - [type AddIns](<#AddIns>)
   - [func \(a AddIns\) Activate\(id string\) \(wire.OKResult, error\)](<#AddIns.Activate>)
   - [func \(a AddIns\) CallAutomation\(id, method string, args json.RawMessage\) \(json.RawMessage, error\)](<#AddIns.CallAutomation>)
@@ -25546,27 +27413,38 @@ This is the out\-of\-runtime path: an add\-in links only the Apache\-2.0 /api mo
   - [func \(a AssemblyJoints\) SetLimits\(args wire.SetJointLimitsArgs\) \(wire.AssemblyJointResult, error\)](<#AssemblyJoints.SetLimits>)
 - [type Attributes](<#Attributes>)
   - [func \(a Attributes\) Delete\(document uint64, set, name string\) \(wire.DeleteAttributeResult, error\)](<#Attributes.Delete>)
+  - [func \(a Attributes\) DeleteOn\(document uint64, target, set, name string\) \(wire.DeleteAttributeResult, error\)](<#Attributes.DeleteOn>)
   - [func \(a Attributes\) Find\(set, name string\) \(wire.FindByAttributeResult, error\)](<#Attributes.Find>)
   - [func \(a Attributes\) Get\(document uint64, set, name string\) \(wire.AttributeResult, error\)](<#Attributes.Get>)
+  - [func \(a Attributes\) GetOn\(document uint64, target, set, name string\) \(wire.AttributeResult, error\)](<#Attributes.GetOn>)
   - [func \(a Attributes\) List\(document uint64, set string\) \(wire.ListAttributesResult, error\)](<#Attributes.List>)
+  - [func \(a Attributes\) ListAll\(document uint64, set string\) \(wire.ListAttributesResult, error\)](<#Attributes.ListAll>)
+  - [func \(a Attributes\) ListOn\(document uint64, target, set string\) \(wire.ListAttributesResult, error\)](<#Attributes.ListOn>)
   - [func \(a Attributes\) ListSets\(document uint64\) \(wire.ListAttributeSetsResult, error\)](<#Attributes.ListSets>)
   - [func \(a Attributes\) Set\(document uint64, set, name string, value types.Variant\) \(wire.AttributeResult, error\)](<#Attributes.Set>)
+  - [func \(a Attributes\) SetOn\(document uint64, target, set, name string, value types.Variant\) \(wire.AttributeResult, error\)](<#Attributes.SetOn>)
 - [type Body](<#Body>)
   - [func \(b Body\) BindTransientKey\(bodyIndex int, transientKey uint64\) \(wire.BindTransientKeyResult, error\)](<#Body.BindTransientKey>)
   - [func \(b Body\) CalculateFacets\(args wire.CalculateFacetsArgs\) \(wire.FacetSetResult, error\)](<#Body.CalculateFacets>)
   - [func \(b Body\) CalculateStrokes\(bodyIndex int, tolerance float64\) \(wire.StrokeSetResult, error\)](<#Body.CalculateStrokes>)
   - [func \(b Body\) ConvexityEdges\(bodyIndex int, collection types.EdgeCollectionKind\) \(wire.ConvexityEdgesResult, error\)](<#Body.ConvexityEdges>)
+  - [func \(b Body\) Delete\(index int\) \(wire.BodyListResult, error\)](<#Body.Delete>)
   - [func \(b Body\) ExistingFacets\(bodyIndex int, tolerance float64\) \(wire.FacetSetResult, error\)](<#Body.ExistingFacets>)
   - [func \(b Body\) ExistingStrokes\(bodyIndex int, tolerance float64\) \(wire.StrokeSetResult, error\)](<#Body.ExistingStrokes>)
   - [func \(b Body\) FaceCalculateFacets\(args wire.FaceFacetsArgs\) \(wire.FacetSetResult, error\)](<#Body.FaceCalculateFacets>)
   - [func \(b Body\) FaceCalculateStrokes\(args wire.FaceFacetsArgs\) \(wire.StrokeSetResult, error\)](<#Body.FaceCalculateStrokes>)
+  - [func \(b Body\) FaceEvaluate\(args wire.FaceEvaluateArgs\) \(wire.FaceEvaluateResult, error\)](<#Body.FaceEvaluate>)
   - [func \(b Body\) FacetTolerances\(bodyIndex int\) \(wire.FacetTolerancesResult, error\)](<#Body.FacetTolerances>)
   - [func \(b Body\) FindUsingRay\(args wire.FindUsingRayArgs\) \(wire.FindUsingRayResult, error\)](<#Body.FindUsingRay>)
   - [func \(b Body\) IsPointInside\(args wire.IsPointInsideArgs\) \(types.Containment, error\)](<#Body.IsPointInside>)
   - [func \(b Body\) List\(\) \(wire.BodyListResult, error\)](<#Body.List>)
   - [func \(b Body\) LocateUsingPoint\(bodyIndex int, point \[\]float64, entityKind string, proximityTolerance float64\) \(wire.LocateUsingPointResult, error\)](<#Body.LocateUsingPoint>)
+  - [func \(b Body\) MinimumDistance\(args wire.MinimumDistanceArgs\) \(wire.MinimumDistanceResult, error\)](<#Body.MinimumDistance>)
   - [func \(b Body\) OffsetPlanarWire\(args wire.OffsetPlanarWireArgs, closure types.OffsetCornerClosureType\) \(wire.OffsetPlanarWireResult, error\)](<#Body.OffsetPlanarWire>)
+  - [func \(b Body\) PhysicalProperties\(index int, densityGCm3 float64, accuracy string\) \(wire.MassPropertiesResult, error\)](<#Body.PhysicalProperties>)
   - [func \(b Body\) RangeBox\(args wire.BodyRangeBoxArgs\) \(wire.BodyRangeBoxResult, error\)](<#Body.RangeBox>)
+  - [func \(b Body\) Rename\(index int, name string\) \(wire.BodyInfoResult, error\)](<#Body.Rename>)
+  - [func \(b Body\) SetVisible\(index int, visible bool\) \(wire.BodyInfoResult, error\)](<#Body.SetVisible>)
   - [func \(b Body\) Shells\(bodyIndex int\) \(wire.BodyShellsResult, error\)](<#Body.Shells>)
   - [func \(b Body\) StrokeTolerances\(bodyIndex int\) \(wire.FacetTolerancesResult, error\)](<#Body.StrokeTolerances>)
   - [func \(b Body\) Validate\(bodyIndex, checkLevel int\) \(wire.ValidateBodyResult, error\)](<#Body.Validate>)
@@ -25619,6 +27497,7 @@ This is the out\-of\-runtime path: an add\-in links only the Apache\-2.0 /api mo
   - [func \(c \*Client\) Help\(\) Help](<#Client.Help>)
   - [func \(c \*Client\) ImportDWG\(args wire.ImportDWGArgs\) \(wire.ImportDWGResult, error\)](<#Client.ImportDWG>)
   - [func \(c \*Client\) ImportDXF\(args wire.ImportDXFArgs\) \(wire.ImportDXFResult, error\)](<#Client.ImportDXF>)
+  - [func \(c \*Client\) ImportPDF\(args wire.ImportPDFArgs\) \(wire.ImportPDFResult, error\)](<#Client.ImportPDF>)
   - [func \(c \*Client\) Interaction\(\) Interaction](<#Client.Interaction>)
   - [func \(c \*Client\) Interference\(\) Interference](<#Client.Interference>)
   - [func \(c \*Client\) Keymap\(\) Keymap](<#Client.Keymap>)
@@ -25632,6 +27511,7 @@ This is the out\-of\-runtime path: an add\-in links only the Apache\-2.0 /api mo
   - [func \(c \*Client\) ModelStates\(\) ModelStates](<#Client.ModelStates>)
   - [func \(c \*Client\) Options\(\) Options](<#Client.Options>)
   - [func \(c \*Client\) Parameters\(\) Parameters](<#Client.Parameters>)
+  - [func \(c \*Client\) PointClouds\(\) PointClouds](<#Client.PointClouds>)
   - [func \(c \*Client\) PositionalReps\(\) PositionalReps](<#Client.PositionalReps>)
   - [func \(c \*Client\) Progress\(\) Progress](<#Client.Progress>)
   - [func \(c \*Client\) Ribbon\(\) Ribbon](<#Client.Ribbon>)
@@ -25641,6 +27521,7 @@ This is the out\-of\-runtime path: an add\-in links only the Apache\-2.0 /api mo
   - [func \(c \*Client\) Sketch3D\(\) Sketch3D](<#Client.Sketch3D>)
   - [func \(c \*Client\) Status\(\) Status](<#Client.Status>)
   - [func \(c \*Client\) Styles\(\) Styles](<#Client.Styles>)
+  - [func \(c \*Client\) TaskPanels\(\) TaskPanels](<#Client.TaskPanels>)
   - [func \(c \*Client\) Theme\(\) Theme](<#Client.Theme>)
   - [func \(c \*Client\) Threads\(\) Threads](<#Client.Threads>)
   - [func \(c \*Client\) Transactions\(\) Transactions](<#Client.Transactions>)
@@ -25686,6 +27567,7 @@ This is the out\-of\-runtime path: an add\-in links only the Apache\-2.0 /api mo
   - [func \(g Constrain\) Perpendicular\(l1, l2 uint64\) \(wire.AddConstraintResult, error\)](<#Constrain.Perpendicular>)
   - [func \(g Constrain\) PointOnCircle\(point, curve uint64\) \(wire.AddConstraintResult, error\)](<#Constrain.PointOnCircle>)
   - [func \(g Constrain\) PointOnLine\(point, line uint64\) \(wire.AddConstraintResult, error\)](<#Constrain.PointOnLine>)
+  - [func \(g Constrain\) Symmetric\(a, b, mirrorLine uint64\) \(wire.AddConstraintResult, error\)](<#Constrain.Symmetric>)
   - [func \(g Constrain\) Tangent\(line, curve uint64\) \(wire.AddConstraintResult, error\)](<#Constrain.Tangent>)
   - [func \(g Constrain\) Vertical\(p1, p2 uint64\) \(wire.AddConstraintResult, error\)](<#Constrain.Vertical>)
 - [type ContactSets](<#ContactSets>)
@@ -25739,6 +27621,8 @@ This is the out\-of\-runtime path: an add\-in links only the Apache\-2.0 /api mo
   - [func \(d DockableWindows\) Delete\(id string\) \(wire.OKResult, error\)](<#DockableWindows.Delete>)
   - [func \(d DockableWindows\) List\(\) \(wire.ListDockableWindowsResult, error\)](<#DockableWindows.List>)
   - [func \(d DockableWindows\) Set\(w wire.DockableWindowSpec\) \(wire.OKResult, error\)](<#DockableWindows.Set>)
+  - [func \(d DockableWindows\) SetReferences\(windowID, controlID string, refs \[\]string\) \(wire.OKResult, error\)](<#DockableWindows.SetReferences>)
+  - [func \(d DockableWindows\) SetValue\(windowID, controlID, value string\) \(wire.OKResult, error\)](<#DockableWindows.SetValue>)
   - [func \(d DockableWindows\) SetVisible\(id string, visible bool\) \(wire.OKResult, error\)](<#DockableWindows.SetVisible>)
 - [type Documents](<#Documents>)
   - [func \(d Documents\) Activate\(id uint64\) \(wire.OKResult, error\)](<#Documents.Activate>)
@@ -25751,7 +27635,9 @@ This is the out\-of\-runtime path: an add\-in links only the Apache\-2.0 /api mo
   - [func \(d Documents\) Create\(args wire.CreateDocumentArgs\) \(wire.DocumentInfo, error\)](<#Documents.Create>)
   - [func \(d Documents\) Export\(req wire.ExportRequest\) \(wire.ExportResponse, error\)](<#Documents.Export>)
   - [func \(d Documents\) FileReferences\(id uint64\) \(wire.ListDocumentFileReferencesResult, error\)](<#Documents.FileReferences>)
+  - [func \(d Documents\) GetEndOfPart\(\) \(wire.EndOfPartResult, error\)](<#Documents.GetEndOfPart>)
   - [func \(d Documents\) GetProperty\(id uint64, set, name string\) \(wire.PropertyResult, error\)](<#Documents.GetProperty>)
+  - [func \(d Documents\) GetSketchSettings\(id uint64\) \(wire.SketchSettingsResult, error\)](<#Documents.GetSketchSettings>)
   - [func \(d Documents\) GetUnits\(\) \(wire.DocumentUnitsInfo, error\)](<#Documents.GetUnits>)
   - [func \(d Documents\) HasInterest\(id uint64, client string\) \(wire.HasDocumentInterestResult, error\)](<#Documents.HasInterest>)
   - [func \(d Documents\) Import\(req wire.ImportRequest\) \(wire.ImportResponse, error\)](<#Documents.Import>)
@@ -25759,15 +27645,20 @@ This is the out\-of\-runtime path: an add\-in links only the Apache\-2.0 /api mo
   - [func \(d Documents\) List\(\) \(wire.ListDocumentsResult, error\)](<#Documents.List>)
   - [func \(d Documents\) ListProperties\(id uint64\) \(wire.ListPropertiesResult, error\)](<#Documents.ListProperties>)
   - [func \(d Documents\) Open\(args wire.OpenDocumentArgs\) \(wire.DocumentInfo, error\)](<#Documents.Open>)
+  - [func \(d Documents\) Rebuild\(acceptErrorsAndContinue bool\) \(wire.UpdateDocumentResult, error\)](<#Documents.Rebuild>)
   - [func \(d Documents\) RegisterSubType\(args wire.RegisterDocumentSubTypeArgs\) \(wire.OKResult, error\)](<#Documents.RegisterSubType>)
   - [func \(d Documents\) RemoveAttachment\(id uint64, name string\) \(wire.OKResult, error\)](<#Documents.RemoveAttachment>)
   - [func \(d Documents\) RemoveInterest\(id uint64, clientID, name string\) \(wire.OKResult, error\)](<#Documents.RemoveInterest>)
+  - [func \(d Documents\) RequiresUpdate\(\) \(wire.RequiresUpdateResult, error\)](<#Documents.RequiresUpdate>)
   - [func \(d Documents\) Save\(id uint64\) \(wire.SaveDocumentResult, error\)](<#Documents.Save>)
   - [func \(d Documents\) SaveAs\(id uint64, newFullDocumentName string\) \(wire.SaveDocumentResult, error\)](<#Documents.SaveAs>)
   - [func \(d Documents\) SaveCopyAs\(args wire.SaveCopyAsArgs\) \(wire.SaveDocumentResult, error\)](<#Documents.SaveCopyAs>)
+  - [func \(d Documents\) SetEndOfPart\(position int\) \(wire.EndOfPartResult, error\)](<#Documents.SetEndOfPart>)
   - [func \(d Documents\) SetProperty\(id uint64, set, name string, value types.Variant\) \(wire.PropertyResult, error\)](<#Documents.SetProperty>)
+  - [func \(d Documents\) SetSketchSettings\(id uint64, settings types.SketchSettings\) \(wire.SketchSettingsResult, error\)](<#Documents.SetSketchSettings>)
   - [func \(d Documents\) SetUnits\(args wire.SetDocumentUnitsArgs\) \(wire.DocumentUnitsInfo, error\)](<#Documents.SetUnits>)
   - [func \(d Documents\) SubTypes\(\) \(wire.ListDocumentSubTypesResult, error\)](<#Documents.SubTypes>)
+  - [func \(d Documents\) Update\(acceptErrorsAndContinue bool\) \(wire.UpdateDocumentResult, error\)](<#Documents.Update>)
 - [type Drawing](<#Drawing>)
   - [func \(d Drawing\) AddSheet\(args wire.AddSheetArgs\) \(wire.SheetResult, error\)](<#Drawing.AddSheet>)
   - [func \(d Drawing\) ExportDXF\(args wire.ExportDrawingDXFArgs\) \(wire.ExportDrawingDXFResult, error\)](<#Drawing.ExportDXF>)
@@ -25837,10 +27728,14 @@ This is the out\-of\-runtime path: an add\-in links only the Apache\-2.0 /api mo
   - [func NewEventDispatcher\(\) \*EventDispatcher](<#NewEventDispatcher>)
   - [func \(d \*EventDispatcher\) Dispatch\(eventJSON \[\]byte\) bool](<#EventDispatcher.Dispatch>)
   - [func \(d \*EventDispatcher\) OnAssemblyFeatures\(fn func\(wire.AssemblyFeaturesChangedEvent\)\)](<#EventDispatcher.OnAssemblyFeatures>)
+  - [func \(d \*EventDispatcher\) OnFeature\(fn func\(wire.FeatureLifecycleEvent\)\)](<#EventDispatcher.OnFeature>)
   - [func \(d \*EventDispatcher\) OnFileDialogHook\(fn func\(wire.FileDialogHookPayload\)\)](<#EventDispatcher.OnFileDialogHook>)
   - [func \(d \*EventDispatcher\) OnFileDirty\(fn func\(wire.FileDirtyEventPayload\)\)](<#EventDispatcher.OnFileDirty>)
   - [func \(d \*EventDispatcher\) OnFileResolution\(fn func\(wire.FileResolutionEventPayload\)\)](<#EventDispatcher.OnFileResolution>)
+  - [func \(d \*EventDispatcher\) OnObjectRenamed\(fn func\(wire.ObjectRenamedEvent\)\)](<#EventDispatcher.OnObjectRenamed>)
   - [func \(d \*EventDispatcher\) OnOccurrence\(fn func\(wire.OccurrenceEventPayload\)\)](<#EventDispatcher.OnOccurrence>)
+  - [func \(d \*EventDispatcher\) OnPropertyChanged\(fn func\(wire.PropertyChangedEvent\)\)](<#EventDispatcher.OnPropertyChanged>)
+  - [func \(d \*EventDispatcher\) OnSketchEdit\(fn func\(wire.SketchEditEvent\)\)](<#EventDispatcher.OnSketchEdit>)
   - [func \(d \*EventDispatcher\) OnTransaction\(fn func\(wire.TransactionEventPayload\)\)](<#EventDispatcher.OnTransaction>)
 - [type Features](<#Features>)
   - [func \(f Features\) Add\(args wire.AddFeatureArgs\) \(json.RawMessage, error\)](<#Features.Add>)
@@ -25848,6 +27743,9 @@ This is the out\-of\-runtime path: an add\-in links only the Apache\-2.0 /api mo
   - [func \(f Features\) Edit\(args wire.EditFeatureArgs\) \(wire.FeatureDetailResult, error\)](<#Features.Edit>)
   - [func \(f Features\) Get\(id uint64\) \(wire.FeatureDetailResult, error\)](<#Features.Get>)
   - [func \(f Features\) List\(\) \(wire.ListFeatureKindsResult, error\)](<#Features.List>)
+  - [func \(f Features\) MirrorFeatures\(args wire.MirrorFeatureArgs\) \(json.RawMessage, error\)](<#Features.MirrorFeatures>)
+  - [func \(f Features\) PatternCircular\(args wire.CircularPatternFeatureArgs\) \(json.RawMessage, error\)](<#Features.PatternCircular>)
+  - [func \(f Features\) PatternRectangular\(args wire.RectangularPatternFeatureArgs\) \(json.RawMessage, error\)](<#Features.PatternRectangular>)
   - [func \(f Features\) Rename\(id uint64, name string\) \(wire.FeatureDetailResult, error\)](<#Features.Rename>)
   - [func \(f Features\) Reorder\(id uint64, newIndex int\) \(wire.FeatureDetailResult, error\)](<#Features.Reorder>)
   - [func \(f Features\) SetSuppressed\(id uint64, suppressed bool\) \(wire.FeatureDetailResult, error\)](<#Features.SetSuppressed>)
@@ -25879,6 +27777,7 @@ This is the out\-of\-runtime path: an add\-in links only the Apache\-2.0 /api mo
   - [func \(f Freeform\) SetLevel\(id uint64, level int\) \(wire.FeatureDetailResult, error\)](<#Freeform.SetLevel>)
 - [type Graphics](<#Graphics>)
   - [func \(g Graphics\) AddBodyOverlay\(clientID, bodyKey string, color \[\]float32\) \(wire.SetClientGraphicsResult, error\)](<#Graphics.AddBodyOverlay>)
+  - [func \(g Graphics\) AddFloodPlot\(clientID string, coords \[\]float64, indices \[\]int, scalars \[\]float64, mapper wire.GraphicsColorMapper, opacity float32\) \(wire.SetClientGraphicsResult, error\)](<#Graphics.AddFloodPlot>)
   - [func \(g Graphics\) AddHeatmap\(clientID string, coords \[\]float64, indices \[\]int, scalars \[\]float64, mapper wire.GraphicsColorMapper\) \(wire.SetClientGraphicsResult, error\)](<#Graphics.AddHeatmap>)
   - [func \(g Graphics\) AddImage\(clientID, imagePath string, anchor \[\]float64, width, height float64\) \(wire.SetClientGraphicsResult, error\)](<#Graphics.AddImage>)
   - [func \(g Graphics\) AddLabel\(clientID, text string, anchor \[\]float64, color \[\]float32\) \(wire.SetClientGraphicsResult, error\)](<#Graphics.AddLabel>)
@@ -25956,11 +27855,16 @@ This is the out\-of\-runtime path: an add\-in links only the Apache\-2.0 /api mo
   - [func \(m MiniToolbars\) Set\(tb wire.MiniToolbarSpec\) \(wire.OKResult, error\)](<#MiniToolbars.Set>)
   - [func \(m MiniToolbars\) Update\(id string, controls \[\]wire.MiniToolbarControlSpec\) \(wire.OKResult, error\)](<#MiniToolbars.Update>)
 - [type Model](<#Model>)
+  - [func \(m Model\) AddHighlightItems\(name string, refs \[\]string\) \(wire.HighlightSetInfo, error\)](<#Model.AddHighlightItems>)
   - [func \(m Model\) ClearSelection\(\) \(wire.SelectionResult, error\)](<#Model.ClearSelection>)
+  - [func \(m Model\) CreateHighlightSet\(name, color string\) \(wire.HighlightSetInfo, error\)](<#Model.CreateHighlightSet>)
+  - [func \(m Model\) DeleteHighlightSet\(name string\) \(wire.OKResult, error\)](<#Model.DeleteHighlightSet>)
   - [func \(m Model\) Deselect\(refs \[\]string\) \(wire.SelectionResult, error\)](<#Model.Deselect>)
+  - [func \(m Model\) HighlightSets\(\) \(wire.ListHighlightSetsResult, error\)](<#Model.HighlightSets>)
   - [func \(m Model\) ReferenceKeys\(\) \(wire.ReferenceKeysResult, error\)](<#Model.ReferenceKeys>)
   - [func \(m Model\) Select\(refs \[\]string, mode string\) \(wire.SelectionResult, error\)](<#Model.Select>)
   - [func \(m Model\) Selection\(\) \(wire.SelectionResult, error\)](<#Model.Selection>)
+  - [func \(m Model\) SetHighlightSetColor\(name, color string\) \(wire.HighlightSetInfo, error\)](<#Model.SetHighlightSetColor>)
   - [func \(m Model\) Tree\(\) \(wire.ModelTreeResult, error\)](<#Model.Tree>)
 - [type ModelStates](<#ModelStates>)
   - [func \(m ModelStates\) Activate\(id uint64\) \(wire.ModelStateResult, error\)](<#ModelStates.Activate>)
@@ -26044,6 +27948,23 @@ This is the out\-of\-runtime path: an add\-in links only the Apache\-2.0 /api mo
 - [type Pattern](<#Pattern>)
   - [func \(p Pattern\) Circular\(entities \[\]uint64, center \[\]float64, count int, angle string\) \(wire.AddSketchPatternResult, error\)](<#Pattern.Circular>)
   - [func \(p Pattern\) Rectangular\(entities \[\]uint64, count1, count2 int, spacing1, spacing2 string\) \(wire.AddSketchPatternResult, error\)](<#Pattern.Rectangular>)
+- [type PointClouds](<#PointClouds>)
+  - [func \(p PointClouds\) AddCrop\(cloud string, min, max types.Point\) \(wire.PointCloudCropInfo, error\)](<#PointClouds.AddCrop>)
+  - [func \(p PointClouds\) Attach\(name, fullFileName string\) \(wire.PointCloudInfo, error\)](<#PointClouds.Attach>)
+  - [func \(p PointClouds\) Delete\(name string\) \(wire.DeletePointCloudResult, error\)](<#PointClouds.Delete>)
+  - [func \(p PointClouds\) DeleteCrop\(cloud, crop string\) \(wire.DeletePointCloudCropResult, error\)](<#PointClouds.DeleteCrop>)
+  - [func \(p PointClouds\) FitPlane\(cloud string\) \(wire.FitPointCloudPlaneResult, error\)](<#PointClouds.FitPlane>)
+  - [func \(p PointClouds\) FromModelSpace\(name string, point types.Point\) \(wire.PointCloudSpaceResult, error\)](<#PointClouds.FromModelSpace>)
+  - [func \(p PointClouds\) Get\(name string\) \(wire.PointCloudInfo, error\)](<#PointClouds.Get>)
+  - [func \(p PointClouds\) List\(\) \(wire.ListPointCloudsResult, error\)](<#PointClouds.List>)
+  - [func \(p PointClouds\) ListCrops\(cloud string\) \(wire.ListPointCloudCropsResult, error\)](<#PointClouds.ListCrops>)
+  - [func \(p PointClouds\) NearestPoint\(cloud string, point types.Point\) \(wire.NearestPointResult, error\)](<#PointClouds.NearestPoint>)
+  - [func \(p PointClouds\) SetCropActive\(cloud, crop string, active bool\) \(wire.PointCloudCropInfo, error\)](<#PointClouds.SetCropActive>)
+  - [func \(p PointClouds\) SetDensity\(name string, maximumPointCount int\) \(wire.PointCloudInfo, error\)](<#PointClouds.SetDensity>)
+  - [func \(p PointClouds\) SetScale\(name string, scale float64\) \(wire.PointCloudInfo, error\)](<#PointClouds.SetScale>)
+  - [func \(p PointClouds\) SetTransform\(name string, transform types.Matrix\) \(wire.PointCloudInfo, error\)](<#PointClouds.SetTransform>)
+  - [func \(p PointClouds\) SetVisible\(name string, visible bool\) \(wire.PointCloudInfo, error\)](<#PointClouds.SetVisible>)
+  - [func \(p PointClouds\) ToModelSpace\(name string, point types.Point\) \(wire.PointCloudSpaceResult, error\)](<#PointClouds.ToModelSpace>)
 - [type PositionalReps](<#PositionalReps>)
   - [func \(p PositionalReps\) Activate\(id uint64\) \(wire.PositionalResult, error\)](<#PositionalReps.Activate>)
   - [func \(p PositionalReps\) Capture\(name string\) \(wire.PositionalResult, error\)](<#PositionalReps.Capture>)
@@ -26068,6 +27989,7 @@ This is the out\-of\-runtime path: an add\-in links only the Apache\-2.0 /api mo
   - [func \(s SheetMetal\) Unfold\(\) \(wire.UnfoldResult, error\)](<#SheetMetal.Unfold>)
 - [type Sketch](<#Sketch>)
   - [func \(s Sketch\) AddArcByCenterStartEnd\(index int, center, start, end \[\]float64, ccw, construction bool\) \(wire.AddSketchEntityResult, error\)](<#Sketch.AddArcByCenterStartEnd>)
+  - [func \(s Sketch\) AddArcByCenterStartEndExpr\(index int, center, start, end \[\]string, ccw, construction bool\) \(wire.AddSketchEntityResult, error\)](<#Sketch.AddArcByCenterStartEndExpr>)
   - [func \(s Sketch\) AddArcByThreePoints\(index int, a, b, c \[\]float64, construction bool\) \(wire.AddSketchEntityResult, error\)](<#Sketch.AddArcByThreePoints>)
   - [func \(s Sketch\) AddBlockInstance\(args wire.AddSketchBlockArgs\) \(wire.AddSketchBlockResult, error\)](<#Sketch.AddBlockInstance>)
   - [func \(s Sketch\) AddChamfer\(index int, line1, line2 uint64, d1, d2 string\) \(wire.AddSketchEntityResult, error\)](<#Sketch.AddChamfer>)
@@ -26082,8 +28004,10 @@ This is the out\-of\-runtime path: an add\-in links only the Apache\-2.0 /api mo
   - [func \(s Sketch\) AddFixedSpline\(index int, points \[\]\[\]float64\) \(wire.AddSketchEntityResult, error\)](<#Sketch.AddFixedSpline>)
   - [func \(s Sketch\) AddImage\(index int, ref string, anchor \[\]float64, width, height, rotation string, opacity float64\) \(wire.AddSketchImageResult, error\)](<#Sketch.AddImage>)
   - [func \(s Sketch\) AddLine\(index int, a, b \[\]float64, construction bool\) \(wire.AddSketchEntityResult, error\)](<#Sketch.AddLine>)
+  - [func \(s Sketch\) AddLineExpr\(index int, a, b \[\]string, construction bool\) \(wire.AddSketchEntityResult, error\)](<#Sketch.AddLineExpr>)
   - [func \(s Sketch\) AddOffsetSpline\(index int, parentSpline uint64, distance string\) \(wire.AddSketchEntityResult, error\)](<#Sketch.AddOffsetSpline>)
   - [func \(s Sketch\) AddPoint\(index int, p \[\]float64\) \(wire.AddSketchEntityResult, error\)](<#Sketch.AddPoint>)
+  - [func \(s Sketch\) AddPointExpr\(index int, p \[\]string\) \(wire.AddSketchEntityResult, error\)](<#Sketch.AddPointExpr>)
   - [func \(s Sketch\) AddPolygon\(index int, center, through \[\]float64, sides int, variant string, construction bool\) \(wire.AddSketchEntityResult, error\)](<#Sketch.AddPolygon>)
   - [func \(s Sketch\) AddRectangle\(index int, corner, opposite \[\]float64, construction bool\) \(wire.AddSketchEntityResult, error\)](<#Sketch.AddRectangle>)
   - [func \(s Sketch\) AddSlot\(index int, c0, c1 \[\]float64, width string, construction bool\) \(wire.AddSketchEntityResult, error\)](<#Sketch.AddSlot>)
@@ -26097,10 +28021,12 @@ This is the out\-of\-runtime path: an add\-in links only the Apache\-2.0 /api mo
   - [func \(s Sketch\) ConstraintStatus\(index int\) \(wire.ConstraintStatusResult, error\)](<#Sketch.ConstraintStatus>)
   - [func \(s Sketch\) Constraints\(index int\) \(wire.ListConstraintsResult, error\)](<#Sketch.Constraints>)
   - [func \(s Sketch\) Copy\(index int, entities \[\]uint64, dx, dy float64\) \(wire.TransformSketchResult, error\)](<#Sketch.Copy>)
+  - [func \(s Sketch\) CopyTo\(args wire.CopySketchArgs\) \(wire.CopySketchResult, error\)](<#Sketch.CopyTo>)
   - [func \(s Sketch\) Create\(args wire.CreateSketchArgs\) \(wire.CreateSketchResult, error\)](<#Sketch.Create>)
   - [func \(s Sketch\) CreateBlockDefinition\(args wire.CreateBlockDefinitionArgs\) \(wire.SketchBlockDefinitionInfo, error\)](<#Sketch.CreateBlockDefinition>)
   - [func \(s Sketch\) Delete\(index int\) \(wire.OKResult, error\)](<#Sketch.Delete>)
   - [func \(s Sketch\) DeleteBlockDefinition\(name string\) \(wire.OKResult, error\)](<#Sketch.DeleteBlockDefinition>)
+  - [func \(s Sketch\) Dependents\(index int\) \(wire.SketchDependentsResult, error\)](<#Sketch.Dependents>)
   - [func \(s Sketch\) Dimension\(index int\) Dimension](<#Sketch.Dimension>)
   - [func \(s Sketch\) Dimensions\(index int\) \(wire.ListDimensionsResult, error\)](<#Sketch.Dimensions>)
   - [func \(s Sketch\) Edit\(index int\) \(wire.EditSketchResult, error\)](<#Sketch.Edit>)
@@ -26215,6 +28141,9 @@ This is the out\-of\-runtime path: an add\-in links only the Apache\-2.0 /api mo
   - [func \(s Styles\) Libraries\(\) \(wire.StyleLibrariesResult, error\)](<#Styles.Libraries>)
   - [func \(s Styles\) List\(\) \(wire.ColorStylesResult, error\)](<#Styles.List>)
   - [func \(s Styles\) Set\(v wire.ColorStyleView\) \(wire.ColorStyleView, error\)](<#Styles.Set>)
+- [type TaskPanels](<#TaskPanels>)
+  - [func \(t TaskPanels\) Close\(id string\) \(wire.OKResult, error\)](<#TaskPanels.Close>)
+  - [func \(t TaskPanels\) Show\(p wire.TaskPanelSpec\) \(wire.OKResult, error\)](<#TaskPanels.Show>)
 - [type Theme](<#Theme>)
   - [func \(t Theme\) Active\(\) \(wire.ThemeView, error\)](<#Theme.Active>)
   - [func \(t Theme\) List\(\) \(wire.ListThemesResult, error\)](<#Theme.List>)
@@ -26244,6 +28173,7 @@ This is the out\-of\-runtime path: an add\-in links only the Apache\-2.0 /api mo
   - [func \(t TransientBRep\) GetIdenticalBodies\(args wire.BrepIdenticalBodiesArgs\) \(wire.BrepIdenticalBodiesResult, error\)](<#TransientBRep.GetIdenticalBodies>)
   - [func \(t TransientBRep\) ImprintBodies\(args wire.BrepImprintArgs\) \(wire.BrepImprintResult, error\)](<#TransientBRep.ImprintBodies>)
   - [func \(t TransientBRep\) List\(\) \(wire.BrepListResult, error\)](<#TransientBRep.List>)
+  - [func \(t TransientBRep\) OffsetFaces\(args wire.BrepOffsetFacesArgs\) \(wire.BrepHandleResult, error\)](<#TransientBRep.OffsetFaces>)
   - [func \(t TransientBRep\) Transform\(handle int, matrix \[\]float64\) \(wire.BrepHandleResult, error\)](<#TransientBRep.Transform>)
 - [type TransientObjects](<#TransientObjects>)
   - [func \(TransientObjects\) CreateNameValueMap\(\) contract.NameValueMap](<#TransientObjects.CreateNameValueMap>)
@@ -26332,6 +28262,199 @@ This is the out\-of\-runtime path: an add\-in links only the Apache\-2.0 /api mo
   - [func \(w WorkSurfaces\) Rename\(index int, name string\) \(wire.WorkSurfaceDetailResult, error\)](<#WorkSurfaces.Rename>)
   - [func \(w WorkSurfaces\) SetVisible\(index int, visible bool\) \(wire.WorkSurfaceDetailResult, error\)](<#WorkSurfaces.SetVisible>)
 
+
+<a name="AddFeature"></a>
+## func AddFeature
+
+```go
+func AddFeature[A featureargs.Arg](f Features, a A) (json.RawMessage, error)
+```
+
+AddFeature creates a feature from a typed, compile\-checked argument struct instead of a hand\-assembled raw\-JSON blob \(the house rule "never reach the host with raw JSON"; ADR\-0018, \#1616\). It marshals the struct, tags the envelope from its own \[featureargs.Arg.Kind\], and sends it through [Features.Add](<#Features.Add>); the result shape is operation\-specific, so it is returned as raw JSON for the caller to decode \(as with Add\).
+
+A method cannot carry its own type parameter in Go, so this is a free function over the Features group rather than a method — one generic constructor keyed on the arg type, not one hand\-written method per kind \(which would re\-create the duplication this removes\):
+
+```
+_, err := client.AddFeature(c.Features(), featureargs.Extrude{SketchIndex: 0, Distance: "50 mm"})
+```
+
+<a name="PanelButton"></a>
+## func PanelButton
+
+```go
+func PanelButton(id, text, commandID string) wire.PanelControlSpec
+```
+
+PanelButton runs commandID when clicked.
+
+<a name="PanelCheckBox"></a>
+## func PanelCheckBox
+
+```go
+func PanelCheckBox(id, text string, checked bool) wire.PanelControlSpec
+```
+
+PanelCheckBox is a boolean toggle.
+
+<a name="PanelComboBox"></a>
+## func PanelComboBox
+
+```go
+func PanelComboBox(id, text string, options []string, value string) wire.PanelControlSpec
+```
+
+PanelComboBox is an editable dropdown \(pick from options or type a value\).
+
+<a name="PanelDropdown"></a>
+## func PanelDropdown
+
+```go
+func PanelDropdown(id, text string, options []string, selected string) wire.PanelControlSpec
+```
+
+PanelDropdown selects one of options \(selected is the current choice\).
+
+<a name="PanelGrid"></a>
+## func PanelGrid
+
+```go
+func PanelGrid(id string, columns []types.GridTrack, colGap, rowGap float64, children ...wire.PanelControlSpec) wire.PanelControlSpec
+```
+
+PanelGrid is a grid container: columns are the column tracks, colGap/rowGap the px spacing, children the cells. Children with no Cell auto\-flow left\-to\-right, wrapping at len\(columns\); use PlaceAt to span or position a child explicitly.
+
+Example: a two\-column form is
+
+```
+PanelGrid("form", []types.GridTrack{TrackAuto(), TrackFr(1)}, 6, 4,
+    PanelLabel("l", "Start depth"), PanelTextBox("start", "", "0"))
+```
+
+<a name="PanelGroup"></a>
+## func PanelGroup
+
+```go
+func PanelGroup(id, title string, children ...wire.PanelControlSpec) wire.PanelControlSpec
+```
+
+PanelGroup is a titled box that stacks its children vertically \(the QGroupBox of this vocabulary\). As a tabs child, title doubles as the tab caption.
+
+<a name="PanelLabel"></a>
+## func PanelLabel
+
+```go
+func PanelLabel(id, text string) wire.PanelControlSpec
+```
+
+PanelLabel is a static text row.
+
+<a name="PanelReferenceList"></a>
+## func PanelReferenceList
+
+```go
+func PanelReferenceList(id, text string, accepts []string, rows []wire.PanelReferenceRow) wire.PanelControlSpec
+```
+
+PanelReferenceList builds a geometry reference\-list control: rows are the current picked refs; accepts limits which host selection kinds Add may append \("face"/"edge"/"vertex"; empty = any\). Row edits arrive as a wire.PanelReferencesChangedEvent, not the scalar value event.
+
+<a name="PanelSeparator"></a>
+## func PanelSeparator
+
+```go
+func PanelSeparator() wire.PanelControlSpec
+```
+
+PanelSeparator is a horizontal rule.
+
+<a name="PanelSlider"></a>
+## func PanelSlider
+
+```go
+func PanelSlider(id, text string, value, min, max, step float64) wire.PanelControlSpec
+```
+
+PanelSlider is a bounded numeric slider over \[min,max\] stepping by step.
+
+<a name="PanelTab"></a>
+## func PanelTab
+
+```go
+func PanelTab(title string, content ...wire.PanelControlSpec) wire.PanelControlSpec
+```
+
+PanelTab is one pane for PanelTabs: a group titled title stacking content.
+
+<a name="PanelTabs"></a>
+## func PanelTabs
+
+```go
+func PanelTabs(id string, panes ...wire.PanelControlSpec) wire.PanelControlSpec
+```
+
+PanelTabs is a tab strip; each pane is a container child whose Title is its tab caption. Build panes with PanelTab, or pass any titled container.
+
+<a name="PanelTextBox"></a>
+## func PanelTextBox
+
+```go
+func PanelTextBox(id, text, value string) wire.PanelControlSpec
+```
+
+PanelTextBox is a single\-line text field labelled text with the current value.
+
+<a name="PanelValueEditor"></a>
+## func PanelValueEditor
+
+```go
+func PanelValueEditor(id, text, value string) wire.PanelControlSpec
+```
+
+PanelValueEditor is a unit\-bearing numeric field \(value is a unit expression, e.g. "46.7 mm"\) — the parametric\-driver input.
+
+<a name="PlaceAt"></a>
+## func PlaceAt
+
+```go
+func PlaceAt(control wire.PanelControlSpec, col, colSpan int) wire.PanelControlSpec
+```
+
+PlaceAt stamps an explicit grid placement on a child: column col, spanning colSpan columns. Without it a child auto\-flows into the next free cell.
+
+<a name="TrackAuto"></a>
+## func TrackAuto
+
+```go
+func TrackAuto() types.GridTrack
+```
+
+TrackAuto sizes a column to its content.
+
+<a name="TrackFixed"></a>
+## func TrackFixed
+
+```go
+func TrackFixed(px float64) types.GridTrack
+```
+
+TrackFixed sizes a column to exactly px pixels.
+
+<a name="TrackFr"></a>
+## func TrackFr
+
+```go
+func TrackFr(weight float64) types.GridTrack
+```
+
+TrackFr sizes a column to weight shares of the leftover space \(CSS "fr"\).
+
+<a name="TrackMinMax"></a>
+## func TrackMinMax
+
+```go
+func TrackMinMax(base types.GridTrack, minPx, maxPx float64) types.GridTrack
+```
+
+TrackMinMax clamps a base track's resolved width to \[minPx, maxPx\] \(CSS minmax\(\)\). A zero bound means unset, e.g. TrackMinMax\(TrackFr\(1\), 80, 0\) only enforces a floor.
 
 <a name="AddIns"></a>
 ## type AddIns
@@ -27365,9 +29488,18 @@ type Attributes struct {
 func (a Attributes) Delete(document uint64, set, name string) (wire.DeleteAttributeResult, error)
 ```
 
-Delete removes the named attribute in the set, or the whole set when name is empty; the result reports how many attributes were removed.
+Delete removes the named document\-scoped attribute in the set, or the whole set when name is empty; the result reports how many attributes were removed.
 
-mcp:tool delete\_attribute mcp:summary Delete an attribute \(or a whole set when name is empty\) on a document.
+<a name="Attributes.DeleteOn"></a>
+### func \(Attributes\) DeleteOn
+
+```go
+func (a Attributes) DeleteOn(document uint64, target, set, name string) (wire.DeleteAttributeResult, error)
+```
+
+DeleteOn removes the named attribute in the set on the given target \(empty = the document itself\), or the whole set on that target when name is empty; the result reports how many were removed.
+
+mcp:tool delete\_attribute mcp:summary Delete an attribute \(or a whole set when name is empty\) on a document, optionally anchored to an entity by reference key.
 
 <a name="Attributes.Find"></a>
 ### func \(Attributes\) Find
@@ -27387,9 +29519,18 @@ mcp:tool find\_by\_attribute mcp:summary Find the open documents carrying an att
 func (a Attributes) Get(document uint64, set, name string) (wire.AttributeResult, error)
 ```
 
-Get reads one attribute by set and name on the document; Found is false when it is absent.
+Get reads one document\-scoped attribute by set and name; Found is false when it is absent.
 
-mcp:tool get\_attribute mcp:summary Read a stored attribute by set and name on a document.
+<a name="Attributes.GetOn"></a>
+### func \(Attributes\) GetOn
+
+```go
+func (a Attributes) GetOn(document uint64, target, set, name string) (wire.AttributeResult, error)
+```
+
+GetOn reads one attribute by set and name on the given target \(empty = the document itself\); Found is false when it is absent.
+
+mcp:tool get\_attribute mcp:summary Read a stored attribute by set and name on a document \(optionally anchored to an entity by reference key\).
 
 <a name="Attributes.List"></a>
 ### func \(Attributes\) List
@@ -27398,9 +29539,27 @@ mcp:tool get\_attribute mcp:summary Read a stored attribute by set and name on a
 func (a Attributes) List(document uint64, set string) (wire.ListAttributesResult, error)
 ```
 
-List returns every attribute on the document, or only those in set when set is non\-empty.
+List returns the document\-scoped attributes, or only those in set when set is non\-empty.
 
-mcp:tool list\_attributes mcp:summary List the attributes on a document \(optionally filtered to one set\).
+mcp:tool list\_attributes mcp:summary List the document\-scoped attributes on a document \(optionally filtered to one set\).
+
+<a name="Attributes.ListAll"></a>
+### func \(Attributes\) ListAll
+
+```go
+func (a Attributes) ListAll(document uint64, set string) (wire.ListAttributesResult, error)
+```
+
+ListAll returns every attribute on every target in the document \(each result carries its own Target\), optionally filtered to one set. Use it to read back all of an add\-in's per\-entity tags.
+
+<a name="Attributes.ListOn"></a>
+### func \(Attributes\) ListOn
+
+```go
+func (a Attributes) ListOn(document uint64, target, set string) (wire.ListAttributesResult, error)
+```
+
+ListOn returns the attributes anchored to the given target \(empty = the document itself\), optionally filtered to one set.
 
 <a name="Attributes.ListSets"></a>
 ### func \(Attributes\) ListSets
@@ -27420,9 +29579,18 @@ mcp:tool list\_attribute\_sets mcp:summary List the attribute set names on a doc
 func (a Attributes) Set(document uint64, set, name string, value types.Variant) (wire.AttributeResult, error)
 ```
 
-Set creates or replaces the named attribute in the set on the document with the typed value.
+Set creates or replaces the named document\-scoped attribute in the set with the typed value.
 
-mcp:tool set\_attribute mcp:summary Store a typed value \(the add\-in's own data\) under a name in a named set on a document.
+<a name="Attributes.SetOn"></a>
+### func \(Attributes\) SetOn
+
+```go
+func (a Attributes) SetOn(document uint64, target, set, name string, value types.Variant) (wire.AttributeResult, error)
+```
+
+SetOn creates or replaces the named attribute in the set on the given target \(a body/face/edge reference key from body.list or model.referenceKeys; empty target = the document itself\) with the typed value. Anchoring by reference key lets the tag survive recompute.
+
+mcp:tool set\_attribute mcp:summary Store a typed value under a name in a named set on a document, optionally anchored to an entity by reference key.
 
 <a name="Body"></a>
 ## type Body
@@ -27479,6 +29647,17 @@ ConvexityEdges returns the body's edges of the requested dihedral class.
 
 mcp:tool body\_convexity\_edges mcp:summary Returns the body's edges of the requested dihedral class.
 
+<a name="Body.Delete"></a>
+### func \(Body\) Delete
+
+```go
+func (b Body) Delete(index int) (wire.BodyListResult, error)
+```
+
+Delete removes the body at index \(from List\) from the active part, returning the refreshed body list \(\#1078\).
+
+mcp:tool body\_delete mcp:summary Delete one body of the active part by index, returning the refreshed body list.
+
 <a name="Body.ExistingFacets"></a>
 ### func \(Body\) ExistingFacets
 
@@ -27523,6 +29702,17 @@ FaceCalculateStrokes samples one face's boundary edges.
 
 mcp:tool face\_calculate\_strokes mcp:summary Samples one face's boundary edges.
 
+<a name="Body.FaceEvaluate"></a>
+### func \(Body\) FaceEvaluate
+
+```go
+func (b Body) FaceEvaluate(args wire.FaceEvaluateArgs) (wire.FaceEvaluateResult, error)
+```
+
+FaceEvaluate batch\-evaluates one face's surface \(point/normal/tangents at given \(u,v\) parameters, or the projection of given points onto the face\), addressed by reference key. The mode selects the query \(see the wire.FaceEval\* constants\); inputs and the populated result arrays are flat and parallel. Lengths are database units \(cm\); normals are unit vectors. It is the out\-of\-process query a surface\-following or point\-projection toolpath uses to sample a face densely in one call.
+
+mcp:tool body\_face\_evaluate mcp:summary Batch\-evaluates a face's surface \(point/normal/tangents by param, or point projection\).
+
 <a name="Body.FacetTolerances"></a>
 ### func \(Body\) FacetTolerances
 
@@ -27565,7 +29755,7 @@ func (b Body) List() (wire.BodyListResult, error)
 
 List enumerates the active part's bodies.
 
-mcp:tool body\_list mcp:summary Enumerates the active part's bodies.
+mcp:tool body\_list mcp:summary Enumerates the active part's bodies \(name, solid flag, visibility, face/edge counts\).
 
 <a name="Body.LocateUsingPoint"></a>
 ### func \(Body\) LocateUsingPoint
@@ -27578,6 +29768,23 @@ LocateUsingPoint finds the topology entity nearest the point within the proximit
 
 mcp:tool body\_locate\_using\_point mcp:summary Finds the topology entity nearest the point within the proximity tolerance \(kind empty = any of vertex/edge/face\).
 
+<a name="Body.MinimumDistance"></a>
+### func \(Body\) MinimumDistance
+
+```go
+func (b Body) MinimumDistance(args wire.MinimumDistanceArgs) (wire.MinimumDistanceResult, error)
+```
+
+MinimumDistance returns the closest approach between the body and a transient probe polyline \(e.g. a CAM travel path\), optionally widened by Radius \(the tool cross\-section\). It is the out\-of\-process minimum\-distance measurement for a transient operand; points, Radius and the result are all in database units \(cm\). The result is 0 when the probe \(after Radius\) touches or enters the body's material.
+
+```
+d, _ := c.Body().MinimumDistance(wire.MinimumDistanceArgs{
+	BodyIndex: 0, Points: []float64{0, 0, 5, 4, 0, 5}, Radius: 0.3,
+})
+```
+
+mcp:tool body\_minimum\_distance mcp:summary Minimum distance between the body and a transient probe polyline \(flat x,y,z list in cm\); radius widens the probe into a swept\-tool cylinder; returns the distance \(cm\), 0 when it touches or enters the body — the out\-of\-process projection of MeasureTools.GetMinimumDistance for a transient operand.
+
 <a name="Body.OffsetPlanarWire"></a>
 ### func \(Body\) OffsetPlanarWire
 
@@ -27589,6 +29796,17 @@ OffsetPlanarWire offsets a planar wire by distance in the plane with the given n
 
 mcp:tool wire\_offset\_planar mcp:summary Offsets a planar wire by distance in the plane with the given normal, closing gap corners per closure.
 
+<a name="Body.PhysicalProperties"></a>
+### func \(Body\) PhysicalProperties
+
+```go
+func (b Body) PhysicalProperties(index int, densityGCm3 float64, accuracy string) (wire.MassPropertiesResult, error)
+```
+
+PhysicalProperties returns one body's geometry and mass properties — the per\-body counterpart of Model.PhysicalProperties, which sums all bodies \(\#1078\). DensityGCm3 0 uses the part's material density; accuracy is "low"/"medium"/"high" \(empty ⇒ medium\).
+
+mcp:tool body\_physical\_properties mcp:summary Geometry and mass properties \(volume, area, mass, centroid, inertia\) of one body of the active part.
+
 <a name="Body.RangeBox"></a>
 ### func \(Body\) RangeBox
 
@@ -27599,6 +29817,28 @@ func (b Body) RangeBox(args wire.BodyRangeBoxArgs) (wire.BodyRangeBoxResult, err
 RangeBox returns the body's range box \(topology, precise or oriented\).
 
 mcp:tool body\_range\_box mcp:summary Returns the body's range box \(topology, precise or oriented\).
+
+<a name="Body.Rename"></a>
+### func \(Body\) Rename
+
+```go
+func (b Body) Rename(index int, name string) (wire.BodyInfoResult, error)
+```
+
+Rename sets the display name of the body at index \(from List\); an empty name reverts to the "Solid\{N\}" default. The name is stored per body, survives recompute, and round\-trips in the document \(\#1078\).
+
+mcp:tool body\_rename mcp:summary Set the display name of one body of the active part by index \(empty reverts to the default\).
+
+<a name="Body.SetVisible"></a>
+### func \(Body\) SetVisible
+
+```go
+func (b Body) SetVisible(index int, visible bool) (wire.BodyInfoResult, error)
+```
+
+SetVisible shows or hides the body at index \(from List\), for multi\-body workflows \(\#158\).
+
+mcp:tool body\_set\_visible mcp:summary Show or hide one body of the active part by index.
 
 <a name="Body.Shells"></a>
 ### func \(Body\) Shells
@@ -28101,6 +30341,17 @@ ImportDXF imports an ASCII .dxf file into the active part's drawing geometry.
 
 mcp:tool import\_dxf mcp:summary Import a .dxf file into the active part. A planar drawing becomes a 2D sketch on the chosen plane \(plane: a name from list\_work\_planes, e.g. "XY Plane"; default is the first origin plane\), the DXF origin mapping to the plane origin; a drawing with off\-plane geometry becomes a 3D sketch. Returns whether it imported as 3D, the entity count, and any skipped\-entity warnings.
 
+<a name="Client.ImportPDF"></a>
+### func \(\*Client\) ImportPDF
+
+```go
+func (c *Client) ImportPDF(args wire.ImportPDFArgs) (wire.ImportPDFResult, error)
+```
+
+ImportPDF imports a vector .pdf \(a CAD drawing plotted to PDF\) into the active part's drawing geometry.
+
+mcp:tool import\_pdf mcp:summary Import a vector .pdf file \(a CAD drawing plotted to PDF, e.g. from AutoCAD\) into the active part. Each page's vector paths become a 2D sketch on the chosen plane \(plane: a name from list\_work\_planes, e.g. "XY Plane"; default is the first origin plane\), the page origin mapping to the plane origin. Text and raster images in the page are skipped. Returns the entity count and any per\-page warnings.
+
 <a name="Client.Interaction"></a>
 ### func \(\*Client\) Interaction
 
@@ -28218,6 +30469,15 @@ func (c *Client) Parameters() Parameters
 
 Parameters returns the parameter operation group.
 
+<a name="Client.PointClouds"></a>
+### func \(\*Client\) PointClouds
+
+```go
+func (c *Client) PointClouds() PointClouds
+```
+
+PointClouds returns the point\-cloud method group.
+
 <a name="Client.PositionalReps"></a>
 ### func \(\*Client\) PositionalReps
 
@@ -28298,6 +30558,15 @@ func (c *Client) Styles() Styles
 ```
 
 Styles returns the style\-manager operation group.
+
+<a name="Client.TaskPanels"></a>
+### func \(\*Client\) TaskPanels
+
+```go
+func (c *Client) TaskPanels() TaskPanels
+```
+
+TaskPanels returns the modal task\-panel operation group.
 
 <a name="Client.Theme"></a>
 ### func \(\*Client\) Theme
@@ -28754,6 +31023,15 @@ func (g Constrain) PointOnLine(point, line uint64) (wire.AddConstraintResult, er
 ```
 
 PointOnLine / Midpoint constrain a point onto / to the midpoint of a line.
+
+<a name="Constrain.Symmetric"></a>
+### func \(Constrain\) Symmetric
+
+```go
+func (g Constrain) Symmetric(a, b, mirrorLine uint64) (wire.AddConstraintResult, error)
+```
+
+Symmetric makes points a and b symmetric about a mirror line — their midpoint lies on the line and the a→b segment is perpendicular to it. Pins the mirror DOF of a profile built about a centerline \(e.g. the free corner points of a symmetric tooth shoe\).
 
 <a name="Constrain.Tangent"></a>
 ### func \(Constrain\) Tangent
@@ -29336,6 +31614,28 @@ client.DockableWindows().Set(wire.DockableWindowSpec{
 
 mcp:tool dockable\_windows\_set mcp:summary Creates the window or replaces its title/content if it exists.
 
+<a name="DockableWindows.SetReferences"></a>
+### func \(DockableWindows\) SetReferences
+
+```go
+func (d DockableWindows) SetReferences(windowID, controlID string, refs []string) (wire.OKResult, error)
+```
+
+SetReferences replaces a referenceList control's rows exactly as an Add\-from\-selection would: the host updates the stored rows and notifies the owning add\-in with a wire.PanelReferencesChangedEvent. Refs is the full new set.
+
+mcp:tool set\_panel\_references mcp:summary Replace a reference\-list control's rows \(as Add\-from\-selection would\), notifying the add\-in.
+
+<a name="DockableWindows.SetValue"></a>
+### func \(DockableWindows\) SetValue
+
+```go
+func (d DockableWindows) SetValue(windowID, controlID, value string) (wire.OKResult, error)
+```
+
+SetValue drives one editable control of the window to a value, exactly as a user edit would: the host updates the stored control and notifies the owning add\-in, which may react \(e.g. switch a view and re\-render\). Value is the control's string form — the option text for a dropdown/combo, "true"/"false" for a checkbox, the number for a value editor/slider, the text for a text box.
+
+mcp:tool set\_panel\_value mcp:summary Set one editable control of an add\-in dockable window to a value \(as a user edit would\), notifying the add\-in.
+
 <a name="DockableWindows.SetVisible"></a>
 ### func \(DockableWindows\) SetVisible
 
@@ -29495,6 +31795,21 @@ FileReferences returns the document\-side view of a document's file references: 
 
 mcp:tool documents\_list\_file\_references mcp:summary Returns the document\-side view of a document's file references: status plus the bridge to the resolved document \(M03\-F07\).
 
+<a name="Documents.GetEndOfPart"></a>
+### func \(Documents\) GetEndOfPart
+
+```go
+func (d Documents) GetEndOfPart() (wire.EndOfPartResult, error)
+```
+
+GetEndOfPart returns the active part's end\-of\-part rollback marker: its feature\-index position \(\-1 at the end\) and whether the part is currently rolled back \(\#141\).
+
+```
+eop, err := c.Documents().GetEndOfPart()
+```
+
+mcp:tool documents\_get\_end\_of\_part mcp:summary Returns the active part's end\-of\-part marker position \(\-1 at the end\) and whether it is rolled back \(\#141\).
+
 <a name="Documents.GetProperty"></a>
 ### func \(Documents\) GetProperty
 
@@ -29505,6 +31820,21 @@ func (d Documents) GetProperty(id uint64, set, name string) (wire.PropertyResult
 GetProperty returns one document property addressed by its set and name \(\#156\).
 
 mcp:tool documents\_get\_property mcp:summary Returns one document property addressed by its set and name \(\#156\).
+
+<a name="Documents.GetSketchSettings"></a>
+### func \(Documents\) GetSketchSettings
+
+```go
+func (d Documents) GetSketchSettings(id uint64) (wire.SketchSettingsResult, error)
+```
+
+GetSketchSettings returns the document's persisted sketch\-authoring defaults — the constraint\- inference toggles and family priority the sketch tools read \(\#147\).
+
+```
+s, err := c.Documents().GetSketchSettings(doc.ID)
+```
+
+mcp:tool documents\_get\_sketch\_settings mcp:summary Returns the document's persisted sketch settings \(constraint inference toggles and priority\) \(\#147\).
 
 <a name="Documents.GetUnits"></a>
 ### func \(Documents\) GetUnits
@@ -29597,6 +31927,17 @@ info, err := c.Documents().Open(wire.OpenDocumentArgs{FullDocumentName: "/w/brac
 
 mcp:tool documents\_open mcp:summary Loads the document at the given full document name \(or returns the already\-open one\) and makes it active \(\#138\).
 
+<a name="Documents.Rebuild"></a>
+### func \(Documents\) Rebuild
+
+```go
+func (d Documents) Rebuild(acceptErrorsAndContinue bool) (wire.UpdateDocumentResult, error)
+```
+
+Rebuild recomputes the active document's entire feature program as if all entities were dirtied \(\#139\) — the full parametric rebuild.
+
+mcp:tool rebuild\_document mcp:summary Recompute the active document's entire feature program \(full rebuild\).
+
 <a name="Documents.RegisterSubType"></a>
 ### func \(Documents\) RegisterSubType
 
@@ -29636,6 +31977,17 @@ RemoveInterest deletes the \(clientID, name\) interest record.
 
 mcp:tool documents\_remove\_interest mcp:summary Deletes the \(clientID, name\) interest record.
 
+<a name="Documents.RequiresUpdate"></a>
+### func \(Documents\) RequiresUpdate
+
+```go
+func (d Documents) RequiresUpdate() (wire.RequiresUpdateResult, error)
+```
+
+RequiresUpdate reports whether the active document has out\-of\-date features a recompute would change \(\#139\) — the read\-only "needs update" flag.
+
+mcp:tool document\_requires\_update mcp:summary Report whether the active document has out\-of\-date features needing a recompute.
+
 <a name="Documents.Save"></a>
 ### func \(Documents\) Save
 
@@ -29669,6 +32021,21 @@ SaveCopyAs writes a copy of the document to a target file without retargeting th
 
 mcp:tool documents\_save\_copy\_as mcp:summary Writes a copy of the document to a target file without retargeting the in\-memory document \(M03\-F09\).
 
+<a name="Documents.SetEndOfPart"></a>
+### func \(Documents\) SetEndOfPart
+
+```go
+func (d Documents) SetEndOfPart(position int) (wire.EndOfPartResult, error)
+```
+
+SetEndOfPart moves the active part's end\-of\-part marker to the feature index position \(a negative index restores it to the end, re\-including every feature\), returning the marker's new state \(\#141\).
+
+```
+c.Documents().SetEndOfPart(2) // roll back so features after index 2 are suppressed
+```
+
+mcp:tool documents\_set\_end\_of\_part mcp:summary Moves the active part's end\-of\-part marker to a feature index \(negative restores it to the end\), returning its new state \(\#141\).
+
 <a name="Documents.SetProperty"></a>
 ### func \(Documents\) SetProperty
 
@@ -29684,6 +32051,23 @@ c.Documents().SetProperty(doc.ID, "Design Tracking Properties", "Part Number",
 ```
 
 mcp:tool documents\_set\_property mcp:summary Creates or replaces a document property's typed value, returning its new state \(\#156\).
+
+<a name="Documents.SetSketchSettings"></a>
+### func \(Documents\) SetSketchSettings
+
+```go
+func (d Documents) SetSketchSettings(id uint64, settings types.SketchSettings) (wire.SketchSettingsResult, error)
+```
+
+SetSketchSettings replaces the document's sketch settings, returning their new state \(\#147\).
+
+```
+c.Documents().SetSketchSettings(doc.ID, types.SketchSettings{
+    InferConstraints: true, AutoApplyConstraints: false,
+    ConstraintPriority: types.PriorityHorizontalVertical})
+```
+
+mcp:tool documents\_set\_sketch\_settings mcp:summary Replaces the document's sketch settings \(constraint inference toggles and priority\), returning their new state \(\#147\).
 
 <a name="Documents.SetUnits"></a>
 ### func \(Documents\) SetUnits
@@ -29706,6 +32090,17 @@ func (d Documents) SubTypes() (wire.ListDocumentSubTypesResult, error)
 SubTypes returns the registered flavored subtypes.
 
 mcp:tool documents\_list\_sub\_types mcp:summary Returns the registered flavored subtypes.
+
+<a name="Documents.Update"></a>
+### func \(Documents\) Update
+
+```go
+func (d Documents) Update(acceptErrorsAndContinue bool) (wire.UpdateDocumentResult, error)
+```
+
+Update recomputes the active document's out\-of\-date features \(\#139\). With acceptErrorsAndContinue it succeeds and reports sick features; otherwise a sick feature fails.
+
+mcp:tool update\_document mcp:summary Recompute the active document's out\-of\-date features; reports sick features.
 
 <a name="Drawing"></a>
 ## type Drawing
@@ -30479,6 +32874,15 @@ func (d *EventDispatcher) OnAssemblyFeatures(fn func(wire.AssemblyFeaturesChange
 
 OnAssemblyFeatures subscribes to assemblyFeatures.changed: the active assembly's machining\-feature program was re\-evaluated \(the payload carries each feature's resulting health; re\-read detail with assemblyFeatures.list\) \(M11\-F08\).
 
+<a name="EventDispatcher.OnFeature"></a>
+### func \(\*EventDispatcher\) OnFeature
+
+```go
+func (d *EventDispatcher) OnFeature(fn func(wire.FeatureLifecycleEvent))
+```
+
+OnFeature subscribes to the three feature\-lifecycle events \(feature.added/.edited/.deleted\); the payload's Type says which fired and carries the affected feature's identity \(\#148\).
+
 <a name="EventDispatcher.OnFileDialogHook"></a>
 ### func \(\*EventDispatcher\) OnFileDialogHook
 
@@ -30506,6 +32910,15 @@ func (d *EventDispatcher) OnFileResolution(fn func(wire.FileResolutionEventPaylo
 
 OnFileResolution subscribes to file.resolution: a referenced document name failed to resolve \(ResolvedName carries the substitute, if any\).
 
+<a name="EventDispatcher.OnObjectRenamed"></a>
+### func \(\*EventDispatcher\) OnObjectRenamed
+
+```go
+func (d *EventDispatcher) OnObjectRenamed(fn func(wire.ObjectRenamedEvent))
+```
+
+OnObjectRenamed subscribes to object.renamed: a body/sketch/feature/occurrence/document was renamed; the payload carries the object kind, its reference key, and the old and new names \(\#1644\).
+
 <a name="EventDispatcher.OnOccurrence"></a>
 ### func \(\*EventDispatcher\) OnOccurrence
 
@@ -30514,6 +32927,24 @@ func (d *EventDispatcher) OnOccurrence(fn func(wire.OccurrenceEventPayload))
 ```
 
 OnOccurrence subscribes to the five assembly occurrence\-lifecycle events \(occurrence.added/.deleted/.replaced/.transformed/.suppressed\); the payload's Type says which fired and carries the affected occurrence's identity \(M11\-F07\).
+
+<a name="EventDispatcher.OnPropertyChanged"></a>
+### func \(\*EventDispatcher\) OnPropertyChanged
+
+```go
+func (d *EventDispatcher) OnPropertyChanged(fn func(wire.PropertyChangedEvent))
+```
+
+OnPropertyChanged subscribes to property.changed: an object's property \(suppression, a sketch setting\) changed; the payload carries the object identity, the property name, and old/new values \(\#1644\).
+
+<a name="EventDispatcher.OnSketchEdit"></a>
+### func \(\*EventDispatcher\) OnSketchEdit
+
+```go
+func (d *EventDispatcher) OnSketchEdit(fn func(wire.SketchEditEvent))
+```
+
+OnSketchEdit subscribes to the sketch\-edit\-mode events \(sketch.editEntered/.editExited\); the payload's Type says which fired and carries the sketch's identity \(\#148\).
 
 <a name="EventDispatcher.OnTransaction"></a>
 ### func \(\*EventDispatcher\) OnTransaction
@@ -30589,6 +33020,39 @@ func (f Features) List() (wire.ListFeatureKindsResult, error)
 List returns every feature operation Add can create, each with its args schema.
 
 mcp:tool list\_feature\_kinds mcp:summary List the feature operations add\_feature can create, each with its JSON args schema.
+
+<a name="Features.MirrorFeatures"></a>
+### func \(Features\) MirrorFeatures
+
+```go
+func (f Features) MirrorFeatures(args wire.MirrorFeatureArgs) (json.RawMessage, error)
+```
+
+MirrorFeatures mirrors features across a plane \(\#189\).
+
+mcp:tool mirror\_features mcp:summary Mirror existing features across a plane. \{sourceFeatures:\[names\], normal:\[x,y,z\], origin?\}.
+
+<a name="Features.PatternCircular"></a>
+### func \(Features\) PatternCircular
+
+```go
+func (f Features) PatternCircular(args wire.CircularPatternFeatureArgs) (json.RawMessage, error)
+```
+
+PatternCircular replicates one or more existing features in a circular array about an axis \(\#189\) — the typed form of an add\_feature call with kind patternCircular. The count may be a parameter expression \(args.CountExpr, e.g. "slots"\), enabling the canonical parametric workflow: model one slot, cut it, then circular\-pattern it N = slots.
+
+mcp:tool pattern\_circular mcp:summary Circular\-pattern existing features about an axis. \{sourceFeatures:\[names\], count or countExpr, angle:"360 deg", axisPoint?, axisDir?\}.
+
+<a name="Features.PatternRectangular"></a>
+### func \(Features\) PatternRectangular
+
+```go
+func (f Features) PatternRectangular(args wire.RectangularPatternFeatureArgs) (json.RawMessage, error)
+```
+
+PatternRectangular replicates features on a rectangular grid \(\#189\); CountX/CountY may be given as parameter expressions \(CountXExpr/CountYExpr\).
+
+mcp:tool pattern\_rectangular mcp:summary Rectangular\-pattern existing features on a grid. \{sourceFeatures:\[names\], countX/countY or \*Expr, stepX:\[x,y,z\] cm, stepY?\}.
 
 <a name="Features.Rename"></a>
 ### func \(Features\) Rename
@@ -30940,6 +33404,17 @@ func (g Graphics) AddBodyOverlay(clientID, bodyKey string, color []float32) (wir
 AddBodyOverlay renders an existing B\-rep body/face \(by its persistent reference key\) as a persistent overlay in an override color — the geometry stays host\-side \(no mesh shipped\).
 
 mcp:tool add\_body\_overlay mcp:summary Overlay an existing B\-rep body/face \(by reference key\) in an override color, rendered host\-side.
+
+<a name="Graphics.AddFloodPlot"></a>
+### func \(Graphics\) AddFloodPlot
+
+```go
+func (g Graphics) AddFloodPlot(clientID string, coords []float64, indices []int, scalars []float64, mapper wire.GraphicsColorMapper, opacity float32) (wire.SetClientGraphicsResult, error)
+```
+
+AddFloodPlot submits a scalar\-mapped triangle mesh as an FEA\-style flood plot drawn ON TOP of the model \(depth test disabled\) at the given opacity, so the field projects over the analyzed geometry instead of being occluded by it — the canonical way an FEA add\-in shows a result field over its part/assembly. opacity is 0..1 \(e.g. 0.6 lets the part edges read through the field\); coords are xyz triples, scalars one per vertex.
+
+Unlike AddHeatmap \(a persistent, depth\-tested overlay for coloring a 3D surface that has its own normals\), a flood plot is a flat data layer with no surface normals, so it is rendered unlit and over the geometry.
 
 <a name="Graphics.AddHeatmap"></a>
 ### func \(Graphics\) AddHeatmap
@@ -31811,6 +34286,17 @@ type Model struct {
 }
 ```
 
+<a name="Model.AddHighlightItems"></a>
+### func \(Model\) AddHighlightItems
+
+```go
+func (m Model) AddHighlightItems(name string, refs []string) (wire.HighlightSetInfo, error)
+```
+
+AddHighlightItems adds model references \(from ReferenceKeys\) to a highlight set \(\#157\).
+
+mcp:tool add\_highlight\_items mcp:summary Add model references to a highlight set.
+
 <a name="Model.ClearSelection"></a>
 ### func \(Model\) ClearSelection
 
@@ -31822,6 +34308,28 @@ ClearSelection clears the whole selection. Returns the now\-empty selection.
 
 mcp:tool clear\_selection mcp:summary Clear the current selection.
 
+<a name="Model.CreateHighlightSet"></a>
+### func \(Model\) CreateHighlightSet
+
+```go
+func (m Model) CreateHighlightSet(name, color string) (wire.HighlightSetInfo, error)
+```
+
+CreateHighlightSet adds a named, colored emphasis group \(\#157\) the viewport outlines without selecting; add references with AddHighlightItems.
+
+mcp:tool create\_highlight\_set mcp:summary Create a named, colored highlight set \(emphasis group\) the viewport outlines without selecting.
+
+<a name="Model.DeleteHighlightSet"></a>
+### func \(Model\) DeleteHighlightSet
+
+```go
+func (m Model) DeleteHighlightSet(name string) (wire.OKResult, error)
+```
+
+DeleteHighlightSet removes a highlight set \(\#157\).
+
+mcp:tool delete\_highlight\_set mcp:summary Delete a highlight set.
+
 <a name="Model.Deselect"></a>
 ### func \(Model\) Deselect
 
@@ -31832,6 +34340,17 @@ func (m Model) Deselect(refs []string) (wire.SelectionResult, error)
 Deselect removes the named entities from the current selection. Returns the new selection.
 
 mcp:tool deselect\_entities mcp:summary Remove model entities \(by reference string\) from the current selection.
+
+<a name="Model.HighlightSets"></a>
+### func \(Model\) HighlightSets
+
+```go
+func (m Model) HighlightSets() (wire.ListHighlightSetsResult, error)
+```
+
+HighlightSets lists the active session's highlight sets \(\#157\).
+
+mcp:tool list\_highlight\_sets mcp:summary List the session's highlight sets \(name, colour, item count\).
 
 <a name="Model.ReferenceKeys"></a>
 ### func \(Model\) ReferenceKeys
@@ -31865,6 +34384,17 @@ func (m Model) Selection() (wire.SelectionResult, error)
 Selection returns the current selection summary.
 
 mcp:tool get\_selection mcp:summary Read the current selection.
+
+<a name="Model.SetHighlightSetColor"></a>
+### func \(Model\) SetHighlightSetColor
+
+```go
+func (m Model) SetHighlightSetColor(name, color string) (wire.HighlightSetInfo, error)
+```
+
+SetHighlightSetColor re\-colours a highlight set to a "\#rrggbb" colour \(\#157\).
+
+mcp:tool set\_highlight\_set\_color mcp:summary Re\-colour a highlight set.
 
 <a name="Model.Tree"></a>
 ### func \(Model\) Tree
@@ -32382,7 +34912,7 @@ Sketch returns the sketch options \(grid \+ snapping\).
 <a name="Parameters"></a>
 ## type Parameters
 
-Parameters is the parameter operation group for the active part.
+Parameters is the parameter operation group for the active document — a part OR an assembly \(both are parameter holders\).
 
 ```go
 type Parameters struct {
@@ -32509,7 +35039,7 @@ func (p Parameters) Get(name string) (wire.ParameterInfo, error)
 
 Get returns one parameter by name.
 
-mcp:tool get\_parameter mcp:summary Get one parameter of the active part by name.
+mcp:tool get\_parameter mcp:summary Get one parameter of the active document \(part or assembly\) by name.
 
 <a name="Parameters.GetDetail"></a>
 ### func \(Parameters\) GetDetail
@@ -32551,9 +35081,9 @@ mcp:tool parameters\_import mcp:summary Applies a parameter\-set XML document: n
 func (p Parameters) List() (wire.ListParametersResult, error)
 ```
 
-List returns the active part's parameters.
+List returns the active document's parameters \(part or assembly\).
 
-mcp:tool list\_parameters mcp:summary List the active part's parameters \(expression \+ evaluated value\).
+mcp:tool list\_parameters mcp:summary List the active document's parameters \(expression \+ evaluated value\).
 
 <a name="Parameters.ListDerivedTables"></a>
 ### func \(Parameters\) ListDerivedTables
@@ -32562,9 +35092,9 @@ mcp:tool list\_parameters mcp:summary List the active part's parameters \(expres
 func (p Parameters) ListDerivedTables() (wire.ListDerivedParameterTablesResult, error)
 ```
 
-ListDerivedTables returns the active part's derived parameter tables with their links, candidates, and health.
+ListDerivedTables returns the active document's derived parameter tables \(part or assembly\) with their links, candidates, and health.
 
-mcp:tool parameters\_derived\_tables\_list mcp:summary Returns the active part's derived parameter tables with their links, candidates, and health.
+mcp:tool parameters\_derived\_tables\_list mcp:summary Returns the active document's derived parameter tables \(part or assembly\) with their links, candidates, and health.
 
 <a name="Parameters.ListGroups"></a>
 ### func \(Parameters\) ListGroups
@@ -32573,9 +35103,9 @@ mcp:tool parameters\_derived\_tables\_list mcp:summary Returns the active part's
 func (p Parameters) ListGroups() (wire.ListParameterGroupsResult, error)
 ```
 
-ListGroups returns the active part's custom parameter groups with their members, in creation order.
+ListGroups returns the active document's custom parameter groups \(part or assembly\) with their members, in creation order.
 
-mcp:tool parameters\_groups\_list mcp:summary Returns the active part's custom parameter groups with their members, in creation order.
+mcp:tool parameters\_groups\_list mcp:summary Returns the active document's custom parameter groups \(part or assembly\) with their members, in creation order.
 
 <a name="Parameters.RemoveGroupMember"></a>
 ### func \(Parameters\) RemoveGroupMember
@@ -32708,6 +35238,193 @@ func (p Pattern) Rectangular(entities []uint64, count1, count2 int, spacing1, sp
 Rectangular duplicates the seed entities on a count1×count2 grid stepped by the unit\-bearing spacings along the default axes; returns the created copy ids.
 
 mcp:tool add\_sketch\_pattern mcp:summary Pattern selected entities: \{sketchIndex, kind:"rectangular"|"circular", entities, …\} with counts and spacing/angle expressions.
+
+<a name="PointClouds"></a>
+## type PointClouds
+
+PointClouds is the attached\-scan method group \(M17\-F06, Oblikovati/Oblikovati\#645\): attach, query, place, and budget laser\-scan / photogrammetry clouds on the active part.
+
+```go
+type PointClouds struct {
+    // contains filtered or unexported fields
+}
+```
+
+<a name="PointClouds.AddCrop"></a>
+### func \(PointClouds\) AddCrop
+
+```go
+func (p PointClouds) AddCrop(cloud string, min, max types.Point) (wire.PointCloudCropInfo, error)
+```
+
+AddCrop adds an active crop over the model\-space box \[min, max\] on the named cloud, limiting its display to points inside \(the host mints the crop name\).
+
+mcp:tool point\_clouds\_add\_crop mcp:summary Add a crop volume that limits a point cloud's display to a model\-space box.
+
+<a name="PointClouds.Attach"></a>
+### func \(PointClouds\) Attach
+
+```go
+func (p PointClouds) Attach(name, fullFileName string) (wire.PointCloudInfo, error)
+```
+
+Attach reads the scan file at fullFileName and attaches it to the active part. An empty name lets the host mint one \(Cloud1, Cloud2, …\).
+
+mcp:tool point\_clouds\_attach mcp:summary Attach a laser\-scan / photogrammetry file \(.xyz/.pts\) to the active part as a referenced point cloud.
+
+<a name="PointClouds.Delete"></a>
+### func \(PointClouds\) Delete
+
+```go
+func (p PointClouds) Delete(name string) (wire.DeletePointCloudResult, error)
+```
+
+Delete removes the named cloud from the active part.
+
+mcp:tool point\_clouds\_delete mcp:summary Remove an attached point cloud from the active part by name.
+
+<a name="PointClouds.DeleteCrop"></a>
+### func \(PointClouds\) DeleteCrop
+
+```go
+func (p PointClouds) DeleteCrop(cloud, crop string) (wire.DeletePointCloudCropResult, error)
+```
+
+DeleteCrop removes a named crop from a cloud.
+
+mcp:tool point\_clouds\_delete\_crop mcp:summary Remove a crop volume from a point cloud by name.
+
+<a name="PointClouds.FitPlane"></a>
+### func \(PointClouds\) FitPlane
+
+```go
+func (p PointClouds) FitPlane(cloud string) (wire.FitPointCloudPlaneResult, error)
+```
+
+FitPlane fits a least\-squares work plane to the named cloud's displayed points \(those passing its active crops\) and returns the new work plane's name with the fitted origin \(centroid\) and unit normal. Crop to a planar region first to control what the plane is fitted to.
+
+mcp:tool point\_clouds\_fit\_plane mcp:summary Fit a work plane to a point cloud's displayed points \(least\-squares\).
+
+<a name="PointClouds.FromModelSpace"></a>
+### func \(PointClouds\) FromModelSpace
+
+```go
+func (p PointClouds) FromModelSpace(name string, point types.Point) (wire.PointCloudSpaceResult, error)
+```
+
+FromModelSpace maps a model\-space point into the named cloud's local space \(OK is false when the placement is non\-invertible\).
+
+mcp:tool point\_clouds\_from\_model\_space mcp:summary Map a model\-space point into a cloud's local space.
+
+<a name="PointClouds.Get"></a>
+### func \(PointClouds\) Get
+
+```go
+func (p PointClouds) Get(name string) (wire.PointCloudInfo, error)
+```
+
+Get returns one attached cloud's state by name.
+
+mcp:tool point\_clouds\_get mcp:summary Return one attached point cloud's state \(placement, scale, point counts\) by name.
+
+<a name="PointClouds.List"></a>
+### func \(PointClouds\) List
+
+```go
+func (p PointClouds) List() (wire.ListPointCloudsResult, error)
+```
+
+List enumerates the active part's attached clouds.
+
+mcp:tool point\_clouds\_list mcp:summary Enumerate the active part's attached point clouds \(name, point counts, scale, visibility\).
+
+<a name="PointClouds.ListCrops"></a>
+### func \(PointClouds\) ListCrops
+
+```go
+func (p PointClouds) ListCrops(cloud string) (wire.ListPointCloudCropsResult, error)
+```
+
+ListCrops enumerates the named cloud's crop volumes.
+
+mcp:tool point\_clouds\_list\_crops mcp:summary Enumerate a point cloud's crop volumes \(name, active, box\).
+
+<a name="PointClouds.NearestPoint"></a>
+### func \(PointClouds\) NearestPoint
+
+```go
+func (p PointClouds) NearestPoint(cloud string, point types.Point) (wire.NearestPointResult, error)
+```
+
+NearestPoint snaps the model\-space point onto the named cloud, returning its scan point nearest the query and the distance to it \(Found is false only for an empty cloud\). Compose with WorkPoints.Create to anchor a datum on the as\-built scan data.
+
+mcp:tool point\_clouds\_nearest\_point mcp:summary Find a point cloud's scan point nearest a model\-space query \(snap\).
+
+<a name="PointClouds.SetCropActive"></a>
+### func \(PointClouds\) SetCropActive
+
+```go
+func (p PointClouds) SetCropActive(cloud, crop string, active bool) (wire.PointCloudCropInfo, error)
+```
+
+SetCropActive toggles whether a named crop limits the cloud's display.
+
+mcp:tool point\_clouds\_set\_crop\_active mcp:summary Toggle whether a point cloud crop volume limits display.
+
+<a name="PointClouds.SetDensity"></a>
+### func \(PointClouds\) SetDensity
+
+```go
+func (p PointClouds) SetDensity(name string, maximumPointCount int) (wire.PointCloudInfo, error)
+```
+
+SetDensity sets the named cloud's display budget \(MaximumPointCount\); 0 shows every point.
+
+mcp:tool point\_clouds\_set\_density mcp:summary Set an attached point cloud's display point budget by name \(0 = show all\).
+
+<a name="PointClouds.SetScale"></a>
+### func \(PointClouds\) SetScale
+
+```go
+func (p PointClouds) SetScale(name string, scale float64) (wire.PointCloudInfo, error)
+```
+
+SetScale sets the named cloud's uniform cloud→model scale \(must be positive\).
+
+mcp:tool point\_clouds\_set\_scale mcp:summary Set an attached point cloud's uniform scale by name \(must be positive\).
+
+<a name="PointClouds.SetTransform"></a>
+### func \(PointClouds\) SetTransform
+
+```go
+func (p PointClouds) SetTransform(name string, transform types.Matrix) (wire.PointCloudInfo, error)
+```
+
+SetTransform sets the named cloud's cloud→model placement.
+
+mcp:tool point\_clouds\_set\_transform mcp:summary Set an attached point cloud's placement transform by name.
+
+<a name="PointClouds.SetVisible"></a>
+### func \(PointClouds\) SetVisible
+
+```go
+func (p PointClouds) SetVisible(name string, visible bool) (wire.PointCloudInfo, error)
+```
+
+SetVisible shows or hides the named cloud.
+
+mcp:tool point\_clouds\_set\_visible mcp:summary Show or hide an attached point cloud by name.
+
+<a name="PointClouds.ToModelSpace"></a>
+### func \(PointClouds\) ToModelSpace
+
+```go
+func (p PointClouds) ToModelSpace(name string, point types.Point) (wire.PointCloudSpaceResult, error)
+```
+
+ToModelSpace maps a point from the named cloud's local space into model space.
+
+mcp:tool point\_clouds\_to\_model\_space mcp:summary Map a point from a cloud's local space into model space.
 
 <a name="PositionalReps"></a>
 ## type PositionalReps
@@ -32984,6 +35701,15 @@ func (s Sketch) AddArcByCenterStartEnd(index int, center, start, end []float64, 
 
 AddArcByCenterStartEnd adds an arc from a center, start, and end point; ccw orients it.
 
+<a name="Sketch.AddArcByCenterStartEndExpr"></a>
+### func \(Sketch\) AddArcByCenterStartEndExpr
+
+```go
+func (s Sketch) AddArcByCenterStartEndExpr(index int, center, start, end []string, ccw, construction bool) (wire.AddSketchEntityResult, error)
+```
+
+AddArcByCenterStartEndExpr adds a center\-start\-end arc whose three points are parameter expressions \(each \["x\-expr","y\-expr"\]\); ccw orients it. The expression form lets a generated arc's center and endpoints track parameters \(a magnet arc on a rotor\) \(\#189\).
+
 <a name="Sketch.AddArcByThreePoints"></a>
 ### func \(Sketch\) AddArcByThreePoints
 
@@ -33118,6 +35844,15 @@ func (s Sketch) AddLine(index int, a, b []float64, construction bool) (wire.AddS
 
 AddLine adds a line between two points \(each \[x,y\] in cm\).
 
+<a name="Sketch.AddLineExpr"></a>
+### func \(Sketch\) AddLineExpr
+
+```go
+func (s Sketch) AddLineExpr(index int, a, b []string, construction bool) (wire.AddSketchEntityResult, error)
+```
+
+AddLineExpr adds a line whose endpoints are parameter expressions \(\#189\): a and b are each \["x\-expr","y\-expr"\] evaluated through the document's parameter engine \("bore\_r", "slot\_w/2 \+ 1 mm"\), so the line is parametric at construction. Use this over [Sketch.AddLine](<#Sketch.AddLine>) when a generated profile's vertices must track parameters \(a stator slot, a linkage\).
+
 <a name="Sketch.AddOffsetSpline"></a>
 ### func \(Sketch\) AddOffsetSpline
 
@@ -33135,6 +35870,15 @@ func (s Sketch) AddPoint(index int, p []float64) (wire.AddSketchEntityResult, er
 ```
 
 AddPoint adds a standalone sketch point at \[x,y\] \(cm\).
+
+<a name="Sketch.AddPointExpr"></a>
+### func \(Sketch\) AddPointExpr
+
+```go
+func (s Sketch) AddPointExpr(index int, p []string) (wire.AddSketchEntityResult, error)
+```
+
+AddPointExpr adds a standalone sketch point whose coordinates are parameter expressions \(p is \["x\-expr","y\-expr"\]\); see [Sketch.AddLineExpr](<#Sketch.AddLineExpr>) \(\#189\).
 
 <a name="Sketch.AddPolygon"></a>
 ### func \(Sketch\) AddPolygon
@@ -33267,6 +36011,17 @@ func (s Sketch) Copy(index int, entities []uint64, dx, dy float64) (wire.Transfo
 
 Copy duplicates a selection offset by \[dx,dy\] \(cm\), returning the new entity ids.
 
+<a name="Sketch.CopyTo"></a>
+### func \(Sketch\) CopyTo
+
+```go
+func (s Sketch) CopyTo(args wire.CopySketchArgs) (wire.CopySketchResult, error)
+```
+
+CopyTo copies geometry from one sketch into another \(\#151\) — reuse a profile across planes. Empty EntityIDs copies the whole sketch; Position offsets the copies in the target plane.
+
+mcp:tool sketch\_copy\_to mcp:summary Copy geometry from one 2D sketch into another \(optionally a subset, optionally offset\).
+
 <a name="Sketch.Create"></a>
 ### func \(Sketch\) Create
 
@@ -33310,6 +36065,17 @@ func (s Sketch) DeleteBlockDefinition(name string) (wire.OKResult, error)
 DeleteBlockDefinition removes a block definition by name. A definition that still has instances is rejected; the error names the consuming sketches.
 
 mcp:tool sketch\_block\_definitions\_delete mcp:summary Removes a block definition by name.
+
+<a name="Sketch.Dependents"></a>
+### func \(Sketch\) Dependents
+
+```go
+func (s Sketch) Dependents(index int) (wire.SketchDependentsResult, error)
+```
+
+Dependents lists the features that consume the sketch \(\#154\) — the impact of deleting or editing it. Empty when nothing uses the sketch \(then it is safe to delete\).
+
+mcp:tool sketch\_dependents mcp:summary List the features that consume a sketch — what a delete/edit would affect.
 
 <a name="Sketch.Dimension"></a>
 ### func \(Sketch\) Dimension
@@ -34474,6 +37240,39 @@ Set creates or updates a color style, returning the stored style. A style edit p
 
 mcp:tool set\_color\_style mcp:summary Create or update a color style; see get\_color\_style for the shape.
 
+<a name="TaskPanels"></a>
+## type TaskPanels
+
+TaskPanels is the modal task\-panel operation group: show a FreeCAD\-Task\-style modal panel built from declarative controls, with OK/Cancel. The result arrives as a wire.TaskPanelClosedEvent; control edits arrive as the ordinary value/references events keyed on the panel id.
+
+```go
+type TaskPanels struct {
+    // contains filtered or unexported fields
+}
+```
+
+<a name="TaskPanels.Close"></a>
+### func \(TaskPanels\) Close
+
+```go
+func (t TaskPanels) Close(id string) (wire.OKResult, error)
+```
+
+Close dismisses an open task panel programmatically.
+
+mcp:tool task\_panel\_close mcp:summary Dismiss an open task panel programmatically.
+
+<a name="TaskPanels.Show"></a>
+### func \(TaskPanels\) Show
+
+```go
+func (t TaskPanels) Show(p wire.TaskPanelSpec) (wire.OKResult, error)
+```
+
+Show displays the modal task panel \(asynchronous — never blocks; the accept/cancel arrives as a wire.TaskPanelClosedEvent\).
+
+mcp:tool task\_panel\_show mcp:summary Show a modal task panel \(OK/Cancel\) built from declarative controls.
+
 <a name="Theme"></a>
 ## type Theme
 
@@ -34803,6 +37602,17 @@ func (t TransientBRep) List() (wire.BrepListResult, error)
 List enumerates the live transient handles.
 
 mcp:tool brep\_list mcp:summary Enumerates the live transient handles.
+
+<a name="TransientBRep.OffsetFaces"></a>
+### func \(TransientBRep\) OffsetFaces
+
+```go
+func (t TransientBRep) OffsetFaces(args wire.BrepOffsetFacesArgs) (wire.BrepHandleResult, error)
+```
+
+OffsetFaces offsets the named faces of source by distance along their surface normals, returning a transient body of the offset faces to sample \(e.g. CAM surfacing tool compensation\). Parameters: reverse to offset into the solid; tolerance for freeform.
+
+mcp:tool brep\_offset\_faces mcp:summary Offsets the named faces of a body by a distance along their normals; the offset faces come back on a new transient body.
 
 <a name="TransientBRep.Transform"></a>
 ### func \(TransientBRep\) Transform
