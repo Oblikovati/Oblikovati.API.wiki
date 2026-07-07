@@ -460,6 +460,10 @@ Types here are pure data — no dependency on the implementation, no methods tha
   - [func \(p Point2d\) TranslateBy\(v Vector2d\) Point2d](<#Point2d.TranslateBy>)
   - [func \(p \*Point2d\) UnmarshalJSON\(b \[\]byte\) error](<#Point2d.UnmarshalJSON>)
   - [func \(p Point2d\) VectorTo\(o Point2d\) Vector2d](<#Point2d.VectorTo>)
+- [type PointCloudDisplayMode](<#PointCloudDisplayMode>)
+  - [func AllPointCloudDisplayModes\(\) \[\]PointCloudDisplayMode](<#AllPointCloudDisplayModes>)
+  - [func \(m PointCloudDisplayMode\) IsValid\(\) bool](<#PointCloudDisplayMode.IsValid>)
+  - [func \(m PointCloudDisplayMode\) String\(\) string](<#PointCloudDisplayMode.String>)
 - [type PointInferenceKind](<#PointInferenceKind>)
   - [func \(k PointInferenceKind\) String\(\) string](<#PointInferenceKind.String>)
 - [type PointRenderStyleEnum](<#PointRenderStyleEnum>)
@@ -6982,6 +6986,66 @@ func (p Point2d) VectorTo(o Point2d) Vector2d
 ```
 
 VectorTo returns the displacement from p to o.
+
+<a name="PointCloudDisplayMode"></a>
+## type PointCloudDisplayMode
+
+PointCloudDisplayMode is how an attached point cloud is coloured in the viewport \(Oblikovati/Oblikovati\#645\). Unlike the numeric\-id enums, this is a lowercase string token so it is stable in the on\-the\-wire JSON and in the persisted \`.obk\` document without a lookup table:
+
+```
+Default   — the neutral marker colour (the pre-#645 look).
+RGB       — per-point colour decoded from the scan (LAS/PLY/E57), falling back to the marker
+            colour where a point carries none.
+Intensity — per-point greyscale mapped from the scan's intensity channel, normalised over the
+            cloud's decoded range, falling back to the marker colour when the cloud has no
+            usable intensity.
+```
+
+This is the canonical Apache\-2.0 definition; the GPL implementation aliases it \(pointcloud.DisplayMode\) and maps it onto the renderer.
+
+```go
+type PointCloudDisplayMode string
+```
+
+<a name="PointCloudDisplayModeDefault"></a>
+
+```go
+const (
+    // PointCloudDisplayModeDefault renders the cloud in the neutral marker colour (the pre-#645 look).
+    PointCloudDisplayModeDefault PointCloudDisplayMode = "default"
+    // PointCloudDisplayModeRGB renders per-point scan colour, marker colour where a point lacks it.
+    PointCloudDisplayModeRGB PointCloudDisplayMode = "rgb"
+    // PointCloudDisplayModeIntensity renders per-point greyscale from the scan's intensity channel.
+    PointCloudDisplayModeIntensity PointCloudDisplayMode = "intensity"
+)
+```
+
+<a name="AllPointCloudDisplayModes"></a>
+### func AllPointCloudDisplayModes
+
+```go
+func AllPointCloudDisplayModes() []PointCloudDisplayMode
+```
+
+AllPointCloudDisplayModes returns every defined display mode — the source list for a display\-mode picker and for the host's "expected one of …" validation message.
+
+<a name="PointCloudDisplayMode.IsValid"></a>
+### func \(PointCloudDisplayMode\) IsValid
+
+```go
+func (m PointCloudDisplayMode) IsValid() bool
+```
+
+IsValid reports whether m is one of the defined display modes.
+
+<a name="PointCloudDisplayMode.String"></a>
+### func \(PointCloudDisplayMode\) String
+
+```go
+func (m PointCloudDisplayMode) String() string
+```
+
+String returns the mode's user\-facing label \(the display\-mode selector label\), distinct from the lowercase wire/persist token that is the underlying string value. The label lower\-cases back to the token, so writing String\(\) and reading it with strings.ToLower round\-trips a stored mode.
 
 <a name="PointInferenceKind"></a>
 ## type PointInferenceKind
@@ -14232,6 +14296,7 @@ Every type here is plain data with stable JSON tags — no behavior, no dependen
 - [type SetOrientationArgs](<#SetOrientationArgs>)
 - [type SetPointCloudCropActiveArgs](<#SetPointCloudCropActiveArgs>)
 - [type SetPointCloudDensityArgs](<#SetPointCloudDensityArgs>)
+- [type SetPointCloudDisplayModeArgs](<#SetPointCloudDisplayModeArgs>)
 - [type SetPointCloudScaleArgs](<#SetPointCloudScaleArgs>)
 - [type SetPointCloudTransformArgs](<#SetPointCloudTransformArgs>)
 - [type SetPointCloudVisibleArgs](<#SetPointCloudVisibleArgs>)
@@ -15260,6 +15325,7 @@ const (
     MethodPointCloudsSetTransform   = "pointClouds.setTransform"
     MethodPointCloudsSetScale       = "pointClouds.setScale"
     MethodPointCloudsSetDensity     = "pointClouds.setDensity"
+    MethodPointCloudsSetDisplayMode = "pointClouds.setDisplayMode"
     MethodPointCloudsToModelSpace   = "pointClouds.toModelSpace"
     MethodPointCloudsFromModelSpace = "pointClouds.fromModelSpace"
 
@@ -23973,18 +24039,19 @@ type PointCloudCropInfo struct {
 <a name="PointCloudInfo"></a>
 ## type PointCloudInfo
 
-PointCloudInfo is one attached cloud's state. Transform is the cloud→model placement; Scale is the uniform cloud→model factor. TotalPointCount is the scan's size; DisplayedPointCount is how many render after MaximumPointCount is applied \(0 = unbounded\).
+PointCloudInfo is one attached cloud's state. Transform is the cloud→model placement; Scale is the uniform cloud→model factor. TotalPointCount is the scan's size; DisplayedPointCount is how many render after MaximumPointCount is applied \(0 = unbounded\). DisplayMode is how the cloud is coloured in the viewport \(\#645\).
 
 ```go
 type PointCloudInfo struct {
-    Name                string       `json:"name"`
-    Source              string       `json:"source,omitempty"`
-    Visible             bool         `json:"visible"`
-    Scale               float64      `json:"scale"`
-    Transform           types.Matrix `json:"transform"`
-    TotalPointCount     int          `json:"totalPointCount"`
-    DisplayedPointCount int          `json:"displayedPointCount"`
-    MaximumPointCount   int          `json:"maximumPointCount,omitempty"`
+    Name                string                      `json:"name"`
+    Source              string                      `json:"source,omitempty"`
+    Visible             bool                        `json:"visible"`
+    DisplayMode         types.PointCloudDisplayMode `json:"displayMode"`
+    Scale               float64                     `json:"scale"`
+    Transform           types.Matrix                `json:"transform"`
+    TotalPointCount     int                         `json:"totalPointCount"`
+    DisplayedPointCount int                         `json:"displayedPointCount"`
+    MaximumPointCount   int                         `json:"maximumPointCount,omitempty"`
 }
 ```
 
@@ -25548,6 +25615,18 @@ SetPointCloudDensityArgs is the request of [MethodPointCloudsSetDensity](<#Metho
 type SetPointCloudDensityArgs struct {
     Name              string `json:"name"`
     MaximumPointCount int    `json:"maximumPointCount"`
+}
+```
+
+<a name="SetPointCloudDisplayModeArgs"></a>
+## type SetPointCloudDisplayModeArgs
+
+SetPointCloudDisplayModeArgs is the request of [MethodPointCloudsSetDisplayMode](<#MethodCommandsList>): the viewport colouring mode \(default / rgb / intensity, \#645\). An unknown mode is rejected by the host.
+
+```go
+type SetPointCloudDisplayModeArgs struct {
+    Name        string                      `json:"name"`
+    DisplayMode types.PointCloudDisplayMode `json:"displayMode"`
 }
 ```
 
@@ -27961,6 +28040,7 @@ This is the out\-of\-runtime path: an add\-in links only the Apache\-2.0 /api mo
   - [func \(p PointClouds\) NearestPoint\(cloud string, point types.Point\) \(wire.NearestPointResult, error\)](<#PointClouds.NearestPoint>)
   - [func \(p PointClouds\) SetCropActive\(cloud, crop string, active bool\) \(wire.PointCloudCropInfo, error\)](<#PointClouds.SetCropActive>)
   - [func \(p PointClouds\) SetDensity\(name string, maximumPointCount int\) \(wire.PointCloudInfo, error\)](<#PointClouds.SetDensity>)
+  - [func \(p PointClouds\) SetDisplayMode\(name string, mode types.PointCloudDisplayMode\) \(wire.PointCloudInfo, error\)](<#PointClouds.SetDisplayMode>)
   - [func \(p PointClouds\) SetScale\(name string, scale float64\) \(wire.PointCloudInfo, error\)](<#PointClouds.SetScale>)
   - [func \(p PointClouds\) SetTransform\(name string, transform types.Matrix\) \(wire.PointCloudInfo, error\)](<#PointClouds.SetTransform>)
   - [func \(p PointClouds\) SetVisible\(name string, visible bool\) \(wire.PointCloudInfo, error\)](<#PointClouds.SetVisible>)
@@ -35381,6 +35461,17 @@ func (p PointClouds) SetDensity(name string, maximumPointCount int) (wire.PointC
 SetDensity sets the named cloud's display budget \(MaximumPointCount\); 0 shows every point.
 
 mcp:tool point\_clouds\_set\_density mcp:summary Set an attached point cloud's display point budget by name \(0 = show all\).
+
+<a name="PointClouds.SetDisplayMode"></a>
+### func \(PointClouds\) SetDisplayMode
+
+```go
+func (p PointClouds) SetDisplayMode(name string, mode types.PointCloudDisplayMode) (wire.PointCloudInfo, error)
+```
+
+SetDisplayMode sets how the named cloud is coloured in the viewport \(default / rgb / intensity\).
+
+mcp:tool point\_clouds\_set\_display\_mode mcp:summary Set an attached point cloud's viewport colouring mode by name \(default, rgb, or intensity\).
 
 <a name="PointClouds.SetScale"></a>
 ### func \(PointClouds\) SetScale
