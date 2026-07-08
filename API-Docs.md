@@ -19213,16 +19213,18 @@ CreateWorkPlaneArgs is the request of [MethodWorkPlanesCreate](<#MethodCommandsL
 - Refs are work\-feature references the plane is built on — origin constants \(types.WorkRefXYPlane …\), refs returned by [MethodWorkPlanesList](<#MethodCommandsList>), or a face reference for the tangent kinds. Each kind expects a fixed count/order \(e.g. "plane\-offset" wants one plane ref; "three\-points" wants three point refs\).
 - Offset and Angle are unit\-bearing expressions \("10 mm", "45 deg"\) for the offset and line\-plane\-angle kinds.
 - Origin, XAxis, YAxis give the AddFixed frame: the origin point \[x,y,z\] \(model units\) and two in\-plane axis direction components.
+- Visible, when non\-nil, sets the new plane's viewport visibility \(nil ⇒ the model default, visible\). Pass a pointer to false to create a construction datum hidden — e.g. an add\-in that offsets a plane only to sketch on it and does not want the datum cluttering the placed part.
 
 ```go
 type CreateWorkPlaneArgs struct {
-    Kind   string    `json:"kind"`
-    Refs   []string  `json:"refs,omitempty"`
-    Offset string    `json:"offset,omitempty"`
-    Angle  string    `json:"angle,omitempty"`
-    Origin []float64 `json:"origin,omitempty"`
-    XAxis  []float64 `json:"xaxis,omitempty"`
-    YAxis  []float64 `json:"yaxis,omitempty"`
+    Kind    string    `json:"kind"`
+    Refs    []string  `json:"refs,omitempty"`
+    Offset  string    `json:"offset,omitempty"`
+    Angle   string    `json:"angle,omitempty"`
+    Origin  []float64 `json:"origin,omitempty"`
+    XAxis   []float64 `json:"xaxis,omitempty"`
+    YAxis   []float64 `json:"yaxis,omitempty"`
+    Visible *bool     `json:"visible,omitempty"`
 }
 ```
 
@@ -27390,6 +27392,7 @@ type WorkPlaneInfo struct {
     Origin   []float64          `json:"origin"`
     Normal   []float64          `json:"normal"`
     IsOrigin bool               `json:"isOrigin"`
+    Visible  bool               `json:"visible"`
     Healthy  bool               `json:"healthy"`
     Reason   string             `json:"reason,omitempty"`  // why Healthy is false (empty when healthy)
     Kind     string             `json:"kind,omitempty"`    // a types.WorkPlaneKind value
@@ -28427,6 +28430,7 @@ This is the out\-of\-runtime path: an add\-in links only the Apache\-2.0 /api mo
   - [func \(w WorkPlanes\) List\(\) \(wire.ListWorkPlanesResult, error\)](<#WorkPlanes.List>)
   - [func \(w WorkPlanes\) NormalToCurve\(curve, point string\) \(wire.CreateWorkPlaneResult, error\)](<#WorkPlanes.NormalToCurve>)
   - [func \(w WorkPlanes\) Offset\(base, distance string\) \(wire.CreateWorkPlaneResult, error\)](<#WorkPlanes.Offset>)
+  - [func \(w WorkPlanes\) OffsetHidden\(base, distance string\) \(wire.CreateWorkPlaneResult, error\)](<#WorkPlanes.OffsetHidden>)
   - [func \(w WorkPlanes\) PlaneAndPoint\(base, point string\) \(wire.CreateWorkPlaneResult, error\)](<#WorkPlanes.PlaneAndPoint>)
   - [func \(w WorkPlanes\) PlaneAndTangent\(base, face string\) \(wire.CreateWorkPlaneResult, error\)](<#WorkPlanes.PlaneAndTangent>)
   - [func \(w WorkPlanes\) PointAndTangent\(point, face string\) \(wire.CreateWorkPlaneResult, error\)](<#WorkPlanes.PointAndTangent>)
@@ -38674,6 +38678,15 @@ func (w WorkPlanes) Offset(base, distance string) (wire.CreateWorkPlaneResult, e
 ```
 
 Offset adds a plane parallel to base, offset by a unit\-bearing distance \("10 mm"\).
+
+<a name="WorkPlanes.OffsetHidden"></a>
+### func \(WorkPlanes\) OffsetHidden
+
+```go
+func (w WorkPlanes) OffsetHidden(base, distance string) (wire.CreateWorkPlaneResult, error)
+```
+
+OffsetHidden adds a plane\-offset datum like Offset but created hidden \(not drawn in the viewport\) — for a construction plane an add\-in sketches on but does not want cluttering the placed part.
 
 <a name="WorkPlanes.PlaneAndPoint"></a>
 ### func \(WorkPlanes\) PlaneAndPoint
