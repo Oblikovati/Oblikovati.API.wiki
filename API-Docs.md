@@ -682,6 +682,7 @@ Types here are pure data — no dependency on the implementation, no methods tha
   - [func \(v ViewTypeEnum\) String\(\) string](<#ViewTypeEnum.String>)
 - [type WindowState](<#WindowState>)
   - [func \(w WindowState\) String\(\) string](<#WindowState.String>)
+- [type WorkAxisKind](<#WorkAxisKind>)
 - [type WorkPlaneKind](<#WorkPlaneKind>)
 
 
@@ -10005,6 +10006,33 @@ func (w WindowState) String() string
 
 String returns the state's stable name.
 
+<a name="WorkAxisKind"></a>
+## type WorkAxisKind
+
+WorkAxisKind names a datum\-axis constructor, the discriminator of a work\-axis create request. The string values are the stable wire vocabulary — treat them as frozen.
+
+This is the canonical, Apache\-2.0 definition of the public kind names; the GPL host maps each to its model constructor.
+
+```go
+type WorkAxisKind string
+```
+
+<a name="WorkAxisLine"></a>
+
+```go
+const (
+    // WorkAxisLine is a raw grounded axis: fixed geometry from an origin point and a
+    // direction vector, no references (the model's grounded-axis constructor). It is the
+    // axis a revolve or sweep spins about when the axis is not one of the origin axes —
+    // e.g. an axis matching a sketch line.
+    WorkAxisLine WorkAxisKind = "line" // grounded origin + direction (fixedAxisDef)
+
+    // Reference-model constructors (built on points/planes).
+    WorkAxisTwoPoints         WorkAxisKind = "two-points"         // through two points (AddByTwoPoints)
+    WorkAxisPlaneIntersection WorkAxisKind = "plane-intersection" // where two planes meet (AddByPlaneIntersection)
+)
+```
+
 <a name="WorkPlaneKind"></a>
 ## type WorkPlaneKind
 
@@ -13803,6 +13831,8 @@ Every type here is plain data with stable JSON tags — no behavior, no dependen
 - [type CreateSketch3DResult](<#CreateSketch3DResult>)
 - [type CreateSketchArgs](<#CreateSketchArgs>)
 - [type CreateSketchResult](<#CreateSketchResult>)
+- [type CreateWorkAxisArgs](<#CreateWorkAxisArgs>)
+- [type CreateWorkAxisResult](<#CreateWorkAxisResult>)
 - [type CreateWorkPlaneArgs](<#CreateWorkPlaneArgs>)
 - [type CreateWorkPlaneResult](<#CreateWorkPlaneResult>)
 - [type CreateWorkPointArgs](<#CreateWorkPointArgs>)
@@ -14070,6 +14100,7 @@ Every type here is plain data with stable JSON tags — no behavior, no dependen
 - [type ListViewsArgs](<#ListViewsArgs>)
 - [type ListViewsResult](<#ListViewsResult>)
 - [type ListWebViewsResult](<#ListWebViewsResult>)
+- [type ListWorkAxesResult](<#ListWorkAxesResult>)
 - [type ListWorkPlanesResult](<#ListWorkPlanesResult>)
 - [type ListWorkSurfacesResult](<#ListWorkSurfacesResult>)
 - [type LoadEnvironmentImageArgs](<#LoadEnvironmentImageArgs>)
@@ -14420,6 +14451,7 @@ Every type here is plain data with stable JSON tags — no behavior, no dependen
 - [type WireInfo](<#WireInfo>)
 - [type WirePolyline](<#WirePolyline>)
 - [type WireframeDisplayModeOptionsView](<#WireframeDisplayModeOptionsView>)
+- [type WorkAxisInfo](<#WorkAxisInfo>)
 - [type WorkPlaneInfo](<#WorkPlaneInfo>)
 - [type WorkPlaneRefSlot](<#WorkPlaneRefSlot>)
 - [type WorkPlaneScalar](<#WorkPlaneScalar>)
@@ -15010,6 +15042,9 @@ const (
     MethodWorkPlanesRedefine = "workPlanes.redefine"
 
     MethodWorkPointsCreate = "workPoints.create"
+
+    MethodWorkAxesList   = "workAxes.list"
+    MethodWorkAxesCreate = "workAxes.create"
 
     MethodWorkSurfacesList       = "workSurfaces.list"
     MethodWorkSurfacesGet        = "workSurfaces.get"
@@ -19138,6 +19173,38 @@ type CreateSketchResult struct {
 }
 ```
 
+<a name="CreateWorkAxisArgs"></a>
+## type CreateWorkAxisArgs
+
+CreateWorkAxisArgs is the request of [MethodWorkAxesCreate](<#MethodCommandsList>): which constructor \(Kind, a [oblikovati.org/api/types.WorkAxisKind](<https://pkg.go.dev/oblikovati.org/api/types/#WorkAxisKind>) value\) and its inputs.
+
+- Origin and Direction give the grounded "line" axis: the origin point \[x,y,z\] and the axis direction \[dx,dy,dz\], both in database units \(centimetres; Direction is a direction, so only its orientation matters\). This is the raw axis a revolve or sweep spins about when the axis is not one of the origin axes.
+- Refs are work\-feature references for the reference\-model kinds — refs returned by [MethodWorkPointsCreate](<#MethodCommandsList>) / [MethodWorkPlanesList](<#MethodCommandsList>) or origin constants \(types.WorkRefCenter, types.WorkRefXYPlane …\). Each kind expects a fixed count/order: "two\-points" wants two point refs; "plane\-intersection" wants two plane refs.
+
+```go
+type CreateWorkAxisArgs struct {
+    Kind      string    `json:"kind"`
+    Origin    []float64 `json:"origin,omitempty"`
+    Direction []float64 `json:"direction,omitempty"`
+    Refs      []string  `json:"refs,omitempty"`
+}
+```
+
+<a name="CreateWorkAxisResult"></a>
+## type CreateWorkAxisResult
+
+CreateWorkAxisResult is the response of [MethodWorkAxesCreate](<#MethodCommandsList>): the new axis's index in the work\-axes collection, its stable reference \(for building further datums — a two\-plane bisector, a normal\-to\-curve plane, or a revolve axis\), its name, and whether it resolved \(an unsatisfiable definition reports healthy=false, with Reason, rather than failing the call\).
+
+```go
+type CreateWorkAxisResult struct {
+    Index   int    `json:"index"`
+    Ref     string `json:"ref"`
+    Name    string `json:"name"`
+    Healthy bool   `json:"healthy"`
+    Reason  string `json:"reason,omitempty"` // why Healthy is false (empty when healthy)
+}
+```
+
 <a name="CreateWorkPlaneArgs"></a>
 ## type CreateWorkPlaneArgs
 
@@ -22640,6 +22707,17 @@ ListWebViewsResult is the response of [MethodDialogsListWebViews](<#MethodComman
 ```go
 type ListWebViewsResult struct {
     Views []WebDialogSpec `json:"views"`
+}
+```
+
+<a name="ListWorkAxesResult"></a>
+## type ListWorkAxesResult
+
+ListWorkAxesResult is the response of [MethodWorkAxesList](<#MethodCommandsList>).
+
+```go
+type ListWorkAxesResult struct {
+    Axes []WorkAxisInfo `json:"axes"`
 }
 ```
 
@@ -27280,6 +27358,25 @@ type WireframeDisplayModeOptionsView struct {
 }
 ```
 
+<a name="WorkAxisInfo"></a>
+## type WorkAxisInfo
+
+WorkAxisInfo is one row of [MethodWorkAxesList](<#MethodCommandsList>): a datum axis's identity and current geometry \(Origin point and unit Direction, in database units\), whether it is one of the origin coordinate\-system axes, its health, and its constructor Kind. Origin axes report IsOrigin=true.
+
+```go
+type WorkAxisInfo struct {
+    Index     int       `json:"index"`
+    Name      string    `json:"name"`
+    Ref       string    `json:"ref"`
+    Kind      string    `json:"kind,omitempty"` // a types.WorkAxisKind value
+    Origin    []float64 `json:"origin"`
+    Direction []float64 `json:"direction"`
+    IsOrigin  bool      `json:"isOrigin"`
+    Healthy   bool      `json:"healthy"`
+    Reason    string    `json:"reason,omitempty"` // why Healthy is false (empty when healthy)
+}
+```
+
 <a name="WorkPlaneInfo"></a>
 ## type WorkPlaneInfo
 
@@ -27611,6 +27708,7 @@ This is the out\-of\-runtime path: an add\-in links only the Apache\-2.0 /api mo
   - [func \(c \*Client\) View\(\) View](<#Client.View>)
   - [func \(c \*Client\) Views\(\) Views](<#Client.Views>)
   - [func \(c \*Client\) Windows\(\) Windows](<#Client.Windows>)
+  - [func \(c \*Client\) WorkAxes\(\) WorkAxes](<#Client.WorkAxes>)
   - [func \(c \*Client\) WorkPlanes\(\) WorkPlanes](<#Client.WorkPlanes>)
   - [func \(c \*Client\) WorkPoints\(\) WorkPoints](<#Client.WorkPoints>)
   - [func \(c \*Client\) WorkSurfaces\(\) WorkSurfaces](<#Client.WorkSurfaces>)
@@ -28315,6 +28413,12 @@ This is the out\-of\-runtime path: an add\-in links only the Apache\-2.0 /api mo
   - [func \(w Windows\) CloseTab\(document uint64, force bool\) \(wire.OKResult, error\)](<#Windows.CloseTab>)
   - [func \(w Windows\) Frames\(\) \(wire.ListViewFramesResult, error\)](<#Windows.Frames>)
   - [func \(w Windows\) Tabs\(\) \(wire.ListViewTabsResult, error\)](<#Windows.Tabs>)
+- [type WorkAxes](<#WorkAxes>)
+  - [func \(w WorkAxes\) Create\(args wire.CreateWorkAxisArgs\) \(wire.CreateWorkAxisResult, error\)](<#WorkAxes.Create>)
+  - [func \(w WorkAxes\) Line\(origin, direction \[\]float64\) \(wire.CreateWorkAxisResult, error\)](<#WorkAxes.Line>)
+  - [func \(w WorkAxes\) List\(\) \(wire.ListWorkAxesResult, error\)](<#WorkAxes.List>)
+  - [func \(w WorkAxes\) PlaneIntersection\(plane1, plane2 string\) \(wire.CreateWorkAxisResult, error\)](<#WorkAxes.PlaneIntersection>)
+  - [func \(w WorkAxes\) TwoPoints\(p1, p2 string\) \(wire.CreateWorkAxisResult, error\)](<#WorkAxes.TwoPoints>)
 - [type WorkPlanes](<#WorkPlanes>)
   - [func \(w WorkPlanes\) Create\(args wire.CreateWorkPlaneArgs\) \(wire.CreateWorkPlaneResult, error\)](<#WorkPlanes.Create>)
   - [func \(w WorkPlanes\) Fixed\(origin, xAxis, yAxis \[\]float64\) \(wire.CreateWorkPlaneResult, error\)](<#WorkPlanes.Fixed>)
@@ -30737,6 +30841,15 @@ func (c *Client) Windows() Windows
 ```
 
 Windows returns the window\-management operation group.
+
+<a name="Client.WorkAxes"></a>
+### func \(\*Client\) WorkAxes
+
+```go
+func (c *Client) WorkAxes() WorkAxes
+```
+
+WorkAxes returns the work\-axis construction group.
 
 <a name="Client.WorkPlanes"></a>
 ### func \(\*Client\) WorkPlanes
@@ -38423,6 +38536,66 @@ func (w Windows) Tabs() (wire.ListViewTabsResult, error)
 Tabs returns the document tab strip in order, flagging the active tab.
 
 mcp:tool windows\_list\_tabs mcp:summary Returns the document tab strip in order, flagging the active tab.
+
+<a name="WorkAxes"></a>
+## type WorkAxes
+
+WorkAxes is the datum\-axis construction group for the active part or assembly: List enumerates the model's axes, Create is the general constructor, and the typed helpers wrap each datum\-axis constructor. References are work\-feature reference strings — origin constants \(types.WorkRefXAxis …\), point refs from create\_work\_point, or plane refs returned by list\_work\_planes. A created axis's reference can be a revolve/sweep axis or an input to a further datum \(a normal\-to\-curve work plane\).
+
+```go
+type WorkAxes struct {
+    // contains filtered or unexported fields
+}
+```
+
+<a name="WorkAxes.Create"></a>
+### func \(WorkAxes\) Create
+
+```go
+func (w WorkAxes) Create(args wire.CreateWorkAxisArgs) (wire.CreateWorkAxisResult, error)
+```
+
+Create adds a datum axis from an explicit request — the escape hatch covering every kind; prefer the typed helpers below for the common constructors.
+
+mcp:tool create\_work\_axis mcp:summary Create a work axis \(line: a grounded axis from origin\+direction; two\-points; plane\-intersection\); see the args schema. Returns its ref \(e.g. "axis/1"\) to use as a revolve/sweep axis or a datum input. Pair with capture\_viewport to SEE the datum axis.
+
+<a name="WorkAxes.Line"></a>
+### func \(WorkAxes\) Line
+
+```go
+func (w WorkAxes) Line(origin, direction []float64) (wire.CreateWorkAxisResult, error)
+```
+
+Line adds a raw grounded axis through origin \[x,y,z\] along direction \[dx,dy,dz\] \(database units, cm\) — the axis a revolve spins about when it is not an origin axis.
+
+<a name="WorkAxes.List"></a>
+### func \(WorkAxes\) List
+
+```go
+func (w WorkAxes) List() (wire.ListWorkAxesResult, error)
+```
+
+List returns the active model's datum axes \(origin axes first, then user axes\).
+
+mcp:tool list\_work\_axes mcp:summary List the work axes of the active part or assembly \(origin \+ user\). Each axis reports its kind and current geometry: its ref, origin point and unit direction \(database units, cm\), whether it is an origin axis, and its health.
+
+<a name="WorkAxes.PlaneIntersection"></a>
+### func \(WorkAxes\) PlaneIntersection
+
+```go
+func (w WorkAxes) PlaneIntersection(plane1, plane2 string) (wire.CreateWorkAxisResult, error)
+```
+
+PlaneIntersection adds the axis where two plane references meet.
+
+<a name="WorkAxes.TwoPoints"></a>
+### func \(WorkAxes\) TwoPoints
+
+```go
+func (w WorkAxes) TwoPoints(p1, p2 string) (wire.CreateWorkAxisResult, error)
+```
+
+TwoPoints adds an axis through two point references.
 
 <a name="WorkPlanes"></a>
 ## type WorkPlanes
