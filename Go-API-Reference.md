@@ -3464,6 +3464,9 @@ const (
     DimConstraintOffset          DimensionConstraintKind = "offsetDim"
     DimConstraintThreePointAngle DimensionConstraintKind = "threePointAngle"
     DimConstraintEllipseRadius   DimensionConstraintKind = "ellipseRadius"
+    // DimConstraintEllipseMinorRadius measures or drives the minor radius of one ellipse.
+    // The existing ellipseRadius kind continues to select the major radius.
+    DimConstraintEllipseMinorRadius DimensionConstraintKind = "ellipseMinorRadius"
     // DimConstraintTangentDistance dimensions the distance from a line to a circle/arc
     // measured to its tangent point — the near side by default, the far side with
     // AddDimensionArgs.FarSide (Oblikovati/Oblikovati#152).
@@ -18016,6 +18019,10 @@ AddDimensionArgs is the request of [MethodSketchAddDimension](<#MethodCommandsLi
 - angle: two line ids
 - radius/diameter: one circle id
 - arcLength: one arc id
+- ellipseRadius: one ellipse id, major radius
+- ellipseMinorRadius: one ellipse id, minor radius
+
+Ellipse radii are positive lengths with major \>= minor. A host must refuse a radius crossing; it must not swap axes or silently treat a minor request as major.
 
 ```go
 type AddDimensionArgs struct {
@@ -33865,6 +33872,7 @@ This is the out\-of\-runtime path: an add\-in links only the Apache\-2.0 /api mo
   - [func \(g Dimension\) Diameter\(circle uint64, expression string\) \(wire.AddDimensionResult, error\)](<#Dimension.Diameter>)
   - [func \(g Dimension\) Distance\(p1, p2 uint64, expression string\) \(wire.AddDimensionResult, error\)](<#Dimension.Distance>)
   - [func \(g Dimension\) Drive\(dimensionIndex int, expression string\) \(wire.OKResult, error\)](<#Dimension.Drive>)
+  - [func \(g Dimension\) EllipseMinorRadius\(ellipse uint64, expression string\) \(wire.AddDimensionResult, error\)](<#Dimension.EllipseMinorRadius>)
   - [func \(g Dimension\) EllipseRadius\(ellipse uint64, expression string\) \(wire.AddDimensionResult, error\)](<#Dimension.EllipseRadius>)
   - [func \(g Dimension\) Move\(dimensionIndex int, x, y float64\) \(wire.OKResult, error\)](<#Dimension.Move>)
   - [func \(g Dimension\) Offset\(point, line uint64, expression string\) \(wire.AddDimensionResult, error\)](<#Dimension.Offset>)
@@ -38042,6 +38050,15 @@ func (g Dimension) Drive(dimensionIndex int, expression string) (wire.OKResult, 
 ```
 
 Drive edits a dimension's value \(a unit\-bearing expression; empty leaves it unchanged\).
+
+<a name="Dimension.EllipseMinorRadius"></a>
+### func \(Dimension\) EllipseMinorRadius
+
+```go
+func (g Dimension) EllipseMinorRadius(ellipse uint64, expression string) (wire.AddDimensionResult, error)
+```
+
+EllipseMinorRadius dimensions an ellipse's minor radius without changing its axis identity. Example: sketch.Dimension\(0\).EllipseMinorRadius\(ellipseID, "5 mm"\).
 
 <a name="Dimension.EllipseRadius"></a>
 ### func \(Dimension\) EllipseRadius
