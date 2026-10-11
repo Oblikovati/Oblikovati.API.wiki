@@ -2183,6 +2183,7 @@ Rust methods take a reference to the canonical request DTO. Methods without a re
 | `Windows` | `tabs` | `METHOD_WINDOWS_LIST_TABS` |
 | `WorkAxes` | `create` | `METHOD_WORK_AXES_CREATE` |
 | `WorkAxes` | `list` | `METHOD_WORK_AXES_LIST` |
+| `WorkAxes` | `list_with_options` | `METHOD_WORK_AXES_LIST` |
 | `WorkFeatures` | `delete` | `METHOD_WORK_FEATURES_DELETE` |
 | `WorkFeatures` | `set_visible` | `METHOD_WORK_FEATURES_SET_VISIBLE` |
 | `WorkPlanes` | `create` | `METHOD_WORK_PLANES_CREATE` |
@@ -2191,6 +2192,7 @@ Rust methods take a reference to the canonical request DTO. Methods without a re
 | `WorkPlanes` | `redefine` | `METHOD_WORK_PLANES_REDEFINE` |
 | `WorkPoints` | `create` | `METHOD_WORK_POINTS_CREATE` |
 | `WorkPoints` | `list` | `METHOD_WORK_POINTS_LIST` |
+| `WorkPoints` | `list_with_options` | `METHOD_WORK_POINTS_LIST` |
 | `WorkSurfaces` | `get` | `METHOD_WORK_SURFACES_GET` |
 | `WorkSurfaces` | `list` | `METHOD_WORK_SURFACES_LIST` |
 | `WorkSurfaces` | `rename` | `METHOD_WORK_SURFACES_RENAME` |

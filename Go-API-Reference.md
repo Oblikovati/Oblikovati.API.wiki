@@ -34542,6 +34542,7 @@ This is the out\-of\-runtime path: an add\-in links only the Apache\-2.0 /api mo
   - [func \(w WorkAxes\) LineAndPoint\(line, point string\) \(wire.CreateWorkAxisResult, error\)](<#WorkAxes.LineAndPoint>)
   - [func \(w WorkAxes\) LineByEntity\(edge string\) \(wire.CreateWorkAxisResult, error\)](<#WorkAxes.LineByEntity>)
   - [func \(w WorkAxes\) List\(\) \(wire.ListWorkAxesResult, error\)](<#WorkAxes.List>)
+  - [func \(w WorkAxes\) ListWithOptions\(args wire.ListWorkAxesArgs\) \(wire.ListWorkAxesResult, error\)](<#WorkAxes.ListWithOptions>)
   - [func \(w WorkAxes\) PlaneIntersection\(plane1, plane2 string\) \(wire.CreateWorkAxisResult, error\)](<#WorkAxes.PlaneIntersection>)
   - [func \(w WorkAxes\) PointAndPlane\(point, plane string\) \(wire.CreateWorkAxisResult, error\)](<#WorkAxes.PointAndPlane>)
   - [func \(w WorkAxes\) RevolvedFace\(face string\) \(wire.CreateWorkAxisResult, error\)](<#WorkAxes.RevolvedFace>)
@@ -34580,6 +34581,7 @@ This is the out\-of\-runtime path: an add\-in links only the Apache\-2.0 /api mo
   - [func \(w WorkPoints\) Create\(args wire.CreateWorkPointArgs\) \(wire.CreateWorkPointResult, error\)](<#WorkPoints.Create>)
   - [func \(w WorkPoints\) FaceCenter\(face string\) \(wire.CreateWorkPointResult, error\)](<#WorkPoints.FaceCenter>)
   - [func \(w WorkPoints\) List\(\) \(wire.ListWorkPointsResult, error\)](<#WorkPoints.List>)
+  - [func \(w WorkPoints\) ListWithOptions\(args wire.ListWorkPointsArgs\) \(wire.ListWorkPointsResult, error\)](<#WorkPoints.ListWithOptions>)
   - [func \(w WorkPoints\) MidpointOfEdge\(edge string\) \(wire.CreateWorkPointResult, error\)](<#WorkPoints.MidpointOfEdge>)
   - [func \(w WorkPoints\) OnPoint\(point string\) \(wire.CreateWorkPointResult, error\)](<#WorkPoints.OnPoint>)
   - [func \(w WorkPoints\) PlaneAxisIntersection\(plane, axis string\) \(wire.CreateWorkPointResult, error\)](<#WorkPoints.PlaneAxisIntersection>)
@@ -45452,6 +45454,15 @@ List returns the active model's datum axes \(origin axes first, then user axes\)
 
 mcp:tool list\_work\_axes mcp:summary List the work axes of the active part or assembly \(origin \+ user\). Each axis reports its kind and current geometry: its ref, origin point and unit direction \(database units, cm\), whether it is an origin axis, and its health.
 
+<a name="WorkAxes.ListWithOptions"></a>
+### func \(WorkAxes\) ListWithOptions
+
+```go
+func (w WorkAxes) ListWithOptions(args wire.ListWorkAxesArgs) (wire.ListWorkAxesResult, error)
+```
+
+ListWithOptions selects an occurrence and includes construction datums when requested. Example: c.WorkAxes\(\).ListWithOptions\(wire.ListWorkAxesArgs\{IncludeConstruction: true\}\). The no\-argument List method retains its original empty request for older hosts \(\#297\).
+
 <a name="WorkAxes.PlaneIntersection"></a>
 ### func \(WorkAxes\) PlaneIntersection
 
@@ -45815,6 +45826,15 @@ func (w WorkPoints) List() (wire.ListWorkPointsResult, error)
 List returns the active model's datum points \(origin centre first, then user points\) with their position, kind, origin flag, visibility, and health \(\#1842\).
 
 mcp:tool list\_work\_points mcp:summary List the work points of the active part or assembly \(origin \+ user\). Each point reports its ref, position \[x,y,z\] \(database units, cm\), kind, whether it is the origin centre, its visibility, and health.
+
+<a name="WorkPoints.ListWithOptions"></a>
+### func \(WorkPoints\) ListWithOptions
+
+```go
+func (w WorkPoints) ListWithOptions(args wire.ListWorkPointsArgs) (wire.ListWorkPointsResult, error)
+```
+
+ListWithOptions selects an occurrence and includes construction datums when requested. Example: c.WorkPoints\(\).ListWithOptions\(wire.ListWorkPointsArgs\{IncludeConstruction: true\}\). The no\-argument List method retains its original empty request for older hosts \(\#297\).
 
 <a name="WorkPoints.MidpointOfEdge"></a>
 ### func \(WorkPoints\) MidpointOfEdge
