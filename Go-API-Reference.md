@@ -34558,6 +34558,7 @@ This is the out\-of\-runtime path: an add\-in links only the Apache\-2.0 /api mo
   - [func \(w WorkPlanes\) LineAndTangentAt\(line, face string, proximity \[\]float64\) \(wire.CreateWorkPlaneResult, error\)](<#WorkPlanes.LineAndTangentAt>)
   - [func \(w WorkPlanes\) LinePlaneAndAngle\(line, plane, angle string\) \(wire.CreateWorkPlaneResult, error\)](<#WorkPlanes.LinePlaneAndAngle>)
   - [func \(w WorkPlanes\) List\(\) \(wire.ListWorkPlanesResult, error\)](<#WorkPlanes.List>)
+  - [func \(w WorkPlanes\) ListWithOptions\(args wire.ListWorkPlanesArgs\) \(wire.ListWorkPlanesResult, error\)](<#WorkPlanes.ListWithOptions>)
   - [func \(w WorkPlanes\) NormalToCurve\(curve, point string\) \(wire.CreateWorkPlaneResult, error\)](<#WorkPlanes.NormalToCurve>)
   - [func \(w WorkPlanes\) Offset\(base, distance string\) \(wire.CreateWorkPlaneResult, error\)](<#WorkPlanes.Offset>)
   - [func \(w WorkPlanes\) OffsetHidden\(base, distance string\) \(wire.CreateWorkPlaneResult, error\)](<#WorkPlanes.OffsetHidden>)
@@ -45611,6 +45612,15 @@ func (w WorkPlanes) List() (wire.ListWorkPlanesResult, error)
 List returns the active model's datum planes \(origin frame first, then user planes\).
 
 mcp:tool list\_work\_planes mcp:summary List the work planes of the active part or assembly \(origin \+ user\). Each user plane reports its kind plus the inputs redefine\_work\_plane accepts: its scalars \(offset/angle: index, label, unit, value\) and its reference slots \(index, label, kind: plane|axis|point|face\).
+
+<a name="WorkPlanes.ListWithOptions"></a>
+### func \(WorkPlanes\) ListWithOptions
+
+```go
+func (w WorkPlanes) ListWithOptions(args wire.ListWorkPlanesArgs) (wire.ListWorkPlanesResult, error)
+```
+
+ListWithOptions selects an occurrence and includes construction planes when requested. Example: c.WorkPlanes\(\).ListWithOptions\(wire.ListWorkPlanesArgs\{IncludeConstruction: true\}\). List retains its empty default request for older hosts \(\#298\).
 
 <a name="WorkPlanes.NormalToCurve"></a>
 ### func \(WorkPlanes\) NormalToCurve

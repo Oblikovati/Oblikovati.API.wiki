@@ -2189,6 +2189,7 @@ Rust methods take a reference to the canonical request DTO. Methods without a re
 | `WorkPlanes` | `create` | `METHOD_WORK_PLANES_CREATE` |
 | `WorkPlanes` | `flip_normal` | `METHOD_WORK_PLANES_FLIP_NORMAL` |
 | `WorkPlanes` | `list` | `METHOD_WORK_PLANES_LIST` |
+| `WorkPlanes` | `list_with_options` | `METHOD_WORK_PLANES_LIST` |
 | `WorkPlanes` | `redefine` | `METHOD_WORK_PLANES_REDEFINE` |
 | `WorkPoints` | `create` | `METHOD_WORK_POINTS_CREATE` |
 | `WorkPoints` | `list` | `METHOD_WORK_POINTS_LIST` |
