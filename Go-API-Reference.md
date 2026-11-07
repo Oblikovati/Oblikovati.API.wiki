@@ -11943,6 +11943,7 @@ Package contract's sketch interfaces are the in\-process Go view of a 2D sketch 
 - [type DrawingView](<#DrawingView>)
 - [type DriveSettings](<#DriveSettings>)
 - [type EdgeDisplaySettings](<#EdgeDisplaySettings>)
+- [type EditableModelState](<#EditableModelState>)
 - [type EllipseFull](<#EllipseFull>)
 - [type EllipseFull2d](<#EllipseFull2d>)
 - [type EllipticalArc](<#EllipticalArc>)
@@ -13422,6 +13423,23 @@ type EdgeDisplaySettings interface {
 }
 ```
 
+<a name="EditableModelState"></a>
+## type EditableModelState
+
+EditableModelState is a model\-state member whose owning collection supports naming and copying. The built\-in Primary member cannot be renamed or deleted. A copy receives a new identity and does not replace the active source member.
+
+```go
+type EditableModelState interface {
+    ModelState
+    // Primary identifies the built-in member without relying on its display name.
+    Primary() bool
+    // SetName changes a non-primary member's unique name without changing its ID.
+    SetName(name string) error
+    // Copy makes an inactive copy; an empty name asks the owner for a unique name.
+    Copy(newName string) (ModelState, error)
+}
+```
+
 <a name="EllipseFull"></a>
 ## type EllipseFull
 
@@ -14325,7 +14343,7 @@ type MeshTranslator interface {
 <a name="ModelState"></a>
 ## type ModelState
 
-ModelState is a named tuple selecting one representation of each family — the single switch users flip. An empty family name means "leave that family's active representation unchanged".
+ModelState is a named part or assembly member. Assembly members select one representation of each family — the single switch users flip. An empty family name leaves that family unchanged.
 
 ```go
 type ModelState interface {
@@ -14346,7 +14364,7 @@ type ModelState interface {
 <a name="ModelStates"></a>
 ## type ModelStates
 
-ModelStates is the assembly's model\-state collection \(host: assembly.ModelStateSet\).
+ModelStates is a part or assembly's model\-state collection in creation order.
 
 ```go
 type ModelStates = Enumerable[ModelState]
@@ -15962,6 +15980,7 @@ Every type here is plain data with stable JSON tags — no behavior, no dependen
 - [type ModelHealthArgs](<#ModelHealthArgs>)
 - [type ModelHealthResult](<#ModelHealthResult>)
 - [type ModelStateInfo](<#ModelStateInfo>)
+- [type ModelStateNameArgs](<#ModelStateNameArgs>)
 - [type ModelStateResult](<#ModelStateResult>)
 - [type ModelStatesResult](<#ModelStatesResult>)
 - [type ModelTreeResult](<#ModelTreeResult>)
@@ -17482,6 +17501,17 @@ const (
     // UI- and add-in-driven edits (emitted at the host model/session seams).
     EventObjectRenamed   = "object.renamed"
     EventPropertyChanged = "property.changed"
+)
+```
+
+<a name="MethodModelStatesRename"></a>
+
+```go
+const (
+    // MethodModelStatesRename changes a non-primary member's name, keeping its id.
+    MethodModelStatesRename = "modelStates.rename"
+    // MethodModelStatesCopy copies a source member without changing which member is active.
+    MethodModelStatesCopy = "modelStates.copy"
 )
 ```
 
@@ -21274,7 +21304,7 @@ type CreateHighlightSetArgs struct {
 <a name="CreateModelStateArgs"></a>
 ## type CreateModelStateArgs
 
-CreateModelStateArgs creates a model state selecting one representation of each family by name \(an empty family name leaves that family unchanged on activate\).
+CreateModelStateArgs creates an inactive model\-state member. Assembly family names select the representation used on later activation; part members leave these family names empty.
 
 ```go
 type CreateModelStateArgs struct {
@@ -25773,7 +25803,7 @@ type ModelHealthResult struct {
 <a name="ModelStateInfo"></a>
 ## type ModelStateInfo
 
-ModelStateInfo is one model state: its identity and the names of the representation it selects in each family \(empty ⇒ that family is left unchanged on activate\).
+ModelStateInfo identifies a part or assembly member. Assembly family names select the representation to activate; an empty family name leaves that family unchanged.
 
 ```go
 type ModelStateInfo struct {
@@ -25783,6 +25813,20 @@ type ModelStateInfo struct {
     Positional    string `json:"positional,omitempty"`
     LevelOfDetail string `json:"levelOfDetail,omitempty"`
     Active        bool   `json:"active,omitempty"`
+    // Primary marks the built-in member; its identity is not inferred from Name.
+    Primary bool `json:"primary,omitempty"`
+}
+```
+
+<a name="ModelStateNameArgs"></a>
+## type ModelStateNameArgs
+
+ModelStateNameArgs selects an existing member and requests a name for rename or copy. Rename requires a nonempty unique name. Copy may omit Name to request a generated name.
+
+```go
+type ModelStateNameArgs struct {
+    ID   uint64 `json:"id"`
+    Name string `json:"name,omitempty"`
 }
 ```
 
@@ -34156,9 +34200,11 @@ This is the out\-of\-runtime path: an add\-in links only the Apache\-2.0 /api mo
   - [func \(m Model\) Tree\(\) \(wire.ModelTreeResult, error\)](<#Model.Tree>)
 - [type ModelStates](<#ModelStates>)
   - [func \(m ModelStates\) Activate\(id uint64\) \(wire.ModelStateResult, error\)](<#ModelStates.Activate>)
+  - [func \(m ModelStates\) Copy\(args wire.ModelStateNameArgs\) \(wire.ModelStateResult, error\)](<#ModelStates.Copy>)
   - [func \(m ModelStates\) Create\(args wire.CreateModelStateArgs\) \(wire.ModelStateResult, error\)](<#ModelStates.Create>)
   - [func \(m ModelStates\) Delete\(id uint64\) \(wire.ModelStatesResult, error\)](<#ModelStates.Delete>)
   - [func \(m ModelStates\) List\(\) \(wire.ModelStatesResult, error\)](<#ModelStates.List>)
+  - [func \(m ModelStates\) Rename\(args wire.ModelStateNameArgs\) \(wire.ModelStateResult, error\)](<#ModelStates.Rename>)
 - [type NameValueMap](<#NameValueMap>)
   - [func \(m \*NameValueMap\) Clear\(\)](<#NameValueMap.Clear>)
   - [func \(m \*NameValueMap\) Count\(\) int](<#NameValueMap.Count>)
@@ -41260,7 +41306,7 @@ mcp:tool get\_model\_tree mcp:summary Read the active part's structure: paramete
 <a name="ModelStates"></a>
 ## type ModelStates
 
-ModelStates is the model\-state group — a model state selects one representation of each family and activating it switches all three together.
+ModelStates is the part/assembly member group. Assembly members select one representation of each family; activation switches those families together.
 
 ```go
 type ModelStates struct {
@@ -41275,9 +41321,22 @@ type ModelStates struct {
 func (m ModelStates) Activate(id uint64) (wire.ModelStateResult, error)
 ```
 
-Activate switches the assembly to a model state — activating its three representations together.
+Activate selects a part member or switches an assembly's selected representation families together.
 
-mcp:tool activate\_model\_state mcp:summary Activate a model state \(id\) — switch the assembly's design\-view, positional, and level\-of\-detail representations together. Returns the model state.
+mcp:tool activate\_model\_state mcp:summary Activate a part or assembly model\-state member by id. Assembly activation also switches its selected design\-view, positional, and level\-of\-detail families. Returns the model state.
+
+<a name="ModelStates.Copy"></a>
+### func \(ModelStates\) Copy
+
+```go
+func (m ModelStates) Copy(args wire.ModelStateNameArgs) (wire.ModelStateResult, error)
+```
+
+Copy makes an inactive member from the source; an empty name requests a generated name.
+
+Example: client.ModelStates\(\).Copy\(wire.ModelStateNameArgs\{ID: 7, Name: "Prototype Copy"\}\).
+
+mcp:tool copy\_model\_state mcp:summary Copy a model\-state member without changing the active member. An empty name requests a unique generated name.
 
 <a name="ModelStates.Create"></a>
 ### func \(ModelStates\) Create
@@ -41286,9 +41345,9 @@ mcp:tool activate\_model\_state mcp:summary Activate a model state \(id\) — sw
 func (m ModelStates) Create(args wire.CreateModelStateArgs) (wire.ModelStateResult, error)
 ```
 
-Create makes a model state selecting one representation of each family by name.
+Create makes an inactive model\-state member. Assembly members may select representation families by name. Activate remains a separate operation.
 
-mcp:tool create\_model\_state mcp:summary Create a model state selecting one representation of each family by name \(designView/positional/levelOfDetail; empty leaves a family unchanged\). Returns the model state.
+mcp:tool create\_model\_state mcp:summary Create an inactive part or assembly model\-state member. Assembly members may select designView/positional/levelOfDetail by name; empty leaves a family unchanged. Returns the model state.
 
 <a name="ModelStates.Delete"></a>
 ### func \(ModelStates\) Delete
@@ -41308,9 +41367,22 @@ mcp:tool delete\_model\_state mcp:summary Delete a model state \(id\). Returns t
 func (m ModelStates) List() (wire.ModelStatesResult, error)
 ```
 
-List returns the assembly's model states in creation order.
+List returns the part or assembly's model states in creation order.
 
-mcp:tool list\_model\_states mcp:summary List the assembly's model states: each with id, name, the selected representation names, and active flag.
+mcp:tool list\_model\_states mcp:summary List model\-state members with identity, name, selected representation names, active status and Primary marker.
+
+<a name="ModelStates.Rename"></a>
+### func \(ModelStates\) Rename
+
+```go
+func (m ModelStates) Rename(args wire.ModelStateNameArgs) (wire.ModelStateResult, error)
+```
+
+Rename changes a non\-primary model\-state member's unique name without changing its id.
+
+Example: client.ModelStates\(\).Rename\(wire.ModelStateNameArgs\{ID: 7, Name: "Prototype"\}\).
+
+mcp:tool rename\_model\_state mcp:summary Rename a model\-state member while retaining its identity and active status. Primary cannot be renamed.
 
 <a name="NameValueMap"></a>
 ## type NameValueMap
