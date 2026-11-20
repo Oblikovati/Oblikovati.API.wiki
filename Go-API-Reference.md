@@ -640,6 +640,8 @@ Types here are pure data — no dependency on the implementation, no methods tha
 - [type SketchRelaxTypes](<#SketchRelaxTypes>)
 - [type SketchSettings](<#SketchSettings>)
   - [func DefaultSketchSettings\(\) SketchSettings](<#DefaultSketchSettings>)
+- [type SketchTextLineSpacing](<#SketchTextLineSpacing>)
+  - [func \(spacing \*SketchTextLineSpacing\) Validate\(\) error](<#SketchTextLineSpacing.Validate>)
 - [type SketchTextRun](<#SketchTextRun>)
 - [type SketchTextStyle](<#SketchTextStyle>)
 - [type SolutionNature](<#SolutionNature>)
@@ -678,6 +680,7 @@ Types here are pure data — no dependency on the implementation, no methods tha
   - [func ParseSweepType\(s string\) \(SweepType, bool\)](<#ParseSweepType>)
   - [func \(t SweepType\) String\(\) string](<#SweepType.String>)
 - [type TextHorizontalAlign](<#TextHorizontalAlign>)
+- [type TextLineSpacingMode](<#TextLineSpacingMode>)
 - [type TextVerticalAlign](<#TextVerticalAlign>)
 - [type ThemeKind](<#ThemeKind>)
   - [func \(k ThemeKind\) Editable\(\) bool](<#ThemeKind.Editable>)
@@ -9889,6 +9892,27 @@ func DefaultSketchSettings() SketchSettings
 
 DefaultSketchSettings is the out\-of\-the\-box configuration: inference and auto\-apply on with horizontal/vertical preferred \(the pre\-\#1877 behaviour\), plus the reference\-API\-aligned grid/snap and constraint\-display defaults — a 1 mm snap grid, persisted inferred constraints, constraint glyphs shown while geometry is placed, the dimension editor on create, and redundant dimensions added as driven.
 
+<a name="SketchTextLineSpacing"></a>
+## type SketchTextLineSpacing
+
+SketchTextLineSpacing specifies how successive text baselines are placed. Single, OneAndHalf and Double use the font's normal baseline advance scaled by 1, 1.5 and 2. Multiple scales that advance by Value. Exactly uses Value centimetres between baselines. Omitting the spacing uses Single.
+
+```go
+type SketchTextLineSpacing struct {
+    Mode  TextLineSpacingMode `json:"mode"`
+    Value float64             `json:"value,omitempty"`
+}
+```
+
+<a name="SketchTextLineSpacing.Validate"></a>
+### func \(\*SketchTextLineSpacing\) Validate
+
+```go
+func (spacing *SketchTextLineSpacing) Validate() error
+```
+
+Validate checks a present spacing value. A nil spacing uses the caller's default. For example, set Mode to TextLineSpacingDouble and leave Value zero.
+
 <a name="SketchTextRun"></a>
 ## type SketchTextRun
 
@@ -9915,14 +9939,15 @@ Example: SketchTextStyle\{Content: "PART A", Family: "Liberation Sans", FontSize
 
 ```go
 type SketchTextStyle struct {
-    Content        string              `json:"content"`
-    Family         string              `json:"family,omitempty"`   // font family ("" ⇒ document default)
-    FontSize       float64             `json:"fontSize,omitempty"` // cm; 0 ⇒ track Height
-    Height         float64             `json:"height"`             // character (em) height in cm
-    Rotation       float64             `json:"rotation,omitempty"` // radians CCW about the anchor
-    HAlign         TextHorizontalAlign `json:"hAlign,omitempty"`
-    VAlign         TextVerticalAlign   `json:"vAlign,omitempty"`
-    FormattingRuns []SketchTextRun     `json:"formattingRuns,omitempty"`
+    Content        string                 `json:"content"`
+    Family         string                 `json:"family,omitempty"`   // font family ("" ⇒ document default)
+    FontSize       float64                `json:"fontSize,omitempty"` // cm; 0 ⇒ track Height
+    Height         float64                `json:"height"`             // character (em) height in cm
+    Rotation       float64                `json:"rotation,omitempty"` // radians CCW about the anchor
+    HAlign         TextHorizontalAlign    `json:"hAlign,omitempty"`
+    VAlign         TextVerticalAlign      `json:"vAlign,omitempty"`
+    FormattingRuns []SketchTextRun        `json:"formattingRuns,omitempty"`
+    LineSpacing    *SketchTextLineSpacing `json:"lineSpacing,omitempty"`
 }
 ```
 
@@ -10433,6 +10458,27 @@ const (
     TextAlignLeft   TextHorizontalAlign = "left"
     TextAlignCenter TextHorizontalAlign = "center"
     TextAlignRight  TextHorizontalAlign = "right"
+)
+```
+
+<a name="TextLineSpacingMode"></a>
+## type TextLineSpacingMode
+
+TextLineSpacingMode selects the distance between successive Sketch Text baselines.
+
+```go
+type TextLineSpacingMode string
+```
+
+<a name="TextLineSpacingSingle"></a>
+
+```go
+const (
+    TextLineSpacingSingle     TextLineSpacingMode = "single"
+    TextLineSpacingOneAndHalf TextLineSpacingMode = "oneAndHalf"
+    TextLineSpacingDouble     TextLineSpacingMode = "double"
+    TextLineSpacingMultiple   TextLineSpacingMode = "multiple"
+    TextLineSpacingExactly    TextLineSpacingMode = "exactly"
 )
 ```
 
@@ -19634,16 +19680,17 @@ The created entity is a single sketch TEXT entity \(not baked line geometry\): i
 
 ```go
 type AddTextArgs struct {
-    SketchIndex    int                   `json:"sketchIndex"`
-    Anchor         []float64             `json:"anchor"`
-    Text           string                `json:"text"`
-    Height         string                `json:"height"`
-    Rotation       string                `json:"rotation,omitempty"`
-    Justify        string                `json:"justify,omitempty"`  // horizontal alignment
-    VJustify       string                `json:"vJustify,omitempty"` // vertical alignment
-    Font           string                `json:"font,omitempty"`     // font family name ("" ⇒ document default)
-    FontSize       string                `json:"fontSize,omitempty"` // unit-bearing; "" ⇒ track Height
-    FormattingRuns []types.SketchTextRun `json:"formattingRuns,omitempty"`
+    SketchIndex    int                          `json:"sketchIndex"`
+    Anchor         []float64                    `json:"anchor"`
+    Text           string                       `json:"text"`
+    Height         string                       `json:"height"`
+    Rotation       string                       `json:"rotation,omitempty"`
+    Justify        string                       `json:"justify,omitempty"`  // horizontal alignment
+    VJustify       string                       `json:"vJustify,omitempty"` // vertical alignment
+    Font           string                       `json:"font,omitempty"`     // font family name ("" ⇒ document default)
+    FontSize       string                       `json:"fontSize,omitempty"` // unit-bearing; "" ⇒ track Height
+    FormattingRuns []types.SketchTextRun        `json:"formattingRuns,omitempty"`
+    LineSpacing    *types.SketchTextLineSpacing `json:"lineSpacing,omitempty"`
 }
 ```
 
@@ -23442,6 +23489,8 @@ type EditTextArgs struct {
     // replaces the content, omitting runs creates plain text. Explicit runs
     // apply to the replacement content or, when Text is absent, the stored content.
     FormattingRuns *[]types.SketchTextRun `json:"formattingRuns,omitempty"`
+    // Omit to preserve spacing. Set Mode to single to reset the spacing.
+    LineSpacing *types.SketchTextLineSpacing `json:"lineSpacing,omitempty"`
 }
 ```
 
