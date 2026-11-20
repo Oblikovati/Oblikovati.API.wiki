@@ -20,6 +20,7 @@ Types here are pure data — no dependency on the implementation, no methods tha
 - [Constants](<#constants>)
 - [func CanonicalKey\(key string\) string](<#CanonicalKey>)
 - [func SheetDimensionsMM\(s SheetSize\) \(width, height float64, ok bool\)](<#SheetDimensionsMM>)
+- [func ValidateSketchTextRuns\(content \*string, runs \[\]SketchTextRun\) error](<#ValidateSketchTextRuns>)
 - [type ASideFaceStatus](<#ASideFaceStatus>)
   - [func ParseASideFaceStatus\(s string\) \(ASideFaceStatus, bool\)](<#ParseASideFaceStatus>)
   - [func \(s ASideFaceStatus\) String\(\) string](<#ASideFaceStatus.String>)
@@ -639,6 +640,7 @@ Types here are pure data — no dependency on the implementation, no methods tha
 - [type SketchRelaxTypes](<#SketchRelaxTypes>)
 - [type SketchSettings](<#SketchSettings>)
   - [func DefaultSketchSettings\(\) SketchSettings](<#DefaultSketchSettings>)
+- [type SketchTextRun](<#SketchTextRun>)
 - [type SketchTextStyle](<#SketchTextStyle>)
 - [type SolutionNature](<#SolutionNature>)
   - [func \(n SolutionNature\) String\(\) string](<#SolutionNature.String>)
@@ -876,6 +878,15 @@ SheetDimensionsMM returns a standard size's portrait width and height in millime
 ```
 w, h, _ := types.SheetDimensionsMM(types.SheetSizeA4) // 210, 297
 ```
+
+<a name="ValidateSketchTextRuns"></a>
+## func ValidateSketchTextRuns
+
+```go
+func ValidateSketchTextRuns(content *string, runs []SketchTextRun) error
+```
+
+ValidateSketchTextRuns verifies ordered ranges and their formatting. A nil content defers the final length check until the host resolves a partial edit. For example, ValidateSketchTextRuns\(&content, runs\) checks a complete value.
 
 <a name="ASideFaceStatus"></a>
 ## type ASideFaceStatus
@@ -9878,6 +9889,23 @@ func DefaultSketchSettings() SketchSettings
 
 DefaultSketchSettings is the out\-of\-the\-box configuration: inference and auto\-apply on with horizontal/vertical preferred \(the pre\-\#1877 behaviour\), plus the reference\-API\-aligned grid/snap and constraint\-display defaults — a 1 mm snap grid, persisted inferred constraints, constraint glyphs shown while geometry is placed, the dimension editor on create, and redundant dimensions added as driven.
 
+<a name="SketchTextRun"></a>
+## type SketchTextRun
+
+SketchTextRun applies one style to a half\-open range of zero\-based Unicode scalar positions in the original content. Combining marks each occupy one position. Omitted settings use the base style and gaps retain plain text. For example, SketchTextRun\{Start: 1, End: 2, Bold: true\} styles 界 in "a界🙂". Runs are sorted by Start, do not overlap, and may be adjacent.
+
+```go
+type SketchTextRun struct {
+    Start        uint32   `json:"start"`
+    End          uint32   `json:"end"`
+    Bold         bool     `json:"bold,omitempty"`
+    Italic       bool     `json:"italic,omitempty"`
+    Underline    bool     `json:"underline,omitempty"`
+    WidthPercent *float64 `json:"widthPercent,omitempty"` // positive percent; 100 leaves the width unchanged
+    Color        *Color   `json:"color,omitempty"`        // explicit override with opacity in [0,1]
+}
+```
+
 <a name="SketchTextStyle"></a>
 ## type SketchTextStyle
 
@@ -9887,13 +9915,14 @@ Example: SketchTextStyle\{Content: "PART A", Family: "Liberation Sans", FontSize
 
 ```go
 type SketchTextStyle struct {
-    Content  string              `json:"content"`
-    Family   string              `json:"family,omitempty"`   // font family ("" ⇒ document default)
-    FontSize float64             `json:"fontSize,omitempty"` // cm; 0 ⇒ track Height
-    Height   float64             `json:"height"`             // character (em) height in cm
-    Rotation float64             `json:"rotation,omitempty"` // radians CCW about the anchor
-    HAlign   TextHorizontalAlign `json:"hAlign,omitempty"`
-    VAlign   TextVerticalAlign   `json:"vAlign,omitempty"`
+    Content        string              `json:"content"`
+    Family         string              `json:"family,omitempty"`   // font family ("" ⇒ document default)
+    FontSize       float64             `json:"fontSize,omitempty"` // cm; 0 ⇒ track Height
+    Height         float64             `json:"height"`             // character (em) height in cm
+    Rotation       float64             `json:"rotation,omitempty"` // radians CCW about the anchor
+    HAlign         TextHorizontalAlign `json:"hAlign,omitempty"`
+    VAlign         TextVerticalAlign   `json:"vAlign,omitempty"`
+    FormattingRuns []SketchTextRun     `json:"formattingRuns,omitempty"`
 }
 ```
 
@@ -15881,6 +15910,7 @@ Every type here is plain data with stable JSON tags — no behavior, no dependen
 - [type AddSymmetryArgs](<#AddSymmetryArgs>)
 - [type AddTangentArgs](<#AddTangentArgs>)
 - [type AddTextArgs](<#AddTextArgs>)
+  - [func \(args AddTextArgs\) ValidateSketchTextFormatting\(\) error](<#AddTextArgs.ValidateSketchTextFormatting>)
 - [type AddTransitionalArgs](<#AddTransitionalArgs>)
 - [type AddTranslateTranslateArgs](<#AddTranslateTranslateArgs>)
 - [type AddViewArgs](<#AddViewArgs>)
@@ -16154,6 +16184,7 @@ Every type here is plain data with stable JSON tags — no behavior, no dependen
 - [type EditSketch3DResult](<#EditSketch3DResult>)
 - [type EditSketchResult](<#EditSketchResult>)
 - [type EditTextArgs](<#EditTextArgs>)
+  - [func \(args EditTextArgs\) ValidateSketchTextFormatting\(\) error](<#EditTextArgs.ValidateSketchTextFormatting>)
 - [type EndMessageSectionArgs](<#EndMessageSectionArgs>)
 - [type EndOfFeaturesResult](<#EndOfFeaturesResult>)
 - [type EndOfPartResult](<#EndOfPartResult>)
@@ -16708,6 +16739,7 @@ Every type here is plain data with stable JSON tags — no behavior, no dependen
 - [type SketchReferenceKeyResult](<#SketchReferenceKeyResult>)
 - [type SketchSettingsResult](<#SketchSettingsResult>)
 - [type SketchTextResult](<#SketchTextResult>)
+  - [func \(result SketchTextResult\) ValidateSketchTextFormatting\(\) error](<#SketchTextResult.ValidateSketchTextFormatting>)
 - [type SlotRepick](<#SlotRepick>)
 - [type SnapConstraintArgs](<#SnapConstraintArgs>)
 - [type SolveSketch3DResult](<#SolveSketch3DResult>)
@@ -19602,17 +19634,27 @@ The created entity is a single sketch TEXT entity \(not baked line geometry\): i
 
 ```go
 type AddTextArgs struct {
-    SketchIndex int       `json:"sketchIndex"`
-    Anchor      []float64 `json:"anchor"`
-    Text        string    `json:"text"`
-    Height      string    `json:"height"`
-    Rotation    string    `json:"rotation,omitempty"`
-    Justify     string    `json:"justify,omitempty"`  // horizontal alignment
-    VJustify    string    `json:"vJustify,omitempty"` // vertical alignment
-    Font        string    `json:"font,omitempty"`     // font family name ("" ⇒ document default)
-    FontSize    string    `json:"fontSize,omitempty"` // unit-bearing; "" ⇒ track Height
+    SketchIndex    int                   `json:"sketchIndex"`
+    Anchor         []float64             `json:"anchor"`
+    Text           string                `json:"text"`
+    Height         string                `json:"height"`
+    Rotation       string                `json:"rotation,omitempty"`
+    Justify        string                `json:"justify,omitempty"`  // horizontal alignment
+    VJustify       string                `json:"vJustify,omitempty"` // vertical alignment
+    Font           string                `json:"font,omitempty"`     // font family name ("" ⇒ document default)
+    FontSize       string                `json:"fontSize,omitempty"` // unit-bearing; "" ⇒ track Height
+    FormattingRuns []types.SketchTextRun `json:"formattingRuns,omitempty"`
 }
 ```
+
+<a name="AddTextArgs.ValidateSketchTextFormatting"></a>
+### func \(AddTextArgs\) ValidateSketchTextFormatting
+
+```go
+func (args AddTextArgs) ValidateSketchTextFormatting() error
+```
+
+ValidateSketchTextFormatting checks AddTextArgs against its content. For example, validate a decoded add request before applying it to the sketch.
 
 <a name="AddTransitionalArgs"></a>
 ## type AddTransitionalArgs
@@ -23396,8 +23438,21 @@ type EditTextArgs struct {
     VJustify    string  `json:"vJustify,omitempty"`
     Font        string  `json:"font,omitempty"`
     FontSize    string  `json:"fontSize,omitempty"`
+    // Omit to keep existing runs, or pass an empty array to clear. When Text
+    // replaces the content, omitting runs creates plain text. Explicit runs
+    // apply to the replacement content or, when Text is absent, the stored content.
+    FormattingRuns *[]types.SketchTextRun `json:"formattingRuns,omitempty"`
 }
 ```
+
+<a name="EditTextArgs.ValidateSketchTextFormatting"></a>
+### func \(EditTextArgs\) ValidateSketchTextFormatting
+
+```go
+func (args EditTextArgs) ValidateSketchTextFormatting() error
+```
+
+ValidateSketchTextFormatting checks EditTextArgs before the entity is loaded. For example, validate first, then check the resolved content for a format\-only edit.
 
 <a name="EndMessageSectionArgs"></a>
 ## type EndMessageSectionArgs
@@ -30791,6 +30846,15 @@ type SketchTextResult struct {
     Style    types.SketchTextStyle `json:"style"`
 }
 ```
+
+<a name="SketchTextResult.ValidateSketchTextFormatting"></a>
+### func \(SketchTextResult\) ValidateSketchTextFormatting
+
+```go
+func (result SketchTextResult) ValidateSketchTextFormatting() error
+```
+
+ValidateSketchTextFormatting checks a resolved style against its content. For example, validate a host result before passing it to a text editor.
 
 <a name="SlotRepick"></a>
 ## type SlotRepick
