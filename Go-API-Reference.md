@@ -453,6 +453,8 @@ Types here are pure data — no dependency on the implementation, no methods tha
 - [type ModelDiameterFromThread](<#ModelDiameterFromThread>)
   - [func ParseModelDiameterFromThread\(s string\) \(ModelDiameterFromThread, bool\)](<#ParseModelDiameterFromThread>)
   - [func \(t ModelDiameterFromThread\) String\(\) string](<#ModelDiameterFromThread.String>)
+- [type ModelStatePropertyKey](<#ModelStatePropertyKey>)
+- [type ModelStateTableColumnKind](<#ModelStateTableColumnKind>)
 - [type ModelValueType](<#ModelValueType>)
   - [func ParseModelValueType\(s string\) \(ModelValueType, bool\)](<#ParseModelValueType>)
   - [func \(m ModelValueType\) String\(\) string](<#ModelValueType.String>)
@@ -514,6 +516,9 @@ Types here are pure data — no dependency on the implementation, no methods tha
 - [type ParameterKind](<#ParameterKind>)
   - [func \(k ParameterKind\) Editable\(\) bool](<#ParameterKind.Editable>)
   - [func \(k ParameterKind\) String\(\) string](<#ParameterKind.String>)
+- [type PartAnnotationScale](<#PartAnnotationScale>)
+- [type PartAnnotationScaleMode](<#PartAnnotationScaleMode>)
+- [type PartDesignViewCamera](<#PartDesignViewCamera>)
 - [type PatternBoundaryInclusion](<#PatternBoundaryInclusion>)
   - [func ParsePatternBoundaryInclusion\(s string\) \(PatternBoundaryInclusion, bool\)](<#ParsePatternBoundaryInclusion>)
   - [func \(t PatternBoundaryInclusion\) String\(\) string](<#PatternBoundaryInclusion.String>)
@@ -622,11 +627,16 @@ Types here are pure data — no dependency on the implementation, no methods tha
   - [func \(f SketchEntityFormat\) IsDefault\(\) bool](<#SketchEntityFormat.IsDefault>)
 - [type SketchEntityKind](<#SketchEntityKind>)
 - [type SketchFormatModes](<#SketchFormatModes>)
+- [type SketchInferenceScope](<#SketchInferenceScope>)
+- [type SketchInferenceTypes](<#SketchInferenceTypes>)
 - [type SketchLineType](<#SketchLineType>)
+- [type SketchMoveDimensionPolicy](<#SketchMoveDimensionPolicy>)
+- [type SketchMoveGeometricPolicy](<#SketchMoveGeometricPolicy>)
 - [type SketchPatternKind](<#SketchPatternKind>)
 - [type SketchPointInferenceKind](<#SketchPointInferenceKind>)
   - [func ParseSketchPointInferenceKind\(s string\) \(SketchPointInferenceKind, bool\)](<#ParseSketchPointInferenceKind>)
   - [func \(k SketchPointInferenceKind\) String\(\) string](<#SketchPointInferenceKind.String>)
+- [type SketchRelaxTypes](<#SketchRelaxTypes>)
 - [type SketchSettings](<#SketchSettings>)
   - [func DefaultSketchSettings\(\) SketchSettings](<#DefaultSketchSettings>)
 - [type SketchTextStyle](<#SketchTextStyle>)
@@ -640,6 +650,8 @@ Types here are pure data — no dependency on the implementation, no methods tha
   - [func \(t SplitType\) String\(\) string](<#SplitType.String>)
 - [type StartupActionType](<#StartupActionType>)
   - [func \(a StartupActionType\) String\(\) string](<#StartupActionType.String>)
+- [type StartupSketchPlane](<#StartupSketchPlane>)
+  - [func \(p StartupSketchPlane\) IsValid\(\) bool](<#StartupSketchPlane.IsValid>)
 - [type StyleLocationEnum](<#StyleLocationEnum>)
   - [func AllStyleLocations\(\) \[\]StyleLocationEnum](<#AllStyleLocations>)
   - [func \(s StyleLocationEnum\) IsValid\(\) bool](<#StyleLocationEnum.IsValid>)
@@ -7126,6 +7138,40 @@ func (t ModelDiameterFromThread) String() string
 
 String returns the model diameter's wire spelling.
 
+<a name="ModelStatePropertyKey"></a>
+## type ModelStatePropertyKey
+
+ModelStatePropertyKey names a document property without depending on a display label. Example: \`types.ModelStatePropertyKey\{Set: "Summary Information", Name: "Category"\}\`.
+
+```go
+type ModelStatePropertyKey struct {
+    Set  string `json:"set"`
+    Name string `json:"name"`
+}
+```
+
+<a name="ModelStateTableColumnKind"></a>
+## type ModelStateTableColumnKind
+
+ModelStateTableColumnKind selects the owner of a model\-state table column. Example: \`types.ModelStateTablePropertyColumn\` identifies a property column.
+
+```go
+type ModelStateTableColumnKind int32
+```
+
+<a name="ModelStateTablePropertyColumn"></a>
+
+```go
+const (
+    // ModelStateTablePropertyColumn identifies a document-property column.
+    ModelStateTablePropertyColumn ModelStateTableColumnKind = 1
+    // ModelStateTableSuppressionColumn identifies a feature-suppression column.
+    ModelStateTableSuppressionColumn ModelStateTableColumnKind = 2
+    // ModelStateTableParameterColumn identifies a parameter-expression column.
+    ModelStateTableParameterColumn ModelStateTableColumnKind = 3
+)
+```
+
 <a name="ModelValueType"></a>
 ## type ModelValueType
 
@@ -7955,6 +8001,58 @@ func (k ParameterKind) String() string
 ```
 
 String returns the kind's name.
+
+<a name="PartAnnotationScale"></a>
+## type PartAnnotationScale
+
+PartAnnotationScale is Auto or a positive finite ratio of drawing to model units. Auto has numerator and denominator zero; Fixed and Custom require both positive. Equivalent ratios retain the mode and values chosen by the caller. Example: \`scale := types.PartAnnotationScale\{Mode: types.PartAnnotationScaleCustom, Numerator: 3, Denominator: 2\}\`.
+
+```go
+type PartAnnotationScale struct {
+    Mode        PartAnnotationScaleMode `json:"mode"`
+    Numerator   uint32                  `json:"numerator"`
+    Denominator uint32                  `json:"denominator"`
+}
+```
+
+<a name="PartAnnotationScaleMode"></a>
+## type PartAnnotationScaleMode
+
+PartAnnotationScaleMode identifies an automatic, fixed\-ratio, or custom ratio scale. Example: \`mode := types.PartAnnotationScaleAuto\`.
+
+```go
+type PartAnnotationScaleMode string
+```
+
+<a name="PartAnnotationScaleAuto"></a>
+
+```go
+const (
+    // PartAnnotationScaleAuto selects the host's automatic annotation scale.
+    PartAnnotationScaleAuto PartAnnotationScaleMode = "auto"
+    // PartAnnotationScaleFixed selects a preset ratio.
+    PartAnnotationScaleFixed PartAnnotationScaleMode = "fixed"
+    // PartAnnotationScaleCustom selects an authored ratio.
+    PartAnnotationScaleCustom PartAnnotationScaleMode = "custom"
+)
+```
+
+<a name="PartDesignViewCamera"></a>
+## type PartDesignViewCamera
+
+PartDesignViewCamera is the complete viewport camera stored by a part view. Scale is the view height at Target. Near and Far are positive clipping distances. Eye, Target and Up form a usable finite camera frame. Projection selects the projection mode; a host declines projection modes it cannot represent. Example: \`camera := types.PartDesignViewCamera\{Scale: 20, Near: 1, Far: 100\}\`.
+
+```go
+type PartDesignViewCamera struct {
+    Eye        Point              `json:"eye"`
+    Target     Point              `json:"target"`
+    Up         Vector             `json:"up"`
+    Scale      float64            `json:"scale"`
+    Near       float64            `json:"near"`
+    Far        float64            `json:"far"`
+    Projection ProjectionTypeEnum `json:"projection"`
+}
+```
 
 <a name="PatternBoundaryInclusion"></a>
 ## type PatternBoundaryInclusion
@@ -9490,6 +9588,62 @@ type SketchFormatModes struct {
 }
 ```
 
+<a name="SketchInferenceScope"></a>
+## type SketchInferenceScope
+
+SketchInferenceScope identifies the geometry eligible for 2D sketch inference. Example: \`scope := types.InferenceScopeAllGeometry\`.
+
+```go
+type SketchInferenceScope string
+```
+
+<a name="InferenceScopeCurrentCommand"></a>
+
+```go
+const (
+    // InferenceScopeCurrentCommand uses geometry made by the active command.
+    InferenceScopeCurrentCommand SketchInferenceScope = "currentCommand"
+    // InferenceScopeAllGeometry uses all eligible geometry in the edited sketch.
+    InferenceScopeAllGeometry SketchInferenceScope = "allGeometry"
+    // InferenceScopeSelectedGeometry uses the explicitly selected sketch entities.
+    InferenceScopeSelectedGeometry SketchInferenceScope = "selectedGeometry"
+)
+```
+
+<a name="SketchInferenceTypes"></a>
+## type SketchInferenceTypes
+
+SketchInferenceTypes is a bit set of selected inference relation types. Combine choices with bitwise OR; for example, SketchInferHorizontal | SketchInferVertical.
+
+```go
+type SketchInferenceTypes uint32
+```
+
+<a name="SketchInferHorizontal"></a>
+
+```go
+const (
+    // SketchInferHorizontal selects Horizontal.
+    SketchInferHorizontal SketchInferenceTypes = 1
+    // SketchInferVertical selects Vertical.
+    SketchInferVertical SketchInferenceTypes = 2
+    // SketchInferParallel selects Parallel.
+    SketchInferParallel SketchInferenceTypes = 4
+    // SketchInferPerpendicular selects Perpendicular.
+    SketchInferPerpendicular SketchInferenceTypes = 8
+    // SketchInferIntersection selects Intersection.
+    SketchInferIntersection SketchInferenceTypes = 16
+    // SketchInferMidpoint selects Midpoint.
+    SketchInferMidpoint SketchInferenceTypes = 32
+    // SketchInferOnCurve selects OnCurve.
+    SketchInferOnCurve SketchInferenceTypes = 64
+    // SketchInferTangent selects Tangent.
+    SketchInferTangent SketchInferenceTypes = 128
+    // SketchInferCoincident selects Coincident.
+    SketchInferCoincident SketchInferenceTypes = 256
+)
+```
+
 <a name="SketchLineType"></a>
 ## type SketchLineType
 
@@ -9512,6 +9666,56 @@ const (
     // line-type file via sketch.setCustomLineType; it is set by that method,
     // not directly through sketch.setProperty.
     SketchLineCustom SketchLineType = "custom"
+)
+```
+
+<a name="SketchMoveDimensionPolicy"></a>
+## type SketchMoveDimensionPolicy
+
+SketchMoveDimensionPolicy controls whether a planned move may change dimensions. A plan request must choose a supported nonempty value; there is no wire default.
+
+```go
+type SketchMoveDimensionPolicy string
+```
+
+<a name="SketchMoveDimensionNever"></a>
+
+```go
+const (
+    // SketchMoveDimensionNever keeps all dimensional constraints unchanged.
+    SketchMoveDimensionNever SketchMoveDimensionPolicy = "never"
+    // SketchMoveDimensionIfNoEquation permits eligible dimensions to change only when
+    // they do not depend on another dimension; unknown dependencies are refused.
+    SketchMoveDimensionIfNoEquation SketchMoveDimensionPolicy = "ifNoEquation"
+    // SketchMoveDimensionAlways permits dimensions between selected and unselected
+    // geometry to be recomputed. Dimensions entirely inside the selection stay fixed.
+    SketchMoveDimensionAlways SketchMoveDimensionPolicy = "always"
+    // SketchMoveDimensionPrompt requires explicit approval for proposed dimension changes.
+    SketchMoveDimensionPrompt SketchMoveDimensionPolicy = "prompt"
+)
+```
+
+<a name="SketchMoveGeometricPolicy"></a>
+## type SketchMoveGeometricPolicy
+
+SketchMoveGeometricPolicy controls whether a planned move may remove relations. A plan request must choose a supported nonempty value; there is no wire default.
+
+```go
+type SketchMoveGeometricPolicy string
+```
+
+<a name="SketchMoveGeometricNever"></a>
+
+```go
+const (
+    // SketchMoveGeometricNever keeps all geometric relations unchanged.
+    SketchMoveGeometricNever SketchMoveGeometricPolicy = "never"
+    // SketchMoveGeometricAlways permits removal of fixed constraints on selected
+    // geometry and relations across the selection boundary, except parallel,
+    // perpendicular and equal relations. Relations within the selection remain.
+    SketchMoveGeometricAlways SketchMoveGeometricPolicy = "always"
+    // SketchMoveGeometricPrompt requires explicit approval for proposed relation removals.
+    SketchMoveGeometricPrompt SketchMoveGeometricPolicy = "prompt"
 )
 ```
 
@@ -9577,6 +9781,46 @@ func (k SketchPointInferenceKind) String() string
 
 String returns the inference kind's wire spelling.
 
+<a name="SketchRelaxTypes"></a>
+## type SketchRelaxTypes
+
+SketchRelaxTypes is a bit set of selected relaxation relation types. Combine choices with bitwise OR; for example, SketchRelaxCoincident | SketchRelaxTangent.
+
+```go
+type SketchRelaxTypes uint32
+```
+
+<a name="SketchRelaxCoincident"></a>
+
+```go
+const (
+    // SketchRelaxCoincident selects Coincident.
+    SketchRelaxCoincident SketchRelaxTypes = 1
+    // SketchRelaxTangent selects Tangent.
+    SketchRelaxTangent SketchRelaxTypes = 2
+    // SketchRelaxSmooth selects Smooth.
+    SketchRelaxSmooth SketchRelaxTypes = 4
+    // SketchRelaxSymmetric selects Symmetric.
+    SketchRelaxSymmetric SketchRelaxTypes = 8
+    // SketchRelaxCollinear selects Collinear.
+    SketchRelaxCollinear SketchRelaxTypes = 16
+    // SketchRelaxConcentric selects Concentric.
+    SketchRelaxConcentric SketchRelaxTypes = 32
+    // SketchRelaxHorizontal selects Horizontal.
+    SketchRelaxHorizontal SketchRelaxTypes = 64
+    // SketchRelaxVertical selects Vertical.
+    SketchRelaxVertical SketchRelaxTypes = 128
+    // SketchRelaxParallel selects Parallel.
+    SketchRelaxParallel SketchRelaxTypes = 256
+    // SketchRelaxPerpendicular selects Perpendicular.
+    SketchRelaxPerpendicular SketchRelaxTypes = 512
+    // SketchRelaxEqual selects Equal.
+    SketchRelaxEqual SketchRelaxTypes = 1024
+    // SketchRelaxFix selects Fix.
+    SketchRelaxFix SketchRelaxTypes = 2048
+)
+```
+
 <a name="SketchSettings"></a>
 ## type SketchSettings
 
@@ -9592,6 +9836,9 @@ type SketchSettings struct {
     AutoApplyConstraints bool `json:"autoApplyConstraints"`
     // ConstraintPriority picks the constraint family when the inference engine could apply either.
     ConstraintPriority ConstraintInferencePriority `json:"constraintPriority"`
+    // CustomInferenceTypes selects InferenceTypes; false retains the legacy inference policy.
+    CustomInferenceTypes bool                 `json:"customInferenceTypes,omitempty"`
+    InferenceTypes       SketchInferenceTypes `json:"inferenceTypes,omitempty"`
 
     // Snap/grid defaults (the reference CAD API's SketchSettings, #1877). XSnapSpacing/YSnapSpacing are the grid
     // snap increments in cm; SnapsPerMinorGrid subdivides a minor grid cell and
@@ -9612,12 +9859,11 @@ type SketchSettings struct {
     EditDimensionsWhenCreated    bool                             `json:"editDimensionsWhenCreated"`
     OverConstrainedBehavior      OverConstrainedDimensionBehavior `json:"overConstrainedBehavior"`
 
-    // Relax-mode settings (the reference CAD API's SketchConstraintSettings, #1877): EnableRelaxMode lets dragging
-    // drop conflicting constraints, and KeepDimensionsWithEquationInRelaxMode preserves dimensions
-    // whose value is an equation while relaxing. The reference CAD API's GeometricConstraintsToRemoveInRelaxMode
-    // (a constraint-family bitmask selecting which relations relax may drop) is intentionally out of
-    // scope: Oblikovati's solver has no selective per-family relax pass to configure yet, and adding
-    // a list field would also make this value struct non-comparable. #1877.
+    // CustomRelaxTypes selects RelaxTypes; false retains the legacy removal policy.
+    // Selective removal was previously unavailable because the solver did not expose it (#1877).
+    CustomRelaxTypes bool             `json:"customRelaxTypes,omitempty"`
+    RelaxTypes       SketchRelaxTypes `json:"relaxTypes,omitempty"`
+    // EnableRelaxMode and KeepDimensionsWithEquationInRelaxMode control relaxation.
     EnableRelaxMode                       bool `json:"enableRelaxMode"`
     KeepDimensionsWithEquationInRelaxMode bool `json:"keepDimensionsWithEquationInRelaxMode"`
 }
@@ -9796,6 +10042,35 @@ func (a StartupActionType) String() string
 ```
 
 String returns the action's stable name \("new\-part", "empty"\).
+
+<a name="StartupSketchPlane"></a>
+## type StartupSketchPlane
+
+StartupSketchPlane chooses the initial sketch for a newly created part. For example, StartupSketchXY starts a sketch on the XY origin plane. Hosts must reject values outside these constants.
+
+```go
+type StartupSketchPlane string
+```
+
+<a name="StartupSketchNone"></a>
+
+```go
+const (
+    StartupSketchNone StartupSketchPlane = "none"
+    StartupSketchXY   StartupSketchPlane = "xy"
+    StartupSketchYZ   StartupSketchPlane = "yz"
+    StartupSketchXZ   StartupSketchPlane = "xz"
+)
+```
+
+<a name="StartupSketchPlane.IsValid"></a>
+### func \(StartupSketchPlane\) IsValid
+
+```go
+func (p StartupSketchPlane) IsValid() bool
+```
+
+IsValid reports whether the plane is a supported startup choice. For example, StartupSketchXY.IsValid\(\) is true.
 
 <a name="StyleLocationEnum"></a>
 ## type StyleLocationEnum
@@ -11858,6 +12133,8 @@ const (
 import "oblikovati.org/api/contract"
 ```
 
+SPDX\-License\-Identifier: Apache\-2.0
+
 Package contract is the in\-process Go interface surface of the Oblikovati API: Application/Session, Document, PartDocument, Parameters, Parameter, Sketch, and the collections that hang off them. The GPL implementation \(/source\) satisfies these interfaces with compile\-time assertions, so the contract stays honest without /api ever importing the implementation.
 
 These interfaces are for FIRST\-PARTY, in\-process use \(one Go runtime\). They are NOT how out\-of\-process or C\-ABI add\-ins reach the host — a live Go interface value cannot cross the two\-runtime boundary of ADR\-0016. Those add\-ins use the transport\-backed [oblikovati.org/api/client](<https://pkg.go.dev/oblikovati.org/api/client/>) over the [oblikovati.org/api/wire](<https://pkg.go.dev/oblikovati.org/api/wire/>) JSON contract instead.
@@ -11882,6 +12159,7 @@ Package contract's sketch interfaces are the in\-process Go view of a 2D sketch 
 - [type AssemblyJointProxy](<#AssemblyJointProxy>)
 - [type AssemblyJoints](<#AssemblyJoints>)
 - [type AssemblyJointsEnumerator](<#AssemblyJointsEnumerator>)
+- [type AssemblyLoading](<#AssemblyLoading>)
 - [type AssemblySymmetryConstraint](<#AssemblySymmetryConstraint>)
 - [type BOM](<#BOM>)
 - [type BOMRow](<#BOMRow>)
@@ -11904,6 +12182,7 @@ Package contract's sketch interfaces are the in\-process Go view of a 2D sketch 
 - [type ComponentOccurrence](<#ComponentOccurrence>)
 - [type ComponentOccurrences](<#ComponentOccurrences>)
 - [type Cone](<#Cone>)
+- [type ConstraintGlyphVisibility](<#ConstraintGlyphVisibility>)
 - [type ConstraintLimits](<#ConstraintLimits>)
 - [type ContactSet](<#ContactSet>)
 - [type ContactSets](<#ContactSets>)
@@ -11996,6 +12275,7 @@ Package contract's sketch interfaces are the in\-process Go view of a 2D sketch 
 - [type Material](<#Material>)
 - [type MeshTranslator](<#MeshTranslator>)
 - [type ModelState](<#ModelState>)
+- [type ModelStateTable](<#ModelStateTable>)
 - [type ModelStates](<#ModelStates>)
 - [type NameValueMap](<#NameValueMap>)
 - [type ObjectCollection](<#ObjectCollection>)
@@ -12006,6 +12286,7 @@ Package contract's sketch interfaces are the in\-process Go view of a 2D sketch 
 - [type OccurrencePatternElement](<#OccurrencePatternElement>)
 - [type OccurrencePatterns](<#OccurrencePatterns>)
 - [type Parameter](<#Parameter>)
+- [type PartDesignView](<#PartDesignView>)
 - [type Plane](<#Plane>)
 - [type PointGraphics](<#PointGraphics>)
 - [type Polyline2d](<#Polyline2d>)
@@ -12026,7 +12307,11 @@ Package contract's sketch interfaces are the in\-process Go view of a 2D sketch 
 - [type Sketch](<#Sketch>)
 - [type Sketch3D](<#Sketch3D>)
 - [type SketchBlock](<#SketchBlock>)
+- [type SketchBlockColor](<#SketchBlockColor>)
 - [type SketchBlockDefinition](<#SketchBlockDefinition>)
+- [type SketchBlockDefinitionColor](<#SketchBlockDefinitionColor>)
+- [type SketchBlockExploder](<#SketchBlockExploder>)
+- [type SketchInferenceScope](<#SketchInferenceScope>)
 - [type Sphere](<#Sphere>)
 - [type StyleManager](<#StyleManager>)
 - [type Surface](<#Surface>)
@@ -12340,6 +12625,20 @@ AssemblyJointsEnumerator is the per\-occurrence view of the joints that referenc
 
 ```go
 type AssemblyJointsEnumerator = Enumerable[AssemblyJoint]
+```
+
+<a name="AssemblyLoading"></a>
+## type AssemblyLoading
+
+AssemblyLoading exposes whether an assembly uses a saved express presentation. Example: \`if assembly.ExpressMode\(\) \{ err = assembly.LoadFull\(\) \}\`.
+
+```go
+type AssemblyLoading interface {
+    // ExpressMode reports that component geometry has not been fully loaded.
+    ExpressMode() bool
+    // LoadFull loads the components; on error the express state remains active.
+    LoadFull() error
+}
 ```
 
 <a name="AssemblySymmetryConstraint"></a>
@@ -12693,6 +12992,20 @@ type Cone interface {
     ApexPoint() types.Point
     Axis() types.UnitVector
     HalfAngle() float64
+}
+```
+
+<a name="ConstraintGlyphVisibility"></a>
+## type ConstraintGlyphVisibility
+
+ConstraintGlyphVisibility is a sketch's geometric\-constraint display state. Relation IDs are stable within their owning sketch. Example: \`shown := visibility.ConstraintGlyphsShown\(\)\`.
+
+```go
+type ConstraintGlyphVisibility interface {
+    // ConstraintGlyphsShown reports whether the global display switch is on.
+    ConstraintGlyphsShown() bool
+    // ConstraintGlyphVisible reports whether a current relation's glyph is visible.
+    ConstraintGlyphVisible(id uint64) (bool, error)
 }
 ```
 
@@ -14361,6 +14674,18 @@ type ModelState interface {
 }
 ```
 
+<a name="ModelStateTable"></a>
+## type ModelStateTable
+
+ModelStateTable exposes the active document's ordered model\-state table. Example: \`count := table.ColumnCount\(\)\`.
+
+```go
+type ModelStateTable interface {
+    // ColumnCount reports the number of visible columns across all categories.
+    ColumnCount() int
+}
+```
+
 <a name="ModelStates"></a>
 ## type ModelStates
 
@@ -14549,6 +14874,26 @@ type Parameter interface {
     // SetExpression replaces the expression; it errors for read-only kinds and for
     // malformed source (see [types.ParameterKind.Editable]).
     SetExpression(src string) error
+}
+```
+
+<a name="PartDesignView"></a>
+## type PartDesignView
+
+PartDesignView is a document\-owned design representation. Its ID remains stable across save and reopen; it does not identify an assembly representation. Example: \`if view.Active\(\) \{ \_ = view.AnnotationScale\(\) \}\`.
+
+```go
+type PartDesignView interface {
+    ID() uint64
+    Name() string
+    BuiltIn() bool
+    Primary() bool
+    Active() bool
+    Locked() bool
+    Published() bool
+    AutosaveCamera() bool
+    AnnotationScale() types.PartAnnotationScale
+    StandardOrientation() types.ViewOrientationTypeEnum
 }
 ```
 
@@ -14874,6 +15219,18 @@ type SketchBlock interface {
 }
 ```
 
+<a name="SketchBlockColor"></a>
+## type SketchBlockColor
+
+SketchBlockColor provides a placed instance's optional color override. For example, SetColor\(nil\) restores inheritance from its definition.
+
+```go
+type SketchBlockColor interface {
+    Color() *types.Color
+    SetColor(color *types.Color) error
+}
+```
+
 <a name="SketchBlockDefinition"></a>
 ## type SketchBlockDefinition
 
@@ -14887,6 +15244,44 @@ type SketchBlockDefinition interface {
     EntityCount() int
     // InstanceCount is how many placed instances reference this definition.
     InstanceCount() int
+}
+```
+
+<a name="SketchBlockDefinitionColor"></a>
+## type SketchBlockDefinitionColor
+
+SketchBlockDefinitionColor provides a definition's optional color override. For example, SetColor\(nil\) restores the owning sketch's default color.
+
+```go
+type SketchBlockDefinitionColor interface {
+    Color() *types.Color
+    SetColor(color *types.Color) error
+}
+```
+
+<a name="SketchBlockExploder"></a>
+## type SketchBlockExploder
+
+SketchBlockExploder separates one instance into independent sketch entities. For example, ids, err := block.Explode\(\) returns the new entity identities.
+
+```go
+type SketchBlockExploder interface {
+    // Explode deletes the instance and returns its newly created entity IDs.
+    Explode() ([]uint64, error)
+}
+```
+
+<a name="SketchInferenceScope"></a>
+## type SketchInferenceScope
+
+SketchInferenceScope is the scalar view of a 2D sketch's session inference scope. Example: \`mode := scope.InferenceScope\(\)\`.
+
+```go
+type SketchInferenceScope interface {
+    // InferenceScope reports the active candidate-geometry mode.
+    InferenceScope() types.SketchInferenceScope
+    // InferenceScopeEntityCount reports the number of selected candidates.
+    InferenceScopeEntityCount() int
 }
 ```
 
@@ -15492,6 +15887,7 @@ Every type here is plain data with stable JSON tags — no behavior, no dependen
 - [type AddViewCropArgs](<#AddViewCropArgs>)
 - [type AddVirtualArgs](<#AddVirtualArgs>)
 - [type AlignViewArgs](<#AlignViewArgs>)
+- [type AllConstraintGlyphsVisibilityArgs](<#AllConstraintGlyphsVisibilityArgs>)
 - [type AnalyzeInterferenceArgs](<#AnalyzeInterferenceArgs>)
 - [type AnnotationResult](<#AnnotationResult>)
 - [type AppearanceInfo](<#AppearanceInfo>)
@@ -15588,6 +15984,7 @@ Every type here is plain data with stable JSON tags — no behavior, no dependen
 - [type CameraChangedEvent](<#CameraChangedEvent>)
 - [type CameraView](<#CameraView>)
 - [type CaptureNamedViewArgs](<#CaptureNamedViewArgs>)
+- [type CapturePartDesignViewCameraArgs](<#CapturePartDesignViewCameraArgs>)
 - [type CaptureRepArgs](<#CaptureRepArgs>)
 - [type CaptureViewportArgs](<#CaptureViewportArgs>)
 - [type CaptureViewportResult](<#CaptureViewportResult>)
@@ -15618,10 +16015,15 @@ Every type here is plain data with stable JSON tags — no behavior, no dependen
 - [type CommandInfo](<#CommandInfo>)
 - [type CommandLineResult](<#CommandLineResult>)
 - [type CommandStartedEvent](<#CommandStartedEvent>)
+- [type CommitSketchMoveArgs](<#CommitSketchMoveArgs>)
+- [type CommitSketchMoveResult](<#CommitSketchMoveResult>)
 - [type CompatibleUnitsResult](<#CompatibleUnitsResult>)
 - [type Constraint3DInfo](<#Constraint3DInfo>)
 - [type ConstraintEventPayload](<#ConstraintEventPayload>)
 - [type ConstraintGeomRef](<#ConstraintGeomRef>)
+- [type ConstraintGlyphVisibilityArgs](<#ConstraintGlyphVisibilityArgs>)
+- [type ConstraintGlyphsVisibilityArgs](<#ConstraintGlyphsVisibilityArgs>)
+- [type ConstraintGlyphsVisibilityResult](<#ConstraintGlyphsVisibilityResult>)
 - [type ConstraintInfo](<#ConstraintInfo>)
 - [type ConstraintLimits](<#ConstraintLimits>)
 - [type ConstraintResult](<#ConstraintResult>)
@@ -15641,6 +16043,7 @@ Every type here is plain data with stable JSON tags — no behavior, no dependen
 - [type ConvexityEdgesArgs](<#ConvexityEdgesArgs>)
 - [type ConvexityEdgesResult](<#ConvexityEdgesResult>)
 - [type CopyComponentsArgs](<#CopyComponentsArgs>)
+- [type CopyPartDesignViewArgs](<#CopyPartDesignViewArgs>)
 - [type CopySketchArgs](<#CopySketchArgs>)
 - [type CopySketchResult](<#CopySketchResult>)
 - [type CreaseFreeformEdgesArgs](<#CreaseFreeformEdgesArgs>)
@@ -15764,6 +16167,8 @@ Every type here is plain data with stable JSON tags — no behavior, no dependen
 - [type EnvironmentPresetListResult](<#EnvironmentPresetListResult>)
 - [type EnvironmentView](<#EnvironmentView>)
 - [type ExecuteCommandArgs](<#ExecuteCommandArgs>)
+- [type ExplodeSketchBlockArgs](<#ExplodeSketchBlockArgs>)
+- [type ExplodeSketchBlockResult](<#ExplodeSketchBlockResult>)
 - [type ExportDXFArgs](<#ExportDXFArgs>)
 - [type ExportDXFResult](<#ExportDXFResult>)
 - [type ExportDrawingDXFArgs](<#ExportDrawingDXFArgs>)
@@ -15947,6 +16352,7 @@ Every type here is plain data with stable JSON tags — no behavior, no dependen
 - [type ListWorkPointsResult](<#ListWorkPointsResult>)
 - [type ListWorkSurfacesResult](<#ListWorkSurfacesResult>)
 - [type LoadEnvironmentImageArgs](<#LoadEnvironmentImageArgs>)
+- [type LoadFullDocumentArgs](<#LoadFullDocumentArgs>)
 - [type LocateUsingPointArgs](<#LocateUsingPointArgs>)
 - [type LocateUsingPointResult](<#LocateUsingPointResult>)
 - [type LocatedEntityInfo](<#LocatedEntityInfo>)
@@ -15982,6 +16388,24 @@ Every type here is plain data with stable JSON tags — no behavior, no dependen
 - [type ModelStateInfo](<#ModelStateInfo>)
 - [type ModelStateNameArgs](<#ModelStateNameArgs>)
 - [type ModelStateResult](<#ModelStateResult>)
+- [type ModelStateTableColumnRef](<#ModelStateTableColumnRef>)
+- [type ModelStateTableCreatedRow](<#ModelStateTableCreatedRow>)
+- [type ModelStateTableDiagnostic](<#ModelStateTableDiagnostic>)
+- [type ModelStateTableEvaluation](<#ModelStateTableEvaluation>)
+- [type ModelStateTableFeatureChoice](<#ModelStateTableFeatureChoice>)
+- [type ModelStateTableParameter](<#ModelStateTableParameter>)
+- [type ModelStateTableParameterCell](<#ModelStateTableParameterCell>)
+- [type ModelStateTableParameterChoice](<#ModelStateTableParameterChoice>)
+- [type ModelStateTableProperty](<#ModelStateTableProperty>)
+- [type ModelStateTablePropertyCell](<#ModelStateTablePropertyCell>)
+- [type ModelStateTablePropertyChoice](<#ModelStateTablePropertyChoice>)
+- [type ModelStateTableResult](<#ModelStateTableResult>)
+- [type ModelStateTableRow](<#ModelStateTableRow>)
+- [type ModelStateTableRowRef](<#ModelStateTableRowRef>)
+- [type ModelStateTableSuppression](<#ModelStateTableSuppression>)
+- [type ModelStateTableSuppressionCell](<#ModelStateTableSuppressionCell>)
+- [type ModelStateTableVerification](<#ModelStateTableVerification>)
+- [type ModelStateTableView](<#ModelStateTableView>)
 - [type ModelStatesResult](<#ModelStatesResult>)
 - [type ModelTreeResult](<#ModelTreeResult>)
 - [type MoveFreeformVerticesArgs](<#MoveFreeformVerticesArgs>)
@@ -16039,6 +16463,10 @@ Every type here is plain data with stable JSON tags — no behavior, no dependen
 - [type ParameterSweepResult](<#ParameterSweepResult>)
 - [type ParameterToleranceArgs](<#ParameterToleranceArgs>)
 - [type ParameterUpdateArgs](<#ParameterUpdateArgs>)
+- [type PartDesignViewInfo](<#PartDesignViewInfo>)
+- [type PartDesignViewRef](<#PartDesignViewRef>)
+- [type PartDesignViewResult](<#PartDesignViewResult>)
+- [type PartDesignViewsResult](<#PartDesignViewsResult>)
 - [type PartOptionsView](<#PartOptionsView>)
 - [type Path3DInfo](<#Path3DInfo>)
 - [type PatternElementInfo](<#PatternElementInfo>)
@@ -16048,6 +16476,8 @@ Every type here is plain data with stable JSON tags — no behavior, no dependen
 - [type PlaceByDefinitionBatchArgs](<#PlaceByDefinitionBatchArgs>)
 - [type PlaceByDefinitionBatchResult](<#PlaceByDefinitionBatchResult>)
 - [type PlaceOccurrenceArgs](<#PlaceOccurrenceArgs>)
+- [type PlanSketchMoveArgs](<#PlanSketchMoveArgs>)
+- [type PlanSketchMoveResult](<#PlanSketchMoveResult>)
 - [type PlateInfo](<#PlateInfo>)
 - [type PlatesResult](<#PlatesResult>)
 - [type PointCloudCropArgs](<#PointCloudCropArgs>)
@@ -16095,6 +16525,7 @@ Every type here is plain data with stable JSON tags — no behavior, no dependen
 - [type RemoveSheetArgs](<#RemoveSheetArgs>)
 - [type RemoveViewCropArgs](<#RemoveViewCropArgs>)
 - [type RenameFeatureArgs](<#RenameFeatureArgs>)
+- [type RenamePartDesignViewArgs](<#RenamePartDesignViewArgs>)
 - [type RenameViewArgs](<#RenameViewArgs>)
 - [type RenameWorkSurfaceArgs](<#RenameWorkSurfaceArgs>)
 - [type ReorderFeatureArgs](<#ReorderFeatureArgs>)
@@ -16125,6 +16556,7 @@ Every type here is plain data with stable JSON tags — no behavior, no dependen
 - [type SaveDocumentAsArgs](<#SaveDocumentAsArgs>)
 - [type SaveDocumentResult](<#SaveDocumentResult>)
 - [type SaveOptionsView](<#SaveOptionsView>)
+- [type SaveWarning](<#SaveWarning>)
 - [type ScalarEdit](<#ScalarEdit>)
 - [type ScriptRunArgs](<#ScriptRunArgs>)
 - [type ScriptRunResult](<#ScriptRunResult>)
@@ -16147,6 +16579,8 @@ Every type here is plain data with stable JSON tags — no behavior, no dependen
 - [type SetBOMStructureArgs](<#SetBOMStructureArgs>)
 - [type SetBOMStructureResult](<#SetBOMStructureResult>)
 - [type SetBendOrderArgs](<#SetBendOrderArgs>)
+- [type SetBlockDefinitionColorArgs](<#SetBlockDefinitionColorArgs>)
+- [type SetBlockInstanceColorArgs](<#SetBlockInstanceColorArgs>)
 - [type SetBrowserPaneArgs](<#SetBrowserPaneArgs>)
 - [type SetCameraArgs](<#SetCameraArgs>)
 - [type SetChordArgs](<#SetChordArgs>)
@@ -16190,6 +16624,7 @@ Every type here is plain data with stable JSON tags — no behavior, no dependen
 - [type SetMiniToolbarArgs](<#SetMiniToolbarArgs>)
 - [type SetModelReferenceArgs](<#SetModelReferenceArgs>)
 - [type SetModelReferenceResult](<#SetModelReferenceResult>)
+- [type SetModelStateTableArgs](<#SetModelStateTableArgs>)
 - [type SetNodeSelectableArgs](<#SetNodeSelectableArgs>)
 - [type SetNodeTransformArgs](<#SetNodeTransformArgs>)
 - [type SetNodeVisibleArgs](<#SetNodeVisibleArgs>)
@@ -16198,6 +16633,8 @@ Every type here is plain data with stable JSON tags — no behavior, no dependen
 - [type SetObjectVisibilityArgs](<#SetObjectVisibilityArgs>)
 - [type SetOccurrenceStateArgs](<#SetOccurrenceStateArgs>)
 - [type SetOrientationArgs](<#SetOrientationArgs>)
+- [type SetPartDesignViewBodyVisibilityArgs](<#SetPartDesignViewBodyVisibilityArgs>)
+- [type SetPartDesignViewOptionsArgs](<#SetPartDesignViewOptionsArgs>)
 - [type SetPatternElementSuppressedArgs](<#SetPatternElementSuppressedArgs>)
 - [type SetPatternSuppressedArgs](<#SetPatternSuppressedArgs>)
 - [type SetPointCloudCropActiveArgs](<#SetPointCloudCropActiveArgs>)
@@ -16259,7 +16696,11 @@ Every type here is plain data with stable JSON tags — no behavior, no dependen
 - [type SketchEntityFormatView](<#SketchEntityFormatView>)
 - [type SketchEntityInfo](<#SketchEntityInfo>)
 - [type SketchFormatModesView](<#SketchFormatModesView>)
+- [type SketchInferenceScopeArgs](<#SketchInferenceScopeArgs>)
+- [type SketchInferenceScopeView](<#SketchInferenceScopeView>)
 - [type SketchInfo](<#SketchInfo>)
+- [type SketchMoveDimensionChange](<#SketchMoveDimensionChange>)
+- [type SketchMoveGeometricChange](<#SketchMoveGeometricChange>)
 - [type SketchOptionsView](<#SketchOptionsView>)
 - [type SketchOrientation](<#SketchOrientation>)
 - [type SketchRectangleArgs](<#SketchRectangleArgs>)
@@ -16430,6 +16871,7 @@ const (
     // Document open/save lifecycle (#138) and the save policy layer around it:
     // SaveCopyAs and batch save (M03-F09, #610).
     MethodDocumentsOpen       = "documents.open"
+    MethodDocumentsLoadFull   = "documents.loadFull"
     MethodDocumentsSave       = "documents.save"
     MethodDocumentsSaveAs     = "documents.saveAs"
     MethodDocumentsSaveCopyAs = "documents.saveCopyAs"
@@ -16541,14 +16983,21 @@ const (
     MethodSketchDimensions  = "sketch.dimensions"
     MethodSketchSetProperty = "sketch.setProperty"
     MethodSketchAddEntity   = "sketch.addEntity"
+    // MethodSketchAddAssociativeEntity requires persistent parameter associations
+    // for referenced length expressions. It uses AddSketchEntityArgs and Result.
+    // Older hosts return an unknown-method error rather than silently baking values.
+    MethodSketchAddAssociativeEntity = "sketch.addAssociativeEntity"
 
     // Custom line types loaded from industry-standard .lin definition files
     // (issue Oblikovati#161).
     MethodSketchGetCustomLineType = "sketch.getCustomLineType"
     MethodSketchSetCustomLineType = "sketch.setCustomLineType"
 
-    MethodSketchAddConstraint    = "sketch.addConstraint"
-    MethodSketchDeleteConstraint = "sketch.deleteConstraint"
+    MethodSketchAddConstraint                    = "sketch.addConstraint"
+    MethodSketchDeleteConstraint                 = "sketch.deleteConstraint"
+    MethodSketchConstraintGlyphVisibility        = "sketch.constraintGlyphVisibility"
+    MethodSketchSetConstraintGlyphVisibility     = "sketch.setConstraintGlyphVisibility"
+    MethodSketchSetAllConstraintGlyphsVisibility = "sketch.setAllConstraintGlyphsVisibility"
 
     MethodSketchAddDimension    = "sketch.addDimension"
     MethodSketchDriveDimension  = "sketch.driveDimension"
@@ -16558,6 +17007,8 @@ const (
     MethodSketchConstraintStatus = "sketch.constraintStatus"
     MethodSketchProfiles         = "sketch.profiles"
     MethodSketchTransform        = "sketch.transform"
+    MethodSketchPlanMove         = "sketch.planMove"
+    MethodSketchCommitMove       = "sketch.commitMove"
     MethodSketchCopyTo           = "sketch.copyTo"
     MethodSketchAddPattern       = "sketch.addPattern"
     MethodSketchOffset           = "sketch.offset"
@@ -16578,11 +17029,14 @@ const (
 
     // Sketch blocks: reusable entity groups instanced with a placement
     // transform (M06-F07, Oblikovati/Oblikovati#622).
-    MethodSketchBlockDefinitionCreate = "sketch.blockDefinitions.create"
-    MethodSketchBlockDefinitionList   = "sketch.blockDefinitions.list"
-    MethodSketchBlockDefinitionDelete = "sketch.blockDefinitions.delete"
-    MethodSketchAddBlockInstance      = "sketch.addBlockInstance"
-    MethodSketchListBlockInstances    = "sketch.blockInstances"
+    MethodSketchBlockDefinitionCreate   = "sketch.blockDefinitions.create"
+    MethodSketchBlockDefinitionList     = "sketch.blockDefinitions.list"
+    MethodSketchBlockDefinitionDelete   = "sketch.blockDefinitions.delete"
+    MethodSketchAddBlockInstance        = "sketch.addBlockInstance"
+    MethodSketchListBlockInstances      = "sketch.blockInstances"
+    MethodSketchExplodeBlockInstance    = "sketch.explodeBlockInstance"
+    MethodSketchSetBlockDefinitionColor = "sketch.blockDefinitions.setColor"
+    MethodSketchSetBlockInstanceColor   = "sketch.blockInstances.setColor"
 
     // Region properties of a closed profile (M06-F08, #623).
     MethodSketchRegionProperties = "sketch.regionProperties"
@@ -16591,6 +17045,9 @@ const (
     // (M06-F10, #625).
     MethodSketchSetInferenceOptions = "sketch.setInferenceOptions"
     MethodSketchGetInferenceOptions = "sketch.getInferenceOptions"
+    // Candidate geometry for a named 2D sketch in the current document session (Oblikovati/Oblikovati#4107).
+    MethodSketchGetInferenceScope = "sketch.getInferenceScope"
+    MethodSketchSetInferenceScope = "sketch.setInferenceScope"
 
     // The sketch Format panel (Oblikovati/Oblikovati#2015): per-entity line type, colour and
     // stroke width, and the panel's armed creation modes.
@@ -17515,6 +17972,19 @@ const (
 )
 ```
 
+<a name="MethodModelStatesGetTable"></a>
+
+```go
+const (
+    // MethodModelStatesGetTable reads the active part's complete model-state table.
+    MethodModelStatesGetTable = "modelStates.getTable"
+    // MethodModelStatesVerifyTable checks a draft without changing document state.
+    MethodModelStatesVerifyTable = "modelStates.verifyTable"
+    // MethodModelStatesSetTable applies a complete model-state table as one edit.
+    MethodModelStatesSetTable = "modelStates.setTable"
+)
+```
+
 <a name="OptionGroupGeneral"></a>The option group names of [MethodOptionsGetGroup](<#MethodCommandsList>) / [MethodOptionsSetGroup](<#MethodCommandsList>).
 
 ```go
@@ -17525,6 +17995,39 @@ const (
     OptionGroupPart    = "part"
     OptionGroupSave    = "save"
 )
+```
+
+<a name="MethodPartDesignViewsList"></a>
+
+```go
+const (
+    // MethodPartDesignViewsList returns the active part’s views.
+    MethodPartDesignViewsList = "partDesignViews.list"
+    // MethodPartDesignViewsCopy copies one view without activating the copy.
+    MethodPartDesignViewsCopy = "partDesignViews.copy"
+    // MethodPartDesignViewsRename changes an authored view name.
+    MethodPartDesignViewsRename = "partDesignViews.rename"
+    // MethodPartDesignViewsActivate switches the active view.
+    MethodPartDesignViewsActivate = "partDesignViews.activate"
+    // MethodPartDesignViewsDelete removes an authored view.
+    // Deleting an active authored view activates Primary. Hosts decline requests
+    // for built-in views until their deletion behavior is established.
+    MethodPartDesignViewsDelete = "partDesignViews.delete"
+    // MethodPartDesignViewsSetOptions changes supplied view options.
+    MethodPartDesignViewsSetOptions = "partDesignViews.setOptions"
+    // MethodPartDesignViewsCaptureCamera stores a view camera.
+    MethodPartDesignViewsCaptureCamera = "partDesignViews.captureCamera"
+    // MethodPartDesignViewsGetCamera reads a stored camera.
+    MethodPartDesignViewsGetCamera = "partDesignViews.getCamera"
+    // MethodPartDesignViewsSetBodyVisibility changes active-view body visibility.
+    MethodPartDesignViewsSetBodyVisibility = "partDesignViews.setBodyVisibility"
+)
+```
+
+<a name="SaveWarningAssemblyCacheUnavailable"></a>SaveWarningAssemblyCacheUnavailable means the model was saved but its optional Express assembly presentation could not be qualified.
+
+```go
+const SaveWarningAssemblyCacheUnavailable = "assemblyCacheUnavailable"
 ```
 
 <a name="ActivateDocumentArgs"></a>
@@ -18881,7 +19384,7 @@ type AddSketchBlockResult struct {
 <a name="AddSketchEntityArgs"></a>
 ## type AddSketchEntityArgs
 
-AddSketchEntityArgs is the request of [MethodSketchAddEntity](<#MethodCommandsList>) — the discriminated entity constructor. Kind is the base entity \([oblikovati.org/api/types.SketchEntityKind](<https://pkg.go.dev/oblikovati.org/api/types/#SketchEntityKind>): line | point | circle | arc | …\); Variant selects the overload within that kind \("centerRadius" | "threePoint" | "centerStartEnd"; empty ⇒ the kind's default\). Points are the defining points, each \[x,y\] in sketch\-plane database units \(cm\), in the constructor's expected order. Radius is a unit\-bearing expression \("10 mm"\) for the center\-radius circle. CCW orients a center\-start\-end arc. Construction marks the entity as reference geometry.
+AddSketchEntityArgs is the request of [MethodSketchAddEntity](<#MethodCommandsList>) — the discriminated entity constructor. Kind is the base entity \([oblikovati.org/api/types.SketchEntityKind](<https://pkg.go.dev/oblikovati.org/api/types/#SketchEntityKind>): line | point | circle | arc | …\); Variant selects the overload within that kind \("centerRadius" | "threePoint" | "centerStartEnd"; empty ⇒ the kind's default\). Points are the defining points, each \[x,y\] in sketch\-plane database units \(cm\), in the constructor's expected order. Radius is a unit\-bearing expression \("10 mm"\) for the center\-radius circle. A Radius, Width, MajorRadius, MinorRadius or Distance2 expression that references a document parameter creates a persistent driving dimension when passed to MethodSketchAddEntity or MethodSketchAddAssociativeEntity. A later parameter edit and recompute updates the geometry, including after save and reopen. Creation and its dimensions form one undoable operation. A host that cannot retain the association for the requested kind or variant must reject the request without changing the sketch. Older hosts can evaluate expressions passed to MethodSketchAddEntity without retaining a dimension; use the associative method to reject those hosts. Literal\-only inputs retain their existing construction behavior. Invalid expressions are errors, not a request to substitute a literal. CCW orients a center\-start\-end arc. Construction marks the entity as reference geometry.
 
 ```go
 type AddSketchEntityArgs struct {
@@ -18891,8 +19394,8 @@ type AddSketchEntityArgs struct {
     Points      [][]float64 `json:"points,omitempty"`
     // PointExprs is the parameter-expression form of Points (#189): each entry is the
     // defining point as ["x-expr","y-expr"], evaluated through the document's parameter
-    // engine ("bore_r + 2 mm") and yielding a length in cm — so generated line/arc/point
-    // geometry is parametric at construction, consistent with Radius/Width. When set it
+    // engine ("bore_r + 2 mm") and yielding a length in cm for initial placement.
+    // PointExprs alone does not establish a persistent dimensional association. When set it
     // supersedes Points; a unitless literal ("12.5") is read as cm. The two forms may be
     // mixed across a kind's points only via PointExprs (set every point as expressions).
     PointExprs   [][]string `json:"pointExprs,omitempty"`
@@ -19194,6 +19697,18 @@ type AlignViewArgs struct {
     AnchorView    string `json:"anchorView,omitempty"`
     Alignment     string `json:"alignment"`
     Justification string `json:"justification,omitempty"`
+}
+```
+
+<a name="AllConstraintGlyphsVisibilityArgs"></a>
+## type AllConstraintGlyphsVisibilityArgs
+
+AllConstraintGlyphsVisibilityArgs changes every geometric\-constraint glyph in the sketch. Showing all clears individual hidden overrides; hiding all does not change geometry, dimensions, or constraint enforcement. Example: AllConstraintGlyphsVisibilityArgs\{SketchIndex: 0, Visible: true\}.
+
+```go
+type AllConstraintGlyphsVisibilityArgs struct {
+    SketchIndex int  `json:"sketchIndex"`
+    Visible     bool `json:"visible"`
 }
 ```
 
@@ -19701,14 +20216,15 @@ type BatchSaveItem struct {
 <a name="BatchSaveItemResult"></a>
 ## type BatchSaveItemResult
 
-BatchSaveItemResult is one per\-file outcome of [MethodDocumentsBatchSave](<#MethodCommandsList>).
+BatchSaveItemResult is one per\-file outcome of [MethodDocumentsBatchSave](<#MethodCommandsList>). Warnings report nonfatal outcomes only when OK is true.
 
 ```go
 type BatchSaveItemResult struct {
-    Document         uint64 `json:"document"`
-    FullDocumentName string `json:"fullDocumentName,omitempty"`
-    OK               bool   `json:"ok"`
-    Error            string `json:"error,omitempty"`
+    Document         uint64        `json:"document"`
+    FullDocumentName string        `json:"fullDocumentName,omitempty"`
+    OK               bool          `json:"ok"`
+    Error            string        `json:"error,omitempty"`
+    Warnings         []SaveWarning `json:"warnings,omitempty"`
 }
 ```
 
@@ -20475,6 +20991,18 @@ type CaptureNamedViewArgs struct {
 }
 ```
 
+<a name="CapturePartDesignViewCameraArgs"></a>
+## type CapturePartDesignViewCameraArgs
+
+CapturePartDesignViewCameraArgs stores a camera for an unlocked view. The camera must be finite and usable. A locked or unknown view is refused. Example: \`args := wire.CapturePartDesignViewCameraArgs\{ID: 2, Camera: camera\}\`.
+
+```go
+type CapturePartDesignViewCameraArgs struct {
+    ID     uint64                     `json:"id"`
+    Camera types.PartDesignViewCamera `json:"camera"`
+}
+```
+
 <a name="CaptureRepArgs"></a>
 ## type CaptureRepArgs
 
@@ -20695,11 +21223,12 @@ type CloseDocumentArgs struct {
 <a name="CloseDocumentsResult"></a>
 ## type CloseDocumentsResult
 
-CloseDocumentsResult is the response of [MethodDocumentsClose](<#MethodCommandsList>) / [MethodDocumentsCloseAll](<#MethodCommandsList>): how many documents were closed.
+CloseDocumentsResult is the response of [MethodDocumentsClose](<#MethodCommandsList>) / [MethodDocumentsCloseAll](<#MethodCommandsList>): how many documents were closed and any nonfatal warnings from saving them.
 
 ```go
 type CloseDocumentsResult struct {
-    Closed int `json:"closed"`
+    Closed   int           `json:"closed"`
+    Warnings []SaveWarning `json:"warnings,omitempty"`
 }
 ```
 
@@ -20885,6 +21414,30 @@ type CommandStartedEvent struct {
 }
 ```
 
+<a name="CommitSketchMoveArgs"></a>
+## type CommitSketchMoveArgs
+
+CommitSketchMoveArgs accepts a previously inspected plan. The caller sets each approval flag only after accepting all approval\-required changes of that kind. To cancel or decline, discard the token; do not call commit. A noninteractive caller may choose a non\-prompt policy or explicitly accept a described plan.
+
+```go
+type CommitSketchMoveArgs struct {
+    Token             string `json:"token"`
+    ApproveDimensions bool   `json:"approveDimensions"`
+    ApproveGeometric  bool   `json:"approveGeometric"`
+}
+```
+
+<a name="CommitSketchMoveResult"></a>
+## type CommitSketchMoveResult
+
+CommitSketchMoveResult confirms one atomic history edit was committed. Missing approvals, an expired, used, unknown or stale token, changed document state, invalid geometry, or any unsupported policy must return an error without changing geometry, constraints, dimensions, or history. The committed result must match the described plan; it must not add effects after approval. Undo and Redo restore all effects of the accepted edit together. Committed must be true on success. A caller must check Committed even when transport returned no error.
+
+```go
+type CommitSketchMoveResult struct {
+    Committed bool `json:"committed"`
+}
+```
+
 <a name="CompatibleUnitsResult"></a>
 ## type CompatibleUnitsResult
 
@@ -20932,6 +21485,43 @@ ConstraintGeomRef addresses one geometry input of a constraint: the Occurrence \
 type ConstraintGeomRef struct {
     Occurrence uint64 `json:"occurrence"`
     Entity     string `json:"entity"`
+}
+```
+
+<a name="ConstraintGlyphVisibilityArgs"></a>
+## type ConstraintGlyphVisibilityArgs
+
+ConstraintGlyphVisibilityArgs identifies one geometric constraint by its stable relation ID and changes only its glyph visibility. The host rejects stale or invalid IDs without modifying the sketch. Example: ConstraintGlyphVisibilityArgs\{SketchIndex: 0, ConstraintID: 1, Visible: false\}.
+
+```go
+type ConstraintGlyphVisibilityArgs struct {
+    SketchIndex  int    `json:"sketchIndex"`
+    ConstraintID uint64 `json:"constraintId"`
+    Visible      bool   `json:"visible"`
+}
+```
+
+<a name="ConstraintGlyphsVisibilityArgs"></a>
+## type ConstraintGlyphsVisibilityArgs
+
+ConstraintGlyphsVisibilityArgs selects a sketch for a visibility query. Example: ConstraintGlyphsVisibilityArgs\{SketchIndex: 0\}.
+
+```go
+type ConstraintGlyphsVisibilityArgs struct {
+    SketchIndex int `json:"sketchIndex"`
+}
+```
+
+<a name="ConstraintGlyphsVisibilityResult"></a>
+## type ConstraintGlyphsVisibilityResult
+
+ConstraintGlyphsVisibilityResult reports the global display switch and the stable geometric relation IDs and those hidden individually, in ascending order. Shown false masks every relation; HiddenIDs still reports overrides. The IDs belong to the specified sketch. Example: ConstraintGlyphsVisibilityResult\{Shown: true, RelationIDs: \[\]uint64\{1\}, HiddenIDs: \[\]uint64\{1\}\}.
+
+```go
+type ConstraintGlyphsVisibilityResult struct {
+    Shown       bool     `json:"shown"`
+    RelationIDs []uint64 `json:"relationIds"`
+    HiddenIDs   []uint64 `json:"hiddenIds"`
 }
 ```
 
@@ -21163,6 +21753,18 @@ CopyComponentsArgs is the request of [MethodAssemblyCopy](<#MethodCommandsList>)
 ```go
 type CopyComponentsArgs struct {
     Sources []uint64 `json:"sources"`
+}
+```
+
+<a name="CopyPartDesignViewArgs"></a>
+## type CopyPartDesignViewArgs
+
+CopyPartDesignViewArgs copies all authored settings of SourceID into a new, inactive view. Empty Name requests a unique generated name; an explicit name must be unique. The operation does not change the active view or viewport. Example: \`args := wire.CopyPartDesignViewArgs\{SourceID: 1, Name: "Review"\}\`.
+
+```go
+type CopyPartDesignViewArgs struct {
+    SourceID uint64 `json:"sourceId"`
+    Name     string `json:"name,omitempty"`
 }
 ```
 
@@ -22343,6 +22945,7 @@ type DocumentInfo struct {
     Dirty   bool   `json:"dirty"`
     Visible bool   `json:"visible"`
     Active  bool   `json:"active"`
+    Express bool   `json:"express,omitempty"` // assembly presentation is open without fully loaded components
 }
 ```
 
@@ -22947,6 +23550,29 @@ ExecuteCommandArgs is the request of [MethodCommandsExecute](<#MethodCommandsLis
 ```go
 type ExecuteCommandArgs struct {
     ID string `json:"id"`
+}
+```
+
+<a name="ExplodeSketchBlockArgs"></a>
+## type ExplodeSketchBlockArgs
+
+ExplodeSketchBlockArgs identifies one placed instance in its owning sketch. The host applies its placement to the independent geometry in one undoable edit. Failure must leave the sketch and instance unchanged. The instance color override is removed. Member overrides remain; a member without one retains the definition color when it has an override. Example: ExplodeSketchBlockArgs\{SketchIndex: 0, InstanceID: 42\}.
+
+```go
+type ExplodeSketchBlockArgs struct {
+    SketchIndex int    `json:"sketchIndex"`
+    InstanceID  uint64 `json:"instanceId"`
+}
+```
+
+<a name="ExplodeSketchBlockResult"></a>
+## type ExplodeSketchBlockResult
+
+ExplodeSketchBlockResult identifies the newly independent sketch entities in creation order. The definition and other instances remain. Example: ExplodeSketchBlockResult\{EntityRefs: \[\]uint64\{7, 8\}\}.
+
+```go
+type ExplodeSketchBlockResult struct {
+    EntityRefs []uint64 `json:"entityRefs"`
 }
 ```
 
@@ -25325,6 +25951,17 @@ type LoadEnvironmentImageArgs struct {
 }
 ```
 
+<a name="LoadFullDocumentArgs"></a>
+## type LoadFullDocumentArgs
+
+LoadFullDocumentArgs identifies an express assembly to load with its components.
+
+```go
+type LoadFullDocumentArgs struct {
+    ID uint64 `json:"id"`
+}
+```
+
 <a name="LocateUsingPointArgs"></a>
 ## type LocateUsingPointArgs
 
@@ -25841,6 +26478,245 @@ type ModelStateResult struct {
 }
 ```
 
+<a name="ModelStateTableColumnRef"></a>
+## type ModelStateTableColumnRef
+
+ModelStateTableColumnRef identifies one visible column. Exactly one identity must match Kind. Example: \`wire.ModelStateTableColumnRef\{Kind: types.ModelStateTableSuppressionColumn, FeatureID: 1\}\`.
+
+```go
+type ModelStateTableColumnRef struct {
+    Kind        types.ModelStateTableColumnKind `json:"kind"`
+    Property    *types.ModelStatePropertyKey    `json:"property,omitempty"`
+    FeatureID   uint64                          `json:"featureId,omitempty"`
+    ParameterID uint64                          `json:"parameterId,omitempty"`
+}
+```
+
+<a name="ModelStateTableCreatedRow"></a>
+## type ModelStateTableCreatedRow
+
+ModelStateTableCreatedRow maps a client draft key to its reserved member ID. Example: \`wire.ModelStateTableCreatedRow\{DraftKey: "new\-1", MemberID: 7\}\`.
+
+```go
+type ModelStateTableCreatedRow struct {
+    DraftKey string `json:"draftKey"`
+    MemberID uint64 `json:"memberId"`
+}
+```
+
+<a name="ModelStateTableDiagnostic"></a>
+## type ModelStateTableDiagnostic
+
+ModelStateTableDiagnostic identifies a rejected table cell or a table\-wide error. A nil Row and zero ParameterID identify an error that is not specific to a cell. Example: \`wire.ModelStateTableDiagnostic\{Row: &row, ParameterID: 3, Message: "unknown name"\}\`.
+
+```go
+type ModelStateTableDiagnostic struct {
+    Row         *ModelStateTableRowRef `json:"row"`
+    ParameterID uint64                 `json:"parameterId"`
+    Expression  string                 `json:"expression"`
+    Message     string                 `json:"message"`
+}
+```
+
+<a name="ModelStateTableEvaluation"></a>
+## type ModelStateTableEvaluation
+
+ModelStateTableEvaluation describes a read\-only evaluated parameter cell. Failure is empty for a healthy value. Example: \`wire.ModelStateTableEvaluation\{ParameterID: 1, Row: row, Value: "10 mm"\}\`.
+
+```go
+type ModelStateTableEvaluation struct {
+    ParameterID uint64                `json:"parameterId"`
+    Row         ModelStateTableRowRef `json:"row"`
+    Value       string                `json:"value"`
+    Failure     string                `json:"failure"`
+}
+```
+
+<a name="ModelStateTableFeatureChoice"></a>
+## type ModelStateTableFeatureChoice
+
+ModelStateTableFeatureChoice names a selectable authored feature. Example: \`wire.ModelStateTableFeatureChoice\{ID: 1, Name: "Extrusion1"\}\`.
+
+```go
+type ModelStateTableFeatureChoice struct {
+    ID             uint64 `json:"id"`
+    Name           string `json:"name"`
+    BaseSuppressed bool   `json:"baseSuppressed"`
+}
+```
+
+<a name="ModelStateTableParameter"></a>
+## type ModelStateTableParameter
+
+ModelStateTableParameter holds a parameter and one expression cell per row. Base is the inherited authored expression. Example: \`wire.ModelStateTableParameter\{ParameterID: 1, Base: "10 mm", Cells: cells\}\`.
+
+```go
+type ModelStateTableParameter struct {
+    ParameterID uint64                         `json:"parameterId"`
+    Base        string                         `json:"base"`
+    Cells       []ModelStateTableParameterCell `json:"cells"`
+}
+```
+
+<a name="ModelStateTableParameterCell"></a>
+## type ModelStateTableParameterCell
+
+ModelStateTableParameterCell holds an expression override; nil inherits Base. Expressions are authored text, not evaluated numbers. Example: \`wire.ModelStateTableParameterCell\{Row: wire.ModelStateTableRowRef\{MemberID: 1\}\}\`.
+
+```go
+type ModelStateTableParameterCell struct {
+    Row        ModelStateTableRowRef `json:"row"`
+    Expression *string               `json:"expression"`
+}
+```
+
+<a name="ModelStateTableParameterChoice"></a>
+## type ModelStateTableParameterChoice
+
+ModelStateTableParameterChoice names a selectable parameter and its feature, if any. Example: \`wire.ModelStateTableParameterChoice\{ID: 1, Name: "d0"\}\`.
+
+```go
+type ModelStateTableParameterChoice struct {
+    ID             uint64 `json:"id"`
+    FeatureID      uint64 `json:"featureId,omitempty"`
+    Name           string `json:"name"`
+    Unit           string `json:"unit"`
+    BaseExpression string `json:"baseExpression"`
+}
+```
+
+<a name="ModelStateTableProperty"></a>
+## type ModelStateTableProperty
+
+ModelStateTableProperty holds one visible or retained property and one cell per row. Base is the inherited document value, or nil when absent. Example: \`wire.ModelStateTableProperty\{Property: key, Cells: cells\}\`.
+
+```go
+type ModelStateTableProperty struct {
+    Property types.ModelStatePropertyKey   `json:"property"`
+    Base     *types.Variant                `json:"base"`
+    Cells    []ModelStateTablePropertyCell `json:"cells"`
+}
+```
+
+<a name="ModelStateTablePropertyCell"></a>
+## type ModelStateTablePropertyCell
+
+ModelStateTablePropertyCell holds a property override; nil inherits the base. An authored empty string is distinct from nil. Example: \`wire.ModelStateTablePropertyCell\{Row: wire.ModelStateTableRowRef\{MemberID: 1\}\}\`.
+
+```go
+type ModelStateTablePropertyCell struct {
+    Row   ModelStateTableRowRef `json:"row"`
+    Value *types.Variant        `json:"value"`
+}
+```
+
+<a name="ModelStateTablePropertyChoice"></a>
+## type ModelStateTablePropertyChoice
+
+ModelStateTablePropertyChoice names a selectable document property and its inherited base, or nil when the property is absent. Example: \`wire.ModelStateTablePropertyChoice\{Property: key\}\`.
+
+```go
+type ModelStateTablePropertyChoice struct {
+    Property types.ModelStatePropertyKey `json:"property"`
+    Base     *types.Variant              `json:"base"`
+}
+```
+
+<a name="ModelStateTableResult"></a>
+## type ModelStateTableResult
+
+ModelStateTableResult contains the adopted table and created\-row identity map. Example: \`result, err := client.ModelStates\(\).SetTable\(args\)\`.
+
+```go
+type ModelStateTableResult struct {
+    Table       ModelStateTableView         `json:"table"`
+    CreatedRows []ModelStateTableCreatedRow `json:"createdRows"`
+}
+```
+
+<a name="ModelStateTableRow"></a>
+## type ModelStateTableRow
+
+ModelStateTableRow is an ordered member row. New rows require Source to refer to an existing row or an earlier new row; existing rows require Source to be nil. The built\-in Primary member stays first and cannot be renamed or removed. Example: \`wire.ModelStateTableRow\{Ref: wire.ModelStateTableRowRef\{MemberID: 1\}, Name: "Primary"\}\`.
+
+```go
+type ModelStateTableRow struct {
+    Ref    ModelStateTableRowRef  `json:"ref"`
+    Name   string                 `json:"name"`
+    Source *ModelStateTableRowRef `json:"source,omitempty"`
+}
+```
+
+<a name="ModelStateTableRowRef"></a>
+## type ModelStateTableRowRef
+
+ModelStateTableRowRef identifies an existing member or a new draft row, never both. DraftKey is nonempty and unique within one set request; MemberID is nonzero for an existing member. Example: \`wire.ModelStateTableRowRef\{MemberID: 1\}\`.
+
+```go
+type ModelStateTableRowRef struct {
+    MemberID uint64 `json:"memberId,omitempty"`
+    DraftKey string `json:"draftKey,omitempty"`
+}
+```
+
+<a name="ModelStateTableSuppression"></a>
+## type ModelStateTableSuppression
+
+ModelStateTableSuppression holds a feature and one suppression cell per row. Base is the authored feature suppression state. Example: \`wire.ModelStateTableSuppression\{FeatureID: 1, Cells: cells\}\`.
+
+```go
+type ModelStateTableSuppression struct {
+    FeatureID uint64                           `json:"featureId"`
+    Base      bool                             `json:"base"`
+    Cells     []ModelStateTableSuppressionCell `json:"cells"`
+}
+```
+
+<a name="ModelStateTableSuppressionCell"></a>
+## type ModelStateTableSuppressionCell
+
+ModelStateTableSuppressionCell holds a feature suppression override; nil inherits the authored feature state. Example: \`wire.ModelStateTableSuppressionCell\{Row: wire.ModelStateTableRowRef\{MemberID: 1\}\}\`.
+
+```go
+type ModelStateTableSuppressionCell struct {
+    Row        ModelStateTableRowRef `json:"row"`
+    Suppressed *bool                 `json:"suppressed"`
+}
+```
+
+<a name="ModelStateTableVerification"></a>
+## type ModelStateTableVerification
+
+ModelStateTableVerification reports candidate validation without publishing it. Example: \`wire.ModelStateTableVerification\{Valid: false, Diagnostics: errors\}\`.
+
+```go
+type ModelStateTableVerification struct {
+    Valid       bool                        `json:"valid"`
+    Diagnostics []ModelStateTableDiagnostic `json:"diagnostics"`
+}
+```
+
+<a name="ModelStateTableView"></a>
+## type ModelStateTableView
+
+ModelStateTableView is the sampled complete table. Columns specifies visible grid order; property, suppression and parameter collections also retain hidden values. ActiveMemberID is read\-only. Evaluations are read\-only results and are never accepted as authored values. Example: \`view, err := client.ModelStates\(\).GetTable\(\)\`.
+
+```go
+type ModelStateTableView struct {
+    Generation          uint64                           `json:"generation"`
+    ActiveMemberID      uint64                           `json:"activeMemberId"`
+    Rows                []ModelStateTableRow             `json:"rows"`
+    Columns             []ModelStateTableColumnRef       `json:"columns"`
+    Properties          []ModelStateTableProperty        `json:"properties"`
+    Suppressions        []ModelStateTableSuppression     `json:"suppressions"`
+    Parameters          []ModelStateTableParameter       `json:"parameters"`
+    AvailableProperties []ModelStateTablePropertyChoice  `json:"availableProperties"`
+    AvailableFeatures   []ModelStateTableFeatureChoice   `json:"availableFeatures"`
+    AvailableParameters []ModelStateTableParameterChoice `json:"availableParameters"`
+    Evaluations         []ModelStateTableEvaluation      `json:"evaluations"`
+}
+```
+
 <a name="ModelStatesResult"></a>
 ## type ModelStatesResult
 
@@ -26205,6 +27081,9 @@ type OpenDocumentArgs struct {
     FullDocumentName string `json:"fullDocumentName"`
     Visible          bool   `json:"visible"`
     DeferContent     bool   `json:"deferContent,omitempty"`
+    // Express requests a validated saved presentation without loading assembly components.
+    // The host rejects a missing or stale cache and the combination with DeferContent.
+    Express bool `json:"express,omitempty"`
 }
 ```
 
@@ -26658,6 +27537,61 @@ type ParameterUpdateArgs struct {
 }
 ```
 
+<a name="PartDesignViewInfo"></a>
+## type PartDesignViewInfo
+
+PartDesignViewInfo describes one persisted part view. IDs are nonzero, unique within the part and stable across save and reopen. Primary is the built\-in view and remains present. A new part lists Primary, Isometric, Front, Top and Right in that order. BuiltIn marks those initial entries. Exactly one view is active. Names are nonempty, contain no NUL, and are unique by exact spelling within the part; case differences remain distinct. Camera is absent until one is captured. Body visibility is addressed by sorted, distinct persistent body keys; an empty set is encoded as an empty array. Origin datum visibility is not a body override. StandardOrientation identifies a standard orientation when no camera has been captured; zero means no standard orientation. A captured camera takes precedence. Activating a view applies its stored camera and body visibility together; an unresolved reference is an error and does not change the active view. Example: \`view := wire.PartDesignViewInfo\{ID: 1, Name: "Primary", Primary: true, Active: true\}\`.
+
+```go
+type PartDesignViewInfo struct {
+    ID                  uint64                        `json:"id"`
+    Name                string                        `json:"name"`
+    BuiltIn             bool                          `json:"builtIn"`
+    Primary             bool                          `json:"primary"`
+    Active              bool                          `json:"active"`
+    Locked              bool                          `json:"locked"`
+    Published           bool                          `json:"published"`
+    AutosaveCamera      bool                          `json:"autosaveCamera"`
+    AnnotationScale     types.PartAnnotationScale     `json:"annotationScale"`
+    StandardOrientation types.ViewOrientationTypeEnum `json:"standardOrientation,omitempty"`
+    Camera              *types.PartDesignViewCamera   `json:"camera,omitempty"`
+    HiddenBodyKeys      []string                      `json:"hiddenBodyKeys"`
+}
+```
+
+<a name="PartDesignViewRef"></a>
+## type PartDesignViewRef
+
+PartDesignViewRef selects one view in the active part document. Example: \`ref := wire.PartDesignViewRef\{ID: 1\}\`.
+
+```go
+type PartDesignViewRef struct {
+    ID uint64 `json:"id"`
+}
+```
+
+<a name="PartDesignViewResult"></a>
+## type PartDesignViewResult
+
+PartDesignViewResult returns one view after an operation. Example: \`result := wire.PartDesignViewResult\{View: wire.PartDesignViewInfo\{ID: 1\}\}\`.
+
+```go
+type PartDesignViewResult struct {
+    View PartDesignViewInfo `json:"view"`
+}
+```
+
+<a name="PartDesignViewsResult"></a>
+## type PartDesignViewsResult
+
+PartDesignViewsResult lists the views in creation order. Example: \`result := wire.PartDesignViewsResult\{Views: \[\]wire.PartDesignViewInfo\{\}\}\`.
+
+```go
+type PartDesignViewsResult struct {
+    Views []PartDesignViewInfo `json:"views"`
+}
+```
+
 <a name="PartOptionsView"></a>
 ## type PartOptionsView
 
@@ -26666,6 +27600,12 @@ PartOptionsView is the "part" group: part\-modeling defaults.
 ```go
 type PartOptionsView struct {
     ChamferFlatCorners bool `json:"chamferFlatCorners"`
+    // StartupSketchPlane selects the sketch created for a new part. Nil leaves
+    // the current value unchanged on write and means unavailable on read.
+    StartupSketchPlane *types.StartupSketchPlane `json:"startupSketchPlane,omitempty"`
+    // LookAtSketchPlane controls whether entering a sketch faces its support plane.
+    // Nil means unavailable on read and leaves the current setting unchanged on write.
+    LookAtSketchPlane *bool `json:"lookAtSketchPlane,omitempty"`
 }
 ```
 
@@ -26767,6 +27707,34 @@ type PlaceOccurrenceArgs struct {
     Document  uint64       `json:"document"`
     Name      string       `json:"name"`
     Transform types.Matrix `json:"transform"`
+}
+```
+
+<a name="PlanSketchMoveArgs"></a>
+## type PlanSketchMoveArgs
+
+PlanSketchMoveArgs requests a read\-only move plan for entities in the active document. SketchIndex is the sketch index; Entities is a nonempty set of unique session IDs in that sketch; Vector is exactly two finite values in cm. Both policies are required. Empty, unknown or unsupported policies are errors. The host must not substitute the legacy sketch.transform operation.
+
+```go
+type PlanSketchMoveArgs struct {
+    SketchIndex     int                             `json:"sketchIndex"`
+    Entities        []uint64                        `json:"entities"`
+    Vector          []float64                       `json:"vector"`
+    DimensionPolicy types.SketchMoveDimensionPolicy `json:"dimensionPolicy"`
+    GeometricPolicy types.SketchMoveGeometricPolicy `json:"geometricPolicy"`
+}
+```
+
+<a name="PlanSketchMoveResult"></a>
+## type PlanSketchMoveResult
+
+PlanSketchMoveResult reports every proposed constraint change without editing. Token is nonempty, opaque, one\-use, scoped to this session, document, sketch, request and exact document state, and expires within a bounded host lifetime. Dimensions and Geometric list all proposed changes, including indirect effects; each index occurs at most once in its list. Hosts send empty arrays when there are none. Under a Prompt policy, each change of that kind requires approval. A Never policy cannot produce a change in its category. The result must satisfy all retained constraints. A host must refuse a plan it cannot describe, solve, or preserve; it must not move geometry or change history in planning.
+
+```go
+type PlanSketchMoveResult struct {
+    Token      string                      `json:"token"`
+    Dimensions []SketchMoveDimensionChange `json:"dimensions"`
+    Geometric  []SketchMoveGeometricChange `json:"geometric"`
 }
 ```
 
@@ -27378,6 +28346,18 @@ type RenameFeatureArgs struct {
 }
 ```
 
+<a name="RenamePartDesignViewArgs"></a>
+## type RenamePartDesignViewArgs
+
+RenamePartDesignViewArgs changes an authored view's name while retaining ID. Hosts decline renames of built\-in views until their behavior is established. A duplicate or invalid name leaves state unchanged. Example: \`args := wire.RenamePartDesignViewArgs\{ID: 2, Name: "Review"\}\`.
+
+```go
+type RenamePartDesignViewArgs struct {
+    ID   uint64 `json:"id"`
+    Name string `json:"name"`
+}
+```
+
 <a name="RenameViewArgs"></a>
 ## type RenameViewArgs
 
@@ -27737,11 +28717,12 @@ type SaveDocumentAsArgs struct {
 <a name="SaveDocumentResult"></a>
 ## type SaveDocumentResult
 
-SaveDocumentResult is the response of [MethodDocumentsSave](<#MethodCommandsList>), [MethodDocumentsSaveAs](<#MethodCommandsList>) and [MethodDocumentsSaveCopyAs](<#MethodCommandsList>): where the bytes landed.
+SaveDocumentResult is the response of [MethodDocumentsSave](<#MethodCommandsList>), [MethodDocumentsSaveAs](<#MethodCommandsList>) and [MethodDocumentsSaveCopyAs](<#MethodCommandsList>): where the bytes landed. Warnings report nonfatal outcomes after a successful save.
 
 ```go
 type SaveDocumentResult struct {
-    FullDocumentName string `json:"fullDocumentName"`
+    FullDocumentName string        `json:"fullDocumentName"`
+    Warnings         []SaveWarning `json:"warnings,omitempty"`
 }
 ```
 
@@ -27755,6 +28736,19 @@ type SaveOptionsView struct {
     Thumbnail         types.ThumbnailSaveOption `json:"thumbnail"`
     SaveDependents    bool                      `json:"saveDependents"`
     OldVersionsToKeep int                       `json:"oldVersionsToKeep"`
+}
+```
+
+<a name="SaveWarning"></a>
+## type SaveWarning
+
+SaveWarning reports a nonfatal outcome for a successfully saved document. Code identifies the condition and Detail explains the specific cause. Document identifies the session that was saved, including during close\-all.
+
+```go
+type SaveWarning struct {
+    Document uint64 `json:"document"`
+    Code     string `json:"code"`
+    Detail   string `json:"detail"`
 }
 ```
 
@@ -28037,6 +29031,31 @@ SetBendOrderArgs sets the bend sequence: Order lists the bend features \(by name
 ```go
 type SetBendOrderArgs struct {
     Order []string `json:"order"`
+}
+```
+
+<a name="SetBlockDefinitionColorArgs"></a>
+## type SetBlockDefinitionColorArgs
+
+SetBlockDefinitionColorArgs changes a definition override. Color nil restores inheritance. A non\-nil color must have OverrideColorSource and finite opacity in \[0,1\]. Example: SetBlockDefinitionColorArgs\{Name: "Rib", Color: nil\}.
+
+```go
+type SetBlockDefinitionColorArgs struct {
+    Name  string       `json:"name"`
+    Color *types.Color `json:"color"`
+}
+```
+
+<a name="SetBlockInstanceColorArgs"></a>
+## type SetBlockInstanceColorArgs
+
+SetBlockInstanceColorArgs changes one placed instance override. Color nil restores inheritance. An instance override draws all its members in that color; otherwise each member inherits from its definition if it has no member override. Example: SetBlockInstanceColorArgs\{InstanceID: 42\}.
+
+```go
+type SetBlockInstanceColorArgs struct {
+    SketchIndex int          `json:"sketchIndex"`
+    InstanceID  uint64       `json:"instanceId"`
+    Color       *types.Color `json:"color"`
 }
 ```
 
@@ -28585,6 +29604,22 @@ type SetModelReferenceResult struct {
 }
 ```
 
+<a name="SetModelStateTableArgs"></a>
+## type SetModelStateTableArgs
+
+SetModelStateTableArgs is a complete staged table applied as one undoable transaction. ExpectedGeneration must equal the sampled generation. Every collection is required, including explicit empty collections. Visible column references are unique and point to typed records; retained hidden records are not in Columns. Each record has exactly one cell per row in row order. The client must echo unchanged bases. A stale generation, bad reference, invalid value or failed validation rejects the entire edit. The active member is retained unless its row is deleted, in which case Primary becomes active. Example: \`wire.SetModelStateTableArgs\{ExpectedGeneration: generation, Rows: rows\}\`.
+
+```go
+type SetModelStateTableArgs struct {
+    ExpectedGeneration uint64                       `json:"expectedGeneration"`
+    Rows               []ModelStateTableRow         `json:"rows"`
+    Columns            []ModelStateTableColumnRef   `json:"columns"`
+    Properties         []ModelStateTableProperty    `json:"properties"`
+    Suppressions       []ModelStateTableSuppression `json:"suppressions"`
+    Parameters         []ModelStateTableParameter   `json:"parameters"`
+}
+```
+
 <a name="SetNodeSelectableArgs"></a>
 ## type SetNodeSelectableArgs
 
@@ -28684,6 +29719,34 @@ type SetOrientationArgs struct {
     Document    uint64                        `json:"document,omitempty"`
     Orientation types.ViewOrientationTypeEnum `json:"orientation"`
     Fit         bool                          `json:"fit,omitempty"`
+}
+```
+
+<a name="SetPartDesignViewBodyVisibilityArgs"></a>
+## type SetPartDesignViewBodyVisibilityArgs
+
+SetPartDesignViewBodyVisibilityArgs changes current body visibility in the active view. BodyKeys are distinct, nonempty hexadecimal persistent body reference keys. An empty list means all current bodies; no origin datum is included. Unknown or ambiguous keys leave state unchanged. If the view is locked, the current display changes transiently but the stored view is not changed; otherwise the stored visibility changes with the display. Example: \`args := wire.SetPartDesignViewBodyVisibilityArgs\{ID: 2, Visible: false\}\`.
+
+```go
+type SetPartDesignViewBodyVisibilityArgs struct {
+    ID       uint64   `json:"id"`
+    BodyKeys []string `json:"bodyKeys"`
+    Visible  bool     `json:"visible"`
+}
+```
+
+<a name="SetPartDesignViewOptionsArgs"></a>
+## type SetPartDesignViewOptionsArgs
+
+SetPartDesignViewOptionsArgs changes only the supplied options atomically. A locked view retains its stored camera and body visibility when the active display is changed; reactivation restores the stored state. Unlocking does not silently replace that stored state. Annotation scale applies to the active view; changing an inactive view's scale is refused. Invalid options leave all state unchanged. Omitted fields preserve their existing values. Example: \`args := wire.SetPartDesignViewOptionsArgs\{ID: 2, Locked: new\(bool\)\}\`.
+
+```go
+type SetPartDesignViewOptionsArgs struct {
+    ID              uint64                     `json:"id"`
+    Locked          *bool                      `json:"locked,omitempty"`
+    Published       *bool                      `json:"published,omitempty"`
+    AutosaveCamera  *bool                      `json:"autosaveCamera,omitempty"`
+    AnnotationScale *types.PartAnnotationScale `json:"annotationScale,omitempty"`
 }
 ```
 
@@ -29405,10 +30468,11 @@ SketchBlockDefinitionInfo is one row of [MethodSketchBlockDefinitionList](<#Meth
 
 ```go
 type SketchBlockDefinitionInfo struct {
-    Index         int    `json:"index"`
-    Name          string `json:"name"`
-    EntityCount   int    `json:"entityCount"`
-    InstanceCount int    `json:"instanceCount"`
+    Index         int          `json:"index"`
+    Name          string       `json:"name"`
+    EntityCount   int          `json:"entityCount"`
+    InstanceCount int          `json:"instanceCount"`
+    Color         *types.Color `json:"color,omitempty"`
 }
 ```
 
@@ -29419,13 +30483,14 @@ SketchBlockInfo is one row of [MethodSketchListBlockInstances](<#MethodCommandsL
 
 ```go
 type SketchBlockInfo struct {
-    Index       int       `json:"index"`
-    ID          uint64    `json:"id"`
-    Definition  string    `json:"definition"`
-    Position    []float64 `json:"position"`
-    Rotation    float64   `json:"rotation"`
-    Scale       float64   `json:"scale"`
-    EntityCount int       `json:"entityCount"`
+    Index       int          `json:"index"`
+    ID          uint64       `json:"id"`
+    Definition  string       `json:"definition"`
+    Position    []float64    `json:"position"`
+    Rotation    float64      `json:"rotation"`
+    Scale       float64      `json:"scale"`
+    EntityCount int          `json:"entityCount"`
+    Color       *types.Color `json:"color,omitempty"`
 }
 ```
 
@@ -29543,6 +30608,30 @@ type SketchFormatModesView struct {
 }
 ```
 
+<a name="SketchInferenceScopeArgs"></a>
+## type SketchInferenceScopeArgs
+
+SketchInferenceScopeArgs identifies a 2D sketch by its zero\-based index in the current part. It is the request of [MethodSketchGetInferenceScope](<#MethodCommandsList>). Example: \`args := wire.SketchInferenceScopeArgs\{SketchIndex: 0\}\`.
+
+```go
+type SketchInferenceScopeArgs struct {
+    SketchIndex int `json:"sketchIndex"`
+}
+```
+
+<a name="SketchInferenceScopeView"></a>
+## type SketchInferenceScopeView
+
+SketchInferenceScopeView is the applied inference scope for a 2D sketch in the current document session. Entities are nonzero, distinct entity IDs owned by that sketch and are valid for that sketch session. SelectedGeometry requires at least one eligible entity; the other modes require an empty list. Selection is a set, and hosts return it in ascending ID order. A set request replaces the entire scope atomically; invalid references leave the prior scope unchanged. The scope is retained during the active sketch session. No default, disk persistence, or cross\-session retention is implied. Preview and commit use the same applied scope. Canceling a UI draft does not set this value. Example: \`wire.SketchInferenceScopeView\{SketchIndex: 0, Scope: types.InferenceScopeAllGeometry\}\`.
+
+```go
+type SketchInferenceScopeView struct {
+    SketchIndex int                        `json:"sketchIndex"`
+    Scope       types.SketchInferenceScope `json:"scope"`
+    Entities    []uint64                   `json:"entities"`
+}
+```
+
 <a name="SketchInfo"></a>
 ## type SketchInfo
 
@@ -29569,6 +30658,34 @@ type SketchInfo struct {
     LineType     string  `json:"lineType,omitempty"`
     LineWeight   float64 `json:"lineWeight,omitempty"`
     DeferUpdates bool    `json:"deferUpdates,omitempty"`
+}
+```
+
+<a name="SketchMoveDimensionChange"></a>
+## type SketchMoveDimensionChange
+
+SketchMoveDimensionChange describes a dimension in the exact planned revision. Index is the index returned by sketch.dimensions for that same revision.
+
+```go
+type SketchMoveDimensionChange struct {
+    Index            int    `json:"index"`
+    BeforeExpression string `json:"beforeExpression"`
+    AfterExpression  string `json:"afterExpression"`
+    ApprovalRequired bool   `json:"approvalRequired"`
+}
+```
+
+<a name="SketchMoveGeometricChange"></a>
+## type SketchMoveGeometricChange
+
+SketchMoveGeometricChange describes a relation proposed for removal. Index is the index returned by sketch.constraints for that same revision.
+
+```go
+type SketchMoveGeometricChange struct {
+    Index            int      `json:"index"`
+    Kind             string   `json:"kind"`
+    Entities         []uint64 `json:"entities"`
+    ApprovalRequired bool     `json:"approvalRequired"`
 }
 ```
 
@@ -33812,6 +34929,7 @@ This is the out\-of\-runtime path: an add\-in links only the Apache\-2.0 /api mo
   - [func \(c \*Client\) ModelStates\(\) ModelStates](<#Client.ModelStates>)
   - [func \(c \*Client\) Options\(\) Options](<#Client.Options>)
   - [func \(c \*Client\) Parameters\(\) Parameters](<#Client.Parameters>)
+  - [func \(c \*Client\) PartDesignViews\(\) PartDesignViews](<#Client.PartDesignViews>)
   - [func \(c \*Client\) PointClouds\(\) PointClouds](<#Client.PointClouds>)
   - [func \(c \*Client\) PositionalReps\(\) PositionalReps](<#Client.PositionalReps>)
   - [func \(c \*Client\) Progress\(\) Progress](<#Client.Progress>)
@@ -33862,6 +34980,7 @@ This is the out\-of\-runtime path: an add\-in links only the Apache\-2.0 /api mo
   - [func \(g Constrain\) EqualLength\(l1, l2 uint64\) \(wire.AddConstraintResult, error\)](<#Constrain.EqualLength>)
   - [func \(g Constrain\) EqualRadius\(c1, c2 uint64\) \(wire.AddConstraintResult, error\)](<#Constrain.EqualRadius>)
   - [func \(g Constrain\) Fix\(point uint64\) \(wire.AddConstraintResult, error\)](<#Constrain.Fix>)
+  - [func \(g Constrain\) GlyphVisibility\(\) \(wire.ConstraintGlyphsVisibilityResult, error\)](<#Constrain.GlyphVisibility>)
   - [func \(g Constrain\) Ground\(entity uint64\) \(wire.AddConstraintResult, error\)](<#Constrain.Ground>)
   - [func \(g Constrain\) Horizontal\(p1, p2 uint64\) \(wire.AddConstraintResult, error\)](<#Constrain.Horizontal>)
   - [func \(g Constrain\) HorizontalAlign\(p1, p2 uint64\) \(wire.AddConstraintResult, error\)](<#Constrain.HorizontalAlign>)
@@ -33873,6 +34992,8 @@ This is the out\-of\-runtime path: an add\-in links only the Apache\-2.0 /api mo
   - [func \(g Constrain\) Perpendicular\(l1, l2 uint64\) \(wire.AddConstraintResult, error\)](<#Constrain.Perpendicular>)
   - [func \(g Constrain\) PointOnCircle\(point, curve uint64\) \(wire.AddConstraintResult, error\)](<#Constrain.PointOnCircle>)
   - [func \(g Constrain\) PointOnLine\(point, line uint64\) \(wire.AddConstraintResult, error\)](<#Constrain.PointOnLine>)
+  - [func \(g Constrain\) SetAllGlyphsVisible\(visible bool\) \(wire.OKResult, error\)](<#Constrain.SetAllGlyphsVisible>)
+  - [func \(g Constrain\) SetGlyphVisible\(constraintID uint64, visible bool\) \(wire.OKResult, error\)](<#Constrain.SetGlyphVisible>)
   - [func \(g Constrain\) Symmetric\(a, b, mirrorLine uint64\) \(wire.AddConstraintResult, error\)](<#Constrain.Symmetric>)
   - [func \(g Constrain\) Tangent\(line, curve uint64\) \(wire.AddConstraintResult, error\)](<#Constrain.Tangent>)
   - [func \(g Constrain\) Vertical\(p1, p2 uint64\) \(wire.AddConstraintResult, error\)](<#Constrain.Vertical>)
@@ -33957,6 +35078,7 @@ This is the out\-of\-runtime path: an add\-in links only the Apache\-2.0 /api mo
   - [func \(d Documents\) Interests\(id uint64\) \(wire.ListDocumentInterestsResult, error\)](<#Documents.Interests>)
   - [func \(d Documents\) List\(\) \(wire.ListDocumentsResult, error\)](<#Documents.List>)
   - [func \(d Documents\) ListProperties\(id uint64\) \(wire.ListPropertiesResult, error\)](<#Documents.ListProperties>)
+  - [func \(d Documents\) LoadFull\(id uint64\) \(wire.DocumentInfo, error\)](<#Documents.LoadFull>)
   - [func \(d Documents\) Open\(args wire.OpenDocumentArgs\) \(wire.DocumentInfo, error\)](<#Documents.Open>)
   - [func \(d Documents\) Rebuild\(acceptErrorsAndContinue bool\) \(wire.UpdateDocumentResult, error\)](<#Documents.Rebuild>)
   - [func \(d Documents\) RegisterSubType\(args wire.RegisterDocumentSubTypeArgs\) \(wire.OKResult, error\)](<#Documents.RegisterSubType>)
@@ -34203,8 +35325,11 @@ This is the out\-of\-runtime path: an add\-in links only the Apache\-2.0 /api mo
   - [func \(m ModelStates\) Copy\(args wire.ModelStateNameArgs\) \(wire.ModelStateResult, error\)](<#ModelStates.Copy>)
   - [func \(m ModelStates\) Create\(args wire.CreateModelStateArgs\) \(wire.ModelStateResult, error\)](<#ModelStates.Create>)
   - [func \(m ModelStates\) Delete\(id uint64\) \(wire.ModelStatesResult, error\)](<#ModelStates.Delete>)
+  - [func \(m ModelStates\) GetTable\(\) \(wire.ModelStateTableView, error\)](<#ModelStates.GetTable>)
   - [func \(m ModelStates\) List\(\) \(wire.ModelStatesResult, error\)](<#ModelStates.List>)
   - [func \(m ModelStates\) Rename\(args wire.ModelStateNameArgs\) \(wire.ModelStateResult, error\)](<#ModelStates.Rename>)
+  - [func \(m ModelStates\) SetTable\(args wire.SetModelStateTableArgs\) \(wire.ModelStateTableResult, error\)](<#ModelStates.SetTable>)
+  - [func \(m ModelStates\) VerifyTable\(args wire.SetModelStateTableArgs\) \(wire.ModelStateTableVerification, error\)](<#ModelStates.VerifyTable>)
 - [type NameValueMap](<#NameValueMap>)
   - [func \(m \*NameValueMap\) Clear\(\)](<#NameValueMap.Clear>)
   - [func \(m \*NameValueMap\) Count\(\) int](<#NameValueMap.Count>)
@@ -34281,6 +35406,16 @@ This is the out\-of\-runtime path: an add\-in links only the Apache\-2.0 /api mo
   - [func \(p Parameters\) SetSettings\(args wire.ParameterSettingsUpdateArgs\) \(wire.ParameterSettingsInfo, error\)](<#Parameters.SetSettings>)
   - [func \(p Parameters\) SetTolerance\(args wire.ParameterToleranceArgs\) \(wire.ParameterDetail, error\)](<#Parameters.SetTolerance>)
   - [func \(p Parameters\) Update\(args wire.ParameterUpdateArgs\) \(wire.ParameterDetail, error\)](<#Parameters.Update>)
+- [type PartDesignViews](<#PartDesignViews>)
+  - [func \(p PartDesignViews\) Activate\(id uint64\) \(wire.PartDesignViewResult, error\)](<#PartDesignViews.Activate>)
+  - [func \(p PartDesignViews\) Camera\(id uint64\) \(types.PartDesignViewCamera, error\)](<#PartDesignViews.Camera>)
+  - [func \(p PartDesignViews\) CaptureCamera\(args wire.CapturePartDesignViewCameraArgs\) \(wire.PartDesignViewResult, error\)](<#PartDesignViews.CaptureCamera>)
+  - [func \(p PartDesignViews\) Copy\(args wire.CopyPartDesignViewArgs\) \(wire.PartDesignViewResult, error\)](<#PartDesignViews.Copy>)
+  - [func \(p PartDesignViews\) Delete\(id uint64\) \(wire.PartDesignViewsResult, error\)](<#PartDesignViews.Delete>)
+  - [func \(p PartDesignViews\) List\(\) \(wire.PartDesignViewsResult, error\)](<#PartDesignViews.List>)
+  - [func \(p PartDesignViews\) Rename\(args wire.RenamePartDesignViewArgs\) \(wire.PartDesignViewResult, error\)](<#PartDesignViews.Rename>)
+  - [func \(p PartDesignViews\) SetBodyVisibility\(args wire.SetPartDesignViewBodyVisibilityArgs\) \(wire.PartDesignViewResult, error\)](<#PartDesignViews.SetBodyVisibility>)
+  - [func \(p PartDesignViews\) SetOptions\(args wire.SetPartDesignViewOptionsArgs\) \(wire.PartDesignViewResult, error\)](<#PartDesignViews.SetOptions>)
 - [type Pattern](<#Pattern>)
   - [func \(p Pattern\) Circular\(entities \[\]uint64, center \[\]float64, count int, angle string\) \(wire.AddSketchPatternResult, error\)](<#Pattern.Circular>)
   - [func \(p Pattern\) Rectangular\(entities \[\]uint64, count1, count2 int, spacing1, spacing2 string\) \(wire.AddSketchPatternResult, error\)](<#Pattern.Rectangular>)
@@ -34328,6 +35463,7 @@ This is the out\-of\-runtime path: an add\-in links only the Apache\-2.0 /api mo
   - [func \(s Sketch\) AddArcByCenterStartEnd\(index int, center, start, end \[\]float64, ccw, construction bool\) \(wire.AddSketchEntityResult, error\)](<#Sketch.AddArcByCenterStartEnd>)
   - [func \(s Sketch\) AddArcByCenterStartEndExpr\(index int, center, start, end \[\]string, ccw, construction bool\) \(wire.AddSketchEntityResult, error\)](<#Sketch.AddArcByCenterStartEndExpr>)
   - [func \(s Sketch\) AddArcByThreePoints\(index int, a, b, c \[\]float64, construction bool\) \(wire.AddSketchEntityResult, error\)](<#Sketch.AddArcByThreePoints>)
+  - [func \(s Sketch\) AddAssociativeEntity\(args wire.AddSketchEntityArgs\) \(wire.AddSketchEntityResult, error\)](<#Sketch.AddAssociativeEntity>)
   - [func \(s Sketch\) AddBlockInstance\(args wire.AddSketchBlockArgs\) \(wire.AddSketchBlockResult, error\)](<#Sketch.AddBlockInstance>)
   - [func \(s Sketch\) AddCenterline\(index int, a, b \[\]float64\) \(wire.AddSketchEntityResult, error\)](<#Sketch.AddCenterline>)
   - [func \(s Sketch\) AddChamfer\(index int, line1, line2 uint64, d1, d2 string\) \(wire.AddSketchEntityResult, error\)](<#Sketch.AddChamfer>)
@@ -34355,6 +35491,7 @@ This is the out\-of\-runtime path: an add\-in links only the Apache\-2.0 /api mo
   - [func \(s Sketch\) AutoDimension\(index int\) \(wire.AutoDimensionResult, error\)](<#Sketch.AutoDimension>)
   - [func \(s Sketch\) BlockDefinitions\(\) \(wire.ListBlockDefinitionsResult, error\)](<#Sketch.BlockDefinitions>)
   - [func \(s Sketch\) BlockInstances\(index int\) \(wire.ListBlockInstancesResult, error\)](<#Sketch.BlockInstances>)
+  - [func \(s Sketch\) CommitMove\(args wire.CommitSketchMoveArgs\) \(wire.CommitSketchMoveResult, error\)](<#Sketch.CommitMove>)
   - [func \(s Sketch\) Constrain\(index int\) Constrain](<#Sketch.Constrain>)
   - [func \(s Sketch\) ConstraintStatus\(index int\) \(wire.ConstraintStatusResult, error\)](<#Sketch.ConstraintStatus>)
   - [func \(s Sketch\) Constraints\(index int\) \(wire.ListConstraintsResult, error\)](<#Sketch.Constraints>)
@@ -34373,6 +35510,7 @@ This is the out\-of\-runtime path: an add\-in links only the Apache\-2.0 /api mo
   - [func \(s Sketch\) Entities\(index int\) \(wire.EnumerateEntitiesResult, error\)](<#Sketch.Entities>)
   - [func \(s Sketch\) EntityFormat\(entityID uint64\) \(wire.SketchEntityFormatView, error\)](<#Sketch.EntityFormat>)
   - [func \(s Sketch\) ExitEdit\(index int\) \(wire.EditSketchResult, error\)](<#Sketch.ExitEdit>)
+  - [func \(s Sketch\) ExplodeBlockInstance\(args wire.ExplodeSketchBlockArgs\) \(wire.ExplodeSketchBlockResult, error\)](<#Sketch.ExplodeBlockInstance>)
   - [func \(s Sketch\) Extend\(index int, line uint64, pick \[\]float64\) \(wire.TransformSketchResult, error\)](<#Sketch.Extend>)
   - [func \(s Sketch\) FormatModes\(\) \(wire.SketchFormatModesView, error\)](<#Sketch.FormatModes>)
   - [func \(s Sketch\) Get\(index int\) \(wire.SketchInfo, error\)](<#Sketch.Get>)
@@ -34380,12 +35518,14 @@ This is the out\-of\-runtime path: an add\-in links only the Apache\-2.0 /api mo
   - [func \(s Sketch\) GetText\(index int, entity uint64\) \(wire.SketchTextResult, error\)](<#Sketch.GetText>)
   - [func \(s Sketch\) Include\(index int, refs \[\]string\) \(wire.ProjectGeometryResult, error\)](<#Sketch.Include>)
   - [func \(s Sketch\) InferenceOptions\(\) \(wire.InferenceOptionsView, error\)](<#Sketch.InferenceOptions>)
+  - [func \(s Sketch\) InferenceScope\(sketchIndex int\) \(wire.SketchInferenceScopeView, error\)](<#Sketch.InferenceScope>)
   - [func \(s Sketch\) List\(\) \(wire.ListSketchesResult, error\)](<#Sketch.List>)
   - [func \(s Sketch\) Mirror\(index int, entities \[\]uint64, mirrorLine uint64\) \(wire.TransformSketchResult, error\)](<#Sketch.Mirror>)
   - [func \(s Sketch\) Move\(index int, entities \[\]uint64, dx, dy float64\) \(wire.TransformSketchResult, error\)](<#Sketch.Move>)
   - [func \(s Sketch\) Offset\(index int, entity uint64, distance string\) \(wire.OffsetSketchResult, error\)](<#Sketch.Offset>)
   - [func \(s Sketch\) OffsetChain\(index int, lines \[\]uint64, distance string\) \(wire.OffsetSketchResult, error\)](<#Sketch.OffsetChain>)
   - [func \(s Sketch\) Pattern\(index int\) Pattern](<#Sketch.Pattern>)
+  - [func \(s Sketch\) PlanMove\(args wire.PlanSketchMoveArgs\) \(wire.PlanSketchMoveResult, error\)](<#Sketch.PlanMove>)
   - [func \(s Sketch\) Profiles\(index int\) \(wire.ListProfilesResult, error\)](<#Sketch.Profiles>)
   - [func \(s Sketch\) Project\(index int, refs \[\]string, mode string\) \(wire.ProjectGeometryResult, error\)](<#Sketch.Project>)
   - [func \(s Sketch\) ProjectCutEdges\(index int\) \(wire.ProjectGeometryResult, error\)](<#Sketch.ProjectCutEdges>)
@@ -34395,12 +35535,15 @@ This is the out\-of\-runtime path: an add\-in links only the Apache\-2.0 /api mo
   - [func \(s Sketch\) RegionProperties\(index, profileIndex int, accuracy types.Accuracy\) \(wire.RegionPropertiesResult, error\)](<#Sketch.RegionProperties>)
   - [func \(s Sketch\) ResolveReference\(key string\) \(wire.ResolveSketchReferenceResult, error\)](<#Sketch.ResolveReference>)
   - [func \(s Sketch\) Rotate\(index int, entities \[\]uint64, center \[\]float64, angle string\) \(wire.TransformSketchResult, error\)](<#Sketch.Rotate>)
+  - [func \(s Sketch\) SetBlockDefinitionColor\(args wire.SetBlockDefinitionColorArgs\) \(wire.SketchBlockDefinitionInfo, error\)](<#Sketch.SetBlockDefinitionColor>)
+  - [func \(s Sketch\) SetBlockInstanceColor\(args wire.SetBlockInstanceColorArgs\) \(wire.SketchBlockInfo, error\)](<#Sketch.SetBlockInstanceColor>)
   - [func \(s Sketch\) SetColor\(index int, color string\) \(wire.SketchInfo, error\)](<#Sketch.SetColor>)
   - [func \(s Sketch\) SetCustomLineType\(args wire.SetSketchCustomLineTypeArgs\) \(wire.SketchCustomLineTypeResult, error\)](<#Sketch.SetCustomLineType>)
   - [func \(s Sketch\) SetDeferUpdates\(index int, deferred bool\) \(wire.SketchInfo, error\)](<#Sketch.SetDeferUpdates>)
   - [func \(s Sketch\) SetEntityFormat\(args wire.SetSketchEntityFormatArgs\) \(wire.SketchEntityFormatView, error\)](<#Sketch.SetEntityFormat>)
   - [func \(s Sketch\) SetFormatModes\(view wire.SketchFormatModesView\) \(wire.SketchFormatModesView, error\)](<#Sketch.SetFormatModes>)
   - [func \(s Sketch\) SetInferenceOptions\(view wire.InferenceOptionsView\) \(wire.InferenceOptionsView, error\)](<#Sketch.SetInferenceOptions>)
+  - [func \(s Sketch\) SetInferenceScope\(view wire.SketchInferenceScopeView\) \(wire.SketchInferenceScopeView, error\)](<#Sketch.SetInferenceScope>)
   - [func \(s Sketch\) SetLineType\(index int, lineType types.SketchLineType\) \(wire.SketchInfo, error\)](<#Sketch.SetLineType>)
   - [func \(s Sketch\) SetLineWeight\(index int, weight string\) \(wire.SketchInfo, error\)](<#Sketch.SetLineWeight>)
   - [func \(s Sketch\) SetName\(index int, name string\) \(wire.SketchInfo, error\)](<#Sketch.SetName>)
@@ -37038,6 +38181,15 @@ func (c *Client) Parameters() Parameters
 
 Parameters returns the parameter operation group.
 
+<a name="Client.PartDesignViews"></a>
+### func \(\*Client\) PartDesignViews
+
+```go
+func (c *Client) PartDesignViews() PartDesignViews
+```
+
+PartDesignViews returns the part design\-view method group. Example: \`views := client.PartDesignViews\(\)\`.
+
 <a name="Client.PointClouds"></a>
 ### func \(\*Client\) PointClouds
 
@@ -37539,6 +38691,15 @@ func (g Constrain) Fix(point uint64) (wire.AddConstraintResult, error)
 
 Fix grounds a point in place.
 
+<a name="Constrain.GlyphVisibility"></a>
+### func \(Constrain\) GlyphVisibility
+
+```go
+func (g Constrain) GlyphVisibility() (wire.ConstraintGlyphsVisibilityResult, error)
+```
+
+GlyphVisibility reads the global glyph switch and individually hidden relations. Example: \`view, err := sketch.Constrain\(0\).GlyphVisibility\(\)\`.
+
 <a name="Constrain.Ground"></a>
 ### func \(Constrain\) Ground
 
@@ -37637,6 +38798,24 @@ func (g Constrain) PointOnLine(point, line uint64) (wire.AddConstraintResult, er
 ```
 
 PointOnLine / Midpoint constrain a point onto / to the midpoint of a line.
+
+<a name="Constrain.SetAllGlyphsVisible"></a>
+### func \(Constrain\) SetAllGlyphsVisible
+
+```go
+func (g Constrain) SetAllGlyphsVisible(visible bool) (wire.OKResult, error)
+```
+
+SetAllGlyphsVisible changes the global glyph switch; showing clears hidden overrides. Example: \`\_, err := sketch.Constrain\(0\).SetAllGlyphsVisible\(true\)\`.
+
+<a name="Constrain.SetGlyphVisible"></a>
+### func \(Constrain\) SetGlyphVisible
+
+```go
+func (g Constrain) SetGlyphVisible(constraintID uint64, visible bool) (wire.OKResult, error)
+```
+
+SetGlyphVisible changes the display of one current geometric constraint. Example: \`\_, err := sketch.Constrain\(0\).SetGlyphVisible\(1, false\)\`.
 
 <a name="Constrain.Symmetric"></a>
 ### func \(Constrain\) Symmetric
@@ -38596,6 +39775,21 @@ props, err := c.Documents().ListProperties(doc.ID)
 ```
 
 mcp:tool documents\_list\_properties mcp:summary Returns every iProperty of the document, across all its sets \(\#156\).
+
+<a name="Documents.LoadFull"></a>
+### func \(Documents\) LoadFull
+
+```go
+func (d Documents) LoadFull(id uint64) (wire.DocumentInfo, error)
+```
+
+LoadFull loads an express assembly's components and returns its updated state. Failure leaves the document in express mode.
+
+```
+info, err := c.Documents().LoadFull(7)
+```
+
+mcp:tool documents\_load\_full mcp:summary Load all components of an express assembly.
 
 <a name="Documents.Open"></a>
 ### func \(Documents\) Open
@@ -41360,6 +42554,15 @@ Delete removes a model state and returns the remaining set.
 
 mcp:tool delete\_model\_state mcp:summary Delete a model state \(id\). Returns the remaining set.
 
+<a name="ModelStates.GetTable"></a>
+### func \(ModelStates\) GetTable
+
+```go
+func (m ModelStates) GetTable() (wire.ModelStateTableView, error)
+```
+
+GetTable reads the active part's complete model\-state table. Example: \`view, err := client.ModelStates\(\).GetTable\(\)\`.
+
 <a name="ModelStates.List"></a>
 ### func \(ModelStates\) List
 
@@ -41383,6 +42586,24 @@ Rename changes a non\-primary model\-state member's unique name without changing
 Example: client.ModelStates\(\).Rename\(wire.ModelStateNameArgs\{ID: 7, Name: "Prototype"\}\).
 
 mcp:tool rename\_model\_state mcp:summary Rename a model\-state member while retaining its identity and active status. Primary cannot be renamed.
+
+<a name="ModelStates.SetTable"></a>
+### func \(ModelStates\) SetTable
+
+```go
+func (m ModelStates) SetTable(args wire.SetModelStateTableArgs) (wire.ModelStateTableResult, error)
+```
+
+SetTable applies a mixed table draft as one undoable transaction. Example: \`result, err := client.ModelStates\(\).SetTable\(args\)\`.
+
+<a name="ModelStates.VerifyTable"></a>
+### func \(ModelStates\) VerifyTable
+
+```go
+func (m ModelStates) VerifyTable(args wire.SetModelStateTableArgs) (wire.ModelStateTableVerification, error)
+```
+
+VerifyTable checks the same mixed draft without creating an edit. Example: \`result, err := client.ModelStates\(\).VerifyTable\(args\)\`.
 
 <a name="NameValueMap"></a>
 ## type NameValueMap
@@ -42150,6 +43371,98 @@ Update applies the non\-nil presentation/exposure mutations and returns the upda
 
 mcp:tool parameters\_update mcp:summary Applies the non\-nil presentation/exposure mutations and returns the updated detail.
 
+<a name="PartDesignViews"></a>
+## type PartDesignViews
+
+PartDesignViews provides the active part's design representations. Example: \`views := client.PartDesignViews\(\)\`.
+
+```go
+type PartDesignViews struct {
+    // contains filtered or unexported fields
+}
+```
+
+<a name="PartDesignViews.Activate"></a>
+### func \(PartDesignViews\) Activate
+
+```go
+func (p PartDesignViews) Activate(id uint64) (wire.PartDesignViewResult, error)
+```
+
+Activate applies the stored display state of a part view. Example: \`result, err := client.PartDesignViews\(\).Activate\(2\)\`.
+
+<a name="PartDesignViews.Camera"></a>
+### func \(PartDesignViews\) Camera
+
+```go
+func (p PartDesignViews) Camera(id uint64) (types.PartDesignViewCamera, error)
+```
+
+Camera reads the stored camera; an uncaptured camera returns an error. Example: \`camera, err := client.PartDesignViews\(\).Camera\(2\)\`.
+
+<a name="PartDesignViews.CaptureCamera"></a>
+### func \(PartDesignViews\) CaptureCamera
+
+```go
+func (p PartDesignViews) CaptureCamera(args wire.CapturePartDesignViewCameraArgs) (wire.PartDesignViewResult, error)
+```
+
+CaptureCamera stores an explicit camera for a part view. Example: \`result, err := client.PartDesignViews\(\).CaptureCamera\(args\)\`.
+
+<a name="PartDesignViews.Copy"></a>
+### func \(PartDesignViews\) Copy
+
+```go
+func (p PartDesignViews) Copy(args wire.CopyPartDesignViewArgs) (wire.PartDesignViewResult, error)
+```
+
+Copy creates an inactive copy of a part view. Example: \`result, err := client.PartDesignViews\(\).Copy\(wire.CopyPartDesignViewArgs\{SourceID: 1\}\)\`.
+
+<a name="PartDesignViews.Delete"></a>
+### func \(PartDesignViews\) Delete
+
+```go
+func (p PartDesignViews) Delete(id uint64) (wire.PartDesignViewsResult, error)
+```
+
+Delete removes an authored view and returns the remaining collection. Example: \`result, err := client.PartDesignViews\(\).Delete\(2\)\`.
+
+<a name="PartDesignViews.List"></a>
+### func \(PartDesignViews\) List
+
+```go
+func (p PartDesignViews) List() (wire.PartDesignViewsResult, error)
+```
+
+List reads the active part's design views in creation order. Example: \`result, err := client.PartDesignViews\(\).List\(\)\`.
+
+<a name="PartDesignViews.Rename"></a>
+### func \(PartDesignViews\) Rename
+
+```go
+func (p PartDesignViews) Rename(args wire.RenamePartDesignViewArgs) (wire.PartDesignViewResult, error)
+```
+
+Rename changes an authored part view's name without changing its identity. Example: \`result, err := client.PartDesignViews\(\).Rename\(wire.RenamePartDesignViewArgs\{ID: 2, Name: "Review"\}\)\`.
+
+<a name="PartDesignViews.SetBodyVisibility"></a>
+### func \(PartDesignViews\) SetBodyVisibility
+
+```go
+func (p PartDesignViews) SetBodyVisibility(args wire.SetPartDesignViewBodyVisibilityArgs) (wire.PartDesignViewResult, error)
+```
+
+SetBodyVisibility applies body visibility to the active view. Example: \`result, err := client.PartDesignViews\(\).SetBodyVisibility\(args\)\`.
+
+<a name="PartDesignViews.SetOptions"></a>
+### func \(PartDesignViews\) SetOptions
+
+```go
+func (p PartDesignViews) SetOptions(args wire.SetPartDesignViewOptionsArgs) (wire.PartDesignViewResult, error)
+```
+
+SetOptions updates the supplied view options atomically. Example: \`result, err := client.PartDesignViews\(\).SetOptions\(wire.SetPartDesignViewOptionsArgs\{ID: 2\}\)\`.
+
 <a name="Pattern"></a>
 ## type Pattern
 
@@ -42674,6 +43987,17 @@ func (s Sketch) AddArcByThreePoints(index int, a, b, c []float64, construction b
 
 AddArcByThreePoints adds the arc through three points \(start, mid, end\).
 
+<a name="Sketch.AddAssociativeEntity"></a>
+### func \(Sketch\) AddAssociativeEntity
+
+```go
+func (s Sketch) AddAssociativeEntity(args wire.AddSketchEntityArgs) (wire.AddSketchEntityResult, error)
+```
+
+AddAssociativeEntity creates sketch geometry while requiring the persistent length\-expression associations described by wire.AddSketchEntityArgs. Older hosts reject this method, so they cannot silently bake a parameter value. PointExprs describes initial points; this method does not bind those coordinates. Example: c.Sketch\(\).AddAssociativeEntity\(wire.AddSketchEntityArgs\{Kind: "circle", Points: \[\]\[\]float64\{\{0, 0\}\}, Radius: "bore\_r"\}\).
+
+mcp:tool sketch\_add\_associative\_entity mcp:summary Add sketch geometry with persistent parameter\-driven lengths.
+
 <a name="Sketch.AddBlockInstance"></a>
 ### func \(Sketch\) AddBlockInstance
 
@@ -42701,7 +44025,7 @@ AddCenterline adds a construction line between two points \(each \[x,y\] in cm\)
 func (s Sketch) AddChamfer(index int, line1, line2 uint64, d1, d2 string) (wire.AddSketchEntityResult, error)
 ```
 
-AddChamfer bevels the corner between two existing lines with distances d1 and d2 \(each unit\-bearing\); pass an empty d2 for an equal\-distance chamfer.
+AddChamfer bevels the corner between two existing lines with distances d1 and d2 \(each length expressions\); pass an empty d2 for an equal\-distance chamfer. Parameter references create driving dimensions, or the host rejects the request without trimming. Older hosts can silently bake values; use AddAssociativeEntity to reject them. Example: c.Sketch\(\).AddChamfer\(0, 3, 4, "chamfer\_a", "chamfer\_b"\).
 
 <a name="Sketch.AddCircleByCenterRadius"></a>
 ### func \(Sketch\) AddCircleByCenterRadius
@@ -42710,7 +44034,7 @@ AddChamfer bevels the corner between two existing lines with distances d1 and d2
 func (s Sketch) AddCircleByCenterRadius(index int, center []float64, radius string, construction bool) (wire.AddSketchEntityResult, error)
 ```
 
-AddCircleByCenterRadius adds a circle from a center \[x,y\] \(cm\) and a unit\-bearing radius \("10 mm"\).
+AddCircleByCenterRadius adds a circle from a center \[x,y\] \(cm\) and a length expression \("10 mm" or "bore\_r"\). Named references create driving dimensions. Older hosts can silently bake values; use AddAssociativeEntity to reject them. Example: c.Sketch\(\).AddCircleByCenterRadius\(0, \[\]float64\{0, 0\}, "bore\_r", false\).
 
 <a name="Sketch.AddCircleByThreePoints"></a>
 ### func \(Sketch\) AddCircleByThreePoints
@@ -42728,7 +44052,7 @@ AddCircleByThreePoints adds the circle through three points \(the circumcircle\)
 func (s Sketch) AddEllipse(index int, center, axis []float64, majorR, minorR string, construction bool) (wire.AddSketchEntityResult, error)
 ```
 
-AddEllipse adds a full ellipse from a center \[x,y\] \(cm\), a major\-axis direction \[x,y\], and unit\-bearing major/minor radii \("20 mm"\).
+AddEllipse adds a full ellipse from a center \[x,y\] \(cm\), a major\-axis direction \[x,y\], and major/minor length expressions \("20 mm" or "major\_r"\). Named references create driving dimensions. Older hosts can silently bake values; use AddAssociativeEntity to reject them. Example: c.Sketch\(\).AddEllipse\(0, \[\]float64\{0, 0\}, \[\]float64\{1, 0\}, "major\_r", "10 mm", false\).
 
 <a name="Sketch.AddEllipticalArc"></a>
 ### func \(Sketch\) AddEllipticalArc
@@ -42746,7 +44070,7 @@ AddEllipticalArc adds an elliptical arc described by spec.
 func (s Sketch) AddEntity(args wire.AddSketchEntityArgs) (wire.AddSketchEntityResult, error)
 ```
 
-AddEntity is the general entity constructor — the escape hatch covering every kind and variant; prefer the typed helpers below for the common constructors.
+AddEntity is the general entity constructor — the escape hatch covering every kind and variant; prefer the typed helpers below for the common constructors. Named length expressions create driving dimensions in a conforming host; see wire.AddSketchEntityArgs. Older hosts can silently bake such values. Use AddAssociativeEntity to reject them.
 
 mcp:tool add\_sketch\_entity mcp:summary Add a 2D primitive to a sketch: \{sketchIndex, kind, points:\[\[x,y\],…\]\} with kind one of line|circle|arc|rectangle|slot|polygon|polyline|ellipse|spline|point. Optional variant \(e.g. "threePoint","centerPoint"\), radius \(unit expr\), ccw, construction. For kind "polyline" pass points:\[\[x,y\],…\] and optional closed:true \(an arbitrary outline; closed ⇒ one closed profile\). Coordinates are cm in sketch space.
 
@@ -42777,7 +44101,7 @@ mcp:tool add\_fill\_region mcp:summary Add a fill/hatch region to a sketch, seed
 func (s Sketch) AddFillet(index int, line1, line2 uint64, radius string) (wire.AddSketchEntityResult, error)
 ```
 
-AddFillet rounds the corner between two existing lines \(by entity id\) with a tangent arc of the given unit\-bearing radius, trimming both lines.
+AddFillet rounds the corner between two existing lines \(by entity id\) with a tangent arc of the given radius expression, trimming both lines. Named references create driving dimensions, or the host rejects the request without trimming. Older hosts can silently bake values; use AddAssociativeEntity to reject them. Example: c.Sketch\(\).AddFillet\(0, 3, 4, "corner\_radius"\).
 
 <a name="Sketch.AddFixedSpline"></a>
 ### func \(Sketch\) AddFixedSpline
@@ -42824,7 +44148,7 @@ AddLineExpr adds a line whose endpoints are parameter expressions \(\#189\): a a
 func (s Sketch) AddOffsetSpline(index int, parentSpline uint64, distance string) (wire.AddSketchEntityResult, error)
 ```
 
-AddOffsetSpline adds the offset of a parent spline \(by id\) at a unit\-bearing distance.
+AddOffsetSpline adds the offset of a parent spline \(by id\) at a length expression. Named references create driving dimensions, or the host rejects the request. Older hosts can silently bake values; use AddAssociativeEntity to reject them. Example: c.Sketch\(\).AddOffsetSpline\(0, 7, "offset\_width"\).
 
 <a name="Sketch.AddPoint"></a>
 ### func \(Sketch\) AddPoint
@@ -42869,7 +44193,7 @@ AddRectangle adds an axis\-aligned rectangle from two opposite corners \(each \[
 func (s Sketch) AddSlot(index int, c0, c1 []float64, width string, construction bool) (wire.AddSketchEntityResult, error)
 ```
 
-AddSlot adds a center\-to\-center straight slot of the given unit\-bearing width.
+AddSlot adds a center\-to\-center straight slot of the given length expression. Named references create driving dimensions, or the host rejects the request. Older hosts can silently bake values; use AddAssociativeEntity to reject them. Example: c.Sketch\(\).AddSlot\(0, \[\]float64\{0, 0\}, \[\]float64\{1, 0\}, "slot\_width", false\).
 
 <a name="Sketch.AddSpline"></a>
 ### func \(Sketch\) AddSpline
@@ -42934,6 +44258,15 @@ func (s Sketch) BlockInstances(index int) (wire.ListBlockInstancesResult, error)
 BlockInstances enumerates a sketch's placed block instances.
 
 mcp:tool sketch\_block\_instances mcp:summary Enumerates a sketch's placed block instances.
+
+<a name="Sketch.CommitMove"></a>
+### func \(Sketch\) CommitMove
+
+```go
+func (s Sketch) CommitMove(args wire.CommitSketchMoveArgs) (wire.CommitSketchMoveResult, error)
+```
+
+CommitMove atomically applies an unchanged plan after any required approvals. A caller must also check that result.Committed is true before reporting success. Example: result, err := c.Sketch\(\).CommitMove\(args\). mcp:tool commit\_sketch\_move mcp:summary Commit an unchanged sketch move plan with explicit approvals.
 
 <a name="Sketch.Constrain"></a>
 ### func \(Sketch\) Constrain
@@ -43125,6 +44458,17 @@ ExitEdit leaves edit mode, returning to the previous environment.
 
 mcp:tool exit\_sketch mcp:summary Leave the sketch environment and update the part.
 
+<a name="Sketch.ExplodeBlockInstance"></a>
+### func \(Sketch\) ExplodeBlockInstance
+
+```go
+func (s Sketch) ExplodeBlockInstance(args wire.ExplodeSketchBlockArgs) (wire.ExplodeSketchBlockResult, error)
+```
+
+ExplodeBlockInstance replaces one instance with independent sketch entities. Example: result, err := sketch.ExplodeBlockInstance\(wire.ExplodeSketchBlockArgs\{SketchIndex: 0, InstanceID: 42\}\).
+
+mcp:tool sketch\_explode\_block\_instance mcp:summary Replaces one sketch block instance with independent entities.
+
 <a name="Sketch.Extend"></a>
 ### func \(Sketch\) Extend
 
@@ -43202,6 +44546,17 @@ InferenceOptions reads the current sketch inference configuration.
 
 mcp:tool sketch\_get\_inference\_options mcp:summary Reads the current sketch inference configuration.
 
+<a name="Sketch.InferenceScope"></a>
+### func \(Sketch\) InferenceScope
+
+```go
+func (s Sketch) InferenceScope(sketchIndex int) (wire.SketchInferenceScopeView, error)
+```
+
+InferenceScope reads the applied scope for a 2D sketch in the current document session. Example: \`scope, err := c.Sketch\(\).InferenceScope\(0\)\`.
+
+mcp:tool sketch\_get\_inference\_scope mcp:summary Reads the candidate geometry scope for a 2D sketch in the current document session.
+
 <a name="Sketch.List"></a>
 ### func \(Sketch\) List
 
@@ -43261,6 +44616,15 @@ func (s Sketch) Pattern(index int) Pattern
 ```
 
 Pattern returns the sketch\-pattern group for the sketch at index.
+
+<a name="Sketch.PlanMove"></a>
+### func \(Sketch\) PlanMove
+
+```go
+func (s Sketch) PlanMove(args wire.PlanSketchMoveArgs) (wire.PlanSketchMoveResult, error)
+```
+
+PlanMove describes a policy\-aware sketch move without changing the document. Example: plan, err := c.Sketch\(\).PlanMove\(args\). mcp:tool plan\_sketch\_move mcp:summary Plan a constraint\-aware sketch move without changing the document.
 
 <a name="Sketch.Profiles"></a>
 ### func \(Sketch\) Profiles
@@ -43359,6 +44723,24 @@ func (s Sketch) Rotate(index int, entities []uint64, center []float64, angle str
 
 Rotate rotates a selection in place about center \[x,y\] \(cm\) by a unit\-bearing angle \("90 deg"\).
 
+<a name="Sketch.SetBlockDefinitionColor"></a>
+### func \(Sketch\) SetBlockDefinitionColor
+
+```go
+func (s Sketch) SetBlockDefinitionColor(args wire.SetBlockDefinitionColorArgs) (wire.SketchBlockDefinitionInfo, error)
+```
+
+SetBlockDefinitionColor changes or clears a definition color override. Example: sketch.SetBlockDefinitionColor\(wire.SetBlockDefinitionColorArgs\{Name: "Rib"\}\).
+
+<a name="Sketch.SetBlockInstanceColor"></a>
+### func \(Sketch\) SetBlockInstanceColor
+
+```go
+func (s Sketch) SetBlockInstanceColor(args wire.SetBlockInstanceColorArgs) (wire.SketchBlockInfo, error)
+```
+
+SetBlockInstanceColor changes or clears an instance color override. Example: sketch.SetBlockInstanceColor\(wire.SetBlockInstanceColorArgs\{InstanceID: 42\}\).
+
 <a name="Sketch.SetColor"></a>
 ### func \(Sketch\) SetColor
 
@@ -43425,6 +44807,17 @@ func (s Sketch) SetInferenceOptions(view wire.InferenceOptionsView) (wire.Infere
 SetInferenceOptions configures sketch inference: whether point snapping and constraint auto\-application run, and which constraint family wins when two could apply \(M06\-F10, Oblikovati/Oblikovati\#625\).
 
 mcp:tool sketch\_set\_inference\_options mcp:summary Configures sketch inference: whether point snapping and constraint auto\-application run, and which constraint family wins when two could apply \(M06\-F10, Oblikovati/Oblikovati\#625\).
+
+<a name="Sketch.SetInferenceScope"></a>
+### func \(Sketch\) SetInferenceScope
+
+```go
+func (s Sketch) SetInferenceScope(view wire.SketchInferenceScopeView) (wire.SketchInferenceScopeView, error)
+```
+
+SetInferenceScope atomically replaces a 2D sketch's session inference scope. Example: \`scope, err := c.Sketch\(\).SetInferenceScope\(view\)\`.
+
+mcp:tool sketch\_set\_inference\_scope mcp:summary Replaces the candidate geometry scope for a 2D sketch in the current document session.
 
 <a name="Sketch.SetLineType"></a>
 ### func \(Sketch\) SetLineType
