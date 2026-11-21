@@ -20,6 +20,7 @@ Types here are pure data — no dependency on the implementation, no methods tha
 - [Constants](<#constants>)
 - [func CanonicalKey\(key string\) string](<#CanonicalKey>)
 - [func SheetDimensionsMM\(s SheetSize\) \(width, height float64, ok bool\)](<#SheetDimensionsMM>)
+- [func ValidateSketchTextFields\(content \*string, fields \[\]SketchTextField, fractions \[\]SketchTextFraction\) error](<#ValidateSketchTextFields>)
 - [func ValidateSketchTextFractions\(content \*string, fractions \[\]SketchTextFraction\) error](<#ValidateSketchTextFractions>)
 - [func ValidateSketchTextRuns\(content \*string, runs \[\]SketchTextRun\) error](<#ValidateSketchTextRuns>)
 - [type ASideFaceStatus](<#ASideFaceStatus>)
@@ -641,6 +642,8 @@ Types here are pure data — no dependency on the implementation, no methods tha
 - [type SketchRelaxTypes](<#SketchRelaxTypes>)
 - [type SketchSettings](<#SketchSettings>)
   - [func DefaultSketchSettings\(\) SketchSettings](<#DefaultSketchSettings>)
+- [type SketchTextField](<#SketchTextField>)
+- [type SketchTextFieldKind](<#SketchTextFieldKind>)
 - [type SketchTextFraction](<#SketchTextFraction>)
 - [type SketchTextLineSpacing](<#SketchTextLineSpacing>)
   - [func \(spacing \*SketchTextLineSpacing\) Validate\(\) error](<#SketchTextLineSpacing.Validate>)
@@ -862,6 +865,12 @@ const ContinuityInfinite int = 1 << 30
 const ReservedSubTypePrefix = "org.oblikovati."
 ```
 
+<a name="SketchTextFieldPlaceholder"></a>SketchTextFieldPlaceholder occupies one Unicode scalar in stored content.
+
+```go
+const SketchTextFieldPlaceholder = "\uFFFC"
+```
+
 <a name="CanonicalKey"></a>
 ## func CanonicalKey
 
@@ -883,6 +892,15 @@ SheetDimensionsMM returns a standard size's portrait width and height in millime
 ```
 w, h, _ := types.SheetDimensionsMM(types.SheetSizeA4) // 210, 297
 ```
+
+<a name="ValidateSketchTextFields"></a>
+## func ValidateSketchTextFields
+
+```go
+func ValidateSketchTextFields(content *string, fields []SketchTextField, fractions []SketchTextFraction) error
+```
+
+ValidateSketchTextFields checks the source, order, and locations of fields. Pass separately validated fraction ranges and nil content to defer positions to the host. For example, ValidateSketchTextFields\(&text, fields, nil\) checks fields in new content.
 
 <a name="ValidateSketchTextFractions"></a>
 ## func ValidateSketchTextFractions
@@ -9903,6 +9921,38 @@ func DefaultSketchSettings() SketchSettings
 
 DefaultSketchSettings is the out\-of\-the\-box configuration: inference and auto\-apply on with horizontal/vertical preferred \(the pre\-\#1877 behaviour\), plus the reference\-API\-aligned grid/snap and constraint\-display defaults — a 1 mm snap grid, persisted inferred constraints, constraint glyphs shown while geometry is placed, the dimension editor on create, and redundant dimensions added as driven.
 
+<a name="SketchTextField"></a>
+## type SketchTextField
+
+SketchTextField binds the placeholder at At, a zero\-based Unicode scalar offset. For example, At: 1 links the placeholder in "⌀\\uFFFC". Formatting runs may style the placeholder and apply to the entire displayed value. Fractions cannot contain a linked placeholder. Only placeholders named by a field resolve to a value.
+
+```go
+type SketchTextField struct {
+    At        uint32              `json:"at"`
+    Kind      SketchTextFieldKind `json:"kind"`
+    Parameter string              `json:"parameter,omitempty"` // Current name from the document parameter API.
+    Precision *uint8              `json:"precision,omitempty"` // Model parameters default to three decimal places.
+}
+```
+
+<a name="SketchTextFieldKind"></a>
+## type SketchTextFieldKind
+
+SketchTextFieldKind identifies the source of a live Sketch Text value.
+
+```go
+type SketchTextFieldKind string
+```
+
+<a name="SketchTextFieldModelParameter"></a>
+
+```go
+const (
+    SketchTextFieldModelParameter SketchTextFieldKind = "modelParameter"
+    SketchTextFieldFileName       SketchTextFieldKind = "fileName"
+)
+```
+
 <a name="SketchTextFraction"></a>
 ## type SketchTextFraction
 
@@ -9973,6 +10023,7 @@ type SketchTextStyle struct {
     FormattingRuns   []SketchTextRun        `json:"formattingRuns,omitempty"`
     LineSpacing      *SketchTextLineSpacing `json:"lineSpacing,omitempty"`
     StackedFractions []SketchTextFraction   `json:"stackedFractions,omitempty"`
+    LinkedFields     []SketchTextField      `json:"linkedFields,omitempty"`
 }
 ```
 
@@ -19717,6 +19768,7 @@ type AddTextArgs struct {
     FormattingRuns   []types.SketchTextRun        `json:"formattingRuns,omitempty"`
     LineSpacing      *types.SketchTextLineSpacing `json:"lineSpacing,omitempty"`
     StackedFractions []types.SketchTextFraction   `json:"stackedFractions,omitempty"`
+    LinkedFields     []types.SketchTextField      `json:"linkedFields,omitempty"`
 }
 ```
 
@@ -23520,6 +23572,10 @@ type EditTextArgs struct {
     // Omit to preserve ranges in a format-only edit or clear them on text replacement.
     // An explicit empty list clears the ranges without changing the content.
     StackedFractions *[]types.SketchTextFraction `json:"stackedFractions,omitempty"`
+    // Omit to preserve fields in a format-only edit or clear them on text replacement.
+    // An explicit empty array clears the field definitions. Supply replacement text
+    // to remove their placeholders as well.
+    LinkedFields *[]types.SketchTextField `json:"linkedFields,omitempty"`
 }
 ```
 
@@ -30916,7 +30972,7 @@ type SketchSettingsResult struct {
 <a name="SketchTextResult"></a>
 ## type SketchTextResult
 
-SketchTextResult is the response of [MethodSketchGetText](<#MethodCommandsList>) \(and of [MethodSketchEditText](<#MethodCommandsList>)\): the entity id plus its resolved text style.
+SketchTextResult is the response of [MethodSketchGetText](<#MethodCommandsList>) \(and of [MethodSketchEditText](<#MethodCommandsList>)\): the entity id plus its stored text style, including any linked field placeholders.
 
 ```go
 type SketchTextResult struct {
