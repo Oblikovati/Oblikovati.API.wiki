@@ -20,6 +20,7 @@ Types here are pure data — no dependency on the implementation, no methods tha
 - [Constants](<#constants>)
 - [func CanonicalKey\(key string\) string](<#CanonicalKey>)
 - [func SheetDimensionsMM\(s SheetSize\) \(width, height float64, ok bool\)](<#SheetDimensionsMM>)
+- [func ValidateSketchTextFractions\(content \*string, fractions \[\]SketchTextFraction\) error](<#ValidateSketchTextFractions>)
 - [func ValidateSketchTextRuns\(content \*string, runs \[\]SketchTextRun\) error](<#ValidateSketchTextRuns>)
 - [type ASideFaceStatus](<#ASideFaceStatus>)
   - [func ParseASideFaceStatus\(s string\) \(ASideFaceStatus, bool\)](<#ParseASideFaceStatus>)
@@ -640,6 +641,7 @@ Types here are pure data — no dependency on the implementation, no methods tha
 - [type SketchRelaxTypes](<#SketchRelaxTypes>)
 - [type SketchSettings](<#SketchSettings>)
   - [func DefaultSketchSettings\(\) SketchSettings](<#DefaultSketchSettings>)
+- [type SketchTextFraction](<#SketchTextFraction>)
 - [type SketchTextLineSpacing](<#SketchTextLineSpacing>)
   - [func \(spacing \*SketchTextLineSpacing\) Validate\(\) error](<#SketchTextLineSpacing.Validate>)
 - [type SketchTextRun](<#SketchTextRun>)
@@ -881,6 +883,15 @@ SheetDimensionsMM returns a standard size's portrait width and height in millime
 ```
 w, h, _ := types.SheetDimensionsMM(types.SheetSizeA4) // 210, 297
 ```
+
+<a name="ValidateSketchTextFractions"></a>
+## func ValidateSketchTextFractions
+
+```go
+func ValidateSketchTextFractions(content *string, fractions []SketchTextFraction) error
+```
+
+ValidateSketchTextFractions checks sorted, non\-overlapping ranges. A nil content defers the source check to the host. For example, validate &text against the ranges before saving a text entity.
 
 <a name="ValidateSketchTextRuns"></a>
 ## func ValidateSketchTextRuns
@@ -9892,6 +9903,18 @@ func DefaultSketchSettings() SketchSettings
 
 DefaultSketchSettings is the out\-of\-the\-box configuration: inference and auto\-apply on with horizontal/vertical preferred \(the pre\-\#1877 behaviour\), plus the reference\-API\-aligned grid/snap and constraint\-display defaults — a 1 mm snap grid, persisted inferred constraints, constraint glyphs shown while geometry is placed, the dimension editor on create, and redundant dimensions added as driven.
 
+<a name="SketchTextFraction"></a>
+## type SketchTextFraction
+
+SketchTextFraction stacks a slash\-delimited range without altering the source text. Start and End are zero\-based Unicode scalar offsets in a half\-open range. For example, \{Start: 1, End: 4\} stacks "1/2" in "⌀1/2".
+
+```go
+type SketchTextFraction struct {
+    Start uint32 `json:"start"`
+    End   uint32 `json:"end"`
+}
+```
+
 <a name="SketchTextLineSpacing"></a>
 ## type SketchTextLineSpacing
 
@@ -9939,15 +9962,16 @@ Example: SketchTextStyle\{Content: "PART A", Family: "Liberation Sans", FontSize
 
 ```go
 type SketchTextStyle struct {
-    Content        string                 `json:"content"`
-    Family         string                 `json:"family,omitempty"`   // font family ("" ⇒ document default)
-    FontSize       float64                `json:"fontSize,omitempty"` // cm; 0 ⇒ track Height
-    Height         float64                `json:"height"`             // character (em) height in cm
-    Rotation       float64                `json:"rotation,omitempty"` // radians CCW about the anchor
-    HAlign         TextHorizontalAlign    `json:"hAlign,omitempty"`
-    VAlign         TextVerticalAlign      `json:"vAlign,omitempty"`
-    FormattingRuns []SketchTextRun        `json:"formattingRuns,omitempty"`
-    LineSpacing    *SketchTextLineSpacing `json:"lineSpacing,omitempty"`
+    Content          string                 `json:"content"`
+    Family           string                 `json:"family,omitempty"`   // font family ("" ⇒ document default)
+    FontSize         float64                `json:"fontSize,omitempty"` // cm; 0 ⇒ track Height
+    Height           float64                `json:"height"`             // character (em) height in cm
+    Rotation         float64                `json:"rotation,omitempty"` // radians CCW about the anchor
+    HAlign           TextHorizontalAlign    `json:"hAlign,omitempty"`
+    VAlign           TextVerticalAlign      `json:"vAlign,omitempty"`
+    FormattingRuns   []SketchTextRun        `json:"formattingRuns,omitempty"`
+    LineSpacing      *SketchTextLineSpacing `json:"lineSpacing,omitempty"`
+    StackedFractions []SketchTextFraction   `json:"stackedFractions,omitempty"`
 }
 ```
 
@@ -19680,17 +19704,18 @@ The created entity is a single sketch TEXT entity \(not baked line geometry\): i
 
 ```go
 type AddTextArgs struct {
-    SketchIndex    int                          `json:"sketchIndex"`
-    Anchor         []float64                    `json:"anchor"`
-    Text           string                       `json:"text"`
-    Height         string                       `json:"height"`
-    Rotation       string                       `json:"rotation,omitempty"`
-    Justify        string                       `json:"justify,omitempty"`  // horizontal alignment
-    VJustify       string                       `json:"vJustify,omitempty"` // vertical alignment
-    Font           string                       `json:"font,omitempty"`     // font family name ("" ⇒ document default)
-    FontSize       string                       `json:"fontSize,omitempty"` // unit-bearing; "" ⇒ track Height
-    FormattingRuns []types.SketchTextRun        `json:"formattingRuns,omitempty"`
-    LineSpacing    *types.SketchTextLineSpacing `json:"lineSpacing,omitempty"`
+    SketchIndex      int                          `json:"sketchIndex"`
+    Anchor           []float64                    `json:"anchor"`
+    Text             string                       `json:"text"`
+    Height           string                       `json:"height"`
+    Rotation         string                       `json:"rotation,omitempty"`
+    Justify          string                       `json:"justify,omitempty"`  // horizontal alignment
+    VJustify         string                       `json:"vJustify,omitempty"` // vertical alignment
+    Font             string                       `json:"font,omitempty"`     // font family name ("" ⇒ document default)
+    FontSize         string                       `json:"fontSize,omitempty"` // unit-bearing; "" ⇒ track Height
+    FormattingRuns   []types.SketchTextRun        `json:"formattingRuns,omitempty"`
+    LineSpacing      *types.SketchTextLineSpacing `json:"lineSpacing,omitempty"`
+    StackedFractions []types.SketchTextFraction   `json:"stackedFractions,omitempty"`
 }
 ```
 
@@ -23491,6 +23516,9 @@ type EditTextArgs struct {
     FormattingRuns *[]types.SketchTextRun `json:"formattingRuns,omitempty"`
     // Omit to preserve spacing. Set Mode to single to reset the spacing.
     LineSpacing *types.SketchTextLineSpacing `json:"lineSpacing,omitempty"`
+    // Omit to preserve ranges in a format-only edit or clear them on text replacement.
+    // An explicit empty list clears the ranges without changing the content.
+    StackedFractions *[]types.SketchTextFraction `json:"stackedFractions,omitempty"`
 }
 ```
 
