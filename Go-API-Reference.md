@@ -38898,6 +38898,8 @@ func (g Constrain) GlyphVisibility() (wire.ConstraintGlyphsVisibilityResult, err
 
 GlyphVisibility reads the global glyph switch and individually hidden relations. Example: \`view, err := sketch.Constrain\(0\).GlyphVisibility\(\)\`.
 
+mcp:tool get\_sketch\_constraint\_glyph\_visibility mcp:summary Read the sketch's global constraint glyph setting and individually hidden constraints.
+
 <a name="Constrain.Ground"></a>
 ### func \(Constrain\) Ground
 
@@ -39006,6 +39008,8 @@ func (g Constrain) SetAllGlyphsVisible(visible bool) (wire.OKResult, error)
 
 SetAllGlyphsVisible changes the global glyph switch; showing clears hidden overrides. Example: \`\_, err := sketch.Constrain\(0\).SetAllGlyphsVisible\(true\)\`.
 
+mcp:tool set\_all\_sketch\_constraint\_glyphs\_visibility mcp:summary Show or hide the sketch's constraint glyphs. Showing them clears individual overrides.
+
 <a name="Constrain.SetGlyphVisible"></a>
 ### func \(Constrain\) SetGlyphVisible
 
@@ -39014,6 +39018,8 @@ func (g Constrain) SetGlyphVisible(constraintID uint64, visible bool) (wire.OKRe
 ```
 
 SetGlyphVisible changes the display of one current geometric constraint. Example: \`\_, err := sketch.Constrain\(0\).SetGlyphVisible\(1, false\)\`.
+
+mcp:tool set\_sketch\_constraint\_glyph\_visibility mcp:summary Show or hide the glyph of one geometric constraint by ID.
 
 <a name="Constrain.Symmetric"></a>
 ### func \(Constrain\) Symmetric
@@ -42761,6 +42767,8 @@ func (m ModelStates) GetTable() (wire.ModelStateTableView, error)
 
 GetTable reads the active part's complete model\-state table. Example: \`view, err := client.ModelStates\(\).GetTable\(\)\`.
 
+mcp:tool get\_model\_state\_table mcp:summary Read the active part's model\-state table and its generation.
+
 <a name="ModelStates.List"></a>
 ### func \(ModelStates\) List
 
@@ -42794,6 +42802,8 @@ func (m ModelStates) SetTable(args wire.SetModelStateTableArgs) (wire.ModelState
 
 SetTable applies a mixed table draft as one undoable transaction. Example: \`result, err := client.ModelStates\(\).SetTable\(args\)\`.
 
+mcp:tool set\_model\_state\_table mcp:summary Apply a model\-state table draft as one undoable edit. Use the current table generation.
+
 <a name="ModelStates.VerifyTable"></a>
 ### func \(ModelStates\) VerifyTable
 
@@ -42802,6 +42812,8 @@ func (m ModelStates) VerifyTable(args wire.SetModelStateTableArgs) (wire.ModelSt
 ```
 
 VerifyTable checks the same mixed draft without creating an edit. Example: \`result, err := client.ModelStates\(\).VerifyTable\(args\)\`.
+
+mcp:tool verify\_model\_state\_table mcp:summary Validate a model\-state table draft without applying the edit.
 
 <a name="NameValueMap"></a>
 ## type NameValueMap
@@ -43589,6 +43601,8 @@ func (p PartDesignViews) Activate(id uint64) (wire.PartDesignViewResult, error)
 
 Activate applies the stored display state of a part view. Example: \`result, err := client.PartDesignViews\(\).Activate\(2\)\`.
 
+mcp:tool activate\_part\_design\_view mcp:summary Activate a part design view and apply its stored display state.
+
 <a name="PartDesignViews.Camera"></a>
 ### func \(PartDesignViews\) Camera
 
@@ -43597,6 +43611,8 @@ func (p PartDesignViews) Camera(id uint64) (types.PartDesignViewCamera, error)
 ```
 
 Camera reads the stored camera; an uncaptured camera returns an error. Example: \`camera, err := client.PartDesignViews\(\).Camera\(2\)\`.
+
+mcp:tool get\_part\_design\_view\_camera mcp:summary Read the camera stored for a part design view.
 
 <a name="PartDesignViews.CaptureCamera"></a>
 ### func \(PartDesignViews\) CaptureCamera
@@ -43607,6 +43623,8 @@ func (p PartDesignViews) CaptureCamera(args wire.CapturePartDesignViewCameraArgs
 
 CaptureCamera stores an explicit camera for a part view. Example: \`result, err := client.PartDesignViews\(\).CaptureCamera\(args\)\`.
 
+mcp:tool capture\_part\_design\_view\_camera mcp:summary Store the supplied camera in an unlocked part design view.
+
 <a name="PartDesignViews.Copy"></a>
 ### func \(PartDesignViews\) Copy
 
@@ -43615,6 +43633,8 @@ func (p PartDesignViews) Copy(args wire.CopyPartDesignViewArgs) (wire.PartDesign
 ```
 
 Copy creates an inactive copy of a part view. Example: \`result, err := client.PartDesignViews\(\).Copy\(wire.CopyPartDesignViewArgs\{SourceID: 1\}\)\`.
+
+mcp:tool copy\_part\_design\_view mcp:summary Create an inactive copy of a part design view.
 
 <a name="PartDesignViews.Delete"></a>
 ### func \(PartDesignViews\) Delete
@@ -43625,6 +43645,8 @@ func (p PartDesignViews) Delete(id uint64) (wire.PartDesignViewsResult, error)
 
 Delete removes an authored view and returns the remaining collection. Example: \`result, err := client.PartDesignViews\(\).Delete\(2\)\`.
 
+mcp:tool delete\_part\_design\_view mcp:summary Delete an authored part design view and return the remaining views.
+
 <a name="PartDesignViews.List"></a>
 ### func \(PartDesignViews\) List
 
@@ -43633,6 +43655,8 @@ func (p PartDesignViews) List() (wire.PartDesignViewsResult, error)
 ```
 
 List reads the active part's design views in creation order. Example: \`result, err := client.PartDesignViews\(\).List\(\)\`.
+
+mcp:tool list\_part\_design\_views mcp:summary List the active part's design views in creation order.
 
 <a name="PartDesignViews.Rename"></a>
 ### func \(PartDesignViews\) Rename
@@ -43643,6 +43667,8 @@ func (p PartDesignViews) Rename(args wire.RenamePartDesignViewArgs) (wire.PartDe
 
 Rename changes an authored part view's name without changing its identity. Example: \`result, err := client.PartDesignViews\(\).Rename\(wire.RenamePartDesignViewArgs\{ID: 2, Name: "Review"\}\)\`.
 
+mcp:tool rename\_part\_design\_view mcp:summary Rename an authored part design view by ID.
+
 <a name="PartDesignViews.SetBodyVisibility"></a>
 ### func \(PartDesignViews\) SetBodyVisibility
 
@@ -43652,6 +43678,8 @@ func (p PartDesignViews) SetBodyVisibility(args wire.SetPartDesignViewBodyVisibi
 
 SetBodyVisibility applies body visibility to the active view. Example: \`result, err := client.PartDesignViews\(\).SetBodyVisibility\(args\)\`.
 
+mcp:tool set\_part\_design\_view\_body\_visibility mcp:summary Set body visibility in the active part design view.
+
 <a name="PartDesignViews.SetOptions"></a>
 ### func \(PartDesignViews\) SetOptions
 
@@ -43660,6 +43688,8 @@ func (p PartDesignViews) SetOptions(args wire.SetPartDesignViewOptionsArgs) (wir
 ```
 
 SetOptions updates the supplied view options atomically. Example: \`result, err := client.PartDesignViews\(\).SetOptions\(wire.SetPartDesignViewOptionsArgs\{ID: 2\}\)\`.
+
+mcp:tool set\_part\_design\_view\_options mcp:summary Update the supplied display options of a part design view.
 
 <a name="Pattern"></a>
 ## type Pattern
@@ -44930,6 +44960,8 @@ func (s Sketch) SetBlockDefinitionColor(args wire.SetBlockDefinitionColorArgs) (
 
 SetBlockDefinitionColor changes or clears a definition color override. Example: sketch.SetBlockDefinitionColor\(wire.SetBlockDefinitionColorArgs\{Name: "Rib"\}\).
 
+mcp:tool set\_sketch\_block\_definition\_color mcp:summary Set the color override for a sketch block definition. Use null to restore inheritance.
+
 <a name="Sketch.SetBlockInstanceColor"></a>
 ### func \(Sketch\) SetBlockInstanceColor
 
@@ -44938,6 +44970,8 @@ func (s Sketch) SetBlockInstanceColor(args wire.SetBlockInstanceColorArgs) (wire
 ```
 
 SetBlockInstanceColor changes or clears an instance color override. Example: sketch.SetBlockInstanceColor\(wire.SetBlockInstanceColorArgs\{InstanceID: 42\}\).
+
+mcp:tool set\_sketch\_block\_instance\_color mcp:summary Set the color override for a placed sketch block instance. Use null to restore inheritance.
 
 <a name="Sketch.SetColor"></a>
 ### func \(Sketch\) SetColor
