@@ -18,7 +18,9 @@ Types here are pure data — no dependency on the implementation, no methods tha
 ## Index
 
 - [Constants](<#constants>)
+- [func BuiltInColormaps\(\) \[\]string](<#BuiltInColormaps>)
 - [func CanonicalKey\(key string\) string](<#CanonicalKey>)
+- [func IsBuiltInColormap\(name string\) bool](<#IsBuiltInColormap>)
 - [func SheetDimensionsMM\(s SheetSize\) \(width, height float64, ok bool\)](<#SheetDimensionsMM>)
 - [func ValidateSketchTextFields\(content \*string, fields \[\]SketchTextField, fractions \[\]SketchTextFraction\) error](<#ValidateSketchTextFields>)
 - [func ValidateSketchTextFractions\(content \*string, fractions \[\]SketchTextFraction\) error](<#ValidateSketchTextFractions>)
@@ -40,6 +42,9 @@ Types here are pure data — no dependency on the implementation, no methods tha
 - [type AddInLoadBehavior](<#AddInLoadBehavior>)
   - [func ParseAddInLoadBehavior\(name string\) \(AddInLoadBehavior, bool\)](<#ParseAddInLoadBehavior>)
   - [func \(b AddInLoadBehavior\) String\(\) string](<#AddInLoadBehavior.String>)
+- [type AddInUITier](<#AddInUITier>)
+  - [func AllAddInUITiers\(\) \[\]AddInUITier](<#AllAddInUITiers>)
+  - [func \(t AddInUITier\) Valid\(\) bool](<#AddInUITier.Valid>)
 - [type AlignmentType](<#AlignmentType>)
   - [func ParseAlignmentType\(s string\) \(AlignmentType, bool\)](<#ParseAlignmentType>)
   - [func \(a AlignmentType\) String\(\) string](<#AlignmentType.String>)
@@ -121,6 +126,8 @@ Types here are pure data — no dependency on the implementation, no methods tha
 - [type BrepSurfaceDef](<#BrepSurfaceDef>)
 - [type BrepVertexDef](<#BrepVertexDef>)
 - [type BrepWireDef](<#BrepWireDef>)
+- [type BrowserNodeStatus](<#BrowserNodeStatus>)
+  - [func \(s BrowserNodeStatus\) Valid\(\) bool](<#BrowserNodeStatus.Valid>)
 - [type ButtonStyle](<#ButtonStyle>)
   - [func \(s ButtonStyle\) ShowsIcon\(\) bool](<#ButtonStyle.ShowsIcon>)
   - [func \(s ButtonStyle\) String\(\) string](<#ButtonStyle.String>)
@@ -128,6 +135,11 @@ Types here are pure data — no dependency on the implementation, no methods tha
   - [func AllCachedGraphicsStatuses\(\) \[\]CachedGraphicsStatusEnum](<#AllCachedGraphicsStatuses>)
   - [func \(c CachedGraphicsStatusEnum\) IsValid\(\) bool](<#CachedGraphicsStatusEnum.IsValid>)
   - [func \(c CachedGraphicsStatusEnum\) String\(\) string](<#CachedGraphicsStatusEnum.String>)
+- [type CalloutSeverity](<#CalloutSeverity>)
+  - [func \(s CalloutSeverity\) IsValid\(\) bool](<#CalloutSeverity.IsValid>)
+  - [func \(s CalloutSeverity\) String\(\) string](<#CalloutSeverity.String>)
+- [type Canvas2DKind](<#Canvas2DKind>)
+  - [func \(k Canvas2DKind\) Valid\(\) bool](<#Canvas2DKind.Valid>)
 - [type ChamferConcaveStrategy](<#ChamferConcaveStrategy>)
   - [func ParseChamferConcaveStrategy\(s string\) \(ChamferConcaveStrategy, bool\)](<#ParseChamferConcaveStrategy>)
   - [func \(t ChamferConcaveStrategy\) String\(\) string](<#ChamferConcaveStrategy.String>)
@@ -154,6 +166,10 @@ Types here are pure data — no dependency on the implementation, no methods tha
   - [func AllColorSources\(\) \[\]ColorSourceTypeEnum](<#AllColorSources>)
   - [func \(c ColorSourceTypeEnum\) IsValid\(\) bool](<#ColorSourceTypeEnum.IsValid>)
   - [func \(c ColorSourceTypeEnum\) String\(\) string](<#ColorSourceTypeEnum.String>)
+- [type CommandPlacement](<#CommandPlacement>)
+  - [func \(p CommandPlacement\) IsValid\(\) bool](<#CommandPlacement.IsValid>)
+  - [func \(p CommandPlacement\) ShowsInRibbon\(\) bool](<#CommandPlacement.ShowsInRibbon>)
+  - [func \(p CommandPlacement\) String\(\) string](<#CommandPlacement.String>)
 - [type ConstraintInferenceKind](<#ConstraintInferenceKind>)
   - [func ParseConstraintInferenceKind\(s string\) \(ConstraintInferenceKind, bool\)](<#ParseConstraintInferenceKind>)
   - [func \(k ConstraintInferenceKind\) String\(\) string](<#ConstraintInferenceKind.String>)
@@ -239,7 +255,11 @@ Types here are pure data — no dependency on the implementation, no methods tha
   - [func AllDisplayTransformBehaviors\(\) \[\]DisplayTransformBehaviorEnum](<#AllDisplayTransformBehaviors>)
   - [func \(d DisplayTransformBehaviorEnum\) IsValid\(\) bool](<#DisplayTransformBehaviorEnum.IsValid>)
   - [func \(d DisplayTransformBehaviorEnum\) String\(\) string](<#DisplayTransformBehaviorEnum.String>)
+- [type DockMergeMode](<#DockMergeMode>)
+  - [func \(m DockMergeMode\) IsValid\(\) bool](<#DockMergeMode.IsValid>)
+  - [func \(m DockMergeMode\) String\(\) string](<#DockMergeMode.String>)
 - [type DockingState](<#DockingState>)
+  - [func \(d DockingState\) IsValid\(\) bool](<#DockingState.IsValid>)
   - [func \(d DockingState\) String\(\) string](<#DockingState.String>)
 - [type DocumentInterestRecord](<#DocumentInterestRecord>)
 - [type DocumentInterestType](<#DocumentInterestType>)
@@ -376,6 +396,8 @@ Types here are pure data — no dependency on the implementation, no methods tha
   - [func ParseChord\(s string\) \(KeyChord, error\)](<#ParseChord>)
   - [func \(k KeyChord\) IsZero\(\) bool](<#KeyChord.IsZero>)
   - [func \(k KeyChord\) String\(\) string](<#KeyChord.String>)
+- [type LegendPlacement](<#LegendPlacement>)
+  - [func \(p LegendPlacement\) Valid\(\) bool](<#LegendPlacement.Valid>)
 - [type LightDefinitionTypeEnum](<#LightDefinitionTypeEnum>)
   - [func AllLightDefinitionTypes\(\) \[\]LightDefinitionTypeEnum](<#AllLightDefinitionTypes>)
   - [func \(t LightDefinitionTypeEnum\) IsValid\(\) bool](<#LightDefinitionTypeEnum.IsValid>)
@@ -453,6 +475,8 @@ Types here are pure data — no dependency on the implementation, no methods tha
   - [func \(m MessageSeverity\) String\(\) string](<#MessageSeverity.String>)
 - [type MiniToolbarControlKind](<#MiniToolbarControlKind>)
   - [func \(k MiniToolbarControlKind\) String\(\) string](<#MiniToolbarControlKind.String>)
+- [type ModalNavigationKind](<#ModalNavigationKind>)
+  - [func \(k ModalNavigationKind\) Valid\(\) bool](<#ModalNavigationKind.Valid>)
 - [type ModelDiameterFromThread](<#ModelDiameterFromThread>)
   - [func ParseModelDiameterFromThread\(s string\) \(ModelDiameterFromThread, bool\)](<#ParseModelDiameterFromThread>)
   - [func \(t ModelDiameterFromThread\) String\(\) string](<#ModelDiameterFromThread.String>)
@@ -508,7 +532,11 @@ Types here are pure data — no dependency on the implementation, no methods tha
 - [type OverConstrainedDimensionBehavior](<#OverConstrainedDimensionBehavior>)
   - [func ParseOverConstrainedDimensionBehavior\(s string\) \(OverConstrainedDimensionBehavior, bool\)](<#ParseOverConstrainedDimensionBehavior>)
   - [func \(b OverConstrainedDimensionBehavior\) String\(\) string](<#OverConstrainedDimensionBehavior.String>)
+- [type OverlayColorRole](<#OverlayColorRole>)
+  - [func \(r OverlayColorRole\) DefaultColor\(kind ThemeKind\) \(Rgba, bool\)](<#OverlayColorRole.DefaultColor>)
+  - [func \(r OverlayColorRole\) Valid\(\) bool](<#OverlayColorRole.Valid>)
 - [type PanelControlKind](<#PanelControlKind>)
+  - [func \(k PanelControlKind\) IsValid\(\) bool](<#PanelControlKind.IsValid>)
   - [func \(k PanelControlKind\) String\(\) string](<#PanelControlKind.String>)
 - [type ParamAnomaly](<#ParamAnomaly>)
 - [type ParameterDisplayFormat](<#ParameterDisplayFormat>)
@@ -538,6 +566,10 @@ Types here are pure data — no dependency on the implementation, no methods tha
   - [func ParsePatternSpacingType\(s string\) \(PatternSpacingType, bool\)](<#ParsePatternSpacingType>)
   - [func \(t PatternSpacingType\) String\(\) string](<#PatternSpacingType.String>)
 - [type PhysicalProperties](<#PhysicalProperties>)
+- [type PlotAxisScale](<#PlotAxisScale>)
+  - [func \(s PlotAxisScale\) Valid\(\) bool](<#PlotAxisScale.Valid>)
+- [type PlotSeriesKind](<#PlotSeriesKind>)
+  - [func \(k PlotSeriesKind\) Valid\(\) bool](<#PlotSeriesKind.Valid>)
 - [type Point](<#Point>)
   - [func NewPoint\(x, y, z float64\) Point](<#NewPoint>)
   - [func \(p Point\) DistanceTo\(o Point\) float64](<#Point.DistanceTo>)
@@ -811,6 +843,9 @@ Types here are pure data — no dependency on the implementation, no methods tha
   - [func AllViewTypes\(\) \[\]ViewTypeEnum](<#AllViewTypes>)
   - [func \(v ViewTypeEnum\) IsValid\(\) bool](<#ViewTypeEnum.IsValid>)
   - [func \(v ViewTypeEnum\) String\(\) string](<#ViewTypeEnum.String>)
+- [type WindowStartupPolicy](<#WindowStartupPolicy>)
+  - [func \(p WindowStartupPolicy\) IsValid\(\) bool](<#WindowStartupPolicy.IsValid>)
+  - [func \(p WindowStartupPolicy\) String\(\) string](<#WindowStartupPolicy.String>)
 - [type WindowState](<#WindowState>)
   - [func \(w WindowState\) String\(\) string](<#WindowState.String>)
 - [type WorkAxisKind](<#WorkAxisKind>)
@@ -836,6 +871,25 @@ const (
     // NOT a document (it has no DocumentType) — it is the portable search-path
     // config that resolves a document's referenced files (architecture core/05).
     ProjectFileExtension = ".opj"
+)
+```
+
+<a name="ColormapViridis"></a>Built\-in perceptual colormaps shipped by the host for 3D scalar fields, 2D ViewportLegend HUD colorbars, and PanelCanvas2D rasters. Pass these constants in MapperName.
+
+```go
+const (
+    // ColormapViridis is the default perceptually uniform sequential LUT for magnitude fields.
+    ColormapViridis = "obk.viridis"
+    // ColormapCividis is the color-vision-deficiency-optimized sequential LUT.
+    ColormapCividis = "obk.cividis"
+    // ColormapPlasma is the high-luminance sequential LUT for thermal and energy density fields.
+    ColormapPlasma = "obk.plasma"
+    // ColormapCoolWarm is the diverging zero-centered LUT for signed fields (±pressure, ±voltage).
+    ColormapCoolWarm = "obk.coolwarm"
+    // ColormapTurbo is an explicit smooth rainbow LUT when legacy engineering comparison is needed.
+    ColormapTurbo = "obk.turbo"
+    // ColormapCategorical is a discrete qualitative LUT for material domains and segmented regions.
+    ColormapCategorical = "obk.categorical"
 )
 ```
 
@@ -871,6 +925,19 @@ const ReservedSubTypePrefix = "org.oblikovati."
 const SketchTextFieldPlaceholder = "\uFFFC"
 ```
 
+<a name="BuiltInColormaps"></a>
+## func BuiltInColormaps
+
+```go
+func BuiltInColormaps() []string
+```
+
+BuiltInColormaps lists the canonical perceptual colormap names guaranteed by the host.
+
+```
+names := types.BuiltInColormaps() // ["obk.viridis", ...]
+```
+
 <a name="CanonicalKey"></a>
 ## func CanonicalKey
 
@@ -879,6 +946,19 @@ func CanonicalKey(key string) string
 ```
 
 CanonicalKey normalizes a raw key token so case never splits a binding: a single letter is upper\-cased \("e" and "E" are the same chord\), and a multi\-character token \("Escape", "F5"\) is kept verbatim.
+
+<a name="IsBuiltInColormap"></a>
+## func IsBuiltInColormap
+
+```go
+func IsBuiltInColormap(name string) bool
+```
+
+IsBuiltInColormap reports whether name names one of the host's built\-in perceptual LUTs.
+
+```
+ok := types.IsBuiltInColormap(types.ColormapViridis) // true
+```
 
 <a name="SheetDimensionsMM"></a>
 ## func SheetDimensionsMM
@@ -1151,6 +1231,58 @@ func (b AddInLoadBehavior) String() string
 ```
 
 String returns the behavior's stable name \("startup", "demand", "disabled"\).
+
+<a name="AddInUITier"></a>
+## type AddInUITier
+
+AddInUITier classifies an add\-in's UI surface budget in its manifest so the host and catalog can enforce proportional UI footprints across headless bridges, compact utilities, single\-panel inspectors, and full Parallel Environment workbenches.
+
+```go
+type AddInUITier string
+```
+
+<a name="UITierUnspecified"></a>
+
+```go
+const (
+    // UITierUnspecified means the manifest omitted uiTier.
+    UITierUnspecified AddInUITier = ""
+    // UITierHeadless is Tier 1: background/RPC services with zero ribbon controls and at most a status-bar pill.
+    UITierHeadless AddInUITier = "headless"
+    // UITierUtility is Tier 2: 1–4 controls on an existing host tab plus an optional compact popover.
+    UITierUtility AddInUITier = "utility"
+    // UITierInspector is Tier 3: a single launcher button and one on-demand Right Dock inspector.
+    UITierInspector AddInUITier = "inspector"
+    // UITierWorkbench is Tier 4: a Parallel Environment contextual ribbon with up to a 1+1+1 dock layout.
+    UITierWorkbench AddInUITier = "workbench"
+)
+```
+
+<a name="AllAddInUITiers"></a>
+### func AllAddInUITiers
+
+```go
+func AllAddInUITiers() []AddInUITier
+```
+
+AllAddInUITiers returns the four explicit UI tiers in ascending footprint order.
+
+```
+tiers := types.AllAddInUITiers() // [headless utility inspector workbench]
+```
+
+<a name="AddInUITier.Valid"></a>
+### func \(AddInUITier\) Valid
+
+```go
+func (t AddInUITier) Valid() bool
+```
+
+Valid reports whether t is one of the four declared UI tiers.
+
+```
+ok := types.UITierWorkbench.Valid() // true
+```
 
 <a name="AlignmentType"></a>
 ## type AlignmentType
@@ -2288,6 +2420,42 @@ type BrepWireDef struct {
 }
 ```
 
+<a name="BrowserNodeStatus"></a>
+## type BrowserNodeStatus
+
+BrowserNodeStatus decorates an add\-in BrowserNodeSpec with a standardized health/state badge.
+
+```go
+type BrowserNodeStatus string
+```
+
+<a name="BrowserStatusNone"></a>
+
+```go
+const (
+    BrowserStatusNone       BrowserNodeStatus = ""
+    BrowserStatusActive     BrowserNodeStatus = "active"
+    BrowserStatusValid      BrowserNodeStatus = "valid"
+    BrowserStatusStale      BrowserNodeStatus = "stale"
+    BrowserStatusWarning    BrowserNodeStatus = "warning"
+    BrowserStatusError      BrowserNodeStatus = "error"
+    BrowserStatusSuppressed BrowserNodeStatus = "suppressed"
+)
+```
+
+<a name="BrowserNodeStatus.Valid"></a>
+### func \(BrowserNodeStatus\) Valid
+
+```go
+func (s BrowserNodeStatus) Valid() bool
+```
+
+Valid reports whether s is a recognized browser\-node status \(including empty\).
+
+```
+ok := types.BrowserStatusStale.Valid() // true
+```
+
 <a name="ButtonStyle"></a>
 ## type ButtonStyle
 
@@ -2387,6 +2555,89 @@ func (c CachedGraphicsStatusEnum) String() string
 ```
 
 String returns the cached\-graphics\-status's user\-facing name.
+
+<a name="CalloutSeverity"></a>
+## type CalloutSeverity
+
+CalloutSeverity grades an inline PanelCallout banner or field validation state, extending MessageSeverity with a positive ready/converged state.
+
+```go
+type CalloutSeverity uint8
+```
+
+<a name="CalloutInfo"></a>
+
+```go
+const (
+    // CalloutInfo renders a neutral informational banner (the zero value).
+    CalloutInfo CalloutSeverity = 0
+    // CalloutSuccess renders an emerald ready/converged confirmation banner.
+    CalloutSuccess CalloutSeverity = 1
+    // CalloutWarning renders an amber advisory banner (e.g. coarse mesh or Nyquist warning).
+    CalloutWarning CalloutSeverity = 2
+    // CalloutError renders a rose-red blocking diagnostic banner.
+    CalloutError CalloutSeverity = 3
+)
+```
+
+<a name="CalloutSeverity.IsValid"></a>
+### func \(CalloutSeverity\) IsValid
+
+```go
+func (s CalloutSeverity) IsValid() bool
+```
+
+IsValid reports whether s is a defined callout severity.
+
+```
+ok := types.CalloutSuccess.IsValid() // true
+```
+
+<a name="CalloutSeverity.String"></a>
+### func \(CalloutSeverity\) String
+
+```go
+func (s CalloutSeverity) String() string
+```
+
+String returns the callout severity's stable wire name.
+
+```
+name := types.CalloutWarning.String() // "warning"
+```
+
+<a name="Canvas2DKind"></a>
+## type Canvas2DKind
+
+Canvas2DKind selects the payload rendered inside a PanelCanvas2D control.
+
+```go
+type Canvas2DKind string
+```
+
+<a name="Canvas2DScalarGrid"></a>
+
+```go
+const (
+    // Canvas2DScalarGrid renders a colormapped 2D WxH scalar field (tomogram, sinogram, flux map).
+    Canvas2DScalarGrid Canvas2DKind = "scalarGrid"
+    // Canvas2DSchematicSVG renders a dual-theme Pure SVG 1.1 parametric dimension diagram.
+    Canvas2DSchematicSVG Canvas2DKind = "schematicSvg"
+)
+```
+
+<a name="Canvas2DKind.Valid"></a>
+### func \(Canvas2DKind\) Valid
+
+```go
+func (k Canvas2DKind) Valid() bool
+```
+
+Valid reports whether k is a supported 2D canvas kind.
+
+```
+ok := types.Canvas2DScalarGrid.Valid() // true
+```
 
 <a name="ChamferConcaveStrategy"></a>
 ## type ChamferConcaveStrategy
@@ -2710,6 +2961,69 @@ func (c ColorSourceTypeEnum) String() string
 ```
 
 String returns the color\-source's user\-facing name.
+
+<a name="CommandPlacement"></a>
+## type CommandPlacement
+
+CommandPlacement declares where the host surfaces a registered command so flyout items, panel/dialog action targets, and headless automation commands never spill onto default ribbon panels when Tab is omitted.
+
+```go
+type CommandPlacement uint8
+```
+
+<a name="PlacementRibbon"></a>
+
+```go
+const (
+    // PlacementRibbon places the command onto its target Ribbon/Tab/Category (the zero-value default).
+    PlacementRibbon CommandPlacement = 0
+    // PlacementPopupItem scopes the command exclusively to a parent PopupControl's Items menu.
+    PlacementPopupItem CommandPlacement = 1
+    // PlacementPanelAction scopes the command to PanelButton, modal footer, context-menu, or MiniToolbar triggers.
+    PlacementPanelAction CommandPlacement = 2
+    // PlacementHeadless registers the command for programmatic/CLI execution without adding a ribbon button.
+    PlacementHeadless CommandPlacement = 3
+)
+```
+
+<a name="CommandPlacement.IsValid"></a>
+### func \(CommandPlacement\) IsValid
+
+```go
+func (p CommandPlacement) IsValid() bool
+```
+
+IsValid reports whether p is a defined command placement.
+
+```
+ok := types.PlacementPanelAction.IsValid() // true
+```
+
+<a name="CommandPlacement.ShowsInRibbon"></a>
+### func \(CommandPlacement\) ShowsInRibbon
+
+```go
+func (p CommandPlacement) ShowsInRibbon() bool
+```
+
+ShowsInRibbon reports whether p creates a direct control on a ribbon panel.
+
+```
+vis := types.PlacementHeadless.ShowsInRibbon() // false
+```
+
+<a name="CommandPlacement.String"></a>
+### func \(CommandPlacement\) String
+
+```go
+func (p CommandPlacement) String() string
+```
+
+String returns the placement's stable wire name.
+
+```
+name := types.PlacementPopupItem.String() // "popupItem"
+```
 
 <a name="ConstraintInferenceKind"></a>
 ## type ConstraintInferenceKind
@@ -3985,6 +4299,54 @@ func (d DisplayTransformBehaviorEnum) String() string
 
 String returns the transform\-behavior's user\-facing name.
 
+<a name="DockMergeMode"></a>
+## type DockMergeMode
+
+DockMergeMode specifies how a dockable window joins an occupied dock slot.
+
+```go
+type DockMergeMode uint8
+```
+
+<a name="DockMergeTabbed"></a>
+
+```go
+const (
+    // DockMergeTabbed merges the window as a tab in the target slot's tab group (the default).
+    DockMergeTabbed DockMergeMode = 0
+    // DockMergeSplitHorizontal splits the target dock region side-by-side.
+    DockMergeSplitHorizontal DockMergeMode = 1
+    // DockMergeSplitVertical splits the target dock region top-to-bottom.
+    DockMergeSplitVertical DockMergeMode = 2
+)
+```
+
+<a name="DockMergeMode.IsValid"></a>
+### func \(DockMergeMode\) IsValid
+
+```go
+func (m DockMergeMode) IsValid() bool
+```
+
+IsValid reports whether m is a defined dock merge mode.
+
+```
+ok := types.DockMergeSplitVertical.IsValid() // true
+```
+
+<a name="DockMergeMode.String"></a>
+### func \(DockMergeMode\) String
+
+```go
+func (m DockMergeMode) String() string
+```
+
+String returns the merge mode's stable wire name.
+
+```
+name := types.DockMergeTabbed.String() // "tabbed"
+```
+
 <a name="DockingState"></a>
 ## type DockingState
 
@@ -4006,7 +4368,22 @@ const (
     DockRight DockingState = 2
     // DockBottom docks into the bottom band (above the status bar).
     DockBottom DockingState = 3
+    // DockViewportSplit docks as a secondary analytical pane split beside the 3D viewport.
+    DockViewportSplit DockingState = 4
 )
+```
+
+<a name="DockingState.IsValid"></a>
+### func \(DockingState\) IsValid
+
+```go
+func (d DockingState) IsValid() bool
+```
+
+IsValid reports whether d is one of the defined docking states.
+
+```
+ok := types.DockViewportSplit.IsValid() // true
 ```
 
 <a name="DockingState.String"></a>
@@ -4017,6 +4394,10 @@ func (d DockingState) String() string
 ```
 
 String returns the state's stable name.
+
+```
+name := types.DockRight.String() // "right"
+```
 
 <a name="DocumentInterestRecord"></a>
 ## type DocumentInterestRecord
@@ -6151,6 +6532,39 @@ func (k KeyChord) String() string
 
 String renders the chord in canonical form \("Ctrl\+Shift\+E"\). An unbound chord \(empty key\) renders as "".
 
+<a name="LegendPlacement"></a>
+## type LegendPlacement
+
+LegendPlacement anchors a 2D ViewportLegend HUD card outside ViewCube and XYZ Triad safe zones.
+
+```go
+type LegendPlacement string
+```
+
+<a name="LegendLowerRight"></a>
+
+```go
+const (
+    // LegendLowerRight places the colorbar at (right-46px, bottom-14px), clear of the Navigation Bar.
+    LegendLowerRight LegendPlacement = "lowerRight"
+    // LegendUpperLeft places the colorbar in the upper-left HUD slot when no TaskPanel occupies it.
+    LegendUpperLeft LegendPlacement = "upperLeft"
+)
+```
+
+<a name="LegendPlacement.Valid"></a>
+### func \(LegendPlacement\) Valid
+
+```go
+func (p LegendPlacement) Valid() bool
+```
+
+Valid reports whether p is a supported HUD legend anchor \(including empty default\).
+
+```
+ok := types.LegendLowerRight.Valid() // true
+```
+
 <a name="LightDefinitionTypeEnum"></a>
 ## type LightDefinitionTypeEnum
 
@@ -7143,6 +7557,43 @@ func (k MiniToolbarControlKind) String() string
 
 String returns the kind's stable name.
 
+<a name="ModalNavigationKind"></a>
+## type ModalNavigationKind
+
+ModalNavigationKind selects the page\-switching chrome of a centered declarative modal dialog.
+
+```go
+type ModalNavigationKind string
+```
+
+<a name="ModalNavSingle"></a>
+
+```go
+const (
+    // ModalNavSingle renders a single body pane of Controls with no category rail or tab strip.
+    ModalNavSingle ModalNavigationKind = ""
+    // ModalNavSidebar renders a 140px left category rail beside the active page pane.
+    ModalNavSidebar ModalNavigationKind = "sidebar"
+    // ModalNavTabs renders a 30px top horizontal tab bar over the active page pane.
+    ModalNavTabs ModalNavigationKind = "tabs"
+    // ModalNavWizard renders a numbered multi-step header bar with Back/Next/Finish navigation.
+    ModalNavWizard ModalNavigationKind = "wizard"
+)
+```
+
+<a name="ModalNavigationKind.Valid"></a>
+### func \(ModalNavigationKind\) Valid
+
+```go
+func (k ModalNavigationKind) Valid() bool
+```
+
+Valid reports whether k is a supported modal navigation style \(including empty single\-page\).
+
+```
+ok := types.ModalNavWizard.Valid() // true
+```
+
 <a name="ModelDiameterFromThread"></a>
 ## type ModelDiameterFromThread
 
@@ -7861,6 +8312,56 @@ func (b OverConstrainedDimensionBehavior) String() string
 
 String returns the behaviour's wire spelling.
 
+<a name="OverlayColorRole"></a>
+## type OverlayColorRole
+
+OverlayColorRole names a theme\-synced semantic color role for non\-scalar 3D add\-in overlays \(boundary\-condition symbols, excitation arrows, domain boxes, and CAM toolpaths\).
+
+```go
+type OverlayColorRole string
+```
+
+<a name="OverlayRoleSupport"></a>
+
+```go
+const (
+    OverlayRoleSupport         OverlayColorRole = "overlay.support"
+    OverlayRoleLoad            OverlayColorRole = "overlay.load"
+    OverlayRoleDomain          OverlayColorRole = "overlay.domain"
+    OverlayRoleToolpathFeed    OverlayColorRole = "overlay.toolpath_feed"
+    OverlayRoleToolpathLead    OverlayColorRole = "overlay.toolpath_lead"
+    OverlayRoleToolpathRetract OverlayColorRole = "overlay.toolpath_retract"
+    OverlayRoleToolpathRapid   OverlayColorRole = "overlay.toolpath_rapid"
+    OverlayRoleStock           OverlayColorRole = "overlay.stock"
+)
+```
+
+<a name="OverlayColorRole.DefaultColor"></a>
+### func \(OverlayColorRole\) DefaultColor
+
+```go
+func (r OverlayColorRole) DefaultColor(kind ThemeKind) (Rgba, bool)
+```
+
+DefaultColor returns the calibrated Dark or Light RGBA color for r \(custom themes fall back to Dark unless kind == ThemeLight\). Returns false when r is unknown.
+
+```
+rgba, ok := types.OverlayRoleSupport.DefaultColor(types.ThemeLight)
+```
+
+<a name="OverlayColorRole.Valid"></a>
+### func \(OverlayColorRole\) Valid
+
+```go
+func (r OverlayColorRole) Valid() bool
+```
+
+Valid reports whether r is a defined semantic 3D overlay color role.
+
+```
+ok := types.OverlayRoleLoad.Valid() // true
+```
+
 <a name="PanelControlKind"></a>
 ## type PanelControlKind
 
@@ -7917,7 +8418,36 @@ const (
     // PanelTable is a data grid: a header of column names over selectable rows. Clicking a row
     // pushes a [PanelValueChangedEvent] with Value = the row's Key. Scrolls in both axes.
     PanelTable PanelControlKind = 14
+    // PanelAccordion is a collapsible 26px section header (Title) owning nested Children.
+    PanelAccordion PanelControlKind = 15
+    // PanelSegmented is a row of 2–4 equal-width mutually-exclusive choice tiles (Options + Value).
+    PanelSegmented PanelControlKind = 16
+    // PanelCallout is a structured diagnostic banner colored by CalloutSeverity.
+    PanelCallout PanelControlKind = 17
+    // PanelReadout is a read-only 40/60 row displaying a live derived metric and Unit.
+    PanelReadout PanelControlKind = 18
+    // PanelPlot is a host-rendered 2D scientific chart (line/scatter/step/bar/errorBand).
+    PanelPlot PanelControlKind = 19
+    // PanelCanvas2D is a 2D colormapped scalar grid or dual-theme SVG parametric schematic.
+    PanelCanvas2D PanelControlKind = 20
+    // PanelLogView is a virtualized monospace console fed via AppendLog or LogLines.
+    PanelLogView PanelControlKind = 21
+    // PanelProgressBar is an inline progress indicator with optional Stop command trigger.
+    PanelProgressBar PanelControlKind = 22
 )
+```
+
+<a name="PanelControlKind.IsValid"></a>
+### func \(PanelControlKind\) IsValid
+
+```go
+func (k PanelControlKind) IsValid() bool
+```
+
+IsValid reports whether k is a defined panel control kind.
+
+```
+ok := types.PanelAccordion.IsValid() // true
 ```
 
 <a name="PanelControlKind.String"></a>
@@ -7928,6 +8458,10 @@ func (k PanelControlKind) String() string
 ```
 
 String returns the kind's stable name.
+
+```
+name := types.PanelPlot.String() // "plot"
+```
 
 <a name="ParamAnomaly"></a>
 ## type ParamAnomaly
@@ -8308,6 +8842,71 @@ type PhysicalProperties struct {
     Density  float64    `json:"density"`  // g/cm³
     Centroid [3]float64 `json:"centroid"` // center of mass (cm)
 }
+```
+
+<a name="PlotAxisScale"></a>
+## type PlotAxisScale
+
+PlotAxisScale selects linear or base\-10 logarithmic scaling on a PanelPlot axis.
+
+```go
+type PlotAxisScale string
+```
+
+<a name="PlotScaleLinear"></a>
+
+```go
+const (
+    PlotScaleLinear PlotAxisScale = "linear"
+    PlotScaleLog10  PlotAxisScale = "log10"
+)
+```
+
+<a name="PlotAxisScale.Valid"></a>
+### func \(PlotAxisScale\) Valid
+
+```go
+func (s PlotAxisScale) Valid() bool
+```
+
+Valid reports whether s is a supported axis scale \(empty defaults to linear\).
+
+```
+ok := types.PlotScaleLog10.Valid() // true
+```
+
+<a name="PlotSeriesKind"></a>
+## type PlotSeriesKind
+
+PlotSeriesKind selects how one data series renders inside a PanelPlot 2D chart.
+
+```go
+type PlotSeriesKind string
+```
+
+<a name="PlotSeriesLine"></a>
+
+```go
+const (
+    PlotSeriesLine      PlotSeriesKind = "line"
+    PlotSeriesScatter   PlotSeriesKind = "scatter"
+    PlotSeriesStep      PlotSeriesKind = "step"
+    PlotSeriesBar       PlotSeriesKind = "bar"
+    PlotSeriesErrorBand PlotSeriesKind = "errorBand"
+)
+```
+
+<a name="PlotSeriesKind.Valid"></a>
+### func \(PlotSeriesKind\) Valid
+
+```go
+func (k PlotSeriesKind) Valid() bool
+```
+
+Valid reports whether k is a supported 2D plot series kind.
+
+```
+ok := types.PlotSeriesLine.Valid() // true
 ```
 
 <a name="Point"></a>
@@ -12103,6 +12702,54 @@ func (v ViewTypeEnum) String() string
 ```
 
 String returns the view\-type's user\-facing name.
+
+<a name="WindowStartupPolicy"></a>
+## type WindowStartupPolicy
+
+WindowStartupPolicy governs when an add\-in dockable window becomes visible without cold\-startup dock clutter.
+
+```go
+type WindowStartupPolicy uint8
+```
+
+<a name="StartupOnDemand"></a>
+
+```go
+const (
+    // StartupOnDemand keeps the window hidden until invoked by a user command or View menu toggle.
+    StartupOnDemand WindowStartupPolicy = 0
+    // StartupWithEnvironment opens the window upon entering its Parallel Environment and hides it on exit.
+    StartupWithEnvironment WindowStartupPolicy = 1
+    // StartupRestoreDocument reopens the window when activating a document carrying saved add-in state.
+    StartupRestoreDocument WindowStartupPolicy = 2
+)
+```
+
+<a name="WindowStartupPolicy.IsValid"></a>
+### func \(WindowStartupPolicy\) IsValid
+
+```go
+func (p WindowStartupPolicy) IsValid() bool
+```
+
+IsValid reports whether p is a defined window startup policy.
+
+```
+ok := types.StartupOnDemand.IsValid() // true
+```
+
+<a name="WindowStartupPolicy.String"></a>
+### func \(WindowStartupPolicy\) String
+
+```go
+func (p WindowStartupPolicy) String() string
+```
+
+String returns the startup policy's stable wire name.
+
+```
+name := types.StartupWithEnvironment.String() // "withEnvironment"
+```
 
 <a name="WindowState"></a>
 ## type WindowState
@@ -15937,6 +16584,7 @@ Every type here is plain data with stable JSON tags — no behavior, no dependen
 - [type ActivateDocumentArgs](<#ActivateDocumentArgs>)
 - [type ActivateEnvironmentArgs](<#ActivateEnvironmentArgs>)
 - [type ActivateOrientationArgs](<#ActivateOrientationArgs>)
+- [type ActivateParallelEnvironmentArgs](<#ActivateParallelEnvironmentArgs>)
 - [type ActivateViewArgs](<#ActivateViewArgs>)
 - [type ActivateViewTabArgs](<#ActivateViewTabArgs>)
 - [type AddAngleArgs](<#AddAngleArgs>)
@@ -16043,6 +16691,7 @@ Every type here is plain data with stable JSON tags — no behavior, no dependen
 - [type AnalyzeInterferenceArgs](<#AnalyzeInterferenceArgs>)
 - [type AnnotationResult](<#AnnotationResult>)
 - [type AppearanceInfo](<#AppearanceInfo>)
+- [type AppendDockableWindowLogArgs](<#AppendDockableWindowLogArgs>)
 - [type ApplicationApiVersionResult](<#ApplicationApiVersionResult>)
 - [type AppliedConstraintInference](<#AppliedConstraintInference>)
 - [type AppliedPointInference](<#AppliedPointInference>)
@@ -16104,6 +16753,7 @@ Every type here is plain data with stable JSON tags — no behavior, no dependen
 - [type BodyShellsResult](<#BodyShellsResult>)
 - [type BodyTopology](<#BodyTopology>)
 - [type BodyWiresResult](<#BodyWiresResult>)
+- [type BreadcrumbItem](<#BreadcrumbItem>)
 - [type BrepBodyRef](<#BrepBodyRef>)
 - [type BrepBodyStats](<#BrepBodyStats>)
 - [type BrepBooleanArgs](<#BrepBooleanArgs>)
@@ -16135,6 +16785,7 @@ Every type here is plain data with stable JSON tags — no behavior, no dependen
 - [type CallAddInAutomationResult](<#CallAddInAutomationResult>)
 - [type CameraChangedEvent](<#CameraChangedEvent>)
 - [type CameraView](<#CameraView>)
+- [type CanvasCalloutHotspot](<#CanvasCalloutHotspot>)
 - [type CaptureNamedViewArgs](<#CaptureNamedViewArgs>)
 - [type CapturePartDesignViewCameraArgs](<#CapturePartDesignViewCameraArgs>)
 - [type CaptureRepArgs](<#CaptureRepArgs>)
@@ -16154,6 +16805,7 @@ Every type here is plain data with stable JSON tags — no behavior, no dependen
 - [type CloseAllDocumentsArgs](<#CloseAllDocumentsArgs>)
 - [type CloseDocumentArgs](<#CloseDocumentArgs>)
 - [type CloseDocumentsResult](<#CloseDocumentsResult>)
+- [type CloseModalDialogArgs](<#CloseModalDialogArgs>)
 - [type CloseTaskPanelArgs](<#CloseTaskPanelArgs>)
 - [type CloseViewArgs](<#CloseViewArgs>)
 - [type CloseViewTabArgs](<#CloseViewTabArgs>)
@@ -16249,6 +16901,7 @@ Every type here is plain data with stable JSON tags — no behavior, no dependen
 - [type DeleteSketchDimensionArgs](<#DeleteSketchDimensionArgs>)
 - [type DeleteSketchDimensionResult](<#DeleteSketchDimensionResult>)
 - [type DeleteViewArgs](<#DeleteViewArgs>)
+- [type DeleteViewportLegendArgs](<#DeleteViewportLegendArgs>)
 - [type DeleteWorkFeatureArgs](<#DeleteWorkFeatureArgs>)
 - [type DeleteWorkFeatureResult](<#DeleteWorkFeatureResult>)
 - [type DeriveBreakLinkArgs](<#DeriveBreakLinkArgs>)
@@ -16275,6 +16928,7 @@ Every type here is plain data with stable JSON tags — no behavior, no dependen
 - [type DisplayModeView](<#DisplayModeView>)
 - [type DisplayOptionsView](<#DisplayOptionsView>)
 - [type DisplaySettingsView](<#DisplaySettingsView>)
+- [type DockPlacementSpec](<#DockPlacementSpec>)
 - [type DockableWindowChangedEvent](<#DockableWindowChangedEvent>)
 - [type DockableWindowSpec](<#DockableWindowSpec>)
 - [type DocumentFileReferenceInfo](<#DocumentFileReferenceInfo>)
@@ -16318,6 +16972,7 @@ Every type here is plain data with stable JSON tags — no behavior, no dependen
 - [type EnvironmentInfo](<#EnvironmentInfo>)
 - [type EnvironmentPresetInfo](<#EnvironmentPresetInfo>)
 - [type EnvironmentPresetListResult](<#EnvironmentPresetListResult>)
+- [type EnvironmentSpec](<#EnvironmentSpec>)
 - [type EnvironmentView](<#EnvironmentView>)
 - [type ExecuteCommandArgs](<#ExecuteCommandArgs>)
 - [type ExplodeSketchBlockArgs](<#ExplodeSketchBlockArgs>)
@@ -16494,6 +17149,7 @@ Every type here is plain data with stable JSON tags — no behavior, no dependen
 - [type ListThemesResult](<#ListThemesResult>)
 - [type ListViewFramesResult](<#ListViewFramesResult>)
 - [type ListViewTabsResult](<#ListViewTabsResult>)
+- [type ListViewportLegendsResult](<#ListViewportLegendsResult>)
 - [type ListViewsArgs](<#ListViewsArgs>)
 - [type ListViewsResult](<#ListViewsResult>)
 - [type ListWebViewsResult](<#ListWebViewsResult>)
@@ -16509,6 +17165,7 @@ Every type here is plain data with stable JSON tags — no behavior, no dependen
 - [type LocateUsingPointArgs](<#LocateUsingPointArgs>)
 - [type LocateUsingPointResult](<#LocateUsingPointResult>)
 - [type LocatedEntityInfo](<#LocatedEntityInfo>)
+- [type LogLineSpec](<#LogLineSpec>)
 - [type LogRecord](<#LogRecord>)
 - [type LogsResult](<#LogsResult>)
 - [type LogsTailArgs](<#LogsTailArgs>)
@@ -16535,6 +17192,10 @@ Every type here is plain data with stable JSON tags — no behavior, no dependen
 - [type MirrorComponentsArgs](<#MirrorComponentsArgs>)
 - [type MirrorFeatureArgs](<#MirrorFeatureArgs>)
 - [type MirrorIntoPartArgs](<#MirrorIntoPartArgs>)
+- [type ModalDialogActionEvent](<#ModalDialogActionEvent>)
+- [type ModalDialogClosedEvent](<#ModalDialogClosedEvent>)
+- [type ModalDialogSpec](<#ModalDialogSpec>)
+- [type ModalPageSpec](<#ModalPageSpec>)
 - [type ModelChangedEvent](<#ModelChangedEvent>)
 - [type ModelHealthArgs](<#ModelHealthArgs>)
 - [type ModelHealthResult](<#ModelHealthResult>)
@@ -16589,7 +17250,11 @@ Every type here is plain data with stable JSON tags — no behavior, no dependen
 - [type OptionGroupView](<#OptionGroupView>)
 - [type OrientationResult](<#OrientationResult>)
 - [type OrientationsResult](<#OrientationsResult>)
+- [type PanelBreadcrumbClickedEvent](<#PanelBreadcrumbClickedEvent>)
+- [type PanelCanvas2DSpec](<#PanelCanvas2DSpec>)
 - [type PanelControlSpec](<#PanelControlSpec>)
+- [type PanelFooterSpec](<#PanelFooterSpec>)
+- [type PanelPlotSpec](<#PanelPlotSpec>)
 - [type PanelReferenceRow](<#PanelReferenceRow>)
 - [type PanelReferencesChangedEvent](<#PanelReferencesChangedEvent>)
 - [type PanelValueChangedEvent](<#PanelValueChangedEvent>)
@@ -16621,6 +17286,7 @@ Every type here is plain data with stable JSON tags — no behavior, no dependen
 - [type PartDesignViewResult](<#PartDesignViewResult>)
 - [type PartDesignViewsResult](<#PartDesignViewsResult>)
 - [type PartOptionsView](<#PartOptionsView>)
+- [type PatchDockableWindowControlsArgs](<#PatchDockableWindowControlsArgs>)
 - [type Path3DInfo](<#Path3DInfo>)
 - [type PatternElementInfo](<#PatternElementInfo>)
 - [type PatternInfo](<#PatternInfo>)
@@ -16633,6 +17299,9 @@ Every type here is plain data with stable JSON tags — no behavior, no dependen
 - [type PlanSketchMoveResult](<#PlanSketchMoveResult>)
 - [type PlateInfo](<#PlateInfo>)
 - [type PlatesResult](<#PlatesResult>)
+- [type PlotAxisSpec](<#PlotAxisSpec>)
+- [type PlotReferenceLine](<#PlotReferenceLine>)
+- [type PlotSeriesSpec](<#PlotSeriesSpec>)
 - [type PointCloudCropArgs](<#PointCloudCropArgs>)
 - [type PointCloudCropInfo](<#PointCloudCropInfo>)
 - [type PointCloudInfo](<#PointCloudInfo>)
@@ -16670,6 +17339,7 @@ Every type here is plain data with stable JSON tags — no behavior, no dependen
 - [type RegisterDocumentSubTypeArgs](<#RegisterDocumentSubTypeArgs>)
 - [type RegisterEnvironmentArgs](<#RegisterEnvironmentArgs>)
 - [type RegisterHelpContextArgs](<#RegisterHelpContextArgs>)
+- [type RegisterParallelEnvironmentArgs](<#RegisterParallelEnvironmentArgs>)
 - [type RemoveAttachmentArgs](<#RemoveAttachmentArgs>)
 - [type RemoveDocumentInterestArgs](<#RemoveDocumentInterestArgs>)
 - [type RemoveManipulatorsArgs](<#RemoveManipulatorsArgs>)
@@ -16815,10 +17485,12 @@ Every type here is plain data with stable JSON tags — no behavior, no dependen
 - [type SetTitleBlockArgs](<#SetTitleBlockArgs>)
 - [type SetViewDisplayArgs](<#SetViewDisplayArgs>)
 - [type SetViewLabelArgs](<#SetViewLabelArgs>)
+- [type SetViewportLegendArgs](<#SetViewportLegendArgs>)
 - [type SetVisibilityArgs](<#SetVisibilityArgs>)
 - [type SetVisibleOccurrenceArgs](<#SetVisibleOccurrenceArgs>)
 - [type SetWorkFeatureVisibleArgs](<#SetWorkFeatureVisibleArgs>)
 - [type SetWorkSurfaceVisibleArgs](<#SetWorkSurfaceVisibleArgs>)
+- [type SetWorkspaceLayoutArgs](<#SetWorkspaceLayoutArgs>)
 - [type SettingsResult](<#SettingsResult>)
 - [type ShadedDisplayModeOptionsView](<#ShadedDisplayModeOptionsView>)
 - [type ShadowSettings](<#ShadowSettings>)
@@ -16829,6 +17501,7 @@ Every type here is plain data with stable JSON tags — no behavior, no dependen
 - [type ShowBalloonTipArgs](<#ShowBalloonTipArgs>)
 - [type ShowBalloonTipResult](<#ShowBalloonTipResult>)
 - [type ShowFileDialogArgs](<#ShowFileDialogArgs>)
+- [type ShowModalDialogArgs](<#ShowModalDialogArgs>)
 - [type ShowPromptArgs](<#ShowPromptArgs>)
 - [type ShowPromptResult](<#ShowPromptResult>)
 - [type ShowTaskPanelArgs](<#ShowTaskPanelArgs>)
@@ -16880,9 +17553,11 @@ Every type here is plain data with stable JSON tags — no behavior, no dependen
 - [type SubstituteComponentsArgs](<#SubstituteComponentsArgs>)
 - [type SuppressOccurrenceArgs](<#SuppressOccurrenceArgs>)
 - [type TableRow](<#TableRow>)
+- [type TaskPanelAppliedEvent](<#TaskPanelAppliedEvent>)
 - [type TaskPanelClosedEvent](<#TaskPanelClosedEvent>)
 - [type TaskPanelSpec](<#TaskPanelSpec>)
 - [type TextStyleInfo](<#TextStyleInfo>)
+- [type ThemeChangedEvent](<#ThemeChangedEvent>)
 - [type ThemeSummary](<#ThemeSummary>)
 - [type ThemeView](<#ThemeView>)
 - [type ThreadInfoResult](<#ThreadInfoResult>)
@@ -16915,12 +17590,15 @@ Every type here is plain data with stable JSON tags — no behavior, no dependen
 - [type UnitsTypeResult](<#UnitsTypeResult>)
 - [type UnregisterClientApplicationArgs](<#UnregisterClientApplicationArgs>)
 - [type UpdateAppearanceArgs](<#UpdateAppearanceArgs>)
+- [type UpdateClientGraphicsScalarsArgs](<#UpdateClientGraphicsScalarsArgs>)
 - [type UpdateDocumentArgs](<#UpdateDocumentArgs>)
 - [type UpdateDocumentResult](<#UpdateDocumentResult>)
 - [type UpdateInteractionGraphicsArgs](<#UpdateInteractionGraphicsArgs>)
 - [type UpdateMiniToolbarArgs](<#UpdateMiniToolbarArgs>)
+- [type UpdateModalDialogArgs](<#UpdateModalDialogArgs>)
 - [type UpdateProgressArgs](<#UpdateProgressArgs>)
 - [type UpdateProgressResult](<#UpdateProgressResult>)
+- [type UpdateTaskPanelArgs](<#UpdateTaskPanelArgs>)
 - [type ValidateBodyArgs](<#ValidateBodyArgs>)
 - [type ValidateBodyResult](<#ValidateBodyResult>)
 - [type ValueResult](<#ValueResult>)
@@ -16930,6 +17608,7 @@ Every type here is plain data with stable JSON tags — no behavior, no dependen
 - [type ViewInfo](<#ViewInfo>)
 - [type ViewResult](<#ViewResult>)
 - [type ViewTabInfo](<#ViewTabInfo>)
+- [type ViewportLegendSpec](<#ViewportLegendSpec>)
 - [type WebDialogChangedEvent](<#WebDialogChangedEvent>)
 - [type WebDialogSpec](<#WebDialogSpec>)
 - [type WireInfo](<#WireInfo>)
@@ -16943,6 +17622,7 @@ Every type here is plain data with stable JSON tags — no behavior, no dependen
 - [type WorkSurfaceDetailResult](<#WorkSurfaceDetailResult>)
 - [type WorkSurfaceInfo](<#WorkSurfaceInfo>)
 - [type WorkSurfaceRefArgs](<#WorkSurfaceRefArgs>)
+- [type WorkspaceLayoutSpec](<#WorkspaceLayoutSpec>)
 
 
 ## Constants
@@ -17753,6 +18433,10 @@ const (
     MethodGraphicsNodeSetSelectable    = "graphicsNode.setSelectable"
     MethodClientGraphicsRegisterMapper = "clientGraphics.registerColorMapper"
     MethodClientGraphicsListMappers    = "clientGraphics.listColorMappers"
+    MethodClientGraphicsSetLegend      = "clientGraphics.setLegend"
+    MethodClientGraphicsDeleteLegend   = "clientGraphics.deleteLegend"
+    MethodClientGraphicsListLegends    = "clientGraphics.listLegends"
+    MethodClientGraphicsUpdateScalars  = "clientGraphics.updateScalars"
 
     MethodInteractionGraphicsUpdate = "interactionGraphics.update"
     MethodInteractionGraphicsClear  = "interactionGraphics.clear"
@@ -17824,6 +18508,8 @@ const (
     MethodDockableWindowsDelete        = "dockableWindows.delete"
     MethodDockableWindowsList          = "dockableWindows.list"
     MethodDockableWindowsSetReferences = "dockableWindows.setReferences"
+    MethodDockableWindowsPatchControls = "dockableWindows.patchControls"
+    MethodDockableWindowsAppendLog     = "dockableWindows.appendLog"
 
     // UI environments (M05-F03, #247; add-in environments: Oblikovati#667).
     MethodUIListEnvironments = "ui.listEnvironments"
@@ -17869,10 +18555,14 @@ const (
     MethodDialogsShowWebDialog  = "dialogs.showWebDialog"
     MethodDialogsCloseWebDialog = "dialogs.closeWebDialog"
     MethodDialogsListWebViews   = "dialogs.listWebViews"
+    MethodDialogsShowModal      = "dialogs.showModal"
+    MethodDialogsUpdateModal    = "dialogs.updateModal"
+    MethodDialogsCloseModal     = "dialogs.closeModal"
 
     // Modal task panels built from declarative controls (FEM/parametric editing).
-    MethodTaskPanelShow  = "taskPanel.show"
-    MethodTaskPanelClose = "taskPanel.close"
+    MethodTaskPanelShow   = "taskPanel.show"
+    MethodTaskPanelUpdate = "taskPanel.update"
+    MethodTaskPanelClose  = "taskPanel.close"
 
     // Document windows: frames & tabs (M05-F10, #617).
     MethodWindowsListFrames  = "windows.listFrames"
@@ -17901,9 +18591,14 @@ const (
     MethodUISetContextMenu      = "ui.setContextMenu"
     MethodUIGetObjectVisibility = "ui.getObjectVisibility"
     MethodUISetObjectVisibility = "ui.setObjectVisibility"
-    // Add-in UI environments (M05-F16, Oblikovati#667).
-    MethodUIRegisterEnvironment = "ui.registerEnvironment"
-    MethodUIActivateEnvironment = "ui.activateEnvironment"
+    // Add-in UI environments (M05-F16, Oblikovati#667) & workspace layouts.
+    MethodUIRegisterEnvironment         = "ui.registerEnvironment"
+    MethodUIActivateEnvironment         = "ui.activateEnvironment"
+    MethodUIRegisterParallelEnvironment = "ui.registerParallelEnvironment"
+    MethodUIActivateParallelEnvironment = "ui.activateParallelEnvironment"
+    MethodUIExitParallelEnvironment     = "ui.exitParallelEnvironment"
+    MethodUISetWorkspaceLayout          = "ui.setWorkspaceLayout"
+    MethodUIGetWorkspaceLayout          = "ui.getWorkspaceLayout"
 
     // Application color schemes (M16-F06, Oblikovati#642): the named palettes (background,
     // highlight, selection colors) the viewport and selection pipeline traffic in.
@@ -18112,6 +18807,14 @@ const (
     // UI- and add-in-driven edits (emitted at the host model/session seams).
     EventObjectRenamed   = "object.renamed"
     EventPropertyChanged = "property.changed"
+
+    // Add-in UI extension events: breadcrumb navigation, task-panel "+" apply, declarative
+    // centered modal completion/actions, and live theme switches (Dark/Light/High-Contrast).
+    EventPanelBreadcrumbClicked = "panel.breadcrumbClicked"
+    EventTaskPanelApplied       = "taskPanel.applied"
+    EventModalDialogClosed      = "modalDialog.closed"
+    EventModalDialogAction      = "modalDialog.action"
+    EventThemeChanged           = "theme.changed"
 )
 ```
 
@@ -18214,6 +18917,17 @@ ActivateOrientationArgs / DeleteOrientationArgs name the target orientation.
 ```go
 type ActivateOrientationArgs struct {
     Name string `json:"name"`
+}
+```
+
+<a name="ActivateParallelEnvironmentArgs"></a>
+## type ActivateParallelEnvironmentArgs
+
+ActivateParallelEnvironmentArgs is the request of [MethodUIActivateParallelEnvironment](<#MethodCommandsList>): enter the Parallel Environment named by ID \(empty exits to the base modeling environment\).
+
+```go
+type ActivateParallelEnvironmentArgs struct {
+    ID string `json:"id"`
 }
 ```
 
@@ -18978,6 +19692,11 @@ type AddInInfo struct {
     Version       string                  `json:"version,omitempty"`
     Description   string                  `json:"description,omitempty"`
     Kind          types.AddInKind         `json:"kind,omitempty"`
+    UITier        types.AddInUITier       `json:"uiTier,omitempty"`
+    License       string                  `json:"license,omitempty"`
+    SourceRepo    string                  `json:"sourceRepo,omitempty"`
+    APICompat     string                  `json:"apiCompat,omitempty"`
+    IconSVG       string                  `json:"iconSvg,omitempty"`
     LoadBehavior  types.AddInLoadBehavior `json:"loadBehavior,omitempty"`
     Activated     bool                    `json:"activated"`
     Location      string                  `json:"location,omitempty"`
@@ -18993,12 +19712,17 @@ AddInManifest is the JSON document a shared\-library add\-in embeds and returns 
 
 ```go
 type AddInManifest struct {
-    ID           string          `json:"id"`
-    DisplayName  string          `json:"displayName"`
-    Version      string          `json:"version"`
-    Description  string          `json:"description,omitempty"`
-    Kind         types.AddInKind `json:"kind,omitempty"`
-    Capabilities []string        `json:"capabilities,omitempty"`
+    ID           string            `json:"id"`
+    DisplayName  string            `json:"displayName"`
+    Version      string            `json:"version"`
+    Description  string            `json:"description,omitempty"`
+    License      string            `json:"license,omitempty"`
+    SourceRepo   string            `json:"sourceRepo,omitempty"`
+    APICompat    string            `json:"apiCompat,omitempty"`
+    UITier       types.AddInUITier `json:"uiTier,omitempty"`
+    IconSVG      string            `json:"iconSvg,omitempty"`
+    Kind         types.AddInKind   `json:"kind,omitempty"`
+    Capabilities []string          `json:"capabilities,omitempty"`
 }
 ```
 
@@ -19923,6 +20647,20 @@ type AppearanceInfo struct {
 }
 ```
 
+<a name="AppendDockableWindowLogArgs"></a>
+## type AppendDockableWindowLogArgs
+
+AppendDockableWindowLogArgs is the request of [MethodDockableWindowsAppendLog](<#MethodCommandsList>): stream incremental solver/process log lines into a PanelLogView control without rebuilding the window's control tree. Set Clear to discard prior lines before appending.
+
+```go
+type AppendDockableWindowLogArgs struct {
+    WindowId  string        `json:"windowId"`
+    ControlId string        `json:"controlId"`
+    Lines     []LogLineSpec `json:"lines,omitempty"`
+    Clear     bool          `json:"clear,omitempty"`
+}
+```
+
 <a name="ApplicationApiVersionResult"></a>
 ## type ApplicationApiVersionResult
 
@@ -20727,6 +21465,18 @@ type BodyWiresResult struct {
 }
 ```
 
+<a name="BreadcrumbItem"></a>
+## type BreadcrumbItem
+
+BreadcrumbItem is one clickable segment in a dockable inspector's 30px header trail \(e.g. "Job 1 › Pocket 2 › Tool T4"\), allowing in\-place sub\-entity navigation inside a single Right Dock inspector without spawning extra windows.
+
+```go
+type BreadcrumbItem struct {
+    ID    string `json:"id"`
+    Label string `json:"label"`
+}
+```
+
 <a name="BrepBodyRef"></a>
 ## type BrepBodyRef
 
@@ -21038,13 +21788,19 @@ BrowserNodeSpec is one node of an add\-in browser pane: a label with an optional
 
 ```go
 type BrowserNodeSpec struct {
-    ID       string            `json:"id"`
-    Label    string            `json:"label"`
-    Icon     string            `json:"icon,omitempty"`    // built-in icon key (host nodes)
-    IconSVG  string            `json:"iconSVG,omitempty"` // inline themed glyph (add-in nodes)
-    Expanded bool              `json:"expanded,omitempty"`
-    Menu     []BrowserMenuItem `json:"menu,omitempty"`
-    Children []BrowserNodeSpec `json:"children,omitempty"`
+    ID            string                  `json:"id"`
+    Label         string                  `json:"label"`
+    Icon          string                  `json:"icon,omitempty"`    // built-in icon key (host nodes)
+    IconSVG       string                  `json:"iconSVG,omitempty"` // inline themed glyph (add-in nodes)
+    Status        types.BrowserNodeStatus `json:"status,omitempty"`
+    BadgeText     string                  `json:"badgeText,omitempty"`
+    Visible       *bool                   `json:"visible,omitempty"`
+    Selected      bool                    `json:"selected,omitempty"`
+    Tooltip       string                  `json:"tooltip,omitempty"`
+    HighlightRefs []string                `json:"highlightRefs,omitempty"`
+    Expanded      bool                    `json:"expanded,omitempty"`
+    Menu          []BrowserMenuItem       `json:"menu,omitempty"`
+    Children      []BrowserNodeSpec       `json:"children,omitempty"`
 }
 ```
 
@@ -21143,6 +21899,18 @@ type CameraView struct {
     // and was previously reachable only as the global new-window default — so a client could not
     // tell whether what it captured was foreshortened.
     Projection types.ProjectionTypeEnum `json:"projection,omitempty"`
+}
+```
+
+<a name="CanvasCalloutHotspot"></a>
+## type CanvasCalloutHotspot
+
+CanvasCalloutHotspot links an editable panel control \(ParameterID\) to an SVG element ID inside a \[types.Canvas2DSchematicSVG\] diagram so focusing the input highlights its callout.
+
+```go
+type CanvasCalloutHotspot struct {
+    ParameterID string `json:"parameterId"`
+    ElementID   string `json:"elementId"`
 }
 ```
 
@@ -21399,6 +22167,17 @@ type CloseDocumentsResult struct {
 }
 ```
 
+<a name="CloseModalDialogArgs"></a>
+## type CloseModalDialogArgs
+
+CloseModalDialogArgs is the request of [MethodDialogsCloseModal](<#MethodCommandsList>).
+
+```go
+type CloseModalDialogArgs struct {
+    ID string `json:"id"`
+}
+```
+
 <a name="CloseTaskPanelArgs"></a>
 ## type CloseTaskPanelArgs
 
@@ -21549,9 +22328,13 @@ type CommandInfo struct {
     Icon            string `json:"icon,omitempty"`
     // IconSVG is inline SVG markup the add-in supplied for this button (see
     // [CreateCommandArgs.IconSVG]); empty when the button uses a host-bundled Icon key.
-    IconSVG     string            `json:"iconSvg,omitempty"`
-    ButtonStyle types.ButtonStyle `json:"buttonStyle,omitempty"`
-    Enabled     bool              `json:"enabled"`
+    IconSVG       string                 `json:"iconSvg,omitempty"`
+    IconSmallSVG  string                 `json:"iconSmallSvg,omitempty"`
+    ButtonStyle   types.ButtonStyle      `json:"buttonStyle,omitempty"`
+    Placement     types.CommandPlacement `json:"placement,omitempty"`
+    Ribbons       []types.RibbonKey      `json:"ribbons,omitempty"`
+    EnvironmentID string                 `json:"environmentId,omitempty"`
+    Enabled       bool                   `json:"enabled"`
 }
 ```
 
@@ -22027,10 +22810,14 @@ type CreateCommandArgs struct {
     // follow the host's glyph conventions: a square (24×24) viewBox and the theme's sentinel
     // paints (the outline, a fill role, and an accent role), which the host recolours per
     // theme. Oversized markup is rejected by the host. (Oblikovati#671)
-    IconSVG     string            `json:"iconSvg,omitempty"`
-    ButtonStyle types.ButtonStyle `json:"buttonStyle,omitempty"`
-    Kind        types.ControlKind `json:"kind,omitempty"`
-    Items       []string          `json:"items,omitempty"`
+    IconSVG       string                 `json:"iconSvg,omitempty"`
+    IconSmallSVG  string                 `json:"iconSmallSvg,omitempty"`
+    ButtonStyle   types.ButtonStyle      `json:"buttonStyle,omitempty"`
+    Kind          types.ControlKind      `json:"kind,omitempty"`
+    Items         []string               `json:"items,omitempty"`
+    Placement     types.CommandPlacement `json:"placement,omitempty"`
+    Ribbons       []types.RibbonKey      `json:"ribbons,omitempty"`
+    EnvironmentID string                 `json:"environmentId,omitempty"`
 }
 ```
 
@@ -22680,6 +23467,17 @@ type DeleteViewArgs struct {
 }
 ```
 
+<a name="DeleteViewportLegendArgs"></a>
+## type DeleteViewportLegendArgs
+
+DeleteViewportLegendArgs is the request of [MethodClientGraphicsDeleteLegend](<#MethodCommandsList>).
+
+```go
+type DeleteViewportLegendArgs struct {
+    ID string `json:"id"`
+}
+```
+
 <a name="DeleteWorkFeatureArgs"></a>
 ## type DeleteWorkFeatureArgs
 
@@ -23055,6 +23853,29 @@ type DisplaySettingsView struct {
 }
 ```
 
+<a name="DockPlacementSpec"></a>
+## type DockPlacementSpec
+
+DockPlacementSpec gives an add\-in fine\-grained, host\-clamped control over where a dockable window lands, how it tabs or splits relative to existing panels, its preferred logical pixel bounds, and its startup visibility policy.
+
+```go
+type DockPlacementSpec struct {
+    Slot            types.DockingState        `json:"slot,omitempty"`
+    Merge           types.DockMergeMode       `json:"merge,omitempty"`
+    TabGroup        string                    `json:"tabGroup,omitempty"`
+    AnchorWindowID  string                    `json:"anchorWindowId,omitempty"`
+    PreferredWidth  int                       `json:"preferredWidth,omitempty"`
+    PreferredHeight int                       `json:"preferredHeight,omitempty"`
+    MinWidth        int                       `json:"minWidth,omitempty"`
+    MaxWidth        int                       `json:"maxWidth,omitempty"`
+    MinHeight       int                       `json:"minHeight,omitempty"`
+    MaxHeight       int                       `json:"maxHeight,omitempty"`
+    SplitRatio      float64                   `json:"splitRatio,omitempty"`
+    Startup         types.WindowStartupPolicy `json:"startup,omitempty"`
+    EnvironmentID   string                    `json:"environmentId,omitempty"`
+}
+```
+
 <a name="DockableWindowChangedEvent"></a>
 ## type DockableWindowChangedEvent
 
@@ -23075,11 +23896,16 @@ DockableWindowSpec is one add\-in dockable window \(M05\-F03, \#247\): a titled 
 
 ```go
 type DockableWindowSpec struct {
-    ID       string             `json:"id"`
-    Title    string             `json:"title"`
-    Dock     types.DockingState `json:"dock,omitempty"`
-    Visible  bool               `json:"visible"`
-    Controls []PanelControlSpec `json:"controls,omitempty"`
+    ID               string             `json:"id"`
+    Title            string             `json:"title"`
+    IconSVG          string             `json:"iconSvg,omitempty"`
+    Dock             types.DockingState `json:"dock,omitempty"`
+    Placement        *DockPlacementSpec `json:"placement,omitempty"`
+    Visible          bool               `json:"visible"`
+    Breadcrumbs      []BreadcrumbItem   `json:"breadcrumbs,omitempty"`
+    HeaderCommandIDs []string           `json:"headerCommandIds,omitempty"`
+    Controls         []PanelControlSpec `json:"controls,omitempty"`
+    Footer           *PanelFooterSpec   `json:"footer,omitempty"`
 }
 ```
 
@@ -23677,6 +24503,7 @@ EnvironmentChangedEvent is the push event \(type [EventEnvironmentChanged](<#Eve
 type EnvironmentChangedEvent struct {
     Type        string            `json:"type"` // always EventEnvironmentChanged
     Environment types.Environment `json:"environment"`
+    ID          string            `json:"id,omitempty"`
 }
 ```
 
@@ -23688,7 +24515,11 @@ EnvironmentInfo is one entry of [MethodUIListEnvironments](<#MethodCommandsList>
 ```go
 type EnvironmentInfo struct {
     Environment types.Environment `json:"environment"`
+    ID          string            `json:"id,omitempty"`
     Name        string            `json:"name"`
+    ExitLabel   string            `json:"exitLabel,omitempty"`
+    IconSVG     string            `json:"iconSvg,omitempty"`
+    Ribbons     []types.RibbonKey `json:"ribbons,omitempty"`
     Active      bool              `json:"active"`
 }
 ```
@@ -23713,6 +24544,25 @@ EnvironmentPresetListResult is the response of [MethodEnvironmentListPresets](<#
 ```go
 type EnvironmentPresetListResult struct {
     Presets []EnvironmentPresetInfo `json:"presets"`
+}
+```
+
+<a name="EnvironmentSpec"></a>
+## type EnvironmentSpec
+
+EnvironmentSpec registers a string\-keyed Tier 4 Parallel Environment \(CAM, FEA, CFD, Electromagnetics, Imaging\). Unlike numeric \[types.Environment\] values, reverse\-DNS IDs avoid collisions across independent add\-ins. Entering the environment from the Environments gallery activates its contextual ribbon tab\(s\) \(with a 2px Teal top bar and rightmost Finish command\) and applies Layout; exiting restores the prior workspace layout.
+
+```go
+type EnvironmentSpec struct {
+    ID           string               `json:"id"`
+    DisplayName  string               `json:"displayName"`
+    Description  string               `json:"description,omitempty"`
+    ExitLabel    string               `json:"exitLabel,omitempty"`
+    IconSVG      string               `json:"iconSvg,omitempty"`
+    IconSmallSVG string               `json:"iconSmallSvg,omitempty"`
+    Ribbons      []types.RibbonKey    `json:"ribbons,omitempty"`
+    InheritTabs  []string             `json:"inheritTabs,omitempty"`
+    Layout       *WorkspaceLayoutSpec `json:"layout,omitempty"`
 }
 ```
 
@@ -24694,9 +25544,12 @@ type GraphicsPrimitive struct {
     // Selectable makes this primitive participate in picking (nil = inherit the node default);
     // Behavior is the view-relative behavior of an image/text billboard (front-facing / pixel
     // scaling); LineSpace is the coordinate space a line's width/pattern is defined in.
-    Selectable *bool                              `json:"selectable,omitempty"`
-    Behavior   types.DisplayTransformBehaviorEnum `json:"behavior,omitempty"`
-    LineSpace  types.LineDefinitionSpaceEnum      `json:"lineSpace,omitempty"`
+    Selectable   *bool                              `json:"selectable,omitempty"`
+    Behavior     types.DisplayTransformBehaviorEnum `json:"behavior,omitempty"`
+    LineSpace    types.LineDefinitionSpaceEnum      `json:"lineSpace,omitempty"`
+    ColorToken   types.ThemeToken                   `json:"colorToken,omitempty"`
+    ColorRole    types.OverlayColorRole             `json:"colorRole,omitempty"`
+    LabelCapsule bool                               `json:"labelCapsule,omitempty"`
 }
 ```
 
@@ -26014,6 +26867,17 @@ type ListViewTabsResult struct {
 }
 ```
 
+<a name="ListViewportLegendsResult"></a>
+## type ListViewportLegendsResult
+
+ListViewportLegendsResult is the response of [MethodClientGraphicsListLegends](<#MethodCommandsList>).
+
+```go
+type ListViewportLegendsResult struct {
+    Legends []ViewportLegendSpec `json:"legends"`
+}
+```
+
 <a name="ListViewsArgs"></a>
 ## type ListViewsArgs
 
@@ -26197,6 +27061,19 @@ type LocatedEntityInfo struct {
 }
 ```
 
+<a name="LogLineSpec"></a>
+## type LogLineSpec
+
+LogLineSpec is one structured entry in a PanelLogView streaming solver console.
+
+```go
+type LogLineSpec struct {
+    Text      string                `json:"text"`
+    Severity  types.MessageSeverity `json:"severity,omitempty"`
+    Timestamp string                `json:"timestamp,omitempty"`
+}
+```
+
 <a name="LogRecord"></a>
 ## type LogRecord
 
@@ -26266,9 +27143,12 @@ ManipulatorHandleSpec is one add\-in drag handle: a world\-space hotspot of Radi
 
 ```go
 type ManipulatorHandleSpec struct {
-    ID       string      `json:"id"`
-    Position types.Point `json:"position"`
-    RadiusPx float64     `json:"radiusPx,omitempty"`
+    ID        string                 `json:"id"`
+    Position  types.Point            `json:"position"`
+    Direction *types.UnitVector      `json:"direction,omitempty"`
+    Label     string                 `json:"label,omitempty"`
+    ColorRole types.OverlayColorRole `json:"colorRole,omitempty"`
+    RadiusPx  float64                `json:"radiusPx,omitempty"`
 }
 ```
 
@@ -26588,6 +27468,72 @@ type MirrorIntoPartArgs struct {
     Sources []uint64   `json:"sources"`
     Origin  [3]float64 `json:"origin"`
     Normal  [3]float64 `json:"normal"`
+}
+```
+
+<a name="ModalDialogActionEvent"></a>
+## type ModalDialogActionEvent
+
+ModalDialogActionEvent is the push event \(type [EventModalDialogAction](<#EventEditCommitted>)\) fired for non\-closing modal footer or navigation actions \("apply", "reset", or "pageChanged" with PageID\).
+
+```go
+type ModalDialogActionEvent struct {
+    Type   string `json:"type"` // always EventModalDialogAction
+    ID     string `json:"id"`
+    Action string `json:"action"`
+    PageID string `json:"pageId,omitempty"`
+}
+```
+
+<a name="ModalDialogClosedEvent"></a>
+## type ModalDialogClosedEvent
+
+ModalDialogClosedEvent is the push event \(type [EventModalDialogClosed](<#EventEditCommitted>)\) delivering the user's final OK/Finish \(Accepted: true\) or Cancel/Escape/close \(Accepted: false\).
+
+```go
+type ModalDialogClosedEvent struct {
+    Type     string `json:"type"` // always EventModalDialogClosed
+    ID       string `json:"id"`
+    Accepted bool   `json:"accepted"`
+}
+```
+
+<a name="ModalDialogSpec"></a>
+## type ModalDialogSpec
+
+ModalDialogSpec declares a centered, workspace\-blocking modal dialog \([MethodDialogsShowModal](<#MethodCommandsList>)\) rendered natively by the host at z.modal \(radius.lg 8px, Dark/Light/High\-Contrast parity, single pinned 48px footer\). Like TaskPanelSpec and ShowFileDialogArgs, showing is asynchronous: the wire call returns immediately, field edits push [PanelValueChangedEvent](<#PanelValueChangedEvent>) keyed on ID, and completion arrives via [ModalDialogClosedEvent](<#ModalDialogClosedEvent>) / [ModalDialogActionEvent](<#ModalDialogActionEvent>).
+
+```go
+type ModalDialogSpec struct {
+    ID            string                    `json:"id"`
+    Title         string                    `json:"title"`
+    Navigation    types.ModalNavigationKind `json:"navigation,omitempty"`
+    ActivePageID  string                    `json:"activePageId,omitempty"`
+    Pages         []ModalPageSpec           `json:"pages,omitempty"`
+    Controls      []PanelControlSpec        `json:"controls,omitempty"`
+    OKLabel       string                    `json:"okLabel,omitempty"`
+    ApplyLabel    string                    `json:"applyLabel,omitempty"`
+    CancelLabel   string                    `json:"cancelLabel,omitempty"`
+    ResetLabel    string                    `json:"resetLabel,omitempty"`
+    HelpContextID string                    `json:"helpContextId,omitempty"`
+    OKDisabled    bool                      `json:"okDisabled,omitempty"`
+    WidthPx       int                       `json:"widthPx,omitempty"`
+    HeightPx      int                       `json:"heightPx,omitempty"`
+}
+```
+
+<a name="ModalPageSpec"></a>
+## type ModalPageSpec
+
+ModalPageSpec is one category pane, tab pane, or wizard step inside a [ModalDialogSpec](<#ModalDialogSpec>).
+
+```go
+type ModalPageSpec struct {
+    ID          string             `json:"id"`
+    Title       string             `json:"title"`
+    Completed   bool               `json:"completed,omitempty"`
+    NextEnabled *bool              `json:"nextEnabled,omitempty"`
+    Controls    []PanelControlSpec `json:"controls,omitempty"`
 }
 ```
 
@@ -27314,6 +28260,42 @@ type OrientationsResult struct {
 }
 ```
 
+<a name="PanelBreadcrumbClickedEvent"></a>
+## type PanelBreadcrumbClickedEvent
+
+PanelBreadcrumbClickedEvent is the push event \(type [EventPanelBreadcrumbClicked](<#EventEditCommitted>)\) fired when the user clicks an ancestor segment in a dockable window's breadcrumb bar.
+
+```go
+type PanelBreadcrumbClickedEvent struct {
+    Type         string `json:"type"` // always EventPanelBreadcrumbClicked
+    WindowId     string `json:"windowId"`
+    BreadcrumbId string `json:"breadcrumbId"`
+}
+```
+
+<a name="PanelCanvas2DSpec"></a>
+## type PanelCanvas2DSpec
+
+PanelCanvas2DSpec declares a 2D field or schematic view \(\[types.PanelCanvas2D\]\): either a colormapped WxH float32 scalar grid \(tomograms, sinograms, 2D field slices\) or a dual\-theme Pure SVG 1.1 parametric callout diagram.
+
+```go
+type PanelCanvas2DSpec struct {
+    Kind       types.Canvas2DKind     `json:"kind"`
+    Title      string                 `json:"title,omitempty"`
+    Width      int                    `json:"width,omitempty"`
+    Height     int                    `json:"height,omitempty"`
+    Scalars    []float32              `json:"scalars,omitempty"`
+    MapperName string                 `json:"mapperName,omitempty"`
+    Min        *float64               `json:"min,omitempty"`
+    Max        *float64               `json:"max,omitempty"`
+    Unit       string                 `json:"unit,omitempty"`
+    LockAspect bool                   `json:"lockAspect,omitempty"`
+    SVG        string                 `json:"svg,omitempty"`
+    Hotspots   []CanvasCalloutHotspot `json:"hotspots,omitempty"`
+    HeightPx   int                    `json:"heightPx,omitempty"`
+}
+```
+
 <a name="PanelControlSpec"></a>
 ## type PanelControlSpec
 
@@ -27351,6 +28333,55 @@ type PanelControlSpec struct {
     // data-grid header/body use distinct names).
     TableColumns []string   `json:"tableColumns,omitempty"` // table: header column names
     TableRows    []TableRow `json:"tableRows,omitempty"`    // table: data rows
+
+    // Semantic metadata, conditional visibility, validation & analytical widget payloads.
+    Unit            string                `json:"unit,omitempty"`            // physical unit symbol ("mm", "MPa", "W/(m^2*K)")
+    Tooltip         string                `json:"tooltip,omitempty"`         // row hover explanation
+    Placeholder     string                `json:"placeholder,omitempty"`     // muted hint when input/picker is empty
+    Enabled         *bool                 `json:"enabled,omitempty"`         // nil = enabled; false greys out input
+    Visible         *bool                 `json:"visible,omitempty"`         // nil = visible; false hides inactive conditional row
+    Collapsed       bool                  `json:"collapsed,omitempty"`       // accordion: true starts collapsed (default expanded)
+    CalloutSeverity types.CalloutSeverity `json:"calloutSeverity,omitempty"` // callout/validation severity
+    ValidationText  string                `json:"validationText,omitempty"`  // inline field error/warning message
+    Progress        float64               `json:"progress,omitempty"`        // progressBar: 0..1 fraction (<0 indeterminate)
+    Plot            *PanelPlotSpec        `json:"plot,omitempty"`            // plot: 2D scientific chart payload
+    Canvas          *PanelCanvas2DSpec    `json:"canvas,omitempty"`          // canvas2d: 2D scalar raster or SVG schematic
+    LogLines        []LogLineSpec         `json:"logLines,omitempty"`        // logView: initial console lines
+    MaxLogLines     int                   `json:"maxLogLines,omitempty"`     // logView: ring-buffer line cap
+}
+```
+
+<a name="PanelFooterSpec"></a>
+## type PanelFooterSpec
+
+PanelFooterSpec declares the pinned 44px bottom action bar of a dockable inspector \(Primary CTA, Secondary Reset/Cancel, optional "\+" Apply\-and\-New, and "?" Help\).
+
+```go
+type PanelFooterSpec struct {
+    PrimaryLabel       string `json:"primaryLabel,omitempty"`
+    PrimaryCommandID   string `json:"primaryCommandId,omitempty"`
+    PrimaryDisabled    bool   `json:"primaryDisabled,omitempty"`
+    SecondaryLabel     string `json:"secondaryLabel,omitempty"`
+    SecondaryCommandID string `json:"secondaryCommandId,omitempty"`
+    ApplyNewCommandID  string `json:"applyNewCommandId,omitempty"`
+    HelpContextID      string `json:"helpContextId,omitempty"`
+}
+```
+
+<a name="PanelPlotSpec"></a>
+## type PanelPlotSpec
+
+PanelPlotSpec declares a host\-rendered 2D scientific chart \(\[types.PanelPlot\]\) for solver convergence histories, frequency responses, RF waveforms, B\-H curves, and sweeps.
+
+```go
+type PanelPlotSpec struct {
+    Title          string              `json:"title,omitempty"`
+    XAxis          PlotAxisSpec        `json:"xAxis,omitempty"`
+    YAxis          PlotAxisSpec        `json:"yAxis,omitempty"`
+    Series         []PlotSeriesSpec    `json:"series,omitempty"`
+    ReferenceLines []PlotReferenceLine `json:"referenceLines,omitempty"`
+    HeightPx       int                 `json:"heightPx,omitempty"`
+    AllowExport    bool                `json:"allowExport,omitempty"`
 }
 ```
 
@@ -27798,6 +28829,18 @@ type PartOptionsView struct {
 }
 ```
 
+<a name="PatchDockableWindowControlsArgs"></a>
+## type PatchDockableWindowControlsArgs
+
+PatchDockableWindowControlsArgs is the request of [MethodDockableWindowsPatchControls](<#MethodCommandsList>): merge updated control specs into WindowId by Control.ID anywhere in its nested tree \(updating values, readouts, plots, validation messages, or visibility without resending the whole window\).
+
+```go
+type PatchDockableWindowControlsArgs struct {
+    WindowId string             `json:"windowId"`
+    Controls []PanelControlSpec `json:"controls"`
+}
+```
+
 <a name="Path3DInfo"></a>
 ## type Path3DInfo
 
@@ -27949,6 +28992,51 @@ PlatesResult is the reply of listPlates: the developed flat's plates \(one per c
 ```go
 type PlatesResult struct {
     Plates []PlateInfo `json:"plates"`
+}
+```
+
+<a name="PlotAxisSpec"></a>
+## type PlotAxisSpec
+
+PlotAxisSpec configures one axis of a [PanelPlotSpec](<#PanelPlotSpec>) 2D scientific chart.
+
+```go
+type PlotAxisSpec struct {
+    Label string              `json:"label,omitempty"`
+    Unit  string              `json:"unit,omitempty"`
+    Scale types.PlotAxisScale `json:"scale,omitempty"`
+    Min   *float64            `json:"min,omitempty"`
+    Max   *float64            `json:"max,omitempty"`
+}
+```
+
+<a name="PlotReferenceLine"></a>
+## type PlotReferenceLine
+
+PlotReferenceLine draws a dashed threshold or target marker across a 2D plot \("x" or "y"\).
+
+```go
+type PlotReferenceLine struct {
+    Axis  string  `json:"axis"`
+    Value float64 `json:"value"`
+    Label string  `json:"label,omitempty"`
+}
+```
+
+<a name="PlotSeriesSpec"></a>
+## type PlotSeriesSpec
+
+PlotSeriesSpec is one 2D data series inside a [PanelPlotSpec](<#PanelPlotSpec>). YLow and YHigh supply the lower and upper bounds when Kind is \[types.PlotSeriesErrorBand\] \(e.g. UQ confidence bands\).
+
+```go
+type PlotSeriesSpec struct {
+    ID    string               `json:"id"`
+    Label string               `json:"label,omitempty"`
+    Kind  types.PlotSeriesKind `json:"kind,omitempty"`
+    X     []float64            `json:"x,omitempty"`
+    Y     []float64            `json:"y,omitempty"`
+    YLow  []float64            `json:"yLow,omitempty"`
+    YHigh []float64            `json:"yHigh,omitempty"`
 }
 ```
 
@@ -28443,6 +29531,17 @@ type RegisterHelpContextArgs struct {
 }
 ```
 
+<a name="RegisterParallelEnvironmentArgs"></a>
+## type RegisterParallelEnvironmentArgs
+
+RegisterParallelEnvironmentArgs is the request of [MethodUIRegisterParallelEnvironment](<#MethodCommandsList>).
+
+```go
+type RegisterParallelEnvironmentArgs struct {
+    Environment EnvironmentSpec `json:"environment"`
+}
+```
+
 <a name="RemoveAttachmentArgs"></a>
 ## type RemoveAttachmentArgs
 
@@ -28791,16 +29890,19 @@ RibbonControlInfo is one command control on a panel: the typed ribbon object mod
 
 ```go
 type RibbonControlInfo struct {
-    CommandID   string            `json:"commandId"`
-    DisplayName string            `json:"displayName"`
-    Kind        types.ControlKind `json:"kind,omitempty"`
-    ButtonStyle types.ButtonStyle `json:"buttonStyle,omitempty"`
-    Icon        string            `json:"icon,omitempty"`
-    Tooltip     string            `json:"tooltip,omitempty"`
-    Alias       string            `json:"alias,omitempty"`
-    Enabled     bool              `json:"enabled"`
-    Active      bool              `json:"active,omitempty"`
-    Items       []RibbonItemInfo  `json:"items,omitempty"`
+    CommandID    string                 `json:"commandId"`
+    DisplayName  string                 `json:"displayName"`
+    Kind         types.ControlKind      `json:"kind,omitempty"`
+    ButtonStyle  types.ButtonStyle      `json:"buttonStyle,omitempty"`
+    Placement    types.CommandPlacement `json:"placement,omitempty"`
+    Icon         string                 `json:"icon,omitempty"`
+    IconSVG      string                 `json:"iconSvg,omitempty"`
+    IconSmallSVG string                 `json:"iconSmallSvg,omitempty"`
+    Tooltip      string                 `json:"tooltip,omitempty"`
+    Alias        string                 `json:"alias,omitempty"`
+    Enabled      bool                   `json:"enabled"`
+    Active       bool                   `json:"active,omitempty"`
+    Items        []RibbonItemInfo       `json:"items,omitempty"`
 }
 ```
 
@@ -30297,6 +31399,17 @@ type SetViewLabelArgs struct {
 }
 ```
 
+<a name="SetViewportLegendArgs"></a>
+## type SetViewportLegendArgs
+
+SetViewportLegendArgs is the request of [MethodClientGraphicsSetLegend](<#MethodCommandsList>).
+
+```go
+type SetViewportLegendArgs struct {
+    Legend ViewportLegendSpec `json:"legend"`
+}
+```
+
 <a name="SetVisibilityArgs"></a>
 ## type SetVisibilityArgs
 
@@ -30343,6 +31456,17 @@ SetWorkSurfaceVisibleArgs is the request of [MethodWorkSurfacesSetVisible](<#Met
 type SetWorkSurfaceVisibleArgs struct {
     Index   int  `json:"index"`
     Visible bool `json:"visible"`
+}
+```
+
+<a name="SetWorkspaceLayoutArgs"></a>
+## type SetWorkspaceLayoutArgs
+
+SetWorkspaceLayoutArgs is the request of [MethodUISetWorkspaceLayout](<#MethodCommandsList>).
+
+```go
+type SetWorkspaceLayoutArgs struct {
+    Layout WorkspaceLayoutSpec `json:"layout"`
 }
 ```
 
@@ -30502,6 +31626,17 @@ type ShowFileDialogArgs struct {
     FilterIndex int    `json:"filterIndex,omitempty"`
     InitialDir  string `json:"initialDir,omitempty"`
     MultiSelect bool   `json:"multiSelect,omitempty"`
+}
+```
+
+<a name="ShowModalDialogArgs"></a>
+## type ShowModalDialogArgs
+
+ShowModalDialogArgs is the request of [MethodDialogsShowModal](<#MethodCommandsList>).
+
+```go
+type ShowModalDialogArgs struct {
+    Dialog ModalDialogSpec `json:"dialog"`
 }
 ```
 
@@ -31216,6 +32351,18 @@ type TableRow struct {
 }
 ```
 
+<a name="TaskPanelAppliedEvent"></a>
+## type TaskPanelAppliedEvent
+
+TaskPanelAppliedEvent is the push event \(type [EventTaskPanelApplied](<#EventEditCommitted>)\) fired when the user clicks the "\+" \(ApplyNewLabel\) button to commit the current entity and start the next one without closing the floating task panel.
+
+```go
+type TaskPanelAppliedEvent struct {
+    Type string `json:"type"` // always EventTaskPanelApplied
+    ID   string `json:"id"`
+}
+```
+
 <a name="TaskPanelClosedEvent"></a>
 ## type TaskPanelClosedEvent
 
@@ -31236,11 +32383,16 @@ TaskPanelSpec is a modal task panel that takes over the host task area \(FreeCAD
 
 ```go
 type TaskPanelSpec struct {
-    ID          string             `json:"id"`
-    Title       string             `json:"title"`
-    Controls    []PanelControlSpec `json:"controls,omitempty"`
-    OKLabel     string             `json:"okLabel,omitempty"`     // default "OK"
-    CancelLabel string             `json:"cancelLabel,omitempty"` // default "Cancel"
+    ID               string             `json:"id"`
+    Title            string             `json:"title"`
+    Controls         []PanelControlSpec `json:"controls,omitempty"`
+    OKLabel          string             `json:"okLabel,omitempty"`          // default "OK"
+    CancelLabel      string             `json:"cancelLabel,omitempty"`      // default "Cancel"
+    ApplyNewLabel    string             `json:"applyNewLabel,omitempty"`    // e.g. "+" Apply-and-Create-New
+    OKDisabled       bool               `json:"okDisabled,omitempty"`       // disables OK while inputs are incomplete/invalid
+    HelpContextID    string             `json:"helpContextId,omitempty"`    // optional "?" help button
+    HeaderCommandIDs []string           `json:"headerCommandIds,omitempty"` // icon-only utility buttons in 30px header
+    WidthPx          int                `json:"widthPx,omitempty"`          // clamped to 264..360px (default 280px)
 }
 ```
 
@@ -31254,6 +32406,18 @@ type TextStyleInfo struct {
     Name     string  `json:"name"`
     FontName string  `json:"fontName"`
     HeightMM float64 `json:"heightMm"`
+}
+```
+
+<a name="ThemeChangedEvent"></a>
+## type ThemeChangedEvent
+
+ThemeChangedEvent is the push event \(type [EventThemeChanged](<#EventEditCommitted>)\) fired when the active UI theme switches \(e.g. Dark ↔ Light ↔ High\-Contrast\) or is edited, carrying the resolved ThemeView so add\-ins can re\-sync styling without an extra query.
+
+```go
+type ThemeChangedEvent struct {
+    Type  string    `json:"type"` // always EventThemeChanged
+    Theme ThemeView `json:"theme"`
 }
 ```
 
@@ -31698,6 +32862,21 @@ type UpdateAppearanceArgs struct {
 }
 ```
 
+<a name="UpdateClientGraphicsScalarsArgs"></a>
+## type UpdateClientGraphicsScalarsArgs
+
+UpdateClientGraphicsScalarsArgs is the request of [MethodClientGraphicsUpdateScalars](<#MethodCommandsList>): replace a primitive's per\-vertex scalar array \(and optionally MapperName\) for fast time\-step, eigenmode, or wavefield scrubbing without resending mesh coordinates or indices.
+
+```go
+type UpdateClientGraphicsScalarsArgs struct {
+    ClientId       string    `json:"clientId"`
+    NodeId         string    `json:"nodeId,omitempty"`
+    PrimitiveIndex int       `json:"primitiveIndex,omitempty"`
+    Scalars        []float64 `json:"scalars"`
+    MapperName     string    `json:"mapperName,omitempty"`
+}
+```
+
 <a name="UpdateDocumentArgs"></a>
 ## type UpdateDocumentArgs
 
@@ -31745,6 +32924,17 @@ type UpdateMiniToolbarArgs struct {
 }
 ```
 
+<a name="UpdateModalDialogArgs"></a>
+## type UpdateModalDialogArgs
+
+UpdateModalDialogArgs is the request of [MethodDialogsUpdateModal](<#MethodCommandsList>): refresh an open modal's pages, validation errors, or button enablement in place.
+
+```go
+type UpdateModalDialogArgs struct {
+    Dialog ModalDialogSpec `json:"dialog"`
+}
+```
+
 <a name="UpdateProgressArgs"></a>
 ## type UpdateProgressArgs
 
@@ -31767,6 +32957,17 @@ UpdateProgressResult is the response of [MethodProgressUpdate](<#MethodCommandsL
 type UpdateProgressResult struct {
     OK        bool `json:"ok"`
     Cancelled bool `json:"cancelled,omitempty"`
+}
+```
+
+<a name="UpdateTaskPanelArgs"></a>
+## type UpdateTaskPanelArgs
+
+UpdateTaskPanelArgs is the request of [MethodTaskPanelUpdate](<#MethodCommandsList>): refresh an open task panel's controls, validation messages, or OKDisabled state in place without losing focus.
+
+```go
+type UpdateTaskPanelArgs struct {
+    Panel TaskPanelSpec `json:"panel"`
 }
 ```
 
@@ -31879,6 +33080,32 @@ type ViewTabInfo struct {
     Title    string `json:"title"`
     Active   bool   `json:"active"`
     Dirty    bool   `json:"dirty,omitempty"`
+}
+```
+
+<a name="ViewportLegendSpec"></a>
+## type ViewportLegendSpec
+
+ViewportLegendSpec declares a screen\-space 2D scalar colorbar HUD card \([MethodClientGraphicsSetLegend](<#MethodCommandsList>)\) anchored in a safe viewport slot \(default lower\-right, clear of the Navigation Bar, ViewCube, and XYZ Triad\). Add\-ins must use ViewportLegendSpec rather than building legends from 3D world\-space triangles and text.
+
+```go
+type ViewportLegendSpec struct {
+    ID            string                `json:"id"`
+    ClientID      string                `json:"clientId,omitempty"`
+    Title         string                `json:"title"`
+    Unit          string                `json:"unit,omitempty"`
+    MapperName    string                `json:"mapperName,omitempty"`
+    Mapper        *GraphicsColorMapper  `json:"mapper,omitempty"`
+    Min           float64               `json:"min"`
+    Max           float64               `json:"max"`
+    TickCount     int                   `json:"tickCount,omitempty"`
+    DiscreteBands int                   `json:"discreteBands,omitempty"`
+    LogScale      bool                  `json:"logScale,omitempty"`
+    ShowPeak      bool                  `json:"showPeak,omitempty"`
+    PeakValue     *float64              `json:"peakValue,omitempty"`
+    MinValue      *float64              `json:"minValue,omitempty"`
+    Placement     types.LegendPlacement `json:"placement,omitempty"`
+    Visible       *bool                 `json:"visible,omitempty"`
 }
 ```
 
@@ -32082,6 +33309,28 @@ WorkSurfaceRefArgs is the request of [MethodWorkSurfacesGet](<#MethodCommandsLis
 ```go
 type WorkSurfaceRefArgs struct {
     Index int `json:"index"`
+}
+```
+
+<a name="WorkspaceLayoutSpec"></a>
+## type WorkspaceLayoutSpec
+
+WorkspaceLayoutSpec declares an add\-in's requested dock arrangement across the host's 1\+1\+1 surface budget \(Left Browser Pane \+ Right Inspector group \+ Bottom Monitor/Plot group, plus optional ViewportSplit and multi\-view tiling\). The host clamps requested dimensions so side docks never exceed 45% of window width and the bottom dock never exceeds 35% of workspace height.
+
+```go
+type WorkspaceLayoutSpec struct {
+    EnvironmentID         string           `json:"environmentId,omitempty"`
+    LeftBrowserPaneID     string           `json:"leftBrowserPaneId,omitempty"`
+    LeftWidthPx           int              `json:"leftWidthPx,omitempty"`
+    RightWindowIDs        []string         `json:"rightWindowIds,omitempty"`
+    RightActiveID         string           `json:"rightActiveId,omitempty"`
+    RightWidthPx          int              `json:"rightWidthPx,omitempty"`
+    BottomWindowIDs       []string         `json:"bottomWindowIds,omitempty"`
+    BottomActiveID        string           `json:"bottomActiveId,omitempty"`
+    BottomHeightPx        int              `json:"bottomHeightPx,omitempty"`
+    ViewportSplitWindowID string           `json:"viewportSplitWindowId,omitempty"`
+    ViewportSplitRatio    float64          `json:"viewportSplitRatio,omitempty"`
+    ViewLayout            types.ViewLayout `json:"viewLayout,omitempty"`
 }
 ```
 
@@ -35222,10 +36471,13 @@ This is the out\-of\-runtime path: an add\-in links only the Apache\-2.0 /api mo
 - [type Diagnostics](<#Diagnostics>)
   - [func \(d Diagnostics\) Tail\(sinceSeq uint64, level string, max int\) \(wire.LogsResult, error\)](<#Diagnostics.Tail>)
 - [type Dialogs](<#Dialogs>)
+  - [func \(d Dialogs\) CloseModal\(id string\) \(wire.OKResult, error\)](<#Dialogs.CloseModal>)
   - [func \(d Dialogs\) CloseWebDialog\(id string\) \(wire.OKResult, error\)](<#Dialogs.CloseWebDialog>)
   - [func \(d Dialogs\) ListWebViews\(\) \(wire.ListWebViewsResult, error\)](<#Dialogs.ListWebViews>)
   - [func \(d Dialogs\) ShowFileDialog\(args wire.ShowFileDialogArgs\) \(wire.OKResult, error\)](<#Dialogs.ShowFileDialog>)
+  - [func \(d Dialogs\) ShowModal\(spec wire.ModalDialogSpec\) \(wire.OKResult, error\)](<#Dialogs.ShowModal>)
   - [func \(d Dialogs\) ShowWebDialog\(spec wire.WebDialogSpec\) \(wire.OKResult, error\)](<#Dialogs.ShowWebDialog>)
+  - [func \(d Dialogs\) UpdateModal\(spec wire.ModalDialogSpec\) \(wire.OKResult, error\)](<#Dialogs.UpdateModal>)
 - [type Dimension](<#Dimension>)
   - [func \(g Dimension\) Add\(kind types.DimensionConstraintKind, expression string, entities ...uint64\) \(wire.AddDimensionResult, error\)](<#Dimension.Add>)
   - [func \(g Dimension\) AddWith\(args wire.AddDimensionArgs\) \(wire.AddDimensionResult, error\)](<#Dimension.AddWith>)
@@ -35250,8 +36502,10 @@ This is the out\-of\-runtime path: an add\-in links only the Apache\-2.0 /api mo
   - [func \(d Display\) SetSettings\(v wire.DisplaySettingsView\) \(wire.DisplaySettingsView, error\)](<#Display.SetSettings>)
   - [func \(d Display\) Settings\(\) \(wire.DisplaySettingsView, error\)](<#Display.Settings>)
 - [type DockableWindows](<#DockableWindows>)
+  - [func \(d DockableWindows\) AppendLog\(args wire.AppendDockableWindowLogArgs\) \(wire.OKResult, error\)](<#DockableWindows.AppendLog>)
   - [func \(d DockableWindows\) Delete\(id string\) \(wire.OKResult, error\)](<#DockableWindows.Delete>)
   - [func \(d DockableWindows\) List\(\) \(wire.ListDockableWindowsResult, error\)](<#DockableWindows.List>)
+  - [func \(d DockableWindows\) PatchControls\(windowID string, controls \[\]wire.PanelControlSpec\) \(wire.OKResult, error\)](<#DockableWindows.PatchControls>)
   - [func \(d DockableWindows\) Set\(w wire.DockableWindowSpec\) \(wire.OKResult, error\)](<#DockableWindows.Set>)
   - [func \(d DockableWindows\) SetReferences\(windowID, controlID string, refs \[\]string\) \(wire.OKResult, error\)](<#DockableWindows.SetReferences>)
   - [func \(d DockableWindows\) SetValue\(windowID, controlID, value string\) \(wire.OKResult, error\)](<#DockableWindows.SetValue>)
@@ -35435,18 +36689,23 @@ This is the out\-of\-runtime path: an add\-in links only the Apache\-2.0 /api mo
   - [func \(g Graphics\) AddLabel\(clientID, text string, anchor \[\]float64, color \[\]float32\) \(wire.SetClientGraphicsResult, error\)](<#Graphics.AddLabel>)
   - [func \(g Graphics\) AddLines\(clientID string, coords \[\]float64, indices \[\]int, color \[\]float32\) \(wire.SetClientGraphicsResult, error\)](<#Graphics.AddLines>)
   - [func \(g Graphics\) AddMesh\(clientID string, coords \[\]float64, indices \[\]int, color \[\]float32\) \(wire.SetClientGraphicsResult, error\)](<#Graphics.AddMesh>)
+  - [func \(g Graphics\) AddNamedFloodPlot\(clientID string, coords \[\]float64, indices \[\]int, scalars \[\]float64, mapperName string, opacity float32\) \(wire.SetClientGraphicsResult, error\)](<#Graphics.AddNamedFloodPlot>)
   - [func \(g Graphics\) AddPoints\(clientID string, coords \[\]float64, style types.GraphicsPointStyle, color \[\]float32\) \(wire.SetClientGraphicsResult, error\)](<#Graphics.AddPoints>)
   - [func \(g Graphics\) AddStripMesh\(clientID string, coords \[\]float64, color \[\]float32\) \(wire.SetClientGraphicsResult, error\)](<#Graphics.AddStripMesh>)
   - [func \(g Graphics\) ColorMappers\(\) \(wire.ColorMappersResult, error\)](<#Graphics.ColorMappers>)
   - [func \(g Graphics\) Delete\(clientID string\) error](<#Graphics.Delete>)
+  - [func \(g Graphics\) DeleteLegend\(id string\) \(wire.OKResult, error\)](<#Graphics.DeleteLegend>)
   - [func \(g Graphics\) Interaction\(\) InteractionGraphics](<#Graphics.Interaction>)
+  - [func \(g Graphics\) Legends\(\) \(wire.ListViewportLegendsResult, error\)](<#Graphics.Legends>)
   - [func \(g Graphics\) List\(\) \(wire.ListClientGraphicsResult, error\)](<#Graphics.List>)
   - [func \(g Graphics\) RegisterColorMapper\(name string, mapper wire.GraphicsColorMapper\) error](<#Graphics.RegisterColorMapper>)
   - [func \(g Graphics\) Set\(args wire.SetClientGraphicsArgs\) \(wire.SetClientGraphicsResult, error\)](<#Graphics.Set>)
+  - [func \(g Graphics\) SetLegend\(legend wire.ViewportLegendSpec\) \(wire.OKResult, error\)](<#Graphics.SetLegend>)
   - [func \(g Graphics\) SetNodeSelectable\(clientID, nodeID string, selectable bool\) error](<#Graphics.SetNodeSelectable>)
   - [func \(g Graphics\) SetNodeTransform\(clientID, nodeID string, transform \[\]float64\) error](<#Graphics.SetNodeTransform>)
   - [func \(g Graphics\) SetNodeVisible\(clientID, nodeID string, visible bool\) error](<#Graphics.SetNodeVisible>)
   - [func \(g Graphics\) SetVisible\(clientID string, visible bool\) error](<#Graphics.SetVisible>)
+  - [func \(g Graphics\) UpdateScalars\(args wire.UpdateClientGraphicsScalarsArgs\) \(wire.OKResult, error\)](<#Graphics.UpdateScalars>)
 - [type Help](<#Help>)
   - [func \(h Help\) Display\(source, topic string\) \(wire.OKResult, error\)](<#Help.Display>)
   - [func \(h Help\) LanguageInfo\(\) \(wire.LanguageInfoResult, error\)](<#Help.LanguageInfo>)
@@ -35835,6 +37094,7 @@ This is the out\-of\-runtime path: an add\-in links only the Apache\-2.0 /api mo
 - [type TaskPanels](<#TaskPanels>)
   - [func \(t TaskPanels\) Close\(id string\) \(wire.OKResult, error\)](<#TaskPanels.Close>)
   - [func \(t TaskPanels\) Show\(p wire.TaskPanelSpec\) \(wire.OKResult, error\)](<#TaskPanels.Show>)
+  - [func \(t TaskPanels\) Update\(p wire.TaskPanelSpec\) \(wire.OKResult, error\)](<#TaskPanels.Update>)
 - [type Theme](<#Theme>)
   - [func \(t Theme\) Active\(\) \(wire.ThemeView, error\)](<#Theme.Active>)
   - [func \(t Theme\) List\(\) \(wire.ListThemesResult, error\)](<#Theme.List>)
@@ -35877,13 +37137,18 @@ This is the out\-of\-runtime path: an add\-in links only the Apache\-2.0 /api mo
   - [func \(t Triad\) Update\(spec wire.TriadSpec\) \(wire.OKResult, error\)](<#Triad.Update>)
 - [type UI](<#UI>)
   - [func \(u UI\) ActivateEnvironment\(env types.Environment\) \(wire.OKResult, error\)](<#UI.ActivateEnvironment>)
+  - [func \(u UI\) ActivateParallelEnvironment\(id string\) \(wire.OKResult, error\)](<#UI.ActivateParallelEnvironment>)
+  - [func \(u UI\) ExitParallelEnvironment\(\) \(wire.OKResult, error\)](<#UI.ExitParallelEnvironment>)
   - [func \(u UI\) MarkingMenu\(env types.Environment\) \(wire.MarkingMenuView, error\)](<#UI.MarkingMenu>)
   - [func \(u UI\) ObjectVisibility\(\) \(wire.ObjectVisibilityView, error\)](<#UI.ObjectVisibility>)
   - [func \(u UI\) RegisterEnvironment\(env types.Environment, name string\) \(wire.OKResult, error\)](<#UI.RegisterEnvironment>)
+  - [func \(u UI\) RegisterParallelEnvironment\(spec wire.EnvironmentSpec\) \(wire.OKResult, error\)](<#UI.RegisterParallelEnvironment>)
   - [func \(u UI\) Search\(query string\) \(wire.SearchCommandsResult, error\)](<#UI.Search>)
   - [func \(u UI\) SetContextMenu\(addin, kind string, items \[\]wire.ContextMenuItemSpec\) \(wire.OKResult, error\)](<#UI.SetContextMenu>)
   - [func \(u UI\) SetMarkingMenu\(menu wire.MarkingMenuView\) \(wire.OKResult, error\)](<#UI.SetMarkingMenu>)
   - [func \(u UI\) SetObjectVisibility\(v wire.ObjectVisibilityView\) \(wire.OKResult, error\)](<#UI.SetObjectVisibility>)
+  - [func \(u UI\) SetWorkspaceLayout\(layout wire.WorkspaceLayoutSpec\) \(wire.OKResult, error\)](<#UI.SetWorkspaceLayout>)
+  - [func \(u UI\) WorkspaceLayout\(\) \(wire.WorkspaceLayoutSpec, error\)](<#UI.WorkspaceLayout>)
 - [type Units](<#Units>)
   - [func \(u Units\) CompatibleUnits\(expression, unitsType string\) \(wire.CompatibleUnitsResult, error\)](<#Units.CompatibleUnits>)
   - [func \(u Units\) Convert\(args wire.ConvertUnitsArgs\) \(wire.ConvertUnitsResult, error\)](<#Units.Convert>)
@@ -39341,6 +40606,21 @@ type Dialogs struct {
 }
 ```
 
+<a name="Dialogs.CloseModal"></a>
+### func \(Dialogs\) CloseModal
+
+```go
+func (d Dialogs) CloseModal(id string) (wire.OKResult, error)
+```
+
+CloseModal dismisses an open declarative modal dialog programmatically.
+
+```
+client.Dialogs().CloseModal("sim.settings")
+```
+
+mcp:tool dialogs\_close\_modal mcp:summary Dismiss an open declarative modal dialog by id.
+
 <a name="Dialogs.CloseWebDialog"></a>
 ### func \(Dialogs\) CloseWebDialog
 
@@ -39380,6 +40660,21 @@ client.Dialogs().ShowFileDialog(wire.ShowFileDialogArgs{
 
 mcp:tool dialogs\_show\_file\_dialog mcp:summary Opens the host's file dialog; the user's choice arrives as a \[wire.FileDialogChosenEvent\] keyed by args.ID.
 
+<a name="Dialogs.ShowModal"></a>
+### func \(Dialogs\) ShowModal
+
+```go
+func (d Dialogs) ShowModal(spec wire.ModalDialogSpec) (wire.OKResult, error)
+```
+
+ShowModal opens a centered, host\-rendered declarative modal dialog \(single\-pane, sidebar categories, top tabs, or multi\-step wizard\). Returns immediately; completion arrives via \[wire.ModalDialogClosedEvent\] and \[wire.ModalDialogActionEvent\].
+
+```
+client.Dialogs().ShowModal(wire.ModalDialogSpec{ID: "sim.settings", Title: "Solver Settings"})
+```
+
+mcp:tool dialogs\_show\_modal mcp:summary Open a centered declarative modal dialog or multi\-step wizard \(asynchronous; completion arrives via events\).
+
 <a name="Dialogs.ShowWebDialog"></a>
 ### func \(Dialogs\) ShowWebDialog
 
@@ -39390,6 +40685,21 @@ func (d Dialogs) ShowWebDialog(spec wire.WebDialogSpec) (wire.OKResult, error)
 ShowWebDialog presents a web view: floating \(modal or not\), or docked when the spec carries a docking state.
 
 mcp:tool dialogs\_show\_web\_dialog mcp:summary Presents a web view: floating \(modal or not\), or docked when the spec carries a docking state.
+
+<a name="Dialogs.UpdateModal"></a>
+### func \(Dialogs\) UpdateModal
+
+```go
+func (d Dialogs) UpdateModal(spec wire.ModalDialogSpec) (wire.OKResult, error)
+```
+
+UpdateModal updates an open declarative modal dialog's pages, validation errors, or button states in place without closing it.
+
+```
+client.Dialogs().UpdateModal(wire.ModalDialogSpec{ID: "sim.settings", Title: "Solver Settings", OKDisabled: true})
+```
+
+mcp:tool dialogs\_update\_modal mcp:summary Update an open declarative modal dialog's controls, wizard steps, or validation states in place.
 
 <a name="Dimension"></a>
 ## type Dimension
@@ -39639,6 +40949,21 @@ type DockableWindows struct {
 }
 ```
 
+<a name="DockableWindows.AppendLog"></a>
+### func \(DockableWindows\) AppendLog
+
+```go
+func (d DockableWindows) AppendLog(args wire.AppendDockableWindowLogArgs) (wire.OKResult, error)
+```
+
+AppendLog appends structured log lines to a PanelLogView console inside a dockable window \(optionally clearing prior lines first\) without rebuilding the control tree.
+
+```
+client.DockableWindows().AppendLog(wire.AppendDockableWindowLogArgs{WindowId: "sim.monitor", ControlId: "log", Lines: []wire.LogLineSpec{{Text: "Converged"}}})
+```
+
+mcp:tool dockable\_windows\_append\_log mcp:summary Append streaming log lines to a PanelLogView console inside an add\-in dockable window.
+
 <a name="DockableWindows.Delete"></a>
 ### func \(DockableWindows\) Delete
 
@@ -39660,6 +40985,21 @@ func (d DockableWindows) List() (wire.ListDockableWindowsResult, error)
 List returns every add\-in dockable window in creation order.
 
 mcp:tool dockable\_windows\_list mcp:summary Returns every add\-in dockable window in creation order.
+
+<a name="DockableWindows.PatchControls"></a>
+### func \(DockableWindows\) PatchControls
+
+```go
+func (d DockableWindows) PatchControls(windowID string, controls []wire.PanelControlSpec) (wire.OKResult, error)
+```
+
+PatchControls merges updated PanelControlSpec entries into an existing dockable window by Control.ID \(including nested accordion/tab children\), refreshing values, readouts, plots, validation messages, or visibility without resending the full window spec.
+
+```
+client.DockableWindows().PatchControls("sim.panel", []wire.PanelControlSpec{{ID: "mass", Value: "1.84", Unit: "kg"}})
+```
+
+mcp:tool dockable\_windows\_patch\_controls mcp:summary Patch specific controls inside an add\-in dockable window by control id without replacing the whole window.
 
 <a name="DockableWindows.Set"></a>
 ### func \(DockableWindows\) Set
@@ -41757,6 +43097,19 @@ func (g Graphics) AddMesh(clientID string, coords []float64, indices []int, colo
 
 AddMesh submits a single\-color triangle mesh as a persistent group \(coords xyz triples, indices 0\-based triangle corners, color rgba 0..1\).
 
+<a name="Graphics.AddNamedFloodPlot"></a>
+### func \(Graphics\) AddNamedFloodPlot
+
+```go
+func (g Graphics) AddNamedFloodPlot(clientID string, coords []float64, indices []int, scalars []float64, mapperName string, opacity float32) (wire.SetClientGraphicsResult, error)
+```
+
+AddNamedFloodPlot submits a scalar\-mapped flood\-plot mesh referencing a built\-in perceptual colormap \(such as \[types.ColormapViridis\] or \[types.ColormapCoolWarm\]\) or registered mapper by name instead of shipping inline RGBA stops.
+
+```
+client.Graphics().AddNamedFloodPlot("fea.stress", coords, indices, scalars, types.ColormapViridis, 1.0)
+```
+
 <a name="Graphics.AddPoints"></a>
 ### func \(Graphics\) AddPoints
 
@@ -41799,6 +43152,21 @@ Delete removes the named graphics group.
 
 mcp:tool delete\_client\_graphics mcp:summary Delete a client\-graphics overlay by id.
 
+<a name="Graphics.DeleteLegend"></a>
+### func \(Graphics\) DeleteLegend
+
+```go
+func (g Graphics) DeleteLegend(id string) (wire.OKResult, error)
+```
+
+DeleteLegend removes a 2D ViewportLegend HUD card by id.
+
+```
+client.Graphics().DeleteLegend("fea.stress")
+```
+
+mcp:tool delete\_viewport\_legend mcp:summary Remove a 2D viewport scalar colorbar legend by id.
+
 <a name="Graphics.Interaction"></a>
 ### func \(Graphics\) Interaction
 
@@ -41807,6 +43175,21 @@ func (g Graphics) Interaction() InteractionGraphics
 ```
 
 Interaction returns the transient command\-preview graphics group.
+
+<a name="Graphics.Legends"></a>
+### func \(Graphics\) Legends
+
+```go
+func (g Graphics) Legends() (wire.ListViewportLegendsResult, error)
+```
+
+Legends lists the active 2D ViewportLegend HUD cards in creation order.
+
+```
+res, _ := client.Graphics().Legends()
+```
+
+mcp:tool list\_viewport\_legends mcp:summary List all active 2D scalar colorbar legends in the viewport HUD.
 
 <a name="Graphics.List"></a>
 ### func \(Graphics\) List
@@ -41840,6 +43223,24 @@ func (g Graphics) Set(args wire.SetClientGraphicsArgs) (wire.SetClientGraphicsRe
 Set submits or replaces the whole named graphics group \(idempotent by ClientId\).
 
 mcp:tool set\_client\_graphics mcp:summary Create or replace a named client\-graphics overlay \(declarative nodes/primitives drawn in the viewport, e.g. sim results\).
+
+<a name="Graphics.SetLegend"></a>
+### func \(Graphics\) SetLegend
+
+```go
+func (g Graphics) SetLegend(legend wire.ViewportLegendSpec) (wire.OKResult, error)
+```
+
+SetLegend creates or updates a 2D screen\-space ViewportLegend colorbar HUD card anchored in a safe viewport slot \(default lower\-right, clear of ViewCube, Navigation Bar, and XYZ Triad\).
+
+```
+client.Graphics().SetLegend(wire.ViewportLegendSpec{
+    ID: "fea.stress", Title: "Von Mises Stress", Unit: "MPa",
+    MapperName: types.ColormapViridis, Min: 0, Max: 238.4, ShowPeak: true,
+})
+```
+
+mcp:tool set\_viewport\_legend mcp:summary Create or update a 2D screen\-space scalar colorbar legend in the viewport HUD.
 
 <a name="Graphics.SetNodeSelectable"></a>
 ### func \(Graphics\) SetNodeSelectable
@@ -41884,6 +43285,21 @@ func (g Graphics) SetVisible(clientID string, visible bool) error
 SetVisible toggles a group's visibility without resubmitting its geometry.
 
 mcp:tool set\_client\_graphics\_visible mcp:summary Show or hide a client\-graphics overlay by id.
+
+<a name="Graphics.UpdateScalars"></a>
+### func \(Graphics\) UpdateScalars
+
+```go
+func (g Graphics) UpdateScalars(args wire.UpdateClientGraphicsScalarsArgs) (wire.OKResult, error)
+```
+
+UpdateScalars replaces per\-vertex scalar values on an existing client\-graphics primitive \(for example scrubbing transient time steps, eigenmodes, or wavefields\) without resending mesh coordinates or triangle indices.
+
+```
+client.Graphics().UpdateScalars(wire.UpdateClientGraphicsScalarsArgs{ClientId: "fea.mesh", Scalars: nextFrame})
+```
+
+mcp:tool update\_client\_graphics\_scalars mcp:summary Update per\-vertex scalar values on an existing client\-graphics mesh without resending geometry.
 
 <a name="Help"></a>
 ## type Help
@@ -45982,6 +47398,21 @@ Show displays the modal task panel \(asynchronous — never blocks; the accept/c
 
 mcp:tool task\_panel\_show mcp:summary Show a modal task panel \(OK/Cancel\) built from declarative controls.
 
+<a name="TaskPanels.Update"></a>
+### func \(TaskPanels\) Update
+
+```go
+func (t TaskPanels) Update(p wire.TaskPanelSpec) (wire.OKResult, error)
+```
+
+Update refreshes an open floating task panel's controls, validation text, or OKDisabled state in place without resetting focus or dismissing the panel.
+
+```
+client.TaskPanels().Update(wire.TaskPanelSpec{ID: "bc.fixed", Title: "Fixed Support", OKDisabled: false})
+```
+
+mcp:tool task\_panel\_update mcp:summary Update an open floating task panel's declarative controls or button enablement in place.
+
 <a name="Theme"></a>
 ## type Theme
 
@@ -46456,6 +47887,36 @@ ActivateEnvironment enters a registered environment \(base, 0, leaves it\); the 
 
 mcp:tool ui\_activate\_environment mcp:summary Enters a registered environment \(base, 0, leaves it\); the switch reaches every add\-in as a ui.environmentChanged event.
 
+<a name="UI.ActivateParallelEnvironment"></a>
+### func \(UI\) ActivateParallelEnvironment
+
+```go
+func (u UI) ActivateParallelEnvironment(id string) (wire.OKResult, error)
+```
+
+ActivateParallelEnvironment enters a registered string\-keyed Parallel Environment by ID, displaying its contextual ribbon tab\(s\) and applying its workspace dock layout.
+
+```
+client.UI().ActivateParallelEnvironment("com.vendor.fea")
+```
+
+mcp:tool ui\_activate\_parallel\_environment mcp:summary Enter a registered string\-keyed Parallel Environment by its reverse\-DNS id.
+
+<a name="UI.ExitParallelEnvironment"></a>
+### func \(UI\) ExitParallelEnvironment
+
+```go
+func (u UI) ExitParallelEnvironment() (wire.OKResult, error)
+```
+
+ExitParallelEnvironment leaves the active Parallel Environment and restores the user's prior modeling ribbon tab and dock layout \(the Finish \<Environment\> action\).
+
+```
+client.UI().ExitParallelEnvironment()
+```
+
+mcp:tool ui\_exit\_parallel\_environment mcp:summary Exit the active Parallel Environment and restore the previous modeling ribbon and dock layout.
+
 <a name="UI.MarkingMenu"></a>
 ### func \(UI\) MarkingMenu
 
@@ -46492,6 +47953,21 @@ client.UI().RegisterEnvironment(7, "Weldment")
 ```
 
 mcp:tool ui\_register\_environment mcp:summary Declares this add\-in's contextual UI environment \(value ≥ 2; commands created with it form the environment's tabs\) — M05\-F16.
+
+<a name="UI.RegisterParallelEnvironment"></a>
+### func \(UI\) RegisterParallelEnvironment
+
+```go
+func (u UI) RegisterParallelEnvironment(spec wire.EnvironmentSpec) (wire.OKResult, error)
+```
+
+RegisterParallelEnvironment registers a string\-keyed Tier 4 Parallel Environment \(for example CAM, FEA, CFD, Electromagnetics, or Imaging\) inside the Environments gallery, along with its optional 1\+1\+1 WorkspaceLayoutSpec.
+
+```
+client.UI().RegisterParallelEnvironment(wire.EnvironmentSpec{ID: "com.vendor.fea", DisplayName: "Structural FEA"})
+```
+
+mcp:tool ui\_register\_parallel\_environment mcp:summary Register a string\-keyed Parallel Environment workbench and its contextual ribbon/dock layout.
 
 <a name="UI.Search"></a>
 ### func \(UI\) Search
@@ -46536,6 +48012,36 @@ func (u UI) SetObjectVisibility(v wire.ObjectVisibilityView) (wire.OKResult, err
 SetObjectVisibility writes the View ▸ Object\-visibility toggles \(hidden geometry also stops being pickable\).
 
 mcp:tool ui\_set\_object\_visibility mcp:summary Writes the View ▸ Object\-visibility toggles \(hidden geometry also stops being pickable\).
+
+<a name="UI.SetWorkspaceLayout"></a>
+### func \(UI\) SetWorkspaceLayout
+
+```go
+func (u UI) SetWorkspaceLayout(layout wire.WorkspaceLayoutSpec) (wire.OKResult, error)
+```
+
+SetWorkspaceLayout applies a declarative 1\+1\+1 dock arrangement \(Left BrowserPane, Right Inspector group, Bottom Monitor/Plot group, optional ViewportSplit, and ViewLayout\), clamped by the host's viewport safety bounds.
+
+```
+client.UI().SetWorkspaceLayout(wire.WorkspaceLayoutSpec{RightWindowIDs: []string{"sim.inspector"}, RightWidthPx: 300})
+```
+
+mcp:tool ui\_set\_workspace\_layout mcp:summary Apply a host\-clamped workspace dock layout \(left browser, right inspector, bottom monitor, viewport split\).
+
+<a name="UI.WorkspaceLayout"></a>
+### func \(UI\) WorkspaceLayout
+
+```go
+func (u UI) WorkspaceLayout() (wire.WorkspaceLayoutSpec, error)
+```
+
+WorkspaceLayout reads the active workspace dock arrangement and dimensions.
+
+```
+layout, _ := client.UI().WorkspaceLayout()
+```
+
+mcp:tool ui\_get\_workspace\_layout mcp:summary Read the current workspace dock layout \(active panes, docked windows, and dimensions\).
 
 <a name="Units"></a>
 ## type Units
