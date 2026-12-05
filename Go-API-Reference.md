@@ -1704,46 +1704,50 @@ const (
 <a name="BSplineCurve2dDef"></a>
 ## type BSplineCurve2dDef
 
-BSplineCurve2dDef is the 2D NURBS curve recipe.
+BSplineCurve2dDef is the 2D NURBS curve recipe \(parameter\-space UV or 2D sketch coordinates in cm\).
 
 ```go
 type BSplineCurve2dDef struct {
-    Degree  int       `json:"degree"`
-    Poles   []Point2d `json:"poles"`
-    Weights []float64 `json:"weights,omitempty"`
-    Knots   []float64 `json:"knots"`
+    Degree   int       `json:"degree"`
+    Poles    []Point2d `json:"poles"`
+    Weights  []float64 `json:"weights,omitempty"`
+    Knots    []float64 `json:"knots"`
+    Periodic bool      `json:"periodic,omitempty"`
 }
 ```
 
 <a name="BSplineCurveDef"></a>
 ## type BSplineCurveDef
 
-BSplineCurveDef is the complete NURBS curve recipe — the BSplineCurveDefinition equivalent as pure data, usable locally by an add\-in and as the wire encoding of a spline crossing the boundary. Weights may be nil for a non\-rational curve \(all 1\).
+BSplineCurveDef is the complete NURBS curve recipe — the BSplineCurveDefinition equivalent as pure data, usable locally by an add\-in and as the wire encoding of a spline crossing the boundary. Pole coordinates are in database units \(cm\). Weights may be nil for a non\-rational curve \(all 1\). Knots is the expanded flat knot vector \(length == len\(Poles\) \+ Degree \+ 1 for open clamped curves\).
 
 ```go
 type BSplineCurveDef struct {
-    Degree  int       `json:"degree"`
-    Poles   []Point   `json:"poles"`
-    Weights []float64 `json:"weights,omitempty"`
-    Knots   []float64 `json:"knots"`
+    Degree   int       `json:"degree"`
+    Poles    []Point   `json:"poles"`
+    Weights  []float64 `json:"weights,omitempty"`
+    Knots    []float64 `json:"knots"`
+    Periodic bool      `json:"periodic,omitempty"`
 }
 ```
 
 <a name="BSplineSurfaceDef"></a>
 ## type BSplineSurfaceDef
 
-BSplineSurfaceDef is the NURBS surface recipe: poles in row\-major \(u\-major\) order, PolesU×PolesV of them, with optional weights in the same layout.
+BSplineSurfaceDef is the NURBS surface recipe: poles in row\-major \(u\-major\) order, PolesU×PolesV of them in database units \(cm\), with optional weights in the same layout and expanded flat knot vectors KnotsU/KnotsV.
 
 ```go
 type BSplineSurfaceDef struct {
-    DegreeU int       `json:"degreeU"`
-    DegreeV int       `json:"degreeV"`
-    PolesU  int       `json:"polesU"`
-    PolesV  int       `json:"polesV"`
-    Poles   []Point   `json:"poles"`
-    Weights []float64 `json:"weights,omitempty"`
-    KnotsU  []float64 `json:"knotsU"`
-    KnotsV  []float64 `json:"knotsV"`
+    DegreeU   int       `json:"degreeU"`
+    DegreeV   int       `json:"degreeV"`
+    PolesU    int       `json:"polesU"`
+    PolesV    int       `json:"polesV"`
+    Poles     []Point   `json:"poles"`
+    Weights   []float64 `json:"weights,omitempty"`
+    KnotsU    []float64 `json:"knotsU"`
+    KnotsV    []float64 `json:"knotsV"`
+    PeriodicU bool      `json:"periodicU,omitempty"`
+    PeriodicV bool      `json:"periodicV,omitempty"`
 }
 ```
 
@@ -2263,11 +2267,11 @@ type BrepBodyDefinition struct {
 <a name="BrepCurveDef"></a>
 ## type BrepCurveDef
 
-BrepCurveDef is one edge's model\-space curve, tagged by Kind.
+BrepCurveDef is one edge's model\-space curve in database units \(cm\), tagged by Kind.
 
 ```go
 type BrepCurveDef struct {
-    // Kind is "lineSegment", "arc" or "polyline".
+    // Kind is "lineSegment", "arc", "polyline" or "bspline".
     Kind string `json:"kind"`
     // Points are flattened xyz triplets: the two ends of a lineSegment, the
     // vertices of a polyline (unused for an arc).
@@ -2281,6 +2285,9 @@ type BrepCurveDef struct {
     // about Normal.
     StartAngle float64 `json:"startAngle,omitempty"`
     SweepAngle float64 `json:"sweepAngle,omitempty"`
+    // BSpline carries explicit 3D NURBS curve geometry (cm) when Kind == "bspline"
+    // (ADR-0044, Oblikovati/Oblikovati#4246).
+    BSpline *BSplineCurveDef `json:"bspline,omitempty"`
 }
 ```
 
@@ -2320,13 +2327,16 @@ type BrepEdgeUseDef struct {
     Edge int `json:"edge"`
     // Opposed traverses the edge against its natural start→end direction.
     Opposed bool `json:"opposed,omitempty"`
+    // PCurve carries an optional explicit 2D UV parameter-space trim curve
+    // (curve-on-surface) for this edge use (ADR-0044, Oblikovati/Oblikovati#4246).
+    PCurve *BSplineCurve2dDef `json:"pcurve,omitempty"`
 }
 ```
 
 <a name="BrepFaceDef"></a>
 ## type BrepFaceDef
 
-BrepFaceDef is one face: surface, loops, material sense.
+BrepFaceDef is one face: surface, loops, open curves\-on\-surface, material sense.
 
 ```go
 type BrepFaceDef struct {
@@ -2334,7 +2344,10 @@ type BrepFaceDef struct {
     // ParamReversed marks the material side opposing the surface normal.
     ParamReversed bool          `json:"paramReversed,omitempty"`
     Loops         []BrepLoopDef `json:"loops,omitempty"`
-    AssociativeID int           `json:"associativeId,omitempty"`
+    // CurvesOnSurface carries optional open 2D UV curves lying on this NURBS
+    // surface (ADR-0044, Oblikovati/Oblikovati#4246).
+    CurvesOnSurface []BSplineCurve2dDef `json:"curvesOnSurface,omitempty"`
+    AssociativeID   int                 `json:"associativeId,omitempty"`
 }
 ```
 
@@ -2375,11 +2388,11 @@ type BrepShellDef struct {
 <a name="BrepSurfaceDef"></a>
 ## type BrepSurfaceDef
 
-BrepSurfaceDef is one face's surface, tagged by Kind.
+BrepSurfaceDef is one face's surface in database units \(cm\), tagged by Kind.
 
 ```go
 type BrepSurfaceDef struct {
-    // Kind is "plane", "cylinder", "cone", "sphere" or "torus".
+    // Kind is "plane", "cylinder", "cone", "sphere", "torus" or "bspline".
     Kind string `json:"kind"`
     // Origin is the plane origin / cylinder base / cone apex / sphere or
     // torus center.
@@ -2392,6 +2405,9 @@ type BrepSurfaceDef struct {
     HalfAngle   float64 `json:"halfAngle,omitempty"`
     MajorRadius float64 `json:"majorRadius,omitempty"`
     MinorRadius float64 `json:"minorRadius,omitempty"`
+    // BSpline carries explicit NURBS surface geometry (cm) when Kind == "bspline"
+    // (ADR-0044, Oblikovati/Oblikovati#4246).
+    BSpline *BSplineSurfaceDef `json:"bspline,omitempty"`
 }
 ```
 
@@ -16688,6 +16704,8 @@ Every type here is plain data with stable JSON tags — no behavior, no dependen
 - [type AddVirtualArgs](<#AddVirtualArgs>)
 - [type AlignViewArgs](<#AlignViewArgs>)
 - [type AllConstraintGlyphsVisibilityArgs](<#AllConstraintGlyphsVisibilityArgs>)
+- [type AnalysisContinuityArgs](<#AnalysisContinuityArgs>)
+- [type AnalysisContinuityResult](<#AnalysisContinuityResult>)
 - [type AnalyzeInterferenceArgs](<#AnalyzeInterferenceArgs>)
 - [type AnnotationResult](<#AnnotationResult>)
 - [type AppearanceInfo](<#AppearanceInfo>)
@@ -16741,6 +16759,13 @@ Every type here is plain data with stable JSON tags — no behavior, no dependen
 - [type BindTransientKeyArgs](<#BindTransientKeyArgs>)
 - [type BindTransientKeyResult](<#BindTransientKeyResult>)
 - [type BindingInfo](<#BindingInfo>)
+- [type BodyCollectionInfo](<#BodyCollectionInfo>)
+- [type BodyEdgeEvaluateArgs](<#BodyEdgeEvaluateArgs>)
+- [type BodyEdgeEvaluateResult](<#BodyEdgeEvaluateResult>)
+- [type BodyEdgeGeometryArgs](<#BodyEdgeGeometryArgs>)
+- [type BodyEdgeGeometryResult](<#BodyEdgeGeometryResult>)
+- [type BodyFaceGeometryArgs](<#BodyFaceGeometryArgs>)
+- [type BodyFaceGeometryResult](<#BodyFaceGeometryResult>)
 - [type BodyIndexArgs](<#BodyIndexArgs>)
 - [type BodyInfo](<#BodyInfo>)
 - [type BodyInfoResult](<#BodyInfoResult>)
@@ -16772,6 +16797,8 @@ Every type here is plain data with stable JSON tags — no behavior, no dependen
 - [type BrepRuledSurfaceArgs](<#BrepRuledSurfaceArgs>)
 - [type BrepSectionArgs](<#BrepSectionArgs>)
 - [type BrepSilhouetteArgs](<#BrepSilhouetteArgs>)
+- [type BrepToDefinitionArgs](<#BrepToDefinitionArgs>)
+- [type BrepToDefinitionResult](<#BrepToDefinitionResult>)
 - [type BrepTransformArgs](<#BrepTransformArgs>)
 - [type BrepWireRef](<#BrepWireRef>)
 - [type BrepWiresResult](<#BrepWiresResult>)
@@ -16810,6 +16837,14 @@ Every type here is plain data with stable JSON tags — no behavior, no dependen
 - [type CloseViewArgs](<#CloseViewArgs>)
 - [type CloseViewTabArgs](<#CloseViewTabArgs>)
 - [type CloseWebDialogArgs](<#CloseWebDialogArgs>)
+- [type CollectionResult](<#CollectionResult>)
+- [type CollectionsAssignBodiesArgs](<#CollectionsAssignBodiesArgs>)
+- [type CollectionsCreateArgs](<#CollectionsCreateArgs>)
+- [type CollectionsDeleteArgs](<#CollectionsDeleteArgs>)
+- [type CollectionsDeleteResult](<#CollectionsDeleteResult>)
+- [type CollectionsListResult](<#CollectionsListResult>)
+- [type CollectionsRenameArgs](<#CollectionsRenameArgs>)
+- [type CollectionsSetPropertiesArgs](<#CollectionsSetPropertiesArgs>)
 - [type ColorMapperInfo](<#ColorMapperInfo>)
 - [type ColorMappersResult](<#ColorMappersResult>)
 - [type ColorSchemeView](<#ColorSchemeView>)
@@ -16842,6 +16877,9 @@ Every type here is plain data with stable JSON tags — no behavior, no dependen
 - [type ContactSolverInfo](<#ContactSolverInfo>)
 - [type ContactSolverResult](<#ContactSolverResult>)
 - [type ContextMenuItemSpec](<#ContextMenuItemSpec>)
+- [type ContinuityEntityRef](<#ContinuityEntityRef>)
+- [type ContinuitySample](<#ContinuitySample>)
+- [type ContinuityTolerances](<#ContinuityTolerances>)
 - [type ConvertUnitsArgs](<#ConvertUnitsArgs>)
 - [type ConvertUnitsResult](<#ConvertUnitsResult>)
 - [type ConvexityEdgesArgs](<#ConvexityEdgesArgs>)
@@ -16917,6 +16955,11 @@ Every type here is plain data with stable JSON tags — no behavior, no dependen
 - [type DesignViewInfo](<#DesignViewInfo>)
 - [type DesignViewResult](<#DesignViewResult>)
 - [type DesignViewsResult](<#DesignViewsResult>)
+- [type DeviationMapArgs](<#DeviationMapArgs>)
+- [type DeviationMapResult](<#DeviationMapResult>)
+- [type DeviationSample](<#DeviationSample>)
+- [type DiagnosticShadingArgs](<#DiagnosticShadingArgs>)
+- [type DiagnosticShadingResult](<#DiagnosticShadingResult>)
 - [type Dimension3DInfo](<#Dimension3DInfo>)
 - [type DimensionInfo](<#DimensionInfo>)
 - [type DimensionResult](<#DimensionResult>)
@@ -16987,20 +17030,27 @@ Every type here is plain data with stable JSON tags — no behavior, no dependen
 - [type ExpressionListInfo](<#ExpressionListInfo>)
 - [type ExpressionValidResult](<#ExpressionValidResult>)
 - [type ExpressionWithTypeArgs](<#ExpressionWithTypeArgs>)
+- [type FaceCurvatureSample](<#FaceCurvatureSample>)
 - [type FaceEvaluateArgs](<#FaceEvaluateArgs>)
 - [type FaceEvaluateResult](<#FaceEvaluateResult>)
 - [type FaceFacetsArgs](<#FaceFacetsArgs>)
+- [type FaceSecondDerivativeSample](<#FaceSecondDerivativeSample>)
 - [type FaceShellInfo](<#FaceShellInfo>)
 - [type FacesResult](<#FacesResult>)
 - [type FacetSetResult](<#FacetSetResult>)
 - [type FacetTolerancesResult](<#FacetTolerancesResult>)
+- [type FeatureAddResult](<#FeatureAddResult>)
+- [type FeatureDependenciesArgs](<#FeatureDependenciesArgs>)
+- [type FeatureDependenciesResult](<#FeatureDependenciesResult>)
 - [type FeatureDetail](<#FeatureDetail>)
 - [type FeatureDetailResult](<#FeatureDetailResult>)
 - [type FeatureError](<#FeatureError>)
 - [type FeatureHealth](<#FeatureHealth>)
 - [type FeatureInfo](<#FeatureInfo>)
+- [type FeatureInputRef](<#FeatureInputRef>)
 - [type FeatureKindInfo](<#FeatureKindInfo>)
 - [type FeatureLifecycleEvent](<#FeatureLifecycleEvent>)
+- [type FeatureOutputs](<#FeatureOutputs>)
 - [type FeatureRefArgs](<#FeatureRefArgs>)
 - [type FeatureRepick](<#FeatureRepick>)
 - [type FeatureScalar](<#FeatureScalar>)
@@ -17028,6 +17078,12 @@ Every type here is plain data with stable JSON tags — no behavior, no dependen
 - [type FlipWorkPlaneArgs](<#FlipWorkPlaneArgs>)
 - [type FlipWorkPlaneResult](<#FlipWorkPlaneResult>)
 - [type FontFace](<#FontFace>)
+- [type FreeformCageEdge](<#FreeformCageEdge>)
+- [type FreeformCageFace](<#FreeformCageFace>)
+- [type FreeformConvertToNurbsArgs](<#FreeformConvertToNurbsArgs>)
+- [type FreeformConvertToNurbsResult](<#FreeformConvertToNurbsResult>)
+- [type FreeformGetCageArgs](<#FreeformGetCageArgs>)
+- [type FreeformGetCageResult](<#FreeformGetCageResult>)
 - [type GeneralOptionsView](<#GeneralOptionsView>)
 - [type GetAttributeArgs](<#GetAttributeArgs>)
 - [type GetCameraArgs](<#GetCameraArgs>)
@@ -17457,6 +17513,7 @@ Every type here is plain data with stable JSON tags — no behavior, no dependen
 - [type SetOccurrenceStateArgs](<#SetOccurrenceStateArgs>)
 - [type SetOrientationArgs](<#SetOrientationArgs>)
 - [type SetPartDesignViewBodyVisibilityArgs](<#SetPartDesignViewBodyVisibilityArgs>)
+- [type SetPartDesignViewCollectionVisibilityArgs](<#SetPartDesignViewCollectionVisibilityArgs>)
 - [type SetPartDesignViewOptionsArgs](<#SetPartDesignViewOptionsArgs>)
 - [type SetPatternElementSuppressedArgs](<#SetPatternElementSuppressedArgs>)
 - [type SetPatternSuppressedArgs](<#SetPatternSuppressedArgs>)
@@ -17512,8 +17569,12 @@ Every type here is plain data with stable JSON tags — no behavior, no dependen
 - [type Sketch3DEntityInfo](<#Sketch3DEntityInfo>)
 - [type Sketch3DInfo](<#Sketch3DInfo>)
 - [type SketchArgs](<#SketchArgs>)
+- [type SketchAxisAlignment](<#SketchAxisAlignment>)
 - [type SketchBlockDefinitionInfo](<#SketchBlockDefinitionInfo>)
 - [type SketchBlockInfo](<#SketchBlockInfo>)
+- [type SketchCoordinateFrameArgs](<#SketchCoordinateFrameArgs>)
+- [type SketchCoordinateFrameEdit](<#SketchCoordinateFrameEdit>)
+- [type SketchCoordinateFrameView](<#SketchCoordinateFrameView>)
 - [type SketchCustomLineTypeResult](<#SketchCustomLineTypeResult>)
 - [type SketchDependent](<#SketchDependent>)
 - [type SketchDependentsResult](<#SketchDependentsResult>)
@@ -17522,6 +17583,7 @@ Every type here is plain data with stable JSON tags — no behavior, no dependen
 - [type SketchEntityFormatView](<#SketchEntityFormatView>)
 - [type SketchEntityInfo](<#SketchEntityInfo>)
 - [type SketchFormatModesView](<#SketchFormatModesView>)
+- [type SketchFrameOrigin](<#SketchFrameOrigin>)
 - [type SketchInferenceScopeArgs](<#SketchInferenceScopeArgs>)
 - [type SketchInferenceScopeView](<#SketchInferenceScopeView>)
 - [type SketchInfo](<#SketchInfo>)
@@ -17552,6 +17614,11 @@ Every type here is plain data with stable JSON tags — no behavior, no dependen
 - [type SubmitCommandLineArgs](<#SubmitCommandLineArgs>)
 - [type SubstituteComponentsArgs](<#SubstituteComponentsArgs>)
 - [type SuppressOccurrenceArgs](<#SuppressOccurrenceArgs>)
+- [type SymmetryGetArgs](<#SymmetryGetArgs>)
+- [type SymmetryRealizeArgs](<#SymmetryRealizeArgs>)
+- [type SymmetryRealizeResult](<#SymmetryRealizeResult>)
+- [type SymmetrySetArgs](<#SymmetrySetArgs>)
+- [type SymmetryState](<#SymmetryState>)
 - [type TableRow](<#TableRow>)
 - [type TaskPanelAppliedEvent](<#TaskPanelAppliedEvent>)
 - [type TaskPanelClosedEvent](<#TaskPanelClosedEvent>)
@@ -17627,14 +17694,78 @@ Every type here is plain data with stable JSON tags — no behavior, no dependen
 
 ## Constants
 
-<a name="FaceEvalPointAtParam"></a>Face\-evaluation modes for [FaceEvaluateArgs.Mode](<#FaceEvaluateArgs>). They select which query the host runs over the supplied inputs and which result arrays come back. pointAtParam, normalAtParam and tangents take \(u, v\) parameter pairs; closestPoint takes \(x, y, z\) points and projects each onto the face.
+<a name="MethodAnalysisContinuity"></a>Continuity analysis method and normalization constants \(G3\).
 
 ```go
 const (
-    FaceEvalPointAtParam  = "pointAtParam"  // (u,v) → Points
-    FaceEvalNormalAtParam = "normalAtParam" // (u,v) → Points + Normals
-    FaceEvalTangents      = "tangents"      // (u,v) → Points + UTangents + VTangents
-    FaceEvalClosestPoint  = "closestPoint"  // (x,y,z) → Points + UVs (the projected params)
+    // MethodAnalysisContinuity evaluates G0/G1/G2/G3 continuity between a pair
+    // of surface edges or curve endpoints on any analytic or NURBS B-Rep body.
+    MethodAnalysisContinuity = "analysis.continuity"
+
+    // CurvatureNormalization modes for [AnalysisContinuityArgs.CurvatureNormalization].
+    CurvatureNormMax      = "max"      // |kA - kB| / max(|kA|, |kB|)
+    CurvatureNormSum      = "sum"      // |kA - kB| / (|kA| + |kB|)
+    CurvatureNormRelative = "relative" // |kA - kB| / |kA| (relative to master side A)
+)
+```
+
+<a name="MethodCollectionsList"></a>
+
+```go
+const (
+    // MethodCollectionsList lists all Model Browser body collections in the active part.
+    MethodCollectionsList = "collections.list"
+    // MethodCollectionsCreate creates a new body collection/layer in the active part.
+    MethodCollectionsCreate = "collections.create"
+    // MethodCollectionsRename renames an existing body collection/layer.
+    MethodCollectionsRename = "collections.rename"
+    // MethodCollectionsDelete deletes a body collection/layer (bodies remain in the part).
+    MethodCollectionsDelete = "collections.delete"
+    // MethodCollectionsAssignBodies assigns, adds, or removes body keys in a collection.
+    MethodCollectionsAssignBodies = "collections.assignBodies"
+    // MethodCollectionsSetProperties updates visibility, swatch color, or reference lock.
+    MethodCollectionsSetProperties = "collections.setProperties"
+)
+```
+
+<a name="FaceEvalPointAtParam"></a>Face\-evaluation modes for [FaceEvaluateArgs.Mode](<#FaceEvaluateArgs>). They select which query the host runs over the supplied inputs and which result arrays come back. pointAtParam, normalAtParam, tangents, curvature, and secondDerivatives take \(u, v\) parameter pairs; closestPoint takes \(x, y, z\) points \(cm\) and projects each onto the face.
+
+```go
+const (
+    FaceEvalPointAtParam      = "pointAtParam"      // (u,v) → Points
+    FaceEvalNormalAtParam     = "normalAtParam"     // (u,v) → Points + Normals
+    FaceEvalTangents          = "tangents"          // (u,v) → Points + UTangents + VTangents
+    FaceEvalClosestPoint      = "closestPoint"      // (x,y,z) → Points + UVs (the projected params)
+    FaceEvalCurvature         = "curvature"         // (u,v) → Points + Normals + Curvature (k1, k2, dir1, dir2, gaussian, mean)
+    FaceEvalSecondDerivatives = "secondDerivatives" // (u,v) → Points + UTangents + VTangents + SecondDerivatives (duu, duv, dvv)
+)
+```
+
+<a name="EdgeEvalPoint"></a>Edge\-evaluation modes for [BodyEdgeEvaluateArgs.Mode](<#BodyEdgeEvaluateArgs>). point, tangent, secondDerivative, and curvature take 1D parameter values t; closestPoint takes flattened \(x, y, z\) points in database units \(cm\).
+
+```go
+const (
+    EdgeEvalPoint            = "point"            // t → Points
+    EdgeEvalTangent          = "tangent"          // t → Points + Tangents (1st derivatives)
+    EdgeEvalSecondDerivative = "secondDerivative" // t → Points + Tangents + SecondDerivatives
+    EdgeEvalCurvature        = "curvature"        // t → Points + Tangents + Curvatures + CurvatureNormals
+    EdgeEvalClosestPoint     = "closestPoint"     // (x,y,z) → Points + Params
+)
+```
+
+<a name="MethodBodyEdgeGeometry"></a>
+
+```go
+const (
+    // MethodBodyEdgeGeometry reads the exact analytic or NURBS curve definition
+    // of one B-Rep edge (in cm).
+    MethodBodyEdgeGeometry = "body.edgeGeometry"
+    // MethodBodyFaceGeometry reads the exact analytic or NURBS surface definition
+    // and trim loops of one B-Rep face (in cm).
+    MethodBodyFaceGeometry = "body.faceGeometry"
+    // MethodBrepToDefinition exports an entire body as a round-trippable
+    // types.BrepBodyDefinition (in cm), the inverse of brep.createFromDefinition.
+    MethodBrepToDefinition = "brep.toDefinition"
 )
 ```
 
@@ -17645,6 +17776,33 @@ const (
     FeatureKindPatternCircular    = "patternCircular"
     FeatureKindPatternRectangular = "patternRectangular"
     FeatureKindMirror             = "mirror"
+)
+```
+
+<a name="MethodFreeformConvertToNurbs"></a>
+
+```go
+const (
+    // MethodFreeformConvertToNurbs converts a placed Freeform (SubD) cage feature
+    // into exact NURBS SurfaceBody patches ready for Trim, Surface Fillet, Align,
+    // and Project Cut Edges (Unified UX Freeform ↔ NURBS bridge).
+    MethodFreeformConvertToNurbs = "freeform.convertToNurbs"
+    // MethodFreeformGetCage reads back the persistent control cage (vertices in cm,
+    // faces, creased edges, and subdivision level) of a placed Freeform feature.
+    MethodFreeformGetCage = "freeform.getCage"
+)
+```
+
+<a name="MethodInspectSetDiagnosticShading"></a>
+
+```go
+const (
+    // MethodInspectSetDiagnosticShading activates or disables non-modal viewport
+    // diagnostic shading (zebra, isophotes, curvature, draft).
+    MethodInspectSetDiagnosticShading = "inspect.setDiagnosticShading"
+    // MethodInspectDeviationMap computes surface-to-surface or face-to-face
+    // deviation statistics and optional viewport overlay samples (in cm).
+    MethodInspectDeviationMap = "inspect.deviationMap"
 )
 ```
 
@@ -17879,6 +18037,10 @@ const (
     // (M06-F10, #625).
     MethodSketchSetInferenceOptions = "sketch.setInferenceOptions"
     MethodSketchGetInferenceOptions = "sketch.getInferenceOptions"
+    // Read, preview, or commit a finished planar sketch coordinate frame (#306).
+    MethodSketchGetCoordinateFrame     = "sketch.getCoordinateFrame"
+    MethodSketchPreviewCoordinateFrame = "sketch.previewCoordinateFrame"
+    MethodSketchSetCoordinateFrame     = "sketch.setCoordinateFrame"
     // Candidate geometry for a named 2D sketch in the current document session (Oblikovati/Oblikovati#4107).
     MethodSketchGetInferenceScope = "sketch.getInferenceScope"
     MethodSketchSetInferenceScope = "sketch.setInferenceScope"
@@ -18878,7 +19040,35 @@ const (
     MethodPartDesignViewsGetCamera = "partDesignViews.getCamera"
     // MethodPartDesignViewsSetBodyVisibility changes active-view body visibility.
     MethodPartDesignViewsSetBodyVisibility = "partDesignViews.setBodyVisibility"
+    // MethodPartDesignViewsSetCollectionVisibility changes active-view collection visibility.
+    MethodPartDesignViewsSetCollectionVisibility = "partDesignViews.setCollectionVisibility"
 )
+```
+
+<a name="MethodSymmetrySet"></a>
+
+```go
+const (
+    // MethodSymmetrySet configures live Work-Plane-bound symmetric modeling.
+    MethodSymmetrySet = "symmetry.set"
+    // MethodSymmetryGet reads the active part's symmetric modeling state.
+    MethodSymmetryGet = "symmetry.get"
+    // MethodSymmetryRealize commits an associative parametric Mirror (and
+    // optional Stitch) feature for the active symmetric modeling configuration.
+    MethodSymmetryRealize = "symmetry.realize"
+)
+```
+
+<a name="MethodBodyEdgeEvaluate"></a>MethodBodyEdgeEvaluate batch\-evaluates one edge's 3D curve \(points, tangents, second derivatives, curvature, or closest\-point projection\) in database units \(cm\).
+
+```go
+const MethodBodyEdgeEvaluate = "body.edgeEvaluate"
+```
+
+<a name="MethodFeaturesDependencies"></a>MethodFeaturesDependencies queries the upstream and downstream dependency graph of one placed feature \(G13\).
+
+```go
+const MethodFeaturesDependencies = "features.dependencies"
 ```
 
 <a name="SaveWarningAssemblyCacheUnavailable"></a>SaveWarningAssemblyCacheUnavailable means the model was saved but its optional Express assembly presentation could not be qualified.
@@ -20603,6 +20793,43 @@ type AllConstraintGlyphsVisibilityArgs struct {
 }
 ```
 
+<a name="AnalysisContinuityArgs"></a>
+## type AnalysisContinuityArgs
+
+AnalysisContinuityArgs is the request of [MethodAnalysisContinuity](<#MethodAnalysisContinuity>): evaluate G0/G1/G2/G3 geometric continuity between two surface edges or two curve endpoints. Position gaps and sample points are in database units \(cm\).
+
+```go
+type AnalysisContinuityArgs struct {
+    A                      ContinuityEntityRef   `json:"a"`
+    B                      ContinuityEntityRef   `json:"b"`
+    Samples                int                   `json:"samples,omitempty"`
+    Tolerances             *ContinuityTolerances `json:"tolerances,omitempty"`
+    CurvatureNormalization string                `json:"curvatureNormalization,omitempty"`
+}
+```
+
+<a name="AnalysisContinuityResult"></a>
+## type AnalysisContinuityResult
+
+AnalysisContinuityResult is the response of [MethodAnalysisContinuity](<#MethodAnalysisContinuity>): worst\-case and per\-sample G0/G1/G2/G3 deviations plus pass flags. MaxG0Gap and sample points are in database units \(cm\).
+
+```go
+type AnalysisContinuityResult struct {
+    Mode                   string             `json:"mode"`
+    CurvatureNormalization string             `json:"curvatureNormalization"`
+    MaxG0Gap               float64            `json:"maxG0Gap"`
+    MaxG1AngleDeg          float64            `json:"maxG1AngleDeg"`
+    MaxG2CurvDiff          float64            `json:"maxG2CurvDiff"`
+    MaxG3RateDiff          float64            `json:"maxG3RateDiff,omitempty"`
+    PassG0                 bool               `json:"passG0"`
+    PassG1                 bool               `json:"passG1"`
+    PassG2                 bool               `json:"passG2"`
+    PassG3                 bool               `json:"passG3,omitempty"`
+    Achieved               string             `json:"achieved"`
+    Samples                []ContinuitySample `json:"samples,omitempty"`
+}
+```
+
 <a name="AnalyzeInterferenceArgs"></a>
 ## type AnalyzeInterferenceArgs
 
@@ -21309,6 +21536,109 @@ type BindingInfo struct {
 }
 ```
 
+<a name="BodyCollectionInfo"></a>
+## type BodyCollectionInfo
+
+BodyCollectionInfo describes one Model Browser Collection / Layer.
+
+```go
+type BodyCollectionInfo struct {
+    ID            string       `json:"id"`
+    Name          string       `json:"name"`
+    Visible       bool         `json:"visible"`
+    Color         *types.Color `json:"color,omitempty"`
+    ReferenceLock bool         `json:"referenceLock"`
+    BodyKeys      []string     `json:"bodyKeys,omitempty"`
+}
+```
+
+<a name="BodyEdgeEvaluateArgs"></a>
+## type BodyEdgeEvaluateArgs
+
+BodyEdgeEvaluateArgs is the request of [MethodBodyEdgeEvaluate](<#MethodBodyEdgeEvaluate>): single or batched evaluation of one edge's 3D curve on the body addressed by BodyKey \(preferred when non\-empty\) or BodyIndex. Inputs is a flat list of parameter values \[t0, t1, ...\] for parametric modes, or flattened \[x0, y0, z0, ...\] coordinates \(database units, cm\) for closestPoint.
+
+```go
+type BodyEdgeEvaluateArgs struct {
+    BodyIndex int       `json:"bodyIndex,omitempty"`
+    BodyKey   string    `json:"bodyKey,omitempty"`
+    EdgeKey   string    `json:"edgeKey"`
+    Mode      string    `json:"mode"`
+    Inputs    []float64 `json:"inputs,omitempty"`
+}
+```
+
+<a name="BodyEdgeEvaluateResult"></a>
+## type BodyEdgeEvaluateResult
+
+BodyEdgeEvaluateResult is the response of [MethodBodyEdgeEvaluate](<#MethodBodyEdgeEvaluate>). Coordinates and derivatives are in database units \(cm\); Curvatures are in 1/cm; CurvatureNormals are flattened unit principal normal triples. ParamRange is \[tMin, tMax\].
+
+```go
+type BodyEdgeEvaluateResult struct {
+    Points            []float64  `json:"points,omitempty"`
+    Tangents          []float64  `json:"tangents,omitempty"`
+    SecondDerivatives []float64  `json:"secondDerivatives,omitempty"`
+    Curvatures        []float64  `json:"curvatures,omitempty"`
+    CurvatureNormals  []float64  `json:"curvatureNormals,omitempty"`
+    Params            []float64  `json:"params,omitempty"`
+    ParamRange        [2]float64 `json:"paramRange"`
+}
+```
+
+<a name="BodyEdgeGeometryArgs"></a>
+## type BodyEdgeGeometryArgs
+
+BodyEdgeGeometryArgs is the request of [MethodBodyEdgeGeometry](<#MethodBodyEdgeGeometry>): read exact curve geometry for EdgeKey on the body addressed by BodyKey \(preferred when non\-empty\) or BodyIndex. When AsNurbs is true, analytic curves \(line, arc, circle\) are losslessly promoted to rational NURBS \(kind "bspline"\).
+
+```go
+type BodyEdgeGeometryArgs struct {
+    BodyIndex int    `json:"bodyIndex,omitempty"`
+    BodyKey   string `json:"bodyKey,omitempty"`
+    EdgeKey   string `json:"edgeKey"`
+    AsNurbs   bool   `json:"asNurbs,omitempty"`
+}
+```
+
+<a name="BodyEdgeGeometryResult"></a>
+## type BodyEdgeGeometryResult
+
+BodyEdgeGeometryResult is the response of [MethodBodyEdgeGeometry](<#MethodBodyEdgeGeometry>). Curve coordinates and poles are in database units \(cm\). Form is "open", "closed", or "periodic" when applicable.
+
+```go
+type BodyEdgeGeometryResult struct {
+    Curve      types.BrepCurveDef `json:"curve"`
+    ParamRange [2]float64         `json:"paramRange"`
+    Reversed   bool               `json:"reversed"`
+    Form       string             `json:"form,omitempty"`
+}
+```
+
+<a name="BodyFaceGeometryArgs"></a>
+## type BodyFaceGeometryArgs
+
+BodyFaceGeometryArgs is the request of [MethodBodyFaceGeometry](<#MethodBodyEdgeGeometry>): read exact surface geometry and optional trim loops for FaceKey on the body addressed by BodyKey \(preferred when non\-empty\) or BodyIndex. When AsNurbs is true, analytic surfaces \(plane, cylinder, cone, sphere, torus\) are losslessly promoted to rational NURBS \(kind "bspline"\).
+
+```go
+type BodyFaceGeometryArgs struct {
+    BodyIndex int    `json:"bodyIndex,omitempty"`
+    BodyKey   string `json:"bodyKey,omitempty"`
+    FaceKey   string `json:"faceKey"`
+    AsNurbs   bool   `json:"asNurbs,omitempty"`
+}
+```
+
+<a name="BodyFaceGeometryResult"></a>
+## type BodyFaceGeometryResult
+
+BodyFaceGeometryResult is the response of [MethodBodyFaceGeometry](<#MethodBodyEdgeGeometry>). Surface coordinates and poles are in database units \(cm\). Trimmed reports whether the face is bounded by explicit trim loops rather than its natural UV domain.
+
+```go
+type BodyFaceGeometryResult struct {
+    Surface types.BrepSurfaceDef `json:"surface"`
+    Trimmed bool                 `json:"trimmed"`
+    Loops   []types.BrepLoopDef  `json:"loops,omitempty"`
+}
+```
+
 <a name="BodyIndexArgs"></a>
 ## type BodyIndexArgs
 
@@ -21323,22 +21653,28 @@ type BodyIndexArgs struct {
 <a name="BodyInfo"></a>
 ## type BodyInfo
 
-BodyInfo is one body's summary in [MethodBodyList](<#MethodCommandsList>)'s result. Name is the body's display name \("Solid1" by default, overridable with [MethodBodyRename](<#MethodCommandsList>)\); Visible reports whether it is shown, toggled with [MethodBodySetVisible](<#MethodCommandsList>) — the body\-level API multi\-body workflows \(Combine, Split, Mold\) need to enumerate, rename and show/hide their results. Key is the body's persistent reference key \(stable across recompute\), the handle used to assign a color style; Style is the assigned color\-style name, empty when the body wears its plain appearance. MaterialID is the body's effective assigned material id — its own override if set, else the part\-default material — and is empty when no material is assigned; resolve it to properties with [MethodMaterialsGet](<#MethodCommandsList>). It is the read\-back counterpart of [MethodModelAssignMaterial](<#MethodCommandsList>) \(write\-only\), letting an analysis add\-in build a per\-body material model.
+BodyInfo is one body's summary in [MethodBodyList](<#MethodCommandsList>)'s result \(unified across wire, surface, solid, and composite bodies — G7\). Name is the body's display name \("Solid1" / "Srf1" by default, overridable with [MethodBodyRename](<#MethodCommandsList>)\); Visible reports whether it is shown, toggled with [MethodBodySetVisible](<#MethodCommandsList>). Key is the body's persistent reference key \(stable across recompute\). FeatureID and FeatureName identify the producer feature; Kind classifies the body as "wire", "surface", "solid", or "composite"; FaceKeys and EdgeKeys carry the body's persistent topology keys; CollectionID links to a browser collection/layer when assigned. Coordinates on body queries are in cm.
 
 ```go
 type BodyInfo struct {
-    Index      int    `json:"index"`
-    Name       string `json:"name"`
-    Solid      bool   `json:"solid"`
-    Visible    bool   `json:"visible"`
-    Faces      int    `json:"faces"`
-    Edges      int    `json:"edges"`
-    Vertices   int    `json:"vertices"`
-    Shells     int    `json:"shells"`
-    Wires      int    `json:"wires"`
-    Key        string `json:"key,omitempty"`
-    Style      string `json:"style,omitempty"`
-    MaterialID string `json:"materialID,omitempty"`
+    Index        int      `json:"index"`
+    Name         string   `json:"name"`
+    Solid        bool     `json:"solid"`
+    Visible      bool     `json:"visible"`
+    Faces        int      `json:"faces"`
+    Edges        int      `json:"edges"`
+    Vertices     int      `json:"vertices"`
+    Shells       int      `json:"shells"`
+    Wires        int      `json:"wires"`
+    Key          string   `json:"key,omitempty"`
+    Style        string   `json:"style,omitempty"`
+    MaterialID   string   `json:"materialID,omitempty"`
+    FeatureID    uint64   `json:"featureId,omitempty"`
+    FeatureName  string   `json:"featureName,omitempty"`
+    Kind         string   `json:"kind,omitempty"`
+    FaceKeys     []string `json:"faceKeys,omitempty"`
+    EdgeKeys     []string `json:"edgeKeys,omitempty"`
+    CollectionID string   `json:"collectionId,omitempty"`
 }
 ```
 
@@ -21380,20 +21716,21 @@ type BodyPhysicalPropertiesArgs struct {
 <a name="BodyRangeBoxArgs"></a>
 ## type BodyRangeBoxArgs
 
-BodyRangeBoxArgs is the request of [MethodBodyRangeBox](<#MethodCommandsList>): the topology box by default, the tessellation\-tight box with Precise, the minimal oriented box with Oriented.
+BodyRangeBoxArgs is the request of [MethodBodyRangeBox](<#MethodCommandsList>): the fast topology box by default \(may be loose for curved/NURBS bodies\), the curve/surface\-tight extrema box with Precise, or the minimal oriented box with Oriented. BodyKey takes precedence over BodyIndex when non\-empty. All returned coordinates are in database units \(cm\).
 
 ```go
 type BodyRangeBoxArgs struct {
-    BodyIndex int  `json:"bodyIndex"`
-    Precise   bool `json:"precise,omitempty"`
-    Oriented  bool `json:"oriented,omitempty"`
+    BodyIndex int    `json:"bodyIndex"`
+    BodyKey   string `json:"bodyKey,omitempty"`
+    Precise   bool   `json:"precise,omitempty"`
+    Oriented  bool   `json:"oriented,omitempty"`
 }
 ```
 
 <a name="BodyRangeBoxResult"></a>
 ## type BodyRangeBoxResult
 
-BodyRangeBoxResult is the response of [MethodBodyRangeBox](<#MethodCommandsList>): Min/Max for the axis\-aligned forms; Corner plus the three edge vectors for the oriented one.
+BodyRangeBoxResult is the response of [MethodBodyRangeBox](<#MethodCommandsList>) in database units \(cm\): Min/Max for the axis\-aligned forms; Corner plus the three edge vectors for the oriented form.
 
 ```go
 type BodyRangeBoxResult struct {
@@ -21714,6 +22051,30 @@ type BrepSilhouetteArgs struct {
     ViewDirection []float64   `json:"viewDirection"`
     // IncludeBoundary keeps silhouette runs lying on the face's own edges.
     IncludeBoundary bool `json:"includeBoundary,omitempty"`
+}
+```
+
+<a name="BrepToDefinitionArgs"></a>
+## type BrepToDefinitionArgs
+
+BrepToDefinitionArgs is the request of [MethodBrepToDefinition](<#MethodBodyEdgeGeometry>): export the body addressed by BodyKey \(preferred when non\-empty\) or BodyIndex into a round\-trippable \[types.BrepBodyDefinition\] \(coordinates in cm\). When AsNurbs is true, analytic faces and edges are promoted to exact rational NURBS.
+
+```go
+type BrepToDefinitionArgs struct {
+    BodyIndex int    `json:"bodyIndex,omitempty"`
+    BodyKey   string `json:"bodyKey,omitempty"`
+    AsNurbs   bool   `json:"asNurbs,omitempty"`
+}
+```
+
+<a name="BrepToDefinitionResult"></a>
+## type BrepToDefinitionResult
+
+BrepToDefinitionResult is the response of [MethodBrepToDefinition](<#MethodBodyEdgeGeometry>). All coordinates and control points in Definition are in database units \(cm\).
+
+```go
+type BrepToDefinitionResult struct {
+    Definition types.BrepBodyDefinition `json:"definition"`
 }
 ```
 
@@ -22224,6 +22585,105 @@ type CloseWebDialogArgs struct {
 }
 ```
 
+<a name="CollectionResult"></a>
+## type CollectionResult
+
+CollectionResult is the single\-collection response of create/rename/assignBodies/setProperties.
+
+```go
+type CollectionResult struct {
+    Collection BodyCollectionInfo `json:"collection"`
+}
+```
+
+<a name="CollectionsAssignBodiesArgs"></a>
+## type CollectionsAssignBodiesArgs
+
+CollectionsAssignBodiesArgs is the request of [MethodCollectionsAssignBodies](<#MethodCollectionsList>). Mode is "replace" \(default\), "add", or "remove".
+
+```go
+type CollectionsAssignBodiesArgs struct {
+    ID       string   `json:"id"`
+    BodyKeys []string `json:"bodyKeys"`
+    Mode     string   `json:"mode,omitempty"`
+}
+```
+
+<a name="CollectionsCreateArgs"></a>
+## type CollectionsCreateArgs
+
+CollectionsCreateArgs is the request of [MethodCollectionsCreate](<#MethodCollectionsList>). Visible defaults to true when nil.
+
+```go
+type CollectionsCreateArgs struct {
+    Name          string       `json:"name"`
+    Visible       *bool        `json:"visible,omitempty"`
+    Color         *types.Color `json:"color,omitempty"`
+    ReferenceLock bool         `json:"referenceLock,omitempty"`
+    BodyKeys      []string     `json:"bodyKeys,omitempty"`
+}
+```
+
+<a name="CollectionsDeleteArgs"></a>
+## type CollectionsDeleteArgs
+
+CollectionsDeleteArgs is the request of [MethodCollectionsDelete](<#MethodCollectionsList>).
+
+```go
+type CollectionsDeleteArgs struct {
+    ID string `json:"id"`
+}
+```
+
+<a name="CollectionsDeleteResult"></a>
+## type CollectionsDeleteResult
+
+CollectionsDeleteResult is the response of [MethodCollectionsDelete](<#MethodCollectionsList>).
+
+```go
+type CollectionsDeleteResult struct {
+    ID      string `json:"id"`
+    Deleted bool   `json:"deleted"`
+}
+```
+
+<a name="CollectionsListResult"></a>
+## type CollectionsListResult
+
+CollectionsListResult is the response of [MethodCollectionsList](<#MethodCollectionsList>).
+
+```go
+type CollectionsListResult struct {
+    Collections []BodyCollectionInfo `json:"collections,omitempty"`
+}
+```
+
+<a name="CollectionsRenameArgs"></a>
+## type CollectionsRenameArgs
+
+CollectionsRenameArgs is the request of [MethodCollectionsRename](<#MethodCollectionsList>).
+
+```go
+type CollectionsRenameArgs struct {
+    ID   string `json:"id"`
+    Name string `json:"name"`
+}
+```
+
+<a name="CollectionsSetPropertiesArgs"></a>
+## type CollectionsSetPropertiesArgs
+
+CollectionsSetPropertiesArgs is the request of [MethodCollectionsSetProperties](<#MethodCollectionsList>). Omitted pointer fields preserve their existing values.
+
+```go
+type CollectionsSetPropertiesArgs struct {
+    ID            string       `json:"id"`
+    Visible       *bool        `json:"visible,omitempty"`
+    Color         *types.Color `json:"color,omitempty"`
+    ReferenceLock *bool        `json:"referenceLock,omitempty"`
+}
+```
+
 <a name="ColorMapperInfo"></a>
 ## type ColorMapperInfo
 
@@ -22645,6 +23105,52 @@ ContextMenuItemSpec is one injected context\-menu entry: the label shown and the
 type ContextMenuItemSpec struct {
     Label     string `json:"label"`
     CommandID string `json:"commandId"`
+}
+```
+
+<a name="ContinuityEntityRef"></a>
+## type ContinuityEntityRef
+
+ContinuityEntityRef addresses one side of a continuity check \(either a surface edge via BodyKey/BodyIndex \+ EdgeKey/FaceKey, or a curve endpoint with Endpoint set to "start" or "end"\).
+
+```go
+type ContinuityEntityRef struct {
+    BodyIndex int    `json:"bodyIndex,omitempty"`
+    BodyKey   string `json:"bodyKey,omitempty"`
+    EdgeKey   string `json:"edgeKey,omitempty"`
+    FaceKey   string `json:"faceKey,omitempty"`
+    // Endpoint selects curve-curve endpoint mode: "start", "end", or empty (auto/surface-edge).
+    Endpoint string `json:"endpoint,omitempty"`
+}
+```
+
+<a name="ContinuitySample"></a>
+## type ContinuitySample
+
+ContinuitySample is one evaluated station along a surface seam or at a curve endpoint junction. PointA/PointB and G0Gap are in database units \(cm\).
+
+```go
+type ContinuitySample struct {
+    T          float64    `json:"t"`
+    PointA     [3]float64 `json:"pointA"`
+    PointB     [3]float64 `json:"pointB"`
+    G0Gap      float64    `json:"g0Gap"`
+    G1AngleDeg float64    `json:"g1AngleDeg"`
+    G2CurvDiff float64    `json:"g2CurvDiff"`
+    G3RateDiff float64    `json:"g3RateDiff,omitempty"`
+}
+```
+
+<a name="ContinuityTolerances"></a>
+## type ContinuityTolerances
+
+ContinuityTolerances sets the pass/fail thresholds for [MethodAnalysisContinuity](<#MethodAnalysisContinuity>). Position is in database units \(cm\); TangentDeg is in degrees; CurvatureRel is dimensionless under the chosen CurvatureNormalization.
+
+```go
+type ContinuityTolerances struct {
+    Position     float64 `json:"position,omitempty"`
+    TangentDeg   float64 `json:"tangentDeg,omitempty"`
+    CurvatureRel float64 `json:"curvatureRel,omitempty"`
 }
 ```
 
@@ -23672,6 +24178,83 @@ type DesignViewsResult struct {
 }
 ```
 
+<a name="DeviationMapArgs"></a>
+## type DeviationMapArgs
+
+DeviationMapArgs is the request of [MethodInspectDeviationMap](<#MethodInspectSetDiagnosticShading>): measure surface/face deviation between Source and Target geometry. MaxDisplayDistance is in database units \(cm\).
+
+```go
+type DeviationMapArgs struct {
+    SourceBodyKey      string   `json:"sourceBodyKey,omitempty"`
+    SourceFaceKeys     []string `json:"sourceFaceKeys,omitempty"`
+    TargetBodyKey      string   `json:"targetBodyKey,omitempty"`
+    TargetFaceKeys     []string `json:"targetFaceKeys,omitempty"`
+    SampleDensity      int      `json:"sampleDensity,omitempty"`
+    MaxDisplayDistance float64  `json:"maxDisplayDistance,omitempty"`
+    ShowOverlay        bool     `json:"showOverlay,omitempty"`
+}
+```
+
+<a name="DeviationMapResult"></a>
+## type DeviationMapResult
+
+DeviationMapResult is the response of [MethodInspectDeviationMap](<#MethodInspectSetDiagnosticShading>). Unit is explicitly reported \("cm"\); MaxDeviation, MeanDeviation, RmsDeviation, and sample points/distances are in that unit.
+
+```go
+type DeviationMapResult struct {
+    Unit          string            `json:"unit"`
+    MaxDeviation  float64           `json:"maxDeviation"`
+    MeanDeviation float64           `json:"meanDeviation"`
+    RmsDeviation  float64           `json:"rmsDeviation"`
+    SampleCount   int               `json:"sampleCount"`
+    Samples       []DeviationSample `json:"samples,omitempty"`
+}
+```
+
+<a name="DeviationSample"></a>
+## type DeviationSample
+
+DeviationSample is one evaluated deviation station. Point, Distance, and SignedDistance are in database units \(cm\).
+
+```go
+type DeviationSample struct {
+    Point          [3]float64 `json:"point"`
+    Distance       float64    `json:"distance"`
+    SignedDistance float64    `json:"signedDistance,omitempty"`
+}
+```
+
+<a name="DiagnosticShadingArgs"></a>
+## type DiagnosticShadingArgs
+
+DiagnosticShadingArgs is the request of [MethodInspectSetDiagnosticShading](<#MethodInspectSetDiagnosticShading>). Mode is "off" | "zebra" | "isophotes" | "gaussianCurvature" | "meanCurvature" | "minRadius" | "draft". BodyKeys/FaceKeys optionally scope shading to a subset of geometry \(empty applies to all visible bodies\).
+
+```go
+type DiagnosticShadingArgs struct {
+    Mode            string    `json:"mode"`
+    BodyKeys        []string  `json:"bodyKeys,omitempty"`
+    FaceKeys        []string  `json:"faceKeys,omitempty"`
+    StripeCount     int       `json:"stripeCount,omitempty"`
+    StripeDirection []float64 `json:"stripeDirection,omitempty"`
+    PullDirection   []float64 `json:"pullDirection,omitempty"`
+    DraftAngleDeg   float64   `json:"draftAngleDeg,omitempty"`
+    MinValue        *float64  `json:"minValue,omitempty"`
+    MaxValue        *float64  `json:"maxValue,omitempty"`
+}
+```
+
+<a name="DiagnosticShadingResult"></a>
+## type DiagnosticShadingResult
+
+DiagnosticShadingResult is the response of [MethodInspectSetDiagnosticShading](<#MethodInspectSetDiagnosticShading>).
+
+```go
+type DiagnosticShadingResult struct {
+    Mode   string `json:"mode"`
+    Active bool   `json:"active"`
+}
+```
+
 <a name="Dimension3DInfo"></a>
 ## type Dimension3DInfo
 
@@ -24316,13 +24899,14 @@ type EditCommittedEvent struct {
 <a name="EditFeatureArgs"></a>
 ## type EditFeatureArgs
 
-EditFeatureArgs is the request of [MethodFeaturesEdit](<#MethodCommandsList>): edit the feature in place — set editable scalars AND/OR re\-pick its geometric references. Every edit \(scalar parse, slot resolution\) is validated before ANY is applied, so a failed batch \(bad value, unbindable key, wrong slot kind\) leaves the definition untouched; then the part recomputes once. Scalar indices come from [FeatureDetail.Scalars](<#FeatureDetail>); Repick slot indices from [FeatureDetail.Slots](<#FeatureDetail>).
+EditFeatureArgs is the request of [MethodFeaturesEdit](<#MethodCommandsList>): edit the feature in place — set editable scalars, re\-pick its geometric references, and/or apply a JSON merge\-patch Args object over its effective featureargs. Every edit \(scalar parse, slot resolution, args patch\) is validated before ANY is applied, so a failed batch leaves the definition untouched; then the part recomputes once. Scalar indices come from [FeatureDetail.Scalars](<#FeatureDetail>); Repick slot indices from [FeatureDetail.Slots](<#FeatureDetail>).
 
 ```go
 type EditFeatureArgs struct {
     ID      uint64          `json:"id"`
     Scalars []ScalarEdit    `json:"scalars,omitempty"`
     Repick  []FeatureRepick `json:"repick,omitempty"`
+    Args    json.RawMessage `json:"args,omitempty"`
 }
 ```
 
@@ -24735,14 +25319,31 @@ type ExpressionWithTypeArgs struct {
 }
 ```
 
+<a name="FaceCurvatureSample"></a>
+## type FaceCurvatureSample
+
+FaceCurvatureSample holds principal, Gaussian, and mean curvature at one \(u, v\) sample point on a face. K1/K2/Mean are in 1/cm; Gaussian is in 1/cm²; Dir1/Dir2 are unit principal curvature direction vectors.
+
+```go
+type FaceCurvatureSample struct {
+    K1       float64    `json:"k1"`
+    K2       float64    `json:"k2"`
+    Dir1     [3]float64 `json:"dir1"`
+    Dir2     [3]float64 `json:"dir2"`
+    Gaussian float64    `json:"gaussian"`
+    Mean     float64    `json:"mean"`
+}
+```
+
 <a name="FaceEvaluateArgs"></a>
 ## type FaceEvaluateArgs
 
-FaceEvaluateArgs is the request of [MethodBodyFaceEvaluate](<#MethodCommandsList>): a batched evaluation of one face's surface, addressed by reference key. Inputs is a flat array — \(u, v\) parameter pairs for the parametric modes, or \(x, y, z\) point triples \(database units, cm\) for closestPoint. Batching matters: callers that sample a surface densely \(surface\-following toolpaths, drop\-cutter projection\) issue one request, not one per point.
+FaceEvaluateArgs is the request of [MethodBodyFaceEvaluate](<#MethodCommandsList>): a batched evaluation of one face's surface, addressed by reference key. BodyKey \(preferred when non\-empty\) or BodyIndex selects the body. Inputs is a flat array — \(u, v\) parameter pairs for the parametric modes, or \(x, y, z\) point triples \(database units, cm\) for closestPoint. Batching matters: callers that sample a surface densely \(surface\-following toolpaths, drop\-cutter projection\) issue one request, not one per point.
 
 ```go
 type FaceEvaluateArgs struct {
     BodyIndex int       `json:"bodyIndex"`
+    BodyKey   string    `json:"bodyKey,omitempty"`
     FaceKey   string    `json:"faceKey"`
     Mode      string    `json:"mode"`
     Inputs    []float64 `json:"inputs,omitempty"`
@@ -24752,16 +25353,18 @@ type FaceEvaluateArgs struct {
 <a name="FaceEvaluateResult"></a>
 ## type FaceEvaluateResult
 
-FaceEvaluateResult is the response of [MethodBodyFaceEvaluate](<#MethodCommandsList>). Only the arrays relevant to the requested mode are populated; each is flat and parallel to the inputs \(xyz triples for points/normals/tangents, uv pairs for UVs\). ParamRange is always returned as \[uMin, vMin, uMax, vMax\] \(infinite surface domains are clamped to a finite window\). Points and tangents are in database units \(cm\); normals are unit vectors.
+FaceEvaluateResult is the response of [MethodBodyFaceEvaluate](<#MethodCommandsList>). Only the arrays relevant to the requested mode are populated; each is parallel to the inputs \(flat xyz triples for points/normals/tangents, uv pairs for UVs, per\-sample structs for curvature/secondDerivatives\). ParamRange is always returned as \[uMin, vMin, uMax, vMax\] \(infinite surface domains are clamped to a finite window\). Points and tangents are in database units \(cm\); normals are unit vectors.
 
 ```go
 type FaceEvaluateResult struct {
-    Points     []float64 `json:"points,omitempty"`
-    Normals    []float64 `json:"normals,omitempty"`
-    UTangents  []float64 `json:"uTangents,omitempty"`
-    VTangents  []float64 `json:"vTangents,omitempty"`
-    UVs        []float64 `json:"uvs,omitempty"`
-    ParamRange []float64 `json:"paramRange"`
+    Points            []float64                    `json:"points,omitempty"`
+    Normals           []float64                    `json:"normals,omitempty"`
+    UTangents         []float64                    `json:"uTangents,omitempty"`
+    VTangents         []float64                    `json:"vTangents,omitempty"`
+    UVs               []float64                    `json:"uvs,omitempty"`
+    Curvature         []FaceCurvatureSample        `json:"curvature,omitempty"`
+    SecondDerivatives []FaceSecondDerivativeSample `json:"secondDerivatives,omitempty"`
+    ParamRange        []float64                    `json:"paramRange"`
 }
 ```
 
@@ -24775,6 +25378,19 @@ type FaceFacetsArgs struct {
     BodyIndex int     `json:"bodyIndex"`
     FaceKey   string  `json:"faceKey"`
     Tolerance float64 `json:"tolerance"`
+}
+```
+
+<a name="FaceSecondDerivativeSample"></a>
+## type FaceSecondDerivativeSample
+
+FaceSecondDerivativeSample holds the second partial derivatives ∂²S/∂u², ∂²S/∂u∂v, and ∂²S/∂v² at one \(u, v\) sample point \(in cm per unit parameter²\).
+
+```go
+type FaceSecondDerivativeSample struct {
+    Duu [3]float64 `json:"duu"`
+    Duv [3]float64 `json:"duv"`
+    Dvv [3]float64 `json:"dvv"`
 }
 ```
 
@@ -24840,17 +25456,63 @@ type FacetTolerancesResult struct {
 }
 ```
 
+<a name="FeatureAddResult"></a>
+## type FeatureAddResult
+
+FeatureAddResult is the canonical typed envelope returned by [MethodFeaturesAdd](<#MethodCommandsList>) carrying the placed feature identity, effective args, resolved inputs, and produced/superseded body & topology keys \(G4\).
+
+```go
+type FeatureAddResult struct {
+    FeatureInfo
+    Args    json.RawMessage   `json:"args,omitempty"`
+    Inputs  []FeatureInputRef `json:"inputs,omitempty"`
+    Outputs *FeatureOutputs   `json:"outputs,omitempty"`
+}
+```
+
+<a name="FeatureDependenciesArgs"></a>
+## type FeatureDependenciesArgs
+
+FeatureDependenciesArgs is the request of [MethodFeaturesDependencies](<#MethodFeaturesDependencies>): query upstream inputs and downstream dependents of feature ID \(Document 0 ⇒ active\).
+
+```go
+type FeatureDependenciesArgs struct {
+    Document uint64 `json:"document,omitempty"`
+    ID       uint64 `json:"id"`
+}
+```
+
+<a name="FeatureDependenciesResult"></a>
+## type FeatureDependenciesResult
+
+FeatureDependenciesResult is the response of [MethodFeaturesDependencies](<#MethodFeaturesDependencies>): typed upstream feature/sketch/parameter/work\-plane IDs and downstream dependent feature/sketch IDs.
+
+```go
+type FeatureDependenciesResult struct {
+    ID                  uint64   `json:"id"`
+    FeatureIDs          []uint64 `json:"featureIds,omitempty"`
+    SketchIDs           []uint64 `json:"sketchIds,omitempty"`
+    ParameterIDs        []uint64 `json:"parameterIds,omitempty"`
+    WorkPlaneIDs        []uint64 `json:"workPlaneIds,omitempty"`
+    DependentFeatureIDs []uint64 `json:"dependentFeatureIds,omitempty"`
+    DependentSketchIDs  []uint64 `json:"dependentSketchIds,omitempty"`
+}
+```
+
 <a name="FeatureDetail"></a>
 ## type FeatureDetail
 
-FeatureDetail is one placed feature with its history position and the editable inputs [MethodFeaturesEdit](<#MethodCommandsList>) accepts: scalar fields \([FeatureScalar](<#FeatureScalar>)\) and re\-pickable geometry slots \([FeatureSlot](<#FeatureSlot>)\). Both are empty for features whose definition exposes nothing of that kind \(e.g. a cosmetic feature has neither\).
+FeatureDetail is one placed feature with its history position, effective args, resolved inputs/outputs, and the editable inputs [MethodFeaturesEdit](<#MethodCommandsList>) accepts: scalar fields \([FeatureScalar](<#FeatureScalar>)\) and re\-pickable geometry slots \([FeatureSlot](<#FeatureSlot>)\).
 
 ```go
 type FeatureDetail struct {
     FeatureInfo
-    Index   int             `json:"index"`
-    Scalars []FeatureScalar `json:"scalars,omitempty"`
-    Slots   []FeatureSlot   `json:"slots,omitempty"`
+    Index   int               `json:"index"`
+    Scalars []FeatureScalar   `json:"scalars,omitempty"`
+    Slots   []FeatureSlot     `json:"slots,omitempty"`
+    Args    json.RawMessage   `json:"args,omitempty"`
+    Inputs  []FeatureInputRef `json:"inputs,omitempty"`
+    Outputs *FeatureOutputs   `json:"outputs,omitempty"`
 }
 ```
 
@@ -24907,6 +25569,22 @@ type FeatureInfo struct {
 }
 ```
 
+<a name="FeatureInputRef"></a>
+## type FeatureInputRef
+
+FeatureInputRef is one resolved upstream reference read by a placed feature \(G4, Unified UX \(FeatureId, ReferenceKey\) contract\).
+
+```go
+type FeatureInputRef struct {
+    Slot         string `json:"slot"`
+    Kind         string `json:"kind"`
+    FeatureID    uint64 `json:"featureId,omitempty"`
+    SketchIndex  *int   `json:"sketchIndex,omitempty"`
+    ReferenceKey string `json:"referenceKey,omitempty"`
+    ParameterID  uint64 `json:"parameterId,omitempty"`
+}
+```
+
 <a name="FeatureKindInfo"></a>
 ## type FeatureKindInfo
 
@@ -24934,6 +25612,21 @@ type FeatureLifecycleEvent struct {
     Feature  uint64 `json:"feature"`
     Name     string `json:"name,omitempty"`
     Kind     string `json:"kind,omitempty"`
+}
+```
+
+<a name="FeatureOutputs"></a>
+## type FeatureOutputs
+
+FeatureOutputs summarizes the topology keys produced \(and superseded\) by a placed feature so callers do not have to re\-list bodies after add/edit \(G4\).
+
+```go
+type FeatureOutputs struct {
+    BodyIndex          *int     `json:"bodyIndex,omitempty"`
+    BodyKey            string   `json:"bodyKey,omitempty"`
+    FaceKeys           []string `json:"faceKeys,omitempty"`
+    EdgeKeys           []string `json:"edgeKeys,omitempty"`
+    SupersededBodyKeys []string `json:"supersededBodyKeys,omitempty"`
 }
 ```
 
@@ -24972,15 +25665,17 @@ type FeatureRepick struct {
 <a name="FeatureScalar"></a>
 ## type FeatureScalar
 
-FeatureScalar describes one editable scalar of a placed feature — a distance, radius, angle, or pattern count — mirroring [WorkPlaneScalar](<#WorkPlaneScalar>): its slot Index, Label, the Unit its value is shown in \("mm", "deg", …\), and the current Value in that unit. Integer marks a whole\-number input \(a pattern count\). An edit sets it via [ScalarEdit](<#ScalarEdit>) keyed on Index.
+FeatureScalar describes one editable scalar of a placed feature — a distance, radius, angle, or pattern count — mirroring [WorkPlaneScalar](<#WorkPlaneScalar>): its slot Index, Label, the Unit its value is shown in \("mm", "deg", …\), the current Value in that unit, and optional Expression / ParameterID linking it to the part Parameters table. Integer marks a whole\-number input \(a pattern count\). An edit sets it via [ScalarEdit](<#ScalarEdit>) keyed on Index.
 
 ```go
 type FeatureScalar struct {
-    Index   int     `json:"index"`
-    Label   string  `json:"label"`
-    Unit    string  `json:"unit,omitempty"`
-    Value   float64 `json:"value"`
-    Integer bool    `json:"integer,omitempty"`
+    Index       int     `json:"index"`
+    Label       string  `json:"label"`
+    Unit        string  `json:"unit,omitempty"`
+    Value       float64 `json:"value"`
+    Integer     bool    `json:"integer,omitempty"`
+    Expression  string  `json:"expression,omitempty"`
+    ParameterID uint64  `json:"parameterId,omitempty"`
 }
 ```
 
@@ -25324,6 +26019,81 @@ type FontFace struct {
     Style  string `json:"style,omitempty"`
     Source string `json:"source"`         // "embedded" | "system"
     Path   string `json:"path,omitempty"` // system fonts only: the file to embed on select
+}
+```
+
+<a name="FreeformCageEdge"></a>
+## type FreeformCageEdge
+
+FreeformCageEdge describes one creased edge of a Freeform control cage.
+
+```go
+type FreeformCageEdge struct {
+    A         int     `json:"a"`
+    B         int     `json:"b"`
+    Sharpness float64 `json:"sharpness"`
+}
+```
+
+<a name="FreeformCageFace"></a>
+## type FreeformCageFace
+
+FreeformCageFace describes one polygonal face of a Freeform control cage by ordered vertex indices.
+
+```go
+type FreeformCageFace struct {
+    Vertices []int `json:"vertices"`
+}
+```
+
+<a name="FreeformConvertToNurbsArgs"></a>
+## type FreeformConvertToNurbsArgs
+
+FreeformConvertToNurbsArgs is the request of [MethodFreeformConvertToNurbs](<#MethodFreeformConvertToNurbs>). ID names the placed Freeform feature; Replace \(default false\) suppresses the source cage body in favor of the NURBS patches; Name optionally names the resulting feature.
+
+```go
+type FreeformConvertToNurbsArgs struct {
+    ID      uint64 `json:"id"`
+    Replace bool   `json:"replace,omitempty"`
+    Name    string `json:"name,omitempty"`
+}
+```
+
+<a name="FreeformConvertToNurbsResult"></a>
+## type FreeformConvertToNurbsResult
+
+FreeformConvertToNurbsResult is the response of [MethodFreeformConvertToNurbs](<#MethodFreeformConvertToNurbs>).
+
+```go
+type FreeformConvertToNurbsResult struct {
+    Feature FeatureDetail  `json:"feature"`
+    Outputs FeatureOutputs `json:"outputs"`
+}
+```
+
+<a name="FreeformGetCageArgs"></a>
+## type FreeformGetCageArgs
+
+FreeformGetCageArgs is the request of [MethodFreeformGetCage](<#MethodFreeformConvertToNurbs>).
+
+```go
+type FreeformGetCageArgs struct {
+    ID uint64 `json:"id"`
+}
+```
+
+<a name="FreeformGetCageResult"></a>
+## type FreeformGetCageResult
+
+FreeformGetCageResult is the response of [MethodFreeformGetCage](<#MethodFreeformConvertToNurbs>). Vertex coordinates are \[x, y, z\] in database units \(cm\).
+
+```go
+type FreeformGetCageResult struct {
+    ID           uint64             `json:"id"`
+    Level        int                `json:"level"`
+    Vertices     [][3]float64       `json:"vertices"`
+    Faces        []FreeformCageFace `json:"faces"`
+    CreasedEdges []FreeformCageEdge `json:"creasedEdges,omitempty"`
 }
 ```
 
@@ -28760,7 +29530,7 @@ type ParameterUpdateArgs struct {
 <a name="PartDesignViewInfo"></a>
 ## type PartDesignViewInfo
 
-PartDesignViewInfo describes one persisted part view. IDs are nonzero, unique within the part and stable across save and reopen. Primary is the built\-in view and remains present. A new part lists Primary, Isometric, Front, Top and Right in that order. BuiltIn marks those initial entries. Exactly one view is active. Names are nonempty, contain no NUL, and are unique by exact spelling within the part; case differences remain distinct. Camera is absent until one is captured. Body visibility is addressed by sorted, distinct persistent body keys; an empty set is encoded as an empty array. Origin datum visibility is not a body override. StandardOrientation identifies a standard orientation when no camera has been captured; zero means no standard orientation. A captured camera takes precedence. Activating a view applies its stored camera and body visibility together; an unresolved reference is an error and does not change the active view. Example: \`view := wire.PartDesignViewInfo\{ID: 1, Name: "Primary", Primary: true, Active: true\}\`.
+PartDesignViewInfo describes one persisted part view. IDs are nonzero, unique within the part and stable across save and reopen. Primary is the built\-in view and remains present. A new part lists Primary, Isometric, Front, Top and Right in that order. BuiltIn marks those initial entries. Exactly one view is active. Names are nonempty, contain no NUL, and are unique by exact spelling within the part; case differences remain distinct. Camera is absent until one is captured. Body visibility is addressed by sorted, distinct persistent body keys; an empty set is encoded as an empty array. Origin datum visibility is not a body override. HiddenCollectionIDs lists sorted, distinct Browser Collection IDs hidden in this view and is omitted when empty. StandardOrientation identifies a standard orientation when no camera has been captured; zero means no standard orientation. A captured camera takes precedence. Activating a view applies its stored camera, body visibility, and collection visibility together; an unresolved reference is an error and does not change the active view. Example: \`view := wire.PartDesignViewInfo\{ID: 1, Name: "Primary", Primary: true, Active: true\}\`.
 
 ```go
 type PartDesignViewInfo struct {
@@ -28776,6 +29546,7 @@ type PartDesignViewInfo struct {
     StandardOrientation types.ViewOrientationTypeEnum `json:"standardOrientation,omitempty"`
     Camera              *types.PartDesignViewCamera   `json:"camera,omitempty"`
     HiddenBodyKeys      []string                      `json:"hiddenBodyKeys"`
+    HiddenCollectionIDs []string                      `json:"hiddenCollectionIds,omitempty"`
 }
 ```
 
@@ -31026,6 +31797,19 @@ type SetPartDesignViewBodyVisibilityArgs struct {
 }
 ```
 
+<a name="SetPartDesignViewCollectionVisibilityArgs"></a>
+## type SetPartDesignViewCollectionVisibilityArgs
+
+SetPartDesignViewCollectionVisibilityArgs changes Browser Collection/Layer visibility in the active view. CollectionIDs are distinct, nonempty collection IDs \(from [MethodCollectionsList](<#MethodCollectionsList>)\). An empty list means all current collections. Unknown or ambiguous IDs leave state unchanged. If the view is locked, the current display changes transiently but the stored view is not changed; otherwise the stored visibility changes with the display. Example: \`args := wire.SetPartDesignViewCollectionVisibilityArgs\{ID: 2, CollectionIDs: \[\]string\{"c1"\}, Visible: false\}\`.
+
+```go
+type SetPartDesignViewCollectionVisibilityArgs struct {
+    ID            uint64   `json:"id"`
+    CollectionIDs []string `json:"collectionIds"`
+    Visible       bool     `json:"visible"`
+}
+```
+
 <a name="SetPartDesignViewOptionsArgs"></a>
 ## type SetPartDesignViewOptionsArgs
 
@@ -31785,6 +32569,19 @@ type SketchArgs struct {
 }
 ```
 
+<a name="SketchAxisAlignment"></a>
+## type SketchAxisAlignment
+
+SketchAxisAlignment assigns the in\-plane projection of a referenced axis to either sketch X or sketch Y. Axis uses the same reference keys as [SketchOrientation](<#SketchOrientation>), or a persistent sketch\-line reference key. Reverse changes the chosen direction. A reference whose projection cannot define an in\-plane direction is rejected. Example: \`wire.SketchAxisAlignment\{Axis: "origin/axis/x", AxisIsX: true\}\`.
+
+```go
+type SketchAxisAlignment struct {
+    Axis    string `json:"axis"`
+    AxisIsX bool   `json:"axisIsX"`
+    Reverse bool   `json:"reverse"`
+}
+```
+
 <a name="SketchBlockDefinitionInfo"></a>
 ## type SketchBlockDefinitionInfo
 
@@ -31815,6 +32612,47 @@ type SketchBlockInfo struct {
     Scale       float64      `json:"scale"`
     EntityCount int          `json:"entityCount"`
     Color       *types.Color `json:"color,omitempty"`
+}
+```
+
+<a name="SketchCoordinateFrameArgs"></a>
+## type SketchCoordinateFrameArgs
+
+SketchCoordinateFrameArgs addresses one planar sketch by zero\-based index. Example: \`wire.SketchCoordinateFrameArgs\{SketchIndex: 0\}\`.
+
+```go
+type SketchCoordinateFrameArgs struct {
+    SketchIndex int `json:"sketchIndex"`
+}
+```
+
+<a name="SketchCoordinateFrameEdit"></a>
+## type SketchCoordinateFrameEdit
+
+SketchCoordinateFrameEdit changes one or both aspects of a finished planar sketch frame. Origin nil leaves the current origin unchanged. Alignment nil leaves the current axes unchanged. At least one aspect must be supplied. Geometry retains its sketch\-local coordinates, so changing the frame moves or rotates the sketch in world space. Preview never changes the document; commit applies the edit to the current model as one undoable document edit. ExpectedGeneration, when supplied, must match the current document generation or the host rejects the edit before mutation; clients can pass the generation returned by preview. Invalid sketch, reference, or frame inputs are rejected atomically. Dependent feature failures follow the host's normal feature\-health and quarantine rules. Example: \`wire.SketchCoordinateFrameEdit\{SketchIndex: 0, Origin: &wire.SketchFrameOrigin\{Position: \[\]float64\{1, 2, 0\}\}\}\`.
+
+```go
+type SketchCoordinateFrameEdit struct {
+    SketchIndex        int                  `json:"sketchIndex"`
+    ExpectedGeneration *uint64              `json:"expectedGeneration,omitempty"`
+    Origin             *SketchFrameOrigin   `json:"origin,omitempty"`
+    Alignment          *SketchAxisAlignment `json:"alignment,omitempty"`
+}
+```
+
+<a name="SketchCoordinateFrameView"></a>
+## type SketchCoordinateFrameView
+
+SketchCoordinateFrameView is the evaluated right\-handed world\-space frame. Generation is the sampled document generation for read or preview, and the adopted document generation for commit. Origin is in cm; XAxis, YAxis, and Normal are unit directions. Each contains exactly three finite values. It is returned by read, preview, and commit. Example: \`wire.SketchCoordinateFrameView\{SketchIndex: 0, Origin: \[\]float64\{0, 0, 0\}, XAxis: \[\]float64\{1, 0, 0\}, YAxis: \[\]float64\{0, 1, 0\}, Normal: \[\]float64\{0, 0, 1\}\}\`.
+
+```go
+type SketchCoordinateFrameView struct {
+    SketchIndex int       `json:"sketchIndex"`
+    Generation  uint64    `json:"generation"`
+    Origin      []float64 `json:"origin"`
+    XAxis       []float64 `json:"xAxis"`
+    YAxis       []float64 `json:"yAxis"`
+    Normal      []float64 `json:"normal"`
 }
 ```
 
@@ -31929,6 +32767,20 @@ SketchFormatModesView is the Format panel's armed creation state. It is the resu
 ```go
 type SketchFormatModesView struct {
     Modes types.SketchFormatModes `json:"modes"`
+}
+```
+
+<a name="SketchFrameOrigin"></a>
+## type SketchFrameOrigin
+
+SketchFrameOrigin chooses one origin source. Exactly one field is supplied: Position is a fixed world point in cm; DatumRef is a work\-point reference; TopologyKey is the hexadecimal persistent key of a model vertex or circular edge \(the latter means its center\); SketchEntityKey is the persistent key of a sketch point. References are re\-resolved on recompute. Dependency cycles, unsupported entity kinds, and unresolved references are rejected. Example: \`wire.SketchFrameOrigin\{Position: \[\]float64\{1, 2, 0\}\}\`.
+
+```go
+type SketchFrameOrigin struct {
+    Position        []float64 `json:"position,omitempty"`
+    DatumRef        string    `json:"datumRef,omitempty"`
+    TopologyKey     string    `json:"topologyKey,omitempty"`
+    SketchEntityKey string    `json:"sketchEntityKey,omitempty"`
 }
 ```
 
@@ -32336,6 +33188,78 @@ SuppressOccurrenceArgs is the request of [MethodAssemblySuppress](<#MethodComman
 type SuppressOccurrenceArgs struct {
     ID         uint64 `json:"id"`
     Suppressed bool   `json:"suppressed"`
+}
+```
+
+<a name="SymmetryGetArgs"></a>
+## type SymmetryGetArgs
+
+SymmetryGetArgs is the request of [MethodSymmetryGet](<#MethodSymmetrySet>) \(Document 0 ⇒ active\).
+
+```go
+type SymmetryGetArgs struct {
+    Document uint64 `json:"document,omitempty"`
+}
+```
+
+<a name="SymmetryRealizeArgs"></a>
+## type SymmetryRealizeArgs
+
+SymmetryRealizeArgs is the request of [MethodSymmetryRealize](<#MethodSymmetrySet>): commit an undoable Mirror \(and optional Stitch\) feature bound to WorkPlaneRef \(defaults to the active symmetry state when omitted\). StitchTolerance accepts a ScalarParameter expression \(e.g. "0.01 mm"\).
+
+```go
+type SymmetryRealizeArgs struct {
+    WorkPlaneRef    string   `json:"workPlaneRef,omitempty"`
+    TargetBodyKeys  []string `json:"targetBodyKeys,omitempty"`
+    CollectionID    string   `json:"collectionId,omitempty"`
+    Stitch          bool     `json:"stitch,omitempty"`
+    StitchTolerance string   `json:"stitchTolerance,omitempty"`
+    Name            string   `json:"name,omitempty"`
+}
+```
+
+<a name="SymmetryRealizeResult"></a>
+## type SymmetryRealizeResult
+
+SymmetryRealizeResult is the response of [MethodSymmetryRealize](<#MethodSymmetrySet>): the created associative Mirror feature, optional Stitch feature, and resulting body keys.
+
+```go
+type SymmetryRealizeResult struct {
+    MirrorFeature FeatureDetail  `json:"mirrorFeature"`
+    StitchFeature *FeatureDetail `json:"stitchFeature,omitempty"`
+    Outputs       FeatureOutputs `json:"outputs"`
+}
+```
+
+<a name="SymmetrySetArgs"></a>
+## type SymmetrySetArgs
+
+SymmetrySetArgs is the request of [MethodSymmetrySet](<#MethodSymmetrySet>). WorkPlaneRef names a Part work plane \("origin/plane/xz", "plane/N"\); CenterlineContinuity is "none", "g1", or "g2".
+
+```go
+type SymmetrySetArgs struct {
+    Enabled              bool     `json:"enabled"`
+    WorkPlaneRef         string   `json:"workPlaneRef,omitempty"`
+    TargetBodyKeys       []string `json:"targetBodyKeys,omitempty"`
+    CollectionID         string   `json:"collectionId,omitempty"`
+    CenterlineContinuity string   `json:"centerlineContinuity,omitempty"`
+    ShowZebra            bool     `json:"showZebra,omitempty"`
+}
+```
+
+<a name="SymmetryState"></a>
+## type SymmetryState
+
+SymmetryState is the response of [MethodSymmetrySet](<#MethodSymmetrySet>) and [MethodSymmetryGet](<#MethodSymmetrySet>).
+
+```go
+type SymmetryState struct {
+    Enabled              bool     `json:"enabled"`
+    WorkPlaneRef         string   `json:"workPlaneRef,omitempty"`
+    TargetBodyKeys       []string `json:"targetBodyKeys,omitempty"`
+    CollectionID         string   `json:"collectionId,omitempty"`
+    CenterlineContinuity string   `json:"centerlineContinuity,omitempty"`
+    ShowZebra            bool     `json:"showZebra,omitempty"`
 }
 ```
 
@@ -33355,11 +34279,15 @@ _, err := client.AddFeature(c.Features(), featureargs.Extrude{SketchIndex: 0, Di
 
 - [Constants](<#constants>)
 - [func Kinds\(\) \[\]string](<#Kinds>)
+- [type AlignSurface](<#AlignSurface>)
+  - [func \(AlignSurface\) Kind\(\) string](<#AlignSurface.Kind>)
 - [type Arg](<#Arg>)
   - [func All\(\) \[\]Arg](<#All>)
 - [type BendOptions](<#BendOptions>)
 - [type BendPart](<#BendPart>)
   - [func \(BendPart\) Kind\(\) string](<#BendPart.Kind>)
+- [type BlendCurve](<#BlendCurve>)
+  - [func \(BlendCurve\) Kind\(\) string](<#BlendCurve.Kind>)
 - [type Boss](<#Boss>)
   - [func \(Boss\) Kind\(\) string](<#Boss.Kind>)
 - [type BoundaryPatch](<#BoundaryPatch>)
@@ -33372,16 +34300,29 @@ _, err := client.AddFeature(c.Features(), featureargs.Extrude{SketchIndex: 0, Di
   - [func \(Coil\) Kind\(\) string](<#Coil.Kind>)
 - [type Combine](<#Combine>)
   - [func \(Combine\) Kind\(\) string](<#Combine.Kind>)
+- [type ConvertToBaseFeature](<#ConvertToBaseFeature>)
+  - [func \(ConvertToBaseFeature\) Kind\(\) string](<#ConvertToBaseFeature.Kind>)
 - [type CoreCavity](<#CoreCavity>)
   - [func \(CoreCavity\) Kind\(\) string](<#CoreCavity.Kind>)
 - [type CornerRoundEdgeSet](<#CornerRoundEdgeSet>)
+- [type CurveEndpointSnap](<#CurveEndpointSnap>)
+- [type CvCurve](<#CvCurve>)
+  - [func \(CvCurve\) Kind\(\) string](<#CvCurve.Kind>)
+- [type CvSculpt](<#CvSculpt>)
+  - [func \(CvSculpt\) Kind\(\) string](<#CvSculpt.Kind>)
+- [type CvSculptDelta](<#CvSculptDelta>)
+- [type CvSculptFalloff](<#CvSculptFalloff>)
 - [type DatumLabel](<#DatumLabel>)
+- [type Deform](<#Deform>)
+  - [func \(Deform\) Kind\(\) string](<#Deform.Kind>)
 - [type DeleteFace](<#DeleteFace>)
   - [func \(DeleteFace\) Kind\(\) string](<#DeleteFace.Kind>)
 - [type DirectEdit](<#DirectEdit>)
   - [func \(DirectEdit\) Kind\(\) string](<#DirectEdit.Kind>)
 - [type Draft](<#Draft>)
   - [func \(Draft\) Kind\(\) string](<#Draft.Kind>)
+- [type EditPointCurve](<#EditPointCurve>)
+  - [func \(EditPointCurve\) Kind\(\) string](<#EditPointCurve.Kind>)
 - [type Emboss](<#Emboss>)
   - [func \(Emboss\) Kind\(\) string](<#Emboss.Kind>)
 - [type Extend](<#Extend>)
@@ -33443,6 +34384,8 @@ _, err := client.AddFeature(c.Features(), featureargs.Extrude{SketchIndex: 0, Di
   - [func \(MoveFace\) Kind\(\) string](<#MoveFace.Kind>)
 - [type NetworkSurface](<#NetworkSurface>)
   - [func \(NetworkSurface\) Kind\(\) string](<#NetworkSurface.Kind>)
+- [type NonParametricBaseFeature](<#NonParametricBaseFeature>)
+  - [func \(NonParametricBaseFeature\) Kind\(\) string](<#NonParametricBaseFeature.Kind>)
 - [type PatternBoundary](<#PatternBoundary>)
 - [type PatternCircular](<#PatternCircular>)
   - [func \(PatternCircular\) Kind\(\) string](<#PatternCircular.Kind>)
@@ -33451,6 +34394,8 @@ _, err := client.AddFeature(c.Features(), featureargs.Extrude{SketchIndex: 0, Di
   - [func \(PatternRectangular\) Kind\(\) string](<#PatternRectangular.Kind>)
 - [type PatternSketchDriven](<#PatternSketchDriven>)
   - [func \(PatternSketchDriven\) Kind\(\) string](<#PatternSketchDriven.Kind>)
+- [type RebuildSurface](<#RebuildSurface>)
+  - [func \(RebuildSurface\) Kind\(\) string](<#RebuildSurface.Kind>)
 - [type ReplaceFace](<#ReplaceFace>)
   - [func \(ReplaceFace\) Kind\(\) string](<#ReplaceFace.Kind>)
 - [type Rest](<#Rest>)
@@ -33513,8 +34458,11 @@ _, err := client.AddFeature(c.Features(), featureargs.Extrude{SketchIndex: 0, Di
   - [func \(SplitSolid\) Kind\(\) string](<#SplitSolid.Kind>)
 - [type Stitch](<#Stitch>)
   - [func \(Stitch\) Kind\(\) string](<#Stitch.Kind>)
+- [type SurfaceFillet](<#SurfaceFillet>)
+  - [func \(SurfaceFillet\) Kind\(\) string](<#SurfaceFillet.Kind>)
 - [type SurfaceOffset](<#SurfaceOffset>)
   - [func \(SurfaceOffset\) Kind\(\) string](<#SurfaceOffset.Kind>)
+- [type SurfacingEntityRef](<#SurfacingEntityRef>)
 - [type Sweep](<#Sweep>)
   - [func \(Sweep\) Kind\(\) string](<#Sweep.Kind>)
 - [type SweepTwistStation](<#SweepTwistStation>)
@@ -33665,6 +34613,22 @@ const (
 )
 ```
 
+<a name="KindCvSculpt"></a>
+
+```go
+const (
+    KindCvSculpt             = "cvSculpt"
+    KindConvertToBaseFeature = "convertToBaseFeature"
+    KindSurfaceFillet        = "surfaceFillet"
+    KindAlignSurface         = "alignSurface"
+    KindRebuildSurface       = "rebuildSurface"
+    KindBlendCurve           = "blendCurve"
+    KindCvCurve              = "cvCurve"
+    KindEditPointCurve       = "editPointCurve"
+    KindDeform               = "deform"
+)
+```
+
 <a name="KindHull"></a>
 
 ```go
@@ -33683,6 +34647,12 @@ const KindLoft = "loft"
 const KindModelTolerance = "modelTolerance"
 ```
 
+<a name="KindNonParametricBaseFeature"></a>KindNonParametricBaseFeature promotes a transient B\-Rep body or inline BrepBodyDefinition into a persistent Part base feature \(ADR\-0044, Oblikovati/Oblikovati\#4246\).
+
+```go
+const KindNonParametricBaseFeature = "nonParametricBaseFeature"
+```
+
 <a name="Kinds"></a>
 ## func Kinds
 
@@ -33691,6 +34661,35 @@ func Kinds() []string
 ```
 
 Kinds returns the kind string of every promoted feature\-arg type \(see [All](<#All>)\).
+
+<a name="AlignSurface"></a>
+## type AlignSurface
+
+AlignSurface aligns a slave surface edge to a master surface edge with G0–G3 continuity \(KindAlignSurface\). Analytic master faces are losslessly promoted on demand. Continuity is "g0" | "g1" | "g2" | "g3"; ModifyMode is "edge" | "project" | "interior"; TangentScale and CurvatureScale accept ScalarParameter expressions.
+
+```go
+type AlignSurface struct {
+    MasterFeatureID uint64 `json:"masterFeatureId,omitempty"`
+    MasterFaceKey   string `json:"masterFaceKey"`
+    MasterEdgeKey   string `json:"masterEdgeKey"`
+    SlaveFeatureID  uint64 `json:"slaveFeatureId,omitempty"`
+    SlaveFaceKey    string `json:"slaveFaceKey"`
+    SlaveEdgeKey    string `json:"slaveEdgeKey"`
+    Continuity      string `json:"continuity"`
+    ModifyMode      string `json:"modifyMode,omitempty"`
+    TangentScale    string `json:"tangentScale,omitempty"`
+    CurvatureScale  string `json:"curvatureScale,omitempty"`
+}
+```
+
+<a name="AlignSurface.Kind"></a>
+### func \(AlignSurface\) Kind
+
+```go
+func (AlignSurface) Kind() string
+```
+
+Kind reports the feature kind AlignSurface creates.
 
 <a name="Arg"></a>
 ## type Arg
@@ -33763,6 +34762,37 @@ func (BendPart) Kind() string
 
 Kind reports the feature kind BendPart creates.
 
+<a name="BlendCurve"></a>
+## type BlendCurve
+
+BlendCurve creates an associative G0–G3 transition curve between two sketch curves or B\-Rep edges \(KindBlendCurve\). ContinuityA/B are "g0"|"g1"|"g2"|"g3"; AtA/AtB are "start"|"end"|"param" \(using TA/TB when "param"\); ScaleA/ScaleB accept ScalarParameter expressions.
+
+```go
+type BlendCurve struct {
+    CurveA      SurfacingEntityRef `json:"curveA"`
+    CurveB      SurfacingEntityRef `json:"curveB"`
+    ContinuityA string             `json:"continuityA"`
+    ContinuityB string             `json:"continuityB"`
+    AtA         string             `json:"atA,omitempty"`
+    AtB         string             `json:"atB,omitempty"`
+    TA          *float64           `json:"tA,omitempty"`
+    TB          *float64           `json:"tB,omitempty"`
+    ScaleA      string             `json:"scaleA,omitempty"`
+    ScaleB      string             `json:"scaleB,omitempty"`
+    FlipA       bool               `json:"flipA,omitempty"`
+    FlipB       bool               `json:"flipB,omitempty"`
+}
+```
+
+<a name="BlendCurve.Kind"></a>
+### func \(BlendCurve\) Kind
+
+```go
+func (BlendCurve) Kind() string
+```
+
+Kind reports the feature kind BlendCurve creates.
+
 <a name="Boss"></a>
 ## type Boss
 
@@ -33788,16 +34818,18 @@ Kind reports the feature kind Boss creates.
 <a name="BoundaryPatch"></a>
 ## type BoundaryPatch
 
-BoundaryPatch fills a closed loop with a surface patch \(KindBoundaryPatch\). The loop is either a planar sketch profile \(SketchIndex/ProfileIndex\) or a non\-planar 3D edge loop taken from existing surface\-body edges \(EdgeLoopRefs — reference keys of the boundary edges, \#1867\). Condition is the continuity the patch holds to the faces adjacent to the loop: free \(G0\), tangent \(G1\), or curvature \(G2, alias "continuous"\); tangent/curvature blend the patch into those faces. GuideRailRefs are optional interior curves the patch must interpolate; TangentWeight scales the tangent pull.
+BoundaryPatch fills a closed loop with a surface patch \(KindBoundaryPatch\). The loop is either a planar sketch profile \(SketchIndex/ProfileIndex\) or a non\-planar 3D edge loop taken from existing surface\-body edges \(EdgeLoopRefs — reference keys of the boundary edges, \#1867\). Condition is the continuity the patch holds to the faces adjacent to the loop: free \(G0\), tangent \(G1\), or curvature \(G2, alias "continuous"\); BoundaryContinuities supplies per\-edge G0–G3/implied continuity aligned with EdgeLoopRefs. Crown is an optional ScalarParameter expression for interior crown height. GuideRailRefs are optional interior curves the patch must interpolate; TangentWeight scales pull.
 
 ```go
 type BoundaryPatch struct {
-    SketchIndex   int      `json:"sketchIndex"`
-    ProfileIndex  int      `json:"profileIndex"`
-    Condition     string   `json:"condition,omitempty"`
-    EdgeLoopRefs  []string `json:"edgeLoopRefs,omitempty"`
-    GuideRailRefs []string `json:"guideRailRefs,omitempty"`
-    TangentWeight float64  `json:"tangentWeight,omitempty"`
+    SketchIndex          int      `json:"sketchIndex"`
+    ProfileIndex         int      `json:"profileIndex"`
+    Condition            string   `json:"condition,omitempty"`
+    EdgeLoopRefs         []string `json:"edgeLoopRefs,omitempty"`
+    GuideRailRefs        []string `json:"guideRailRefs,omitempty"`
+    TangentWeight        float64  `json:"tangentWeight,omitempty"`
+    Crown                string   `json:"crown,omitempty"`
+    BoundaryContinuities []string `json:"boundaryContinuities,omitempty"`
 }
 ```
 
@@ -33944,6 +34976,28 @@ func (Combine) Kind() string
 
 Kind reports the feature kind Combine creates.
 
+<a name="ConvertToBaseFeature"></a>
+## type ConvertToBaseFeature
+
+ConvertToBaseFeature explicitly bakes a procedural body into a NonParametricBaseFeature \(ADR\-0044\) when intentional history removal is requested \(KindConvertToBaseFeature\).
+
+```go
+type ConvertToBaseFeature struct {
+    BodyKey   string `json:"bodyKey"`
+    BodyIndex *int   `json:"bodyIndex,omitempty"`
+    Name      string `json:"name,omitempty"`
+}
+```
+
+<a name="ConvertToBaseFeature.Kind"></a>
+### func \(ConvertToBaseFeature\) Kind
+
+```go
+func (ConvertToBaseFeature) Kind() string
+```
+
+Kind reports the feature kind ConvertToBaseFeature creates.
+
 <a name="CoreCavity"></a>
 ## type CoreCavity
 
@@ -33978,6 +35032,101 @@ type CornerRoundEdgeSet struct {
 }
 ```
 
+<a name="CurveEndpointSnap"></a>
+## type CurveEndpointSnap
+
+CurveEndpointSnap binds a [CvCurve](<#CvCurve>) or [EditPointCurve](<#EditPointCurve>) start/end point associatively to an existing 2D/3D sketch entity or B\-Rep edge with G0–G3 continuity. At is "start"|"end"|"param"; Scale accepts a ScalarParameter expression.
+
+```go
+type CurveEndpointSnap struct {
+    Target     SurfacingEntityRef `json:"target"`
+    Continuity string             `json:"continuity,omitempty"`
+    At         string             `json:"at,omitempty"`
+    T          *float64           `json:"t,omitempty"`
+    Scale      string             `json:"scale,omitempty"`
+    Flip       bool               `json:"flip,omitempty"`
+}
+```
+
+<a name="CvCurve"></a>
+## type CvCurve
+
+CvCurve authors a 3D NURBS curve from explicit control vertices in database units \(cm\) \(KindCvCurve\). Parametrization is "uniform" | "chord" | "centripetal".
+
+```go
+type CvCurve struct {
+    Degree            int                `json:"degree"`
+    Points            [][]float64        `json:"points"`
+    Weights           []float64          `json:"weights,omitempty"`
+    Knots             []float64          `json:"knots,omitempty"`
+    Parametrization   string             `json:"parametrization,omitempty"`
+    ProgressiveDegree bool               `json:"progressiveDegree,omitempty"`
+    StartSnap         *CurveEndpointSnap `json:"startSnap,omitempty"`
+    EndSnap           *CurveEndpointSnap `json:"endSnap,omitempty"`
+}
+```
+
+<a name="CvCurve.Kind"></a>
+### func \(CvCurve\) Kind
+
+```go
+func (CvCurve) Kind() string
+```
+
+Kind reports the feature kind CvCurve creates.
+
+<a name="CvSculpt"></a>
+## type CvSculpt
+
+CvSculpt records non\-destructive control\-vertex sculpting \(SurfaceDirectEdit\) on a procedural surface so upstream parametric sketch/parameter edits replay deterministically without wiping out manual Class\-A sculpting \(KindCvSculpt\). Frame is "uvn" \(default, local tangent/normal frame\) or "world" \(cm\).
+
+```go
+type CvSculpt struct {
+    TargetFeatureID      uint64           `json:"targetFeatureId,omitempty"`
+    TargetFaceKey        string           `json:"targetFaceKey"`
+    Frame                string           `json:"frame,omitempty"`
+    Deltas               []CvSculptDelta  `json:"deltas"`
+    Falloff              *CvSculptFalloff `json:"falloff,omitempty"`
+    SymmetryWorkPlaneRef string           `json:"symmetryWorkPlaneRef,omitempty"`
+}
+```
+
+<a name="CvSculpt.Kind"></a>
+### func \(CvSculpt\) Kind
+
+```go
+func (CvSculpt) Kind() string
+```
+
+Kind reports the feature kind CvSculpt creates.
+
+<a name="CvSculptDelta"></a>
+## type CvSculptDelta
+
+CvSculptDelta records one control\-vertex displacement on a procedural surface inside a non\-destructive [CvSculpt](<#CvSculpt>) feature. Delta is \[du, dv, dn\] in local UVN frame or \[dx, dy, dz\] in world frame \(database units, cm\); DeltaExpr optionally supplies ScalarParameter expressions overriding Delta entries.
+
+```go
+type CvSculptDelta struct {
+    U         int        `json:"u"`
+    V         int        `json:"v"`
+    Delta     [3]float64 `json:"delta"`
+    DeltaExpr [3]string  `json:"deltaExpr,omitempty"`
+    Weight    *float64   `json:"weight,omitempty"`
+}
+```
+
+<a name="CvSculptFalloff"></a>
+## type CvSculptFalloff
+
+CvSculptFalloff configures proportional neighborhood falloff around sculpted CVs. Radius is a ScalarParameter expression \(e.g. "25 mm"\); Shape is "smooth", "linear", or "gaussian".
+
+```go
+type CvSculptFalloff struct {
+    Radius string `json:"radius,omitempty"`
+    Shape  string `json:"shape,omitempty"`
+}
+```
+
 <a name="DatumLabel"></a>
 ## type DatumLabel
 
@@ -33989,6 +35138,34 @@ type DatumLabel struct {
     Label    string `json:"label"`
 }
 ```
+
+<a name="Deform"></a>
+## type Deform
+
+Deform applies a parametric global deformation to a target solid or surface body \(KindDeform\). Mode is "lattice" | "bend" | "twist" | "taper" | "stretch". Axis is a 3D direction vector \(or \[ox, oy, oz, dx, dy, dz\] in cm\); AxisOrigin optionally supplies an explicit \[x, y, z\] origin in cm. Magnitude, RangeMin, and RangeMax accept ScalarParameter expressions; LatticeCounts is \[nu, nv, nw\] for "lattice" FFD mode.
+
+```go
+type Deform struct {
+    Mode            string    `json:"mode"`
+    TargetFeatureID uint64    `json:"targetFeatureId,omitempty"`
+    TargetBodyKey   string    `json:"targetBodyKey"`
+    Axis            []float64 `json:"axis,omitempty"`
+    AxisOrigin      []float64 `json:"axisOrigin,omitempty"`
+    Magnitude       string    `json:"magnitude"`
+    RangeMin        string    `json:"rangeMin,omitempty"`
+    RangeMax        string    `json:"rangeMax,omitempty"`
+    LatticeCounts   [3]int    `json:"latticeCounts,omitempty"`
+}
+```
+
+<a name="Deform.Kind"></a>
+### func \(Deform\) Kind
+
+```go
+func (Deform) Kind() string
+```
+
+Kind reports the feature kind Deform creates.
 
 <a name="DeleteFace"></a>
 ## type DeleteFace
@@ -34073,6 +35250,33 @@ func (Draft) Kind() string
 
 Kind reports the feature kind Draft creates.
 
+<a name="EditPointCurve"></a>
+## type EditPointCurve
+
+EditPointCurve authors a 3D NURBS curve interpolating explicit edit points in database units \(cm\) \(KindEditPointCurve\). Parametrization is "uniform" | "chord" | "centripetal" \(explicitly modeled to prevent interpolation drift\).
+
+```go
+type EditPointCurve struct {
+    Degree            int                `json:"degree,omitempty"`
+    Points            [][]float64        `json:"points"`
+    Weights           []float64          `json:"weights,omitempty"`
+    Knots             []float64          `json:"knots,omitempty"`
+    Parametrization   string             `json:"parametrization,omitempty"`
+    ProgressiveDegree bool               `json:"progressiveDegree,omitempty"`
+    StartSnap         *CurveEndpointSnap `json:"startSnap,omitempty"`
+    EndSnap           *CurveEndpointSnap `json:"endSnap,omitempty"`
+}
+```
+
+<a name="EditPointCurve.Kind"></a>
+### func \(EditPointCurve\) Kind
+
+```go
+func (EditPointCurve) Kind() string
+```
+
+Kind reports the feature kind EditPointCurve creates.
+
 <a name="Emboss"></a>
 ## type Emboss
 
@@ -34116,7 +35320,7 @@ Kind reports the feature kind Emboss creates.
 <a name="Extend"></a>
 ## type Extend
 
-Extend extends a surface body past its boundary edges \(KindExtend\). EdgeRefs is the \#1878 multi\-edge set \(EdgeRef is the legacy single edge, read when EdgeRefs is empty\). ExtentType distance grows by Distance; toPlane/toObject grows each edge until it reaches TargetRef \(a work plane or planar face\). ExtensionType natural|stretched selects the continuity mode \(they coincide for the planar faces supported today; natural bites on the curved\-surface extend\).
+Extend extends a surface body past its boundary edges \(KindExtend\). EdgeRefs is the \#1878 multi\-edge set \(EdgeRef is the legacy single edge, read when EdgeRefs is empty\). ExtentType distance grows by Distance; toPlane/toObject grows each edge until it reaches TargetRef \(a work plane or planar face\). ExtensionType natural|stretched selects the legacy continuity mode; ExtendMode selects the unified Class\-A extrapolation mode \("linear" | "extrapolate" | "circular" | "alongEdge"\); Merge merges the extended span back into the original NURBS surface when true.
 
 ```go
 type Extend struct {
@@ -34126,6 +35330,8 @@ type Extend struct {
     ExtentType    string   `json:"extentType,omitempty"`
     TargetRef     string   `json:"targetRef,omitempty"`
     ExtensionType string   `json:"extensionType,omitempty"`
+    ExtendMode    string   `json:"extendMode,omitempty"`
+    Merge         bool     `json:"merge,omitempty"`
 }
 ```
 
@@ -34223,13 +35429,20 @@ type FacePair struct {
 <a name="FairSurface"></a>
 ## type FairSurface
 
-FairSurface smooths curvature wrinkles out of the running surface, holding its boundary continuity \(KindFairSurface\).
+FairSurface smooths curvature wrinkles out of a target surface face, holding its boundary continuity \(KindFairSurface\). TargetFaceKey \(with optional TargetFeatureID\) addresses the surface face by persistent reference key; SmoothingFactor and EdgeInfluence accept ScalarParameter expressions \(superseding raw Strength when set\); LockBoundary pins boundary CVs; SmoothU and SmoothV toggle per\-direction smoothing \(default true when nil\).
 
 ```go
 type FairSurface struct {
-    Continuity string  `json:"continuity,omitempty"`
-    Strength   float64 `json:"strength,omitempty"`
-    Iterations int     `json:"iterations,omitempty"`
+    TargetFeatureID uint64  `json:"targetFeatureId,omitempty"`
+    TargetFaceKey   string  `json:"targetFaceKey,omitempty"`
+    Continuity      string  `json:"continuity,omitempty"`
+    Strength        float64 `json:"strength,omitempty"`
+    SmoothingFactor string  `json:"smoothingFactor,omitempty"`
+    Iterations      int     `json:"iterations,omitempty"`
+    LockBoundary    bool    `json:"lockBoundary,omitempty"`
+    SmoothU         *bool   `json:"smoothU,omitempty"`
+    SmoothV         *bool   `json:"smoothV,omitempty"`
+    EdgeInfluence   string  `json:"edgeInfluence,omitempty"`
 }
 ```
 
@@ -34666,19 +35879,33 @@ Kind reports the feature kind Lip creates.
 <a name="Loft"></a>
 ## type Loft
 
-Loft blends two or more cross\-sections into a solid, optionally guided by rails, a centerline, map curves, an area graph, and end conditions \(KindLoft\).
+Loft blends two or more cross\-sections into a solid or Class\-A surface, optionally guided by rails, a centerline, map curves, an area graph, end conditions, and Class\-A crown/flow/ structure controls \(KindLoft\). Dimensional and scalar fields accept ScalarParameter expressions.
 
 ```go
 type Loft struct {
-    Sections   []LoftSection  `json:"sections"`
-    Closed     bool           `json:"closed,omitempty"`
-    Operation  string         `json:"operation,omitempty"`
-    First      *LoftEnd       `json:"first,omitempty"`
-    Last       *LoftEnd       `json:"last,omitempty"`
-    Rails      []LoftRail     `json:"rails,omitempty"`
-    Centerline *LoftRail      `json:"centerline,omitempty"`
-    AreaGraph  []LoftAreaStop `json:"areaGraph,omitempty"`
-    MapCurves  []LoftRail     `json:"mapCurves,omitempty"`
+    Sections        []LoftSection  `json:"sections"`
+    Closed          bool           `json:"closed,omitempty"`
+    Operation       string         `json:"operation,omitempty"`
+    First           *LoftEnd       `json:"first,omitempty"`
+    Last            *LoftEnd       `json:"last,omitempty"`
+    Rails           []LoftRail     `json:"rails,omitempty"`
+    Centerline      *LoftRail      `json:"centerline,omitempty"`
+    AreaGraph       []LoftAreaStop `json:"areaGraph,omitempty"`
+    MapCurves       []LoftRail     `json:"mapCurves,omitempty"`
+    CrownMode       string         `json:"crownMode,omitempty"`       // "none" | "proportional" | "constant" | "tangent"
+    CrownValue      string         `json:"crownValue,omitempty"`      // ScalarParameter expression (e.g. "5 mm", "0.1 * d0")
+    CrownShape      string         `json:"crownShape,omitempty"`      // "smooth" | "linear" | "peak"
+    CrownPosition   string         `json:"crownPosition,omitempty"`   // ScalarParameter expression in [0, 1]
+    CrownFlip       bool           `json:"crownFlip,omitempty"`       // flip crown normal direction
+    FlowStart       string         `json:"flowStart,omitempty"`       // "default" | "extend" | "connectEnds"
+    FlowEnd         string         `json:"flowEnd,omitempty"`         // "default" | "extend" | "connectEnds"
+    ExplicitControl bool           `json:"explicitControl,omitempty"` // enable explicit NURBS degree/span controls
+    DegreeU         int            `json:"degreeU,omitempty"`         // explicit U degree (1..7)
+    DegreeV         int            `json:"degreeV,omitempty"`         // explicit V degree (1..7)
+    Rebuild         bool           `json:"rebuild,omitempty"`         // rebuild sections uniformly before lofting
+    RebuildSpans    int            `json:"rebuildSpans,omitempty"`    // target span count when Rebuild is true
+    Topology        string         `json:"topology,omitempty"`        // "single" | "bezierPatches"
+    MinSpanLength   string         `json:"minSpanLength,omitempty"`   // ScalarParameter expression (minimum span length)
 }
 ```
 
@@ -34733,14 +35960,16 @@ type LoftRail struct {
 <a name="LoftSection"></a>
 ## type LoftSection
 
-LoftSection is one cross\-section the loft blends through: a sketch profile, an apex point \(\[x,y\] on the sketch plane\), or a body\-face section \(FaceRef\).
+LoftSection is one cross\-section the loft blends through: a sketch profile, an apex point \(\[x,y\] on the sketch plane\), a body\-face section \(FaceRef\), or an open curve/edge addressed by \(FeatureID, EdgeRef\).
 
 ```go
 type LoftSection struct {
     SketchIndex  int       `json:"sketchIndex"`
     ProfileIndex int       `json:"profileIndex"`
-    Point        []float64 `json:"point,omitempty"`   // [x,y] on the sketch plane → an apex (point) section
-    FaceRef      string    `json:"faceRef,omitempty"` // a body-face reference key → a face section (Tangent/Smooth)
+    Point        []float64 `json:"point,omitempty"`     // [x,y] on the sketch plane → an apex (point) section
+    FaceRef      string    `json:"faceRef,omitempty"`   // a body-face reference key → a face section (Tangent/Smooth)
+    FeatureID    uint64    `json:"featureId,omitempty"` // optional producer feature id for open curve/edge sections
+    EdgeRef      string    `json:"edgeRef,omitempty"`   // optional B-Rep edge or 3D curve reference key
 }
 ```
 
@@ -34791,13 +36020,16 @@ Kind reports the feature kind MidSurface creates.
 <a name="Mirror"></a>
 ## type Mirror
 
-Mirror mirrors features or whole solid bodies across a plane \(KindMirror\).
+Mirror mirrors features, solid bodies, or surface bodies across a plane \(KindMirror\). WorkPlaneRef binds the mirror plane associatively to a Part work plane \("plane/N" or "origin/plane/xz"\); Origin/Normal remain supported for explicit planes. SourceFeatureIDs addresses source features by immutable id \(preferred over mutable SourceFeatures names\); IncludedSurfaceKeys lists persistent surface body keys mirrored alongside or instead of solids.
 
 ```go
 type Mirror struct {
-    SourceFeatures []string  `json:"sourceFeatures"`
-    Origin         []float64 `json:"origin,omitempty"`
-    Normal         []float64 `json:"normal,omitempty"`
+    SourceFeatures      []string  `json:"sourceFeatures"`
+    SourceFeatureIDs    []uint64  `json:"sourceFeatureIds,omitempty"`
+    WorkPlaneRef        string    `json:"workPlaneRef,omitempty"`
+    IncludedSurfaceKeys []string  `json:"includedSurfaceKeys,omitempty"`
+    Origin              []float64 `json:"origin,omitempty"`
+    Normal              []float64 `json:"normal,omitempty"`
     // Mode picks what is reflected: "features" (default) re-applies the source features'
     // own tools on the far side of the plane; "body" reflects the whole running solid,
     // which is how a symmetric part is usually built (#1890). The reference CAD API spells the same
@@ -34929,6 +36161,36 @@ func (NetworkSurface) Kind() string
 
 Kind reports the feature kind NetworkSurface creates.
 
+<a name="NonParametricBaseFeature"></a>
+## type NonParametricBaseFeature
+
+NonParametricBaseFeature promotes a transient B\-Rep handle or an inline BrepBodyDefinition into a persistent Part NonParametricBaseFeature. All coordinates in Definition are in database units \(cm\).
+
+```go
+type NonParametricBaseFeature struct {
+    // BodyHandle is a transient B-Rep handle returned by brep.createFromDefinition
+    // or any brep.* method. Mutually exclusive with Definition.
+    BodyHandle uint64 `json:"bodyHandle,omitempty"`
+    // Definition is an inline bottom-up B-Rep body definition for one-step authoring.
+    // Mutually exclusive with BodyHandle.
+    Definition *types.BrepBodyDefinition `json:"definition,omitempty"`
+    // OutputType is "surface", "solid", or "composite" (defaults to "surface" when
+    // solid is false and "solid" when solid is true).
+    OutputType string `json:"outputType,omitempty"`
+    // Name is the optional feature display name (defaults to "Base1", "Base2", ...).
+    Name string `json:"name,omitempty"`
+}
+```
+
+<a name="NonParametricBaseFeature.Kind"></a>
+### func \(NonParametricBaseFeature\) Kind
+
+```go
+func (NonParametricBaseFeature) Kind() string
+```
+
+Kind reports the feature kind NonParametricBaseFeature creates.
+
 <a name="PatternBoundary"></a>
 ## type PatternBoundary
 
@@ -35046,6 +36308,33 @@ func (PatternSketchDriven) Kind() string
 ```
 
 Kind reports the feature kind PatternSketchDriven creates.
+
+<a name="RebuildSurface"></a>
+## type RebuildSurface
+
+RebuildSurface reparameterizes a target surface face to explicit NURBS degree and span counts while tracking MaxDeviation \(ScalarParameter expression\) \(KindRebuildSurface\).
+
+```go
+type RebuildSurface struct {
+    TargetFeatureID uint64 `json:"targetFeatureId,omitempty"`
+    TargetFaceKey   string `json:"targetFaceKey"`
+    DegreeU         int    `json:"degreeU,omitempty"`
+    DegreeV         int    `json:"degreeV,omitempty"`
+    SpansU          int    `json:"spansU,omitempty"`
+    SpansV          int    `json:"spansV,omitempty"`
+    NonRational     bool   `json:"nonRational,omitempty"`
+    MaxDeviation    string `json:"maxDeviation,omitempty"`
+}
+```
+
+<a name="RebuildSurface.Kind"></a>
+### func \(RebuildSurface\) Kind
+
+```go
+func (RebuildSurface) Kind() string
+```
+
+Kind reports the feature kind RebuildSurface creates.
 
 <a name="ReplaceFace"></a>
 ## type ReplaceFace
@@ -35220,17 +36509,21 @@ Kind reports the feature kind RuleFillet creates.
 <a name="RuledSurface"></a>
 ## type RuledSurface
 
-RuledSurface sweeps straight rulings off a profile into a surface \(KindRuledSurface\). Type selects the ruling convention: normal \(along the profile\-plane normal, the default\), sweep \(along the explicit Direction vector\), or tangent \(tangent to the adjacent face — phase C, not yet built\). DraftAngle flares each ruling radially outward; Flip reverses the ruling side \(\#1868\).
+RuledSurface sweeps straight rulings off a profile or B\-Rep edges into a surface or flange \(KindRuledSurface\). Type selects the ruling convention: normal, sweep \(along Direction\), or tangent. FlangeMode \("none" | "draft" | "normal" | "tangent"\), PullDirection \(unit vector\), DraftAngle \(ScalarParameter angle expression\), and FilletRadius \(ScalarParameter length expression\) support unified Class\-A flange authoring without a duplicate flange kind.
 
 ```go
 type RuledSurface struct {
-    SketchIndex  int       `json:"sketchIndex"`
-    ProfileIndex int       `json:"profileIndex"`
-    Type         string    `json:"type,omitempty"`
-    Distance     string    `json:"distance"`
-    Direction    []float64 `json:"direction,omitempty"`
-    DraftAngle   string    `json:"draftAngle,omitempty"`
-    Flip         bool      `json:"flip,omitempty"`
+    SketchIndex   int       `json:"sketchIndex"`
+    ProfileIndex  int       `json:"profileIndex"`
+    EdgeRefs      []string  `json:"edgeRefs,omitempty"`
+    Type          string    `json:"type,omitempty"`
+    Distance      string    `json:"distance"`
+    Direction     []float64 `json:"direction,omitempty"`
+    DraftAngle    string    `json:"draftAngle,omitempty"`
+    Flip          bool      `json:"flip,omitempty"`
+    FlangeMode    string    `json:"flangeMode,omitempty"`
+    PullDirection []float64 `json:"pullDirection,omitempty"`
+    FilletRadius  string    `json:"filletRadius,omitempty"`
 }
 ```
 
@@ -35940,6 +37233,35 @@ func (Stitch) Kind() string
 
 Kind reports the feature kind Stitch creates.
 
+<a name="SurfaceFillet"></a>
+## type SurfaceFillet
+
+SurfaceFillet constructs a Class\-A rolling\-ball, chordal, or G2/G3 fillet between two sets of analytic or NURBS faces \(KindSurfaceFillet\). SectionMode is "circular" | "chordal" | "g2Curvature" | "g3"; Continuity is "g1" | "g2" | "g3"; TrimType is "auto" | "curvesOnSurface" | "off". Radius, ChordalWidth, and FormFactor accept ScalarParameter expressions.
+
+```go
+type SurfaceFillet struct {
+    SetA         []SurfacingEntityRef `json:"setA"`
+    SetB         []SurfacingEntityRef `json:"setB"`
+    Radius       string               `json:"radius"`
+    ChordalWidth string               `json:"chordalWidth,omitempty"`
+    SectionMode  string               `json:"sectionMode,omitempty"`
+    Continuity   string               `json:"continuity,omitempty"`
+    FormFactor   string               `json:"formFactor,omitempty"`
+    TrimType     string               `json:"trimType,omitempty"`
+    FlipNormalA  bool                 `json:"flipNormalA,omitempty"`
+    FlipNormalB  bool                 `json:"flipNormalB,omitempty"`
+}
+```
+
+<a name="SurfaceFillet.Kind"></a>
+### func \(SurfaceFillet\) Kind
+
+```go
+func (SurfaceFillet) Kind() string
+```
+
+Kind reports the feature kind SurfaceFillet creates.
+
 <a name="SurfaceOffset"></a>
 ## type SurfaceOffset
 
@@ -35959,6 +37281,21 @@ func (SurfaceOffset) Kind() string
 ```
 
 Kind reports the feature kind SurfaceOffset creates.
+
+<a name="SurfacingEntityRef"></a>
+## type SurfacingEntityRef
+
+SurfacingEntityRef is the canonical immutable selector for a face, edge, body, or sketch curve consumed by a Class\-A surfacing feature. It binds by \(FeatureID, ReferenceKey\) — or \(SketchIndex, EntityID\) for sketch entities — so renaming features or sketches in the Model Browser never breaks links.
+
+```go
+type SurfacingEntityRef struct {
+    FeatureID    uint64 `json:"featureId,omitempty"`
+    ReferenceKey string `json:"referenceKey,omitempty"`
+    BodyKey      string `json:"bodyKey,omitempty"`
+    SketchIndex  *int   `json:"sketchIndex,omitempty"`
+    EntityID     uint64 `json:"entityId,omitempty"`
+}
+```
 
 <a name="Sweep"></a>
 ## type Sweep
@@ -35986,6 +37323,13 @@ type Sweep struct {
     // PathPoints is an explicit 3D polyline path in cm (each entry an [x,y,z] point), mirroring
     // how LoftRail.Points overrides its sketch path; nil ⇒ use the PathSketchIndex/PathIndex arg.
     PathPoints [][]float64 `json:"pathPoints,omitempty"`
+    // Rail2 is an optional second guide rail for bi-rail Class-A surface sweeps.
+    Rail2 *LoftRail `json:"rail2,omitempty"`
+    // BoundaryContinuity holds continuity to adjacent faces along rail boundaries
+    // ("g0" | "g1" | "g2" | "g3" | "implied").
+    BoundaryContinuity string `json:"boundaryContinuity,omitempty"`
+    // Parallel keeps the swept section parallel to its initial orientation along the rail.
+    Parallel bool `json:"parallel,omitempty"`
 }
 ```
 
@@ -36093,17 +37437,22 @@ type ToleranceFrame struct {
 <a name="Trim"></a>
 ## type Trim
 
-Trim trims a surface body with a cutting tool, keeping one side \(KindTrim\). The tool is one of: an explicit plane \(Origin\+Normal\), a work plane / planar face \(ToolRef\), a planar surface body \(ToolBodyIndex\), or a straight sketch line \(ToolSketchIndex\+ToolLineIndex — the line swept along its sketch normal\). KeepPositive selects the kept side. Curved tool surfaces / curved sketch curves and multi\-region selection are phase C \(\#1880\).
+Trim trims a surface body with a cutting tool, keeping one side or dividing regions \(KindTrim\). The target is addressed by TargetFaceKey/TargetBodyKey \(preferred\) or the running surface body. The tool is one of: an explicit plane \(Origin\+Normal\), a work plane / planar face / curve\-on\-surface \(ToolRef\), a surface body \(ToolBodyIndex\), or a sketch curve \(ToolSketchIndex\+ToolLineIndex\). TrimMode selects "keepInside", "keepOutside", or "divide" \(superseding KeepPositive when set\); ProjectionDirection \(optional vector\) projects 3D curve tools onto the target face; Extend extrapolates open trim curves to the face boundary.
 
 ```go
 type Trim struct {
-    Origin          []float64 `json:"origin,omitempty"`
-    Normal          []float64 `json:"normal,omitempty"`
-    KeepPositive    bool      `json:"keepPositive,omitempty"`
-    ToolRef         string    `json:"toolRef,omitempty"`
-    ToolBodyIndex   *int      `json:"toolBodyIndex,omitempty"`
-    ToolSketchIndex *int      `json:"toolSketchIndex,omitempty"`
-    ToolLineIndex   int       `json:"toolLineIndex,omitempty"`
+    TargetBodyKey       string    `json:"targetBodyKey,omitempty"`
+    TargetFaceKey       string    `json:"targetFaceKey,omitempty"`
+    Origin              []float64 `json:"origin,omitempty"`
+    Normal              []float64 `json:"normal,omitempty"`
+    KeepPositive        bool      `json:"keepPositive,omitempty"`
+    ToolRef             string    `json:"toolRef,omitempty"`
+    ToolBodyIndex       *int      `json:"toolBodyIndex,omitempty"`
+    ToolSketchIndex     *int      `json:"toolSketchIndex,omitempty"`
+    ToolLineIndex       int       `json:"toolLineIndex,omitempty"`
+    TrimMode            string    `json:"trimMode,omitempty"`
+    ProjectionDirection []float64 `json:"projectionDirection,omitempty"`
+    Extend              bool      `json:"extend,omitempty"`
 }
 ```
 
@@ -36178,6 +37527,7 @@ This is the out\-of\-runtime path: an add\-in links only the Apache\-2.0 /api mo
   - [func \(a AddIns\) List\(\) \(wire.ListAddInsResult, error\)](<#AddIns.List>)
   - [func \(a AddIns\) SetLoadBehavior\(id string, b types.AddInLoadBehavior\) \(wire.OKResult, error\)](<#AddIns.SetLoadBehavior>)
 - [type Analysis](<#Analysis>)
+  - [func \(a Analysis\) Continuity\(args wire.AnalysisContinuityArgs\) \(wire.AnalysisContinuityResult, error\)](<#Analysis.Continuity>)
   - [func \(a Analysis\) MassProperties\(args wire.MassPropertiesArgs\) \(wire.MassPropertiesResult, error\)](<#Analysis.MassProperties>)
   - [func \(a Analysis\) Measure\(args wire.MeasureArgs\) \(wire.MeasureResult, error\)](<#Analysis.Measure>)
   - [func \(a Analysis\) ModelHealth\(args wire.ModelHealthArgs\) \(wire.ModelHealthResult, error\)](<#Analysis.ModelHealth>)
@@ -36294,11 +37644,14 @@ This is the out\-of\-runtime path: an add\-in links only the Apache\-2.0 /api mo
   - [func \(b Body\) CalculateStrokes\(bodyIndex int, tolerance float64\) \(wire.StrokeSetResult, error\)](<#Body.CalculateStrokes>)
   - [func \(b Body\) ConvexityEdges\(bodyIndex int, collection types.EdgeCollectionKind\) \(wire.ConvexityEdgesResult, error\)](<#Body.ConvexityEdges>)
   - [func \(b Body\) Delete\(index int\) \(wire.BodyListResult, error\)](<#Body.Delete>)
+  - [func \(b Body\) EdgeEvaluate\(args wire.BodyEdgeEvaluateArgs\) \(wire.BodyEdgeEvaluateResult, error\)](<#Body.EdgeEvaluate>)
+  - [func \(b Body\) EdgeGeometry\(args wire.BodyEdgeGeometryArgs\) \(wire.BodyEdgeGeometryResult, error\)](<#Body.EdgeGeometry>)
   - [func \(b Body\) ExistingFacets\(bodyIndex int, tolerance float64\) \(wire.FacetSetResult, error\)](<#Body.ExistingFacets>)
   - [func \(b Body\) ExistingStrokes\(bodyIndex int, tolerance float64\) \(wire.StrokeSetResult, error\)](<#Body.ExistingStrokes>)
   - [func \(b Body\) FaceCalculateFacets\(args wire.FaceFacetsArgs\) \(wire.FacetSetResult, error\)](<#Body.FaceCalculateFacets>)
   - [func \(b Body\) FaceCalculateStrokes\(args wire.FaceFacetsArgs\) \(wire.StrokeSetResult, error\)](<#Body.FaceCalculateStrokes>)
   - [func \(b Body\) FaceEvaluate\(args wire.FaceEvaluateArgs\) \(wire.FaceEvaluateResult, error\)](<#Body.FaceEvaluate>)
+  - [func \(b Body\) FaceGeometry\(args wire.BodyFaceGeometryArgs\) \(wire.BodyFaceGeometryResult, error\)](<#Body.FaceGeometry>)
   - [func \(b Body\) FacetTolerances\(bodyIndex int\) \(wire.FacetTolerancesResult, error\)](<#Body.FacetTolerances>)
   - [func \(b Body\) FindUsingRay\(args wire.FindUsingRayArgs\) \(wire.FindUsingRayResult, error\)](<#Body.FindUsingRay>)
   - [func \(b Body\) IsPointInside\(args wire.IsPointInsideArgs\) \(types.Containment, error\)](<#Body.IsPointInside>)
@@ -36334,6 +37687,7 @@ This is the out\-of\-runtime path: an add\-in links only the Apache\-2.0 /api mo
   - [func \(c \*Client\) Body\(\) Body](<#Client.Body>)
   - [func \(c \*Client\) Browser\(\) Browser](<#Client.Browser>)
   - [func \(c \*Client\) ClientApplications\(\) ClientApplications](<#Client.ClientApplications>)
+  - [func \(c \*Client\) Collections\(\) Collections](<#Client.Collections>)
   - [func \(c \*Client\) ColorSchemes\(\) ColorSchemes](<#Client.ColorSchemes>)
   - [func \(c \*Client\) Commands\(\) Commands](<#Client.Commands>)
   - [func \(c \*Client\) ContactSets\(\) ContactSets](<#Client.ContactSets>)
@@ -36363,6 +37717,7 @@ This is the out\-of\-runtime path: an add\-in links only the Apache\-2.0 /api mo
   - [func \(c \*Client\) ImportDWG\(args wire.ImportDWGArgs\) \(wire.ImportDWGResult, error\)](<#Client.ImportDWG>)
   - [func \(c \*Client\) ImportDXF\(args wire.ImportDXFArgs\) \(wire.ImportDXFResult, error\)](<#Client.ImportDXF>)
   - [func \(c \*Client\) ImportPDF\(args wire.ImportPDFArgs\) \(wire.ImportPDFResult, error\)](<#Client.ImportPDF>)
+  - [func \(c \*Client\) Inspect\(\) Inspect](<#Client.Inspect>)
   - [func \(c \*Client\) Interaction\(\) Interaction](<#Client.Interaction>)
   - [func \(c \*Client\) Interference\(\) Interference](<#Client.Interference>)
   - [func \(c \*Client\) Keymap\(\) Keymap](<#Client.Keymap>)
@@ -36387,6 +37742,7 @@ This is the out\-of\-runtime path: an add\-in links only the Apache\-2.0 /api mo
   - [func \(c \*Client\) Sketch3D\(\) Sketch3D](<#Client.Sketch3D>)
   - [func \(c \*Client\) Status\(\) Status](<#Client.Status>)
   - [func \(c \*Client\) Styles\(\) Styles](<#Client.Styles>)
+  - [func \(c \*Client\) Symmetry\(\) Symmetry](<#Client.Symmetry>)
   - [func \(c \*Client\) TaskPanels\(\) TaskPanels](<#Client.TaskPanels>)
   - [func \(c \*Client\) Theme\(\) Theme](<#Client.Theme>)
   - [func \(c \*Client\) Threads\(\) Threads](<#Client.Threads>)
@@ -36407,6 +37763,13 @@ This is the out\-of\-runtime path: an add\-in links only the Apache\-2.0 /api mo
   - [func \(g ClientApplications\) List\(\) \(wire.ListClientApplicationsResult, error\)](<#ClientApplications.List>)
   - [func \(g ClientApplications\) Register\(name string\) \(wire.RegisterClientApplicationResult, error\)](<#ClientApplications.Register>)
   - [func \(g ClientApplications\) Unregister\(id int\) \(wire.OKResult, error\)](<#ClientApplications.Unregister>)
+- [type Collections](<#Collections>)
+  - [func \(c Collections\) AssignBodies\(args wire.CollectionsAssignBodiesArgs\) \(wire.CollectionResult, error\)](<#Collections.AssignBodies>)
+  - [func \(c Collections\) Create\(args wire.CollectionsCreateArgs\) \(wire.CollectionResult, error\)](<#Collections.Create>)
+  - [func \(c Collections\) Delete\(args wire.CollectionsDeleteArgs\) \(wire.CollectionsDeleteResult, error\)](<#Collections.Delete>)
+  - [func \(c Collections\) List\(\) \(wire.CollectionsListResult, error\)](<#Collections.List>)
+  - [func \(c Collections\) Rename\(args wire.CollectionsRenameArgs\) \(wire.CollectionResult, error\)](<#Collections.Rename>)
+  - [func \(c Collections\) SetProperties\(args wire.CollectionsSetPropertiesArgs\) \(wire.CollectionResult, error\)](<#Collections.SetProperties>)
 - [type ColorSchemes](<#ColorSchemes>)
   - [func \(s ColorSchemes\) Active\(\) \(wire.ColorSchemeView, error\)](<#ColorSchemes.Active>)
   - [func \(s ColorSchemes\) List\(\) \(wire.ColorSchemesResult, error\)](<#ColorSchemes.List>)
@@ -36645,6 +38008,7 @@ This is the out\-of\-runtime path: an add\-in links only the Apache\-2.0 /api mo
 - [type Features](<#Features>)
   - [func \(f Features\) Add\(args wire.AddFeatureArgs\) \(json.RawMessage, error\)](<#Features.Add>)
   - [func \(f Features\) Delete\(id uint64\) \(wire.DeleteFeatureResult, error\)](<#Features.Delete>)
+  - [func \(f Features\) Dependencies\(args wire.FeatureDependenciesArgs\) \(wire.FeatureDependenciesResult, error\)](<#Features.Dependencies>)
   - [func \(f Features\) Edit\(args wire.EditFeatureArgs\) \(wire.FeatureDetailResult, error\)](<#Features.Edit>)
   - [func \(f Features\) Get\(id uint64\) \(wire.FeatureDetailResult, error\)](<#Features.Get>)
   - [func \(f Features\) List\(\) \(wire.ListFeatureKindsResult, error\)](<#Features.List>)
@@ -36678,7 +38042,9 @@ This is the out\-of\-runtime path: an add\-in links only the Apache\-2.0 /api mo
 - [type Fonts](<#Fonts>)
   - [func \(f Fonts\) List\(\) \(wire.ListFontsResult, error\)](<#Fonts.List>)
 - [type Freeform](<#Freeform>)
+  - [func \(f Freeform\) ConvertToNurbs\(args wire.FreeformConvertToNurbsArgs\) \(wire.FreeformConvertToNurbsResult, error\)](<#Freeform.ConvertToNurbs>)
   - [func \(f Freeform\) CreaseEdges\(args wire.CreaseFreeformEdgesArgs\) \(wire.FeatureDetailResult, error\)](<#Freeform.CreaseEdges>)
+  - [func \(f Freeform\) GetCage\(id uint64\) \(wire.FreeformGetCageResult, error\)](<#Freeform.GetCage>)
   - [func \(f Freeform\) MoveVertices\(args wire.MoveFreeformVerticesArgs\) \(wire.FeatureDetailResult, error\)](<#Freeform.MoveVertices>)
   - [func \(f Freeform\) SetLevel\(id uint64, level int\) \(wire.FeatureDetailResult, error\)](<#Freeform.SetLevel>)
 - [type Graphics](<#Graphics>)
@@ -36711,6 +38077,9 @@ This is the out\-of\-runtime path: an add\-in links only the Apache\-2.0 /api mo
   - [func \(h Help\) LanguageInfo\(\) \(wire.LanguageInfoResult, error\)](<#Help.LanguageInfo>)
   - [func \(h Help\) Path\(source string\) \(wire.HelpPathResult, error\)](<#Help.Path>)
   - [func \(h Help\) RegisterContext\(source, base string\) \(wire.OKResult, error\)](<#Help.RegisterContext>)
+- [type Inspect](<#Inspect>)
+  - [func \(i Inspect\) DeviationMap\(args wire.DeviationMapArgs\) \(wire.DeviationMapResult, error\)](<#Inspect.DeviationMap>)
+  - [func \(i Inspect\) SetDiagnosticShading\(args wire.DiagnosticShadingArgs\) \(wire.DiagnosticShadingResult, error\)](<#Inspect.SetDiagnosticShading>)
 - [type Interaction](<#Interaction>)
   - [func \(i Interaction\) SetNotice\(message string\) \(wire.OKResult, error\)](<#Interaction.SetNotice>)
   - [func \(i Interaction\) State\(\) \(wire.InteractionState, error\)](<#Interaction.State>)
@@ -36872,6 +38241,7 @@ This is the out\-of\-runtime path: an add\-in links only the Apache\-2.0 /api mo
   - [func \(p PartDesignViews\) List\(\) \(wire.PartDesignViewsResult, error\)](<#PartDesignViews.List>)
   - [func \(p PartDesignViews\) Rename\(args wire.RenamePartDesignViewArgs\) \(wire.PartDesignViewResult, error\)](<#PartDesignViews.Rename>)
   - [func \(p PartDesignViews\) SetBodyVisibility\(args wire.SetPartDesignViewBodyVisibilityArgs\) \(wire.PartDesignViewResult, error\)](<#PartDesignViews.SetBodyVisibility>)
+  - [func \(p PartDesignViews\) SetCollectionVisibility\(args wire.SetPartDesignViewCollectionVisibilityArgs\) \(wire.PartDesignViewResult, error\)](<#PartDesignViews.SetCollectionVisibility>)
   - [func \(p PartDesignViews\) SetOptions\(args wire.SetPartDesignViewOptionsArgs\) \(wire.PartDesignViewResult, error\)](<#PartDesignViews.SetOptions>)
 - [type Pattern](<#Pattern>)
   - [func \(p Pattern\) Circular\(entities \[\]uint64, center \[\]float64, count int, angle string\) \(wire.AddSketchPatternResult, error\)](<#Pattern.Circular>)
@@ -36952,6 +38322,7 @@ This is the out\-of\-runtime path: an add\-in links only the Apache\-2.0 /api mo
   - [func \(s Sketch\) Constrain\(index int\) Constrain](<#Sketch.Constrain>)
   - [func \(s Sketch\) ConstraintStatus\(index int\) \(wire.ConstraintStatusResult, error\)](<#Sketch.ConstraintStatus>)
   - [func \(s Sketch\) Constraints\(index int\) \(wire.ListConstraintsResult, error\)](<#Sketch.Constraints>)
+  - [func \(s Sketch\) CoordinateFrame\(sketchIndex int\) \(wire.SketchCoordinateFrameView, error\)](<#Sketch.CoordinateFrame>)
   - [func \(s Sketch\) Copy\(index int, entities \[\]uint64, dx, dy float64\) \(wire.TransformSketchResult, error\)](<#Sketch.Copy>)
   - [func \(s Sketch\) CopyTo\(args wire.CopySketchArgs\) \(wire.CopySketchResult, error\)](<#Sketch.CopyTo>)
   - [func \(s Sketch\) Create\(args wire.CreateSketchArgs\) \(wire.CreateSketchResult, error\)](<#Sketch.Create>)
@@ -36983,6 +38354,7 @@ This is the out\-of\-runtime path: an add\-in links only the Apache\-2.0 /api mo
   - [func \(s Sketch\) OffsetChain\(index int, lines \[\]uint64, distance string\) \(wire.OffsetSketchResult, error\)](<#Sketch.OffsetChain>)
   - [func \(s Sketch\) Pattern\(index int\) Pattern](<#Sketch.Pattern>)
   - [func \(s Sketch\) PlanMove\(args wire.PlanSketchMoveArgs\) \(wire.PlanSketchMoveResult, error\)](<#Sketch.PlanMove>)
+  - [func \(s Sketch\) PreviewCoordinateFrame\(edit wire.SketchCoordinateFrameEdit\) \(wire.SketchCoordinateFrameView, error\)](<#Sketch.PreviewCoordinateFrame>)
   - [func \(s Sketch\) Profiles\(index int\) \(wire.ListProfilesResult, error\)](<#Sketch.Profiles>)
   - [func \(s Sketch\) Project\(index int, refs \[\]string, mode string\) \(wire.ProjectGeometryResult, error\)](<#Sketch.Project>)
   - [func \(s Sketch\) ProjectCutEdges\(index int\) \(wire.ProjectGeometryResult, error\)](<#Sketch.ProjectCutEdges>)
@@ -36995,6 +38367,7 @@ This is the out\-of\-runtime path: an add\-in links only the Apache\-2.0 /api mo
   - [func \(s Sketch\) SetBlockDefinitionColor\(args wire.SetBlockDefinitionColorArgs\) \(wire.SketchBlockDefinitionInfo, error\)](<#Sketch.SetBlockDefinitionColor>)
   - [func \(s Sketch\) SetBlockInstanceColor\(args wire.SetBlockInstanceColorArgs\) \(wire.SketchBlockInfo, error\)](<#Sketch.SetBlockInstanceColor>)
   - [func \(s Sketch\) SetColor\(index int, color string\) \(wire.SketchInfo, error\)](<#Sketch.SetColor>)
+  - [func \(s Sketch\) SetCoordinateFrame\(edit wire.SketchCoordinateFrameEdit\) \(wire.SketchCoordinateFrameView, error\)](<#Sketch.SetCoordinateFrame>)
   - [func \(s Sketch\) SetCustomLineType\(args wire.SetSketchCustomLineTypeArgs\) \(wire.SketchCustomLineTypeResult, error\)](<#Sketch.SetCustomLineType>)
   - [func \(s Sketch\) SetDeferUpdates\(index int, deferred bool\) \(wire.SketchInfo, error\)](<#Sketch.SetDeferUpdates>)
   - [func \(s Sketch\) SetEntityFormat\(args wire.SetSketchEntityFormatArgs\) \(wire.SketchEntityFormatView, error\)](<#Sketch.SetEntityFormat>)
@@ -37091,6 +38464,10 @@ This is the out\-of\-runtime path: an add\-in links only the Apache\-2.0 /api mo
   - [func \(s Styles\) Libraries\(\) \(wire.StyleLibrariesResult, error\)](<#Styles.Libraries>)
   - [func \(s Styles\) List\(\) \(wire.ColorStylesResult, error\)](<#Styles.List>)
   - [func \(s Styles\) Set\(v wire.ColorStyleView\) \(wire.ColorStyleView, error\)](<#Styles.Set>)
+- [type Symmetry](<#Symmetry>)
+  - [func \(s Symmetry\) Get\(args wire.SymmetryGetArgs\) \(wire.SymmetryState, error\)](<#Symmetry.Get>)
+  - [func \(s Symmetry\) Realize\(args wire.SymmetryRealizeArgs\) \(wire.SymmetryRealizeResult, error\)](<#Symmetry.Realize>)
+  - [func \(s Symmetry\) Set\(args wire.SymmetrySetArgs\) \(wire.SymmetryState, error\)](<#Symmetry.Set>)
 - [type TaskPanels](<#TaskPanels>)
   - [func \(t TaskPanels\) Close\(id string\) \(wire.OKResult, error\)](<#TaskPanels.Close>)
   - [func \(t TaskPanels\) Show\(p wire.TaskPanelSpec\) \(wire.OKResult, error\)](<#TaskPanels.Show>)
@@ -37125,6 +38502,7 @@ This is the out\-of\-runtime path: an add\-in links only the Apache\-2.0 /api mo
   - [func \(t TransientBRep\) ImprintBodies\(args wire.BrepImprintArgs\) \(wire.BrepImprintResult, error\)](<#TransientBRep.ImprintBodies>)
   - [func \(t TransientBRep\) List\(\) \(wire.BrepListResult, error\)](<#TransientBRep.List>)
   - [func \(t TransientBRep\) OffsetFaces\(args wire.BrepOffsetFacesArgs\) \(wire.BrepHandleResult, error\)](<#TransientBRep.OffsetFaces>)
+  - [func \(t TransientBRep\) ToDefinition\(args wire.BrepToDefinitionArgs\) \(wire.BrepToDefinitionResult, error\)](<#TransientBRep.ToDefinition>)
   - [func \(t TransientBRep\) Transform\(handle int, matrix \[\]float64\) \(wire.BrepHandleResult, error\)](<#TransientBRep.Transform>)
 - [type TransientObjects](<#TransientObjects>)
   - [func \(TransientObjects\) CreateNameValueMap\(\) contract.NameValueMap](<#TransientObjects.CreateNameValueMap>)
@@ -37562,6 +38940,17 @@ type Analysis struct {
 }
 ```
 
+<a name="Analysis.Continuity"></a>
+### func \(Analysis\) Continuity
+
+```go
+func (a Analysis) Continuity(args wire.AnalysisContinuityArgs) (wire.AnalysisContinuityResult, error)
+```
+
+Continuity evaluates G0/G1/G2/G3 geometric continuity between two surface edges or two curve endpoints on any analytic or NURBS B\-Rep body. Position gaps and coordinates are in database units \(cm\); angles are in degrees.
+
+mcp:tool analysis\_continuity mcp:summary Evaluate G0/G1/G2/G3 continuity between surface\-edge pairs or curve\-curve endpoints \(by bodyKey/bodyIndex \+ edgeKey/faceKey \+ optional endpoint\). Position gaps and points are in cm; supports explicit curvatureNormalization \("max"|"sum"|"relative"\) and tolerances.
+
 <a name="Analysis.MassProperties"></a>
 ### func \(Analysis\) MassProperties
 
@@ -37582,7 +38971,7 @@ func (a Analysis) Measure(args wire.MeasureArgs) (wire.MeasureResult, error)
 
 Measure reports a geometric quantity of one or two of the active part's entities.
 
-mcp:tool analysis\_measure mcp:summary Measure an entity of the active part's body \(bodyIndex\) by reference key: type "length" \(edge keyA\), "area" \(face keyA\), "distance" \(between vertices keyA and keyB\), "minDistance" \(closest approach between two entities keyA and keyB, each a vertex/edge/face\), "angle" \(between two entities keyA and keyB, an edge direction or planar\-face normal; or with keyC, the angle at apex vertex keyB between vertices keyA and keyC\), or "loopLength" \(the perimeter of face keyA\). Returns the value with its unit \(mm, mm² or deg\).
+mcp:tool analysis\_measure mcp:summary Measure an entity of the active part's body \(bodyIndex\) by reference key: type "length" \(edge keyA\), "area" \(face keyA\), "distance" \(between vertices keyA and keyB\), "minDistance" \(closest approach between two entities keyA and keyB, each a vertex/edge/face\), "angle" \(between two entities keyA and keyB, an edge direction or planar\-face normal; or with keyC, the angle at apex vertex keyB between vertices keyA and keyC\), or "loopLength" \(the perimeter of face keyA\). Returns the value with its explicit unit \("mm", "mm²", or "deg"; note low\-level geometry tools use cm\).
 
 <a name="Analysis.ModelHealth"></a>
 ### func \(Analysis\) ModelHealth
@@ -38833,6 +40222,28 @@ Delete removes the body at index \(from List\) from the active part, returning t
 
 mcp:tool body\_delete mcp:summary Delete one body of the active part by index, returning the refreshed body list.
 
+<a name="Body.EdgeEvaluate"></a>
+### func \(Body\) EdgeEvaluate
+
+```go
+func (b Body) EdgeEvaluate(args wire.BodyEdgeEvaluateArgs) (wire.BodyEdgeEvaluateResult, error)
+```
+
+EdgeEvaluate single\- or batch\-evaluates one edge's 3D curve \(point, tangent, secondDerivative, curvature, or closestPoint\) in database units \(cm\), addressed by bodyKey or bodyIndex \+ edgeKey.
+
+mcp:tool body\_edge\_evaluate mcp:summary Batch\-evaluates an edge's 3D curve in cm \(modes: point, tangent, secondDerivative, curvature, closestPoint\). Accepts bodyKey or bodyIndex \+ edgeKey.
+
+<a name="Body.EdgeGeometry"></a>
+### func \(Body\) EdgeGeometry
+
+```go
+func (b Body) EdgeGeometry(args wire.BodyEdgeGeometryArgs) (wire.BodyEdgeGeometryResult, error)
+```
+
+EdgeGeometry reads the exact analytic or NURBS curve definition \(types.BrepCurveDef, cm\) of one B\-Rep edge. Set AsNurbs:true to losslessly promote analytic curves to rational NURBS.
+
+mcp:tool body\_edge\_geometry mcp:summary Read exact analytic or NURBS curve geometry \(ADR\-0044 BrepCurveDef, coordinates in cm\) for an edge by bodyKey or bodyIndex \+ edgeKey. Set asNurbs:true to promote analytic curves to rational NURBS.
+
 <a name="Body.ExistingFacets"></a>
 ### func \(Body\) ExistingFacets
 
@@ -38884,9 +40295,20 @@ mcp:tool face\_calculate\_strokes mcp:summary Samples one face's boundary edges.
 func (b Body) FaceEvaluate(args wire.FaceEvaluateArgs) (wire.FaceEvaluateResult, error)
 ```
 
-FaceEvaluate batch\-evaluates one face's surface \(point/normal/tangents at given \(u,v\) parameters, or the projection of given points onto the face\), addressed by reference key. The mode selects the query \(see the wire.FaceEval\* constants\); inputs and the populated result arrays are flat and parallel. Lengths are database units \(cm\); normals are unit vectors. It is the out\-of\-process query a surface\-following or point\-projection toolpath uses to sample a face densely in one call.
+FaceEvaluate batch\-evaluates one face's surface \(point/normal/tangents/curvature/ secondDerivatives at given \(u,v\) parameters, or closestPoint projection onto the face\), addressed by reference key. BodyKey \(preferred\) or BodyIndex selects the body. Lengths and coordinates are in database units \(cm\); curvature is in 1/cm \(Gaussian in 1/cm²\); normals are unit vectors.
 
-mcp:tool body\_face\_evaluate mcp:summary Batch\-evaluates a face's surface \(point/normal/tangents by param, or point projection\).
+mcp:tool body\_face\_evaluate mcp:summary Batch\-evaluates a face's surface in cm \(modes: pointAtParam, normalAtParam, tangents, curvature, secondDerivatives, closestPoint\). Accepts bodyKey or bodyIndex \+ faceKey.
+
+<a name="Body.FaceGeometry"></a>
+### func \(Body\) FaceGeometry
+
+```go
+func (b Body) FaceGeometry(args wire.BodyFaceGeometryArgs) (wire.BodyFaceGeometryResult, error)
+```
+
+FaceGeometry reads the exact analytic or NURBS surface definition \(types.BrepSurfaceDef, cm\) and trim loops of one B\-Rep face. Set AsNurbs:true to losslessly promote analytic surfaces to rational NURBS.
+
+mcp:tool body\_face\_geometry mcp:summary Read exact analytic or NURBS surface geometry and trim loops \(ADR\-0044 BrepSurfaceDef, coordinates in cm\) for a face by bodyKey or bodyIndex \+ faceKey. Set asNurbs:true to promote analytic surfaces to rational NURBS.
 
 <a name="Body.FacetTolerances"></a>
 ### func \(Body\) FacetTolerances
@@ -38928,9 +40350,9 @@ mcp:tool body\_is\_point\_inside mcp:summary Classifies a point against the body
 func (b Body) List() (wire.BodyListResult, error)
 ```
 
-List enumerates the active part's bodies.
+List enumerates the active part's bodies \(unified across wire, surface, solid, and composite bodies\).
 
-mcp:tool body\_list mcp:summary Enumerates the active part's bodies \(name, solid flag, visibility, face/edge counts\).
+mcp:tool body\_list mcp:summary Enumerates all active part bodies \(wire, surface, solid, composite\) in the unified bodyIndex space with persistent key, producer featureId/featureName, faceKeys, edgeKeys, and collectionId.
 
 <a name="Body.LocateUsingPoint"></a>
 ### func \(Body\) LocateUsingPoint
@@ -38989,9 +40411,9 @@ mcp:tool body\_physical\_properties mcp:summary Geometry and mass properties \(v
 func (b Body) RangeBox(args wire.BodyRangeBoxArgs) (wire.BodyRangeBoxResult, error)
 ```
 
-RangeBox returns the body's range box \(topology, precise or oriented\).
+RangeBox returns the body's range box \(topology, precise or oriented\) in database units \(cm\).
 
-mcp:tool body\_range\_box mcp:summary Returns the body's range box \(topology, precise or oriented\).
+mcp:tool body\_range\_box mcp:summary Returns the body's range box in cm \(fast topology box by default; set precise:true for tight curve/surface extrema; oriented:true for minimal oriented box\). Accepts bodyKey or bodyIndex.
 
 <a name="Body.Rename"></a>
 ### func \(Body\) Rename
@@ -39257,6 +40679,15 @@ func (c *Client) ClientApplications() ClientApplications
 ```
 
 ClientApplications returns the external\-client registry operation group.
+
+<a name="Client.Collections"></a>
+### func \(\*Client\) Collections
+
+```go
+func (c *Client) Collections() Collections
+```
+
+Collections returns the Model Browser collections operation group.
 
 <a name="Client.ColorSchemes"></a>
 ### func \(\*Client\) ColorSchemes
@@ -39527,6 +40958,15 @@ ImportPDF imports a vector .pdf \(a CAD drawing plotted to PDF\) into the active
 
 mcp:tool import\_pdf mcp:summary Import a vector .pdf file \(a CAD drawing plotted to PDF, e.g. from AutoCAD\) into the active part. Each page's vector paths become a 2D sketch on the chosen plane \(plane: a name from list\_work\_planes, e.g. "XY Plane"; default is the first origin plane\), the page origin mapping to the plane origin. Text and raster images in the page are skipped. Returns the entity count and any per\-page warnings.
 
+<a name="Client.Inspect"></a>
+### func \(\*Client\) Inspect
+
+```go
+func (c *Client) Inspect() Inspect
+```
+
+Inspect returns the inspection operation group.
+
 <a name="Client.Interaction"></a>
 ### func \(\*Client\) Interaction
 
@@ -39743,6 +41183,15 @@ func (c *Client) Styles() Styles
 
 Styles returns the style\-manager operation group.
 
+<a name="Client.Symmetry"></a>
+### func \(\*Client\) Symmetry
+
+```go
+func (c *Client) Symmetry() Symmetry
+```
+
+Symmetry returns the symmetric modeling operation group.
+
 <a name="Client.TaskPanels"></a>
 ### func \(\*Client\) TaskPanels
 
@@ -39935,6 +41384,83 @@ func (g ClientApplications) Unregister(id int) (wire.OKResult, error)
 Unregister removes a previously registered external client.
 
 mcp:tool client\_apps\_unregister mcp:summary Removes a previously registered external client.
+
+<a name="Collections"></a>
+## type Collections
+
+Collections is the Model Browser Collections / Layers operation group.
+
+```go
+type Collections struct {
+    // contains filtered or unexported fields
+}
+```
+
+<a name="Collections.AssignBodies"></a>
+### func \(Collections\) AssignBodies
+
+```go
+func (c Collections) AssignBodies(args wire.CollectionsAssignBodiesArgs) (wire.CollectionResult, error)
+```
+
+AssignBodies sets, adds, or removes body keys in a collection/layer.
+
+mcp:tool collections\_assign\_bodies mcp:summary Assign, add, or remove persistent bodyKeys in a Model Browser collection/layer \(mode: "replace"|"add"|"remove"\).
+
+<a name="Collections.Create"></a>
+### func \(Collections\) Create
+
+```go
+func (c Collections) Create(args wire.CollectionsCreateArgs) (wire.CollectionResult, error)
+```
+
+Create creates a new Model Browser collection/layer.
+
+mcp:tool collections\_create mcp:summary Create a Model Browser body collection/layer with optional visibility, swatch color, referenceLock, and initial bodyKeys.
+
+<a name="Collections.Delete"></a>
+### func \(Collections\) Delete
+
+```go
+func (c Collections) Delete(args wire.CollectionsDeleteArgs) (wire.CollectionsDeleteResult, error)
+```
+
+Delete removes a collection/layer without deleting its member bodies.
+
+mcp:tool collections\_delete mcp:summary Delete a Model Browser body collection/layer by id \(member bodies remain in the part\).
+
+<a name="Collections.List"></a>
+### func \(Collections\) List
+
+```go
+func (c Collections) List() (wire.CollectionsListResult, error)
+```
+
+List enumerates all Model Browser collections/layers in the active part.
+
+mcp:tool collections\_list mcp:summary List all Model Browser body collections/layers \(visibility, swatch color, referenceLock, assigned bodyKeys\) in the active part.
+
+<a name="Collections.Rename"></a>
+### func \(Collections\) Rename
+
+```go
+func (c Collections) Rename(args wire.CollectionsRenameArgs) (wire.CollectionResult, error)
+```
+
+Rename changes a collection/layer's display name while preserving its id.
+
+mcp:tool collections\_rename mcp:summary Rename a Model Browser body collection/layer by id.
+
+<a name="Collections.SetProperties"></a>
+### func \(Collections\) SetProperties
+
+```go
+func (c Collections) SetProperties(args wire.CollectionsSetPropertiesArgs) (wire.CollectionResult, error)
+```
+
+SetProperties updates a collection/layer's visibility, swatch color, or referenceLock.
+
+mcp:tool collections\_set\_properties mcp:summary Update visible, swatch color, and/or referenceLock on a Model Browser body collection/layer.
 
 <a name="ColorSchemes"></a>
 ## type ColorSchemes
@@ -42596,9 +44122,9 @@ type Features struct {
 func (f Features) Add(args wire.AddFeatureArgs) (json.RawMessage, error)
 ```
 
-Add applies a feature operation. The result shape is operation\-specific \(see the kind's schema from List\), so it is returned as raw JSON for the caller to decode.
+Add applies a feature operation. The result shape is operation\-specific \(see the kind's schema from List and wire.FeatureAddResult\), so it is returned as raw JSON for the caller to decode. Dimensional and angular feature args accept unit\-bearing ScalarParameter expressions \(e.g. "15 mm", "0.5 \* d0", "3 deg"\); raw coordinates use cm.
 
-mcp:tool add\_feature mcp:summary Create a feature on the active part. Get the kind and its args schema from list\_feature\_kinds. mcp:input addFeatureArg
+mcp:tool add\_feature mcp:summary Create a feature on the active part. Get the kind and its args schema from list\_feature\_kinds. Dimensional/angular args accept ScalarParameter expressions \(e.g. "15 mm", "0.5 \* d0"\); raw point coordinates are in cm. mcp:input addFeatureArg
 
 <a name="Features.Delete"></a>
 ### func \(Features\) Delete
@@ -42611,6 +44137,17 @@ Delete removes a placed feature from the history and recomputes, e.g. Delete\(7\
 
 mcp:tool features\_delete mcp:summary Removes a placed feature from the history and recomputes, e.g.
 
+<a name="Features.Dependencies"></a>
+### func \(Features\) Dependencies
+
+```go
+func (f Features) Dependencies(args wire.FeatureDependenciesArgs) (wire.FeatureDependenciesResult, error)
+```
+
+Dependencies returns the typed upstream dependencies \(feature, sketch, parameter, and work\-plane IDs\) and downstream dependents \(feature and sketch IDs\) of a placed feature.
+
+mcp:tool features\_dependencies mcp:summary Returns upstream dependencies \(featureIds, sketchIds, parameterIds, workPlaneIds\) and downstream dependents \(dependentFeatureIds, dependentSketchIds\) for a feature id.
+
 <a name="Features.Edit"></a>
 ### func \(Features\) Edit
 
@@ -42618,9 +44155,9 @@ mcp:tool features\_delete mcp:summary Removes a placed feature from the history 
 func (f Features) Edit(args wire.EditFeatureArgs) (wire.FeatureDetailResult, error)
 ```
 
-Edit edits a placed feature in place and recomputes: set editable scalars and/or re\-pick its geometric references \(a fillet's edges, an extrude's profile, a mirror's plane\). E.g. Edit\(wire.EditFeatureArgs\{ID: 7, Scalars: \[\]wire.ScalarEdit\{\{Index: 0, Value: "5 mm"\}\}\}\) or Edit\(wire.EditFeatureArgs\{ID: 7, Repick: \[\]wire.FeatureRepick\{\{Slot: 0, Ref: edgeKey\}\}\}\).
+Edit edits a placed feature in place and recomputes: set editable scalars, re\-pick its geometric references, and/or merge\-patch its effective featureargs via Args.
 
-mcp:tool features\_edit mcp:summary Edit a placed feature in place — set scalars and/or re\-pick its geometric references \(edges/faces/profile/plane\) — then recompute.
+mcp:tool features\_edit mcp:summary Edit a placed feature in place — set ScalarParameter expressions via scalars, re\-pick geometry slots via repick, and/or merge\-patch effective featureargs via args — then recompute.
 
 <a name="Features.Get"></a>
 ### func \(Features\) Get
@@ -42982,6 +44519,17 @@ type Freeform struct {
 }
 ```
 
+<a name="Freeform.ConvertToNurbs"></a>
+### func \(Freeform\) ConvertToNurbs
+
+```go
+func (f Freeform) ConvertToNurbs(args wire.FreeformConvertToNurbsArgs) (wire.FreeformConvertToNurbsResult, error)
+```
+
+ConvertToNurbs converts a placed Freeform \(SubD\) feature into exact NURBS SurfaceBody patches ready for Trim, Surface Fillet, Align, and Project Cut Edges.
+
+mcp:tool freeform\_convert\_to\_nurbs mcp:summary Converts a Freeform \(SubD\) feature into exact NURBS SurfaceBody patches ready for surfacing and parametric workflows.
+
 <a name="Freeform.CreaseEdges"></a>
 ### func \(Freeform\) CreaseEdges
 
@@ -42992,6 +44540,17 @@ func (f Freeform) CreaseEdges(args wire.CreaseFreeformEdgesArgs) (wire.FeatureDe
 CreaseEdges sets the crease sharpness \(0 smooth … 1 fully sharp\) on the selected cage edges, each addressed by its two cage vertex indices, e.g. CreaseEdges\(wire.CreaseFreeformEdgesArgs\{ID: 7, Edges: \[\]\[2\]int\{\{0, 1\}\}, Sharpness: 1\}\).
 
 mcp:tool freeform\_crease\_edges mcp:summary Sets the crease sharpness \(0 smooth … 1 fully sharp\) on the selected cage edges, each addressed by its two cage vertex indices, e.g.
+
+<a name="Freeform.GetCage"></a>
+### func \(Freeform\) GetCage
+
+```go
+func (f Freeform) GetCage(id uint64) (wire.FreeformGetCageResult, error)
+```
+
+GetCage reads back the persistent control cage \(vertices in cm, faces, creased edges, and subdivision level\) of a placed Freeform feature.
+
+mcp:tool freeform\_get\_cage mcp:summary Reads back the control cage \(vertices in cm, faces, creased edges, subdivision level\) of a Freeform \(SubD\) feature.
 
 <a name="Freeform.MoveVertices"></a>
 ### func \(Freeform\) MoveVertices
@@ -43359,6 +44918,39 @@ client.Help().RegisterContext("com.x.sim", "https://docs.example.org/sim/")
 ```
 
 mcp:tool help\_register\_context mcp:summary Declares a help source: a URL prefix or local directory topics resolve against.
+
+<a name="Inspect"></a>
+## type Inspect
+
+Inspect is the non\-modal viewport diagnostic shading and deviation inspection operation group.
+
+```go
+type Inspect struct {
+    // contains filtered or unexported fields
+}
+```
+
+<a name="Inspect.DeviationMap"></a>
+### func \(Inspect\) DeviationMap
+
+```go
+func (i Inspect) DeviationMap(args wire.DeviationMapArgs) (wire.DeviationMapResult, error)
+```
+
+DeviationMap computes surface\-to\-surface or face\-to\-face deviation statistics and optional viewport overlay samples \(all coordinates and distances in cm\).
+
+mcp:tool inspect\_deviation\_map mcp:summary Compute deviation statistics \(max, mean, RMS\) and optional overlay samples in cm between source and target bodies/faces.
+
+<a name="Inspect.SetDiagnosticShading"></a>
+### func \(Inspect\) SetDiagnosticShading
+
+```go
+func (i Inspect) SetDiagnosticShading(args wire.DiagnosticShadingArgs) (wire.DiagnosticShadingResult, error)
+```
+
+SetDiagnosticShading toggles non\-modal viewport diagnostic shading \(zebra, isophotes, curvature, draft, or off\) on analytic and NURBS geometry.
+
+mcp:tool inspect\_set\_diagnostic\_shading mcp:summary Toggle non\-modal viewport diagnostic shading \("off"|"zebra"|"isophotes"|"gaussianCurvature"|"meanCurvature"|"minRadius"|"draft"\) scoped optionally by bodyKeys/faceKeys.
 
 <a name="Interaction"></a>
 ## type Interaction
@@ -45096,6 +46688,17 @@ SetBodyVisibility applies body visibility to the active view. Example: \`result,
 
 mcp:tool set\_part\_design\_view\_body\_visibility mcp:summary Set body visibility in the active part design view.
 
+<a name="PartDesignViews.SetCollectionVisibility"></a>
+### func \(PartDesignViews\) SetCollectionVisibility
+
+```go
+func (p PartDesignViews) SetCollectionVisibility(args wire.SetPartDesignViewCollectionVisibilityArgs) (wire.PartDesignViewResult, error)
+```
+
+SetCollectionVisibility applies Browser Collection/Layer visibility to the active view. Example: \`result, err := client.PartDesignViews\(\).SetCollectionVisibility\(args\)\`.
+
+mcp:tool set\_part\_design\_view\_collection\_visibility mcp:summary Set Browser Collection/Layer visibility in the active part design view.
+
 <a name="PartDesignViews.SetOptions"></a>
 ### func \(PartDesignViews\) SetOptions
 
@@ -45943,6 +47546,17 @@ Constraints enumerates the sketch's geometric constraints.
 
 mcp:tool list\_sketch\_constraints mcp:summary Enumerate a sketch's geometric constraints \(index, kind, related entity ids\). mcp:digest summarizeConstraints
 
+<a name="Sketch.CoordinateFrame"></a>
+### func \(Sketch\) CoordinateFrame
+
+```go
+func (s Sketch) CoordinateFrame(sketchIndex int) (wire.SketchCoordinateFrameView, error)
+```
+
+CoordinateFrame reads the evaluated frame of a planar sketch. Example: \`frame, err := c.Sketch\(\).CoordinateFrame\(0\)\`.
+
+mcp:tool sketch\_get\_coordinate\_frame mcp:summary Reads the evaluated world\-space coordinate frame of a planar sketch.
+
 <a name="Sketch.Copy"></a>
 ### func \(Sketch\) Copy
 
@@ -46270,6 +47884,17 @@ func (s Sketch) PlanMove(args wire.PlanSketchMoveArgs) (wire.PlanSketchMoveResul
 
 PlanMove describes a policy\-aware sketch move without changing the document. Example: plan, err := c.Sketch\(\).PlanMove\(args\). mcp:tool plan\_sketch\_move mcp:summary Plan a constraint\-aware sketch move without changing the document.
 
+<a name="Sketch.PreviewCoordinateFrame"></a>
+### func \(Sketch\) PreviewCoordinateFrame
+
+```go
+func (s Sketch) PreviewCoordinateFrame(edit wire.SketchCoordinateFrameEdit) (wire.SketchCoordinateFrameView, error)
+```
+
+PreviewCoordinateFrame evaluates an edit without mutating the document. Example: \`frame, err := c.Sketch\(\).PreviewCoordinateFrame\(edit\)\`.
+
+mcp:tool sketch\_preview\_coordinate\_frame mcp:summary Previews a planar sketch coordinate\-frame edit without changing the document.
+
 <a name="Sketch.Profiles"></a>
 ### func \(Sketch\) Profiles
 
@@ -46397,6 +48022,17 @@ func (s Sketch) SetColor(index int, color string) (wire.SketchInfo, error)
 ```
 
 SetColor overrides the sketch's color \(empty ⇒ inherit the document default\).
+
+<a name="Sketch.SetCoordinateFrame"></a>
+### func \(Sketch\) SetCoordinateFrame
+
+```go
+func (s Sketch) SetCoordinateFrame(edit wire.SketchCoordinateFrameEdit) (wire.SketchCoordinateFrameView, error)
+```
+
+SetCoordinateFrame commits an evaluated edit as one document transaction. Example: \`frame, err := c.Sketch\(\).SetCoordinateFrame\(edit\)\`.
+
+mcp:tool sketch\_set\_coordinate\_frame mcp:summary Commits a planar sketch coordinate\-frame edit as one undoable transaction.
 
 <a name="Sketch.SetCustomLineType"></a>
 ### func \(Sketch\) SetCustomLineType
@@ -47365,6 +49001,50 @@ Set creates or updates a color style, returning the stored style. A style edit p
 
 mcp:tool set\_color\_style mcp:summary Create or update a color style; see get\_color\_style for the shape.
 
+<a name="Symmetry"></a>
+## type Symmetry
+
+Symmetry is the Work\-Plane\-bound Symmetric Modeling operation group.
+
+```go
+type Symmetry struct {
+    // contains filtered or unexported fields
+}
+```
+
+<a name="Symmetry.Get"></a>
+### func \(Symmetry\) Get
+
+```go
+func (s Symmetry) Get(args wire.SymmetryGetArgs) (wire.SymmetryState, error)
+```
+
+Get reads the active part's symmetric modeling configuration.
+
+mcp:tool symmetry\_get mcp:summary Read the active part's Work\-Plane\-bound symmetric modeling configuration.
+
+<a name="Symmetry.Realize"></a>
+### func \(Symmetry\) Realize
+
+```go
+func (s Symmetry) Realize(args wire.SymmetryRealizeArgs) (wire.SymmetryRealizeResult, error)
+```
+
+Realize commits an undoable associative Mirror \(and optional Stitch\) feature for the configured symmetric modeling bodies or collection.
+
+mcp:tool symmetry\_realize mcp:summary Commit an undoable associative Mirror \(and optional Stitch with ScalarParameter stitchTolerance\) feature from Work\-Plane\-bound symmetric modeling.
+
+<a name="Symmetry.Set"></a>
+### func \(Symmetry\) Set
+
+```go
+func (s Symmetry) Set(args wire.SymmetrySetArgs) (wire.SymmetryState, error)
+```
+
+Set configures live Work\-Plane\-bound symmetric modeling for the active part.
+
+mcp:tool symmetry\_set mcp:summary Configure live Work\-Plane\-bound symmetric modeling \(workPlaneRef, targetBodyKeys or collectionId, centerlineContinuity "none"|"g1"|"g2", showZebra\).
+
 <a name="TaskPanels"></a>
 ## type TaskPanels
 
@@ -47618,9 +49298,9 @@ mcp:tool brep\_copy mcp:summary Clones a transient or document body into a new t
 func (t TransientBRep) CreateFromDefinition(def types.BrepBodyDefinition) (wire.BrepCreateFromDefinitionResult, error)
 ```
 
-CreateFromDefinition compiles a bottom\-up definition graph into a body, returning per\-definition issues instead when the graph is unsound.
+CreateFromDefinition compiles a bottom\-up definition graph into a body, returning per\-definition issues instead when the graph is unsound. Coordinates and NURBS poles are in database units \(cm\).
 
-mcp:tool brep\_create\_from\_definition mcp:summary Compiles a bottom\-up definition graph into a body, returning per\-definition issues instead when the graph is unsound.
+mcp:tool brep\_create\_from\_definition mcp:summary Compiles a bottom\-up ADR\-0044 BrepBodyDefinition \(analytic or NURBS, coordinates in cm\) into a transient body, returning per\-definition issues when unsound.
 
 <a name="TransientBRep.CreateIntersectionWithPlane"></a>
 ### func \(TransientBRep\) CreateIntersectionWithPlane
@@ -47753,6 +49433,17 @@ func (t TransientBRep) OffsetFaces(args wire.BrepOffsetFacesArgs) (wire.BrepHand
 OffsetFaces offsets the named faces of source by distance along their surface normals, returning a transient body of the offset faces to sample \(e.g. CAM surfacing tool compensation\). Parameters: reverse to offset into the solid; tolerance for freeform.
 
 mcp:tool brep\_offset\_faces mcp:summary Offsets the named faces of a body by a distance along their normals; the offset faces come back on a new transient body.
+
+<a name="TransientBRep.ToDefinition"></a>
+### func \(TransientBRep\) ToDefinition
+
+```go
+func (t TransientBRep) ToDefinition(args wire.BrepToDefinitionArgs) (wire.BrepToDefinitionResult, error)
+```
+
+ToDefinition exports a body \(by bodyKey or bodyIndex\) into a round\-trippable types.BrepBodyDefinition \(coordinates in cm\), the inverse of CreateFromDefinition. Set AsNurbs:true to promote analytic faces and edges to exact rational NURBS.
+
+mcp:tool brep\_to\_definition mcp:summary Exports a body \(by bodyKey or bodyIndex\) as a round\-trippable ADR\-0044 BrepBodyDefinition \(coordinates in cm\). Set asNurbs:true to promote analytic geometry to rational NURBS.
 
 <a name="TransientBRep.Transform"></a>
 ### func \(TransientBRep\) Transform
