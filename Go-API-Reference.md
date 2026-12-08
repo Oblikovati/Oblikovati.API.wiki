@@ -68,6 +68,7 @@ Types here are pure data — no dependency on the implementation, no methods tha
 - [type AttachmentKind](<#AttachmentKind>)
   - [func ParseAttachmentKind\(s string\) \(AttachmentKind, bool\)](<#ParseAttachmentKind>)
   - [func \(k AttachmentKind\) String\(\) string](<#AttachmentKind.String>)
+- [type AvailableUpdateInfo](<#AvailableUpdateInfo>)
 - [type BOMStructure](<#BOMStructure>)
 - [type BOMViewKind](<#BOMViewKind>)
 - [type BSplineCurve2dDef](<#BSplineCurve2dDef>)
@@ -390,6 +391,7 @@ Types here are pure data — no dependency on the implementation, no methods tha
 - [type InspectionShape](<#InspectionShape>)
   - [func ParseInspectionShape\(s string\) \(InspectionShape, bool\)](<#ParseInspectionShape>)
   - [func \(s InspectionShape\) String\(\) string](<#InspectionShape.String>)
+- [type InstallOriginKind](<#InstallOriginKind>)
 - [type IsotropyClass](<#IsotropyClass>)
   - [func \(c IsotropyClass\) Anisotropic\(\) bool](<#IsotropyClass.Anisotropic>)
 - [type KeyChord](<#KeyChord>)
@@ -769,6 +771,9 @@ Types here are pure data — no dependency on the implementation, no methods tha
 - [type UnitsType](<#UnitsType>)
   - [func ParseUnitsType\(s string\) \(UnitsType, bool\)](<#ParseUnitsType>)
   - [func \(u UnitsType\) String\(\) string](<#UnitsType.String>)
+- [type UpdateChannel](<#UpdateChannel>)
+- [type UpdatePhase](<#UpdatePhase>)
+- [type UpdateStatusInfo](<#UpdateStatusInfo>)
 - [type ValueType](<#ValueType>)
   - [func \(t ValueType\) String\(\) string](<#ValueType.String>)
 - [type Variant](<#Variant>)
@@ -1646,6 +1651,21 @@ func (k AttachmentKind) String() string
 ```
 
 String returns the attachment kind's wire spelling.
+
+<a name="AvailableUpdateInfo"></a>
+## type AvailableUpdateInfo
+
+AvailableUpdateInfo summarizes a cryptographically verified release available for installation. Example: \`info := types.AvailableUpdateInfo\{ProductVersion: "0.0017000.1.0", Channel: types.UpdateChannelStable\}\`.
+
+```go
+type AvailableUpdateInfo struct {
+    ProductVersion        string        `json:"productVersion"`
+    Channel               UpdateChannel `json:"channel"`
+    PublishedAtUnix       uint64        `json:"publishedAtUnix"`
+    ReleaseNotesSha256    string        `json:"releaseNotesSha256"`
+    PackageManagerCommand string        `json:"packageManagerCommand,omitempty"`
+}
+```
 
 <a name="BOMStructure"></a>
 ## type BOMStructure
@@ -6476,6 +6496,42 @@ func (s InspectionShape) String() string
 ```
 
 String returns the inspection shape's wire spelling \("none", "angular", "rounded"\).
+
+<a name="InstallOriginKind"></a>
+## type InstallOriginKind
+
+InstallOriginKind identifies how the running Oblikovati installation was deployed so the updater respects package\-manager ownership \(Oblikovati/Oblikovati\#4314, \#4315\). Example: \`origin := types.InstallOriginLinuxDeb\`.
+
+```go
+type InstallOriginKind string
+```
+
+<a name="InstallOriginLinuxDeb"></a>
+
+```go
+const (
+    // InstallOriginLinuxDeb indicates a Debian/Ubuntu APT (.deb) installation.
+    InstallOriginLinuxDeb InstallOriginKind = "linux_deb"
+    // InstallOriginLinuxRpm indicates a Fedora/RHEL/openSUSE DNF/RPM (.rpm) installation.
+    InstallOriginLinuxRpm InstallOriginKind = "linux_rpm"
+    // InstallOriginLinuxPacmanAur indicates an Arch Linux pacman/AUR installation.
+    InstallOriginLinuxPacmanAur InstallOriginKind = "linux_pacman_aur"
+    // InstallOriginLinuxAppImage indicates a self-contained Linux AppImage installation.
+    InstallOriginLinuxAppImage InstallOriginKind = "linux_appimage"
+    // InstallOriginLinuxStandalone indicates a standalone Linux tarball/binary installation.
+    InstallOriginLinuxStandalone InstallOriginKind = "linux_standalone"
+    // InstallOriginWindowsMsiPerUser indicates a per-user zero-UAC Windows WiX MSI installation.
+    InstallOriginWindowsMsiPerUser InstallOriginKind = "windows_msi_per_user"
+    // InstallOriginWindowsMsiPerMachine indicates a per-machine enterprise Windows WiX MSI installation.
+    InstallOriginWindowsMsiPerMachine InstallOriginKind = "windows_msi_per_machine"
+    // InstallOriginWindowsPortable indicates a portable Windows zip/directory installation.
+    InstallOriginWindowsPortable InstallOriginKind = "windows_portable"
+    // InstallOriginMacOsAppBundle indicates a standalone macOS .app bundle (.dmg/.pkg) installation.
+    InstallOriginMacOsAppBundle InstallOriginKind = "macos_app_bundle"
+    // InstallOriginMacOsHomebrewCask indicates a Homebrew Cask managed macOS installation.
+    InstallOriginMacOsHomebrewCask InstallOriginKind = "macos_homebrew_cask"
+)
+```
 
 <a name="IsotropyClass"></a>
 ## type IsotropyClass
@@ -11908,6 +11964,76 @@ func (u UnitsType) String() string
 
 String returns the category's wire spelling \(e.g. "length"\).
 
+<a name="UpdateChannel"></a>
+## type UpdateChannel
+
+UpdateChannel selects the release stream checked by the updater \(Oblikovati/Oblikovati\#4313, \#4315\). Example: \`channel := types.UpdateChannelStable\`.
+
+```go
+type UpdateChannel string
+```
+
+<a name="UpdateChannelStable"></a>
+
+```go
+const (
+    // UpdateChannelStable selects tagged production releases.
+    UpdateChannelStable UpdateChannel = "stable"
+    // UpdateChannelNightly selects preview/nightly releases installed side-by-side.
+    UpdateChannelNightly UpdateChannel = "nightly"
+)
+```
+
+<a name="UpdatePhase"></a>
+## type UpdatePhase
+
+UpdatePhase reports the current lifecycle stage of the application updater \(Oblikovati/Oblikovati\#4315\). Example: \`phase := types.UpdatePhaseUpToDate\`.
+
+```go
+type UpdatePhase string
+```
+
+<a name="UpdatePhaseIdle"></a>
+
+```go
+const (
+    // UpdatePhaseIdle indicates no update check has run in this session yet.
+    UpdatePhaseIdle UpdatePhase = "idle"
+    // UpdatePhaseChecking indicates a manifest fetch and signature verification is in progress.
+    UpdatePhaseChecking UpdatePhase = "checking"
+    // UpdatePhaseUpToDate indicates the installed version matches the latest verified release.
+    UpdatePhaseUpToDate UpdatePhase = "up_to_date"
+    // UpdatePhaseUpdateAvailable indicates a newer verified release is available.
+    UpdatePhaseUpdateAvailable UpdatePhase = "update_available"
+    // UpdatePhaseDownloading indicates the verified payload is being staged to disk.
+    UpdatePhaseDownloading UpdatePhase = "downloading"
+    // UpdatePhaseReadyToApply indicates the payload is staged and dual-verified for swap.
+    UpdatePhaseReadyToApply UpdatePhase = "ready_to_apply"
+    // UpdatePhaseApplying indicates an atomic swap or package-manager upgrade is running.
+    UpdatePhaseApplying UpdatePhase = "applying"
+    // UpdatePhaseFailed indicates the most recent update operation failed; see LastError.
+    UpdatePhaseFailed UpdatePhase = "failed"
+)
+```
+
+<a name="UpdateStatusInfo"></a>
+## type UpdateStatusInfo
+
+UpdateStatusInfo is the canonical snapshot of the host's updater state. Example: \`status := types.UpdateStatusInfo\{CurrentVersion: "0.0016900.1.0", Channel: types.UpdateChannelStable, Origin: types.InstallOriginLinuxStandalone, Phase: types.UpdatePhaseIdle\}\`.
+
+```go
+type UpdateStatusInfo struct {
+    CurrentVersion  string               `json:"currentVersion"`
+    Channel         UpdateChannel        `json:"channel"`
+    Origin          InstallOriginKind    `json:"origin"`
+    Phase           UpdatePhase          `json:"phase"`
+    Available       *AvailableUpdateInfo `json:"available,omitempty"`
+    StagedPath      string               `json:"stagedPath,omitempty"`
+    LastCheckedUnix *uint64              `json:"lastCheckedUnix,omitempty"`
+    LastError       string               `json:"lastError,omitempty"`
+}
+```
+
 <a name="ValueType"></a>
 ## type ValueType
 
@@ -12961,6 +13087,7 @@ Package contract's sketch interfaces are the in\-process Go view of a 2D sketch 
 - [type AddInRegistry](<#AddInRegistry>)
 - [type AngleConstraint](<#AngleConstraint>)
 - [type Appearance](<#Appearance>)
+- [type ApplicationUpdater](<#ApplicationUpdater>)
 - [type Arc2d](<#Arc2d>)
 - [type Arc3d](<#Arc3d>)
 - [type AssemblyComponentDefinition](<#AssemblyComponentDefinition>)
@@ -13252,6 +13379,27 @@ type Appearance interface {
     // Geometry is the surface-level override group (opacity, thin-walled, normal/tangent
     // perturbation; spec §Geometry).
     Geometry() types.OpenPBRGeometry
+}
+```
+
+<a name="ApplicationUpdater"></a>
+## type ApplicationUpdater
+
+ApplicationUpdater exposes host software update inspection, channel switching, staged downloading, and origin\-aware update application \(Oblikovati/Oblikovati\#4315\). Package\-manager installs never mutate managed system paths behind the OS package manager; standalone and native\-installer origins perform dual\-verified atomic swaps with rollback.
+
+```go
+type ApplicationUpdater interface {
+    // UpdateStatus returns the host's current updater state without network I/O.
+    UpdateStatus() (types.UpdateStatusInfo, error)
+    // CheckForUpdates fetches and verifies the signed release manifest for the active channel.
+    CheckForUpdates() (types.UpdateStatusInfo, error)
+    // DownloadUpdate stages and verifies the payload for an available self-managed update.
+    DownloadUpdate() (types.UpdateStatusInfo, error)
+    // ApplyUpdate applies a staged self-managed update or, when privilegedPkg is true on a
+    // package-managed origin, requests the native OS package manager upgrade command.
+    ApplyUpdate(privilegedPkg bool) (types.UpdateStatusInfo, error)
+    // SetUpdateChannel switches between stable and nightly update feeds and returns updated status.
+    SetUpdateChannel(channel types.UpdateChannel) (types.UpdateStatusInfo, error)
 }
 ```
 
@@ -16713,6 +16861,7 @@ Every type here is plain data with stable JSON tags — no behavior, no dependen
 - [type ApplicationApiVersionResult](<#ApplicationApiVersionResult>)
 - [type AppliedConstraintInference](<#AppliedConstraintInference>)
 - [type AppliedPointInference](<#AppliedPointInference>)
+- [type ApplyUpdateArgs](<#ApplyUpdateArgs>)
 - [type AssemblyConstraintInfo](<#AssemblyConstraintInfo>)
 - [type AssemblyEdgeRef](<#AssemblyEdgeRef>)
 - [type AssemblyFaceRef](<#AssemblyFaceRef>)
@@ -17540,6 +17689,7 @@ Every type here is plain data with stable JSON tags — no behavior, no dependen
 - [type SetTextFontArgs](<#SetTextFontArgs>)
 - [type SetTextFontResult](<#SetTextFontResult>)
 - [type SetTitleBlockArgs](<#SetTitleBlockArgs>)
+- [type SetUpdateChannelArgs](<#SetUpdateChannelArgs>)
 - [type SetViewDisplayArgs](<#SetViewDisplayArgs>)
 - [type SetViewLabelArgs](<#SetViewLabelArgs>)
 - [type SetViewportLegendArgs](<#SetViewportLegendArgs>)
@@ -17665,6 +17815,7 @@ Every type here is plain data with stable JSON tags — no behavior, no dependen
 - [type UpdateModalDialogArgs](<#UpdateModalDialogArgs>)
 - [type UpdateProgressArgs](<#UpdateProgressArgs>)
 - [type UpdateProgressResult](<#UpdateProgressResult>)
+- [type UpdateStatusResult](<#UpdateStatusResult>)
 - [type UpdateTaskPanelArgs](<#UpdateTaskPanelArgs>)
 - [type ValidateBodyArgs](<#ValidateBodyArgs>)
 - [type ValidateBodyResult](<#ValidateBodyResult>)
@@ -18646,6 +18797,15 @@ const (
     // full api.Version the host implements, so an add-in compatible at the major
     // boundary can still adapt to minor/patch differences.
     MethodApplicationApiVersion = "application.apiVersion"
+
+    // Host software updater lifecycle (Oblikovati/Oblikovati#4315): origin-aware
+    // status inspection, signed manifest checks, staged downloads, atomic/package-manager
+    // application, and stable/nightly channel switching.
+    MethodApplicationUpdateStatus     = "application.updateStatus"
+    MethodApplicationCheckUpdates     = "application.checkUpdates"
+    MethodApplicationDownloadUpdate   = "application.downloadUpdate"
+    MethodApplicationApplyUpdate      = "application.applyUpdate"
+    MethodApplicationSetUpdateChannel = "application.setUpdateChannel"
 
     // In-canvas sketch input configuration (Oblikovati/Oblikovati#2014): the pointer-input
     // and dimension-input boxes shown while geometry is placed, and whether a typed value
@@ -20926,6 +21086,17 @@ type AppliedPointInference struct {
     Kind     string   `json:"kind"`
     PointID  uint64   `json:"pointId"`
     Entities []uint64 `json:"entities,omitempty"`
+}
+```
+
+<a name="ApplyUpdateArgs"></a>
+## type ApplyUpdateArgs
+
+ApplyUpdateArgs configures [MethodApplicationApplyUpdate](<#MethodCommandsList>) \(Oblikovati/Oblikovati\#4315\). Set PrivilegedPkg to true only when opting in to a package\-manager upgrade helper on package\-managed installations \(for example pkexec apt\-get/dnf on Linux\). Example: \`wire.ApplyUpdateArgs\{PrivilegedPkg: false\}\`.
+
+```go
+type ApplyUpdateArgs struct {
+    PrivilegedPkg bool `json:"privilegedPkg,omitempty"`
 }
 ```
 
@@ -32154,6 +32325,17 @@ type SetTitleBlockArgs struct {
 }
 ```
 
+<a name="SetUpdateChannelArgs"></a>
+## type SetUpdateChannelArgs
+
+SetUpdateChannelArgs selects the release channel for [MethodApplicationSetUpdateChannel](<#MethodCommandsList>) \(Oblikovati/Oblikovati\#4315\). Example: \`wire.SetUpdateChannelArgs\{Channel: types.UpdateChannelNightly\}\`.
+
+```go
+type SetUpdateChannelArgs struct {
+    Channel types.UpdateChannel `json:"channel"`
+}
+```
+
 <a name="SetViewDisplayArgs"></a>
 ## type SetViewDisplayArgs
 
@@ -33881,6 +34063,17 @@ UpdateProgressResult is the response of [MethodProgressUpdate](<#MethodCommandsL
 type UpdateProgressResult struct {
     OK        bool `json:"ok"`
     Cancelled bool `json:"cancelled,omitempty"`
+}
+```
+
+<a name="UpdateStatusResult"></a>
+## type UpdateStatusResult
+
+UpdateStatusResult is the response of [MethodApplicationUpdateStatus](<#MethodCommandsList>), [MethodApplicationCheckUpdates](<#MethodCommandsList>), [MethodApplicationDownloadUpdate](<#MethodCommandsList>), [MethodApplicationApplyUpdate](<#MethodCommandsList>), and [MethodApplicationSetUpdateChannel](<#MethodCommandsList>). Example: \`wire.UpdateStatusResult\{Status: types.UpdateStatusInfo\{CurrentVersion: "0.0016900.1.0", Channel: types.UpdateChannelStable, Origin: types.InstallOriginLinuxStandalone, Phase: types.UpdatePhaseIdle\}\}\`.
+
+```go
+type UpdateStatusResult struct {
+    Status types.UpdateStatusInfo `json:"status"`
 }
 ```
 
@@ -37539,8 +37732,13 @@ This is the out\-of\-runtime path: an add\-in links only the Apache\-2.0 /api mo
   - [func \(a Appearances\) Update\(args wire.UpdateAppearanceArgs\) \(wire.AppearanceInfo, error\)](<#Appearances.Update>)
 - [type Application](<#Application>)
   - [func \(g Application\) ApiVersion\(\) \(wire.ApplicationApiVersionResult, error\)](<#Application.ApiVersion>)
+  - [func \(a Application\) ApplyUpdate\(args wire.ApplyUpdateArgs\) \(wire.UpdateStatusResult, error\)](<#Application.ApplyUpdate>)
+  - [func \(a Application\) CheckUpdates\(\) \(wire.UpdateStatusResult, error\)](<#Application.CheckUpdates>)
+  - [func \(a Application\) DownloadUpdate\(\) \(wire.UpdateStatusResult, error\)](<#Application.DownloadUpdate>)
   - [func \(a Application\) HUDOptions\(\) \(wire.HeadsUpDisplayOptionsView, error\)](<#Application.HUDOptions>)
   - [func \(a Application\) SetHUDOptions\(view wire.HeadsUpDisplayOptionsView\) \(wire.HeadsUpDisplayOptionsView, error\)](<#Application.SetHUDOptions>)
+  - [func \(a Application\) SetUpdateChannel\(args wire.SetUpdateChannelArgs\) \(wire.UpdateStatusResult, error\)](<#Application.SetUpdateChannel>)
+  - [func \(a Application\) UpdateStatus\(\) \(wire.UpdateStatusResult, error\)](<#Application.UpdateStatus>)
 - [type Assembly](<#Assembly>)
   - [func \(a Assembly\) AddVirtual\(args wire.AddVirtualArgs\) \(wire.OccurrenceResult, error\)](<#Assembly.AddVirtual>)
   - [func \(a Assembly\) BOMExport\(args wire.BOMExportArgs\) \(wire.BOMExportResult, error\)](<#Assembly.BOMExport>)
@@ -39077,6 +39275,39 @@ if v.Major == 0 { /* pre-1.0: surface MAY change between minors */ }
 
 mcp:tool application\_api\_version mcp:summary Returns the semantic version \(version string \+ major\) of the Oblikovati API contract the running host implements.
 
+<a name="Application.ApplyUpdate"></a>
+### func \(Application\) ApplyUpdate
+
+```go
+func (a Application) ApplyUpdate(args wire.ApplyUpdateArgs) (wire.UpdateStatusResult, error)
+```
+
+ApplyUpdate applies a staged update or invokes the OS package\-manager upgrade path when PrivilegedPkg is set \(Oblikovati/Oblikovati\#4315\). Example: \`status, err := c.Application\(\).ApplyUpdate\(wire.ApplyUpdateArgs\{\}\)\`.
+
+mcp:tool application\_apply\_update mcp:summary Applies a staged Oblikovati software update or runs the configured package\-manager upgrade path.
+
+<a name="Application.CheckUpdates"></a>
+### func \(Application\) CheckUpdates
+
+```go
+func (a Application) CheckUpdates() (wire.UpdateStatusResult, error)
+```
+
+CheckUpdates checks the active release channel for a cryptographically verified update \(Oblikovati/Oblikovati\#4315\). Example: \`status, err := c.Application\(\).CheckUpdates\(\)\`.
+
+mcp:tool application\_check\_updates mcp:summary Checks the active release channel for a signed Oblikovati software update.
+
+<a name="Application.DownloadUpdate"></a>
+### func \(Application\) DownloadUpdate
+
+```go
+func (a Application) DownloadUpdate() (wire.UpdateStatusResult, error)
+```
+
+DownloadUpdate stages and verifies the payload for an available self\-managed update \(Oblikovati/Oblikovati\#4315\). Example: \`status, err := c.Application\(\).DownloadUpdate\(\)\`.
+
+mcp:tool application\_download\_update mcp:summary Downloads and verifies an available Oblikovati software update into the staging directory.
+
 <a name="Application.HUDOptions"></a>
 ### func \(Application\) HUDOptions
 
@@ -39098,6 +39329,28 @@ func (a Application) SetHUDOptions(view wire.HeadsUpDisplayOptionsView) (wire.He
 SetHUDOptions replaces the in\-canvas sketch input configuration and returns the stored value. Every field is replaced, so read with [Application.HUDOptions](<#Application.HUDOptions>) first to change just one.
 
 mcp:tool application\_set\_hud\_options mcp:summary Replaces the in\-canvas sketch input configuration \(pointer input, dimension input, and whether typed values become dimensions\).
+
+<a name="Application.SetUpdateChannel"></a>
+### func \(Application\) SetUpdateChannel
+
+```go
+func (a Application) SetUpdateChannel(args wire.SetUpdateChannelArgs) (wire.UpdateStatusResult, error)
+```
+
+SetUpdateChannel switches the host between stable and nightly update channels \(Oblikovati/Oblikovati\#4315\). Example: \`status, err := c.Application\(\).SetUpdateChannel\(wire.SetUpdateChannelArgs\{Channel: types.UpdateChannelNightly\}\)\`.
+
+mcp:tool application\_set\_update\_channel mcp:summary Switches the host software updater between the stable and nightly release channels.
+
+<a name="Application.UpdateStatus"></a>
+### func \(Application\) UpdateStatus
+
+```go
+func (a Application) UpdateStatus() (wire.UpdateStatusResult, error)
+```
+
+UpdateStatus returns the host's current updater state without network I/O \(Oblikovati/Oblikovati\#4315\). Example: \`status, err := c.Application\(\).UpdateStatus\(\)\`.
+
+mcp:tool application\_update\_status mcp:summary Returns the host's current software updater state, channel, and install origin without network I/O.
 
 <a name="Assembly"></a>
 ## type Assembly
