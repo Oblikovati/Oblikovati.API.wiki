@@ -5256,6 +5256,8 @@ const (
     FormatLAS ExchangeFormat = "las"
     // FormatSTEP reserves the ISO 10303 B-rep format (translator ships separately, M17-F02).
     FormatSTEP ExchangeFormat = "step"
+    // FormatIGES is the Initial Graphics Exchange Specification (IGES 5.3) NURBS B-rep format.
+    FormatIGES ExchangeFormat = "iges"
     // FormatDWG is the AutoCAD DWG drawing format. Unlike the mesh/B-rep formats it
     // carries 2D/3D curve geometry, so it imports into a sketch (2D Sketch on a chosen
     // plane, or Sketch3D) rather than into surface bodies.
@@ -16897,6 +16899,7 @@ Every type here is plain data with stable JSON tags — no behavior, no dependen
 - [type BatchSaveResult](<#BatchSaveResult>)
 - [type BeginMessageSectionArgs](<#BeginMessageSectionArgs>)
 - [type BeginMessageSectionResult](<#BeginMessageSectionResult>)
+- [type BeginPickArgs](<#BeginPickArgs>)
 - [type BeginProgressArgs](<#BeginProgressArgs>)
 - [type BeginProgressResult](<#BeginProgressResult>)
 - [type BendAllowanceArgs](<#BendAllowanceArgs>)
@@ -16946,9 +16949,13 @@ Every type here is plain data with stable JSON tags — no behavior, no dependen
 - [type BrepRuledSurfaceArgs](<#BrepRuledSurfaceArgs>)
 - [type BrepSectionArgs](<#BrepSectionArgs>)
 - [type BrepSilhouetteArgs](<#BrepSilhouetteArgs>)
+- [type BrepSplitFacesArgs](<#BrepSplitFacesArgs>)
+- [type BrepSplitFacesResult](<#BrepSplitFacesResult>)
+- [type BrepStitchArgs](<#BrepStitchArgs>)
 - [type BrepToDefinitionArgs](<#BrepToDefinitionArgs>)
 - [type BrepToDefinitionResult](<#BrepToDefinitionResult>)
 - [type BrepTransformArgs](<#BrepTransformArgs>)
+- [type BrepUVCurve2D](<#BrepUVCurve2D>)
 - [type BrepWireRef](<#BrepWireRef>)
 - [type BrepWiresResult](<#BrepWiresResult>)
 - [type BrowserMenuItem](<#BrowserMenuItem>)
@@ -16961,6 +16968,7 @@ Every type here is plain data with stable JSON tags — no behavior, no dependen
 - [type CallAddInAutomationResult](<#CallAddInAutomationResult>)
 - [type CameraChangedEvent](<#CameraChangedEvent>)
 - [type CameraView](<#CameraView>)
+- [type CancelPickArgs](<#CancelPickArgs>)
 - [type CanvasCalloutHotspot](<#CanvasCalloutHotspot>)
 - [type CaptureNamedViewArgs](<#CaptureNamedViewArgs>)
 - [type CapturePartDesignViewCameraArgs](<#CapturePartDesignViewCameraArgs>)
@@ -16978,6 +16986,7 @@ Every type here is plain data with stable JSON tags — no behavior, no dependen
 - [type ClientApplicationInfo](<#ClientApplicationInfo>)
 - [type ClientGraphicsInfo](<#ClientGraphicsInfo>)
 - [type ClientOperationEvent](<#ClientOperationEvent>)
+- [type ClippingPlanesView](<#ClippingPlanesView>)
 - [type CloseAllDocumentsArgs](<#CloseAllDocumentsArgs>)
 - [type CloseDocumentArgs](<#CloseDocumentArgs>)
 - [type CloseDocumentsResult](<#CloseDocumentsResult>)
@@ -17380,6 +17389,7 @@ Every type here is plain data with stable JSON tags — no behavior, no dependen
 - [type MapEntityResult](<#MapEntityResult>)
 - [type MarkingMenuItem](<#MarkingMenuItem>)
 - [type MarkingMenuView](<#MarkingMenuView>)
+- [type MassOverride](<#MassOverride>)
 - [type MassPropertiesArgs](<#MassPropertiesArgs>)
 - [type MassPropertiesResult](<#MassPropertiesResult>)
 - [type MaterialInfo](<#MaterialInfo>)
@@ -17615,6 +17625,7 @@ Every type here is plain data with stable JSON tags — no behavior, no dependen
 - [type SetClientGraphicsArgs](<#SetClientGraphicsArgs>)
 - [type SetClientGraphicsResult](<#SetClientGraphicsResult>)
 - [type SetClientGraphicsVisibleArgs](<#SetClientGraphicsVisibleArgs>)
+- [type SetClippingPlanesArgs](<#SetClippingPlanesArgs>)
 - [type SetColorSchemeArgs](<#SetColorSchemeArgs>)
 - [type SetCommandStateArgs](<#SetCommandStateArgs>)
 - [type SetConstraintLimitsArgs](<#SetConstraintLimitsArgs>)
@@ -17827,6 +17838,7 @@ Every type here is plain data with stable JSON tags — no behavior, no dependen
 - [type ViewResult](<#ViewResult>)
 - [type ViewTabInfo](<#ViewTabInfo>)
 - [type ViewportLegendSpec](<#ViewportLegendSpec>)
+- [type ViewportPickedEvent](<#ViewportPickedEvent>)
 - [type WebDialogChangedEvent](<#WebDialogChangedEvent>)
 - [type WebDialogSpec](<#WebDialogSpec>)
 - [type WireInfo](<#WireInfo>)
@@ -18624,6 +18636,10 @@ const (
     MethodViewGetCamera = "view.getCamera"
     MethodViewSetCamera = "view.setCamera"
 
+    // Live viewport clipping planes (up to 6 active section planes with optional cap fill).
+    MethodViewGetClippingPlanes = "view.getClippingPlanes"
+    MethodViewSetClippingPlanes = "view.setClippingPlanes"
+
     MethodViewportCapture        = "viewport.capture"
     MethodViewportCaptureWindow  = "viewport.captureWindow"
     MethodViewportSetNormalDebug = "viewport.setNormalDebug"
@@ -18729,6 +18745,8 @@ const (
     MethodBrepImprint              = "brep.imprint"
     MethodBrepIdenticalBodies      = "brep.identicalBodies"
     MethodBrepCreateFromDefinition = "brep.createFromDefinition"
+    MethodBrepStitch               = "brep.stitch"
+    MethodBrepSplitFaces           = "brep.splitFaces"
     MethodBrepDescribe             = "brep.describe"
     MethodBrepList                 = "brep.list"
     MethodBrepDelete               = "brep.delete"
@@ -18771,8 +18789,10 @@ const (
     // undoing or redoing as many steps as needed in one call. Returns [TransactionHistory].
     MethodTransactionJumpTo = "transaction.jumpTo"
 
-    MethodInteractionState     = "interaction.state"
-    MethodInteractionSetNotice = "interaction.setNotice"
+    MethodInteractionState      = "interaction.state"
+    MethodInteractionSetNotice  = "interaction.setNotice"
+    MethodInteractionBeginPick  = "interaction.beginPick"
+    MethodInteractionCancelPick = "interaction.cancelPick"
 
     MethodScriptRun = "scripts.run"
 
@@ -19003,6 +19023,9 @@ const (
     // EventPromptAnswered delivers a pending prompt's answer
     // (see [PromptAnsweredEvent], M05-F09 #616).
     EventPromptAnswered = "prompt.answered"
+    // EventViewportPicked delivers an interactive 3D surface-UV or point-cloud pick
+    // started by [MethodInteractionBeginPick] (see [ViewportPickedEvent]).
+    EventViewportPicked = "viewport.picked"
     // EventMiniToolbarChanged streams a mini-toolbar control edit
     // (see [MiniToolbarChangedEvent], M05-F07 #614).
     EventMiniToolbarChanged = "miniToolbar.changed"
@@ -21565,6 +21588,20 @@ type BeginMessageSectionResult struct {
 }
 ```
 
+<a name="BeginPickArgs"></a>
+## type BeginPickArgs
+
+BeginPickArgs is the request of [MethodInteractionBeginPick](<#MethodCommandsList>): start an async 3D viewport picking session for surfaces \(with UV coordinates\), ClientGraphics nodes, or point clouds. Results arrive asynchronously as [ViewportPickedEvent](<#ViewportPickedEvent>).
+
+```go
+type BeginPickArgs struct {
+    PickID  string   `json:"pickId"`
+    Prompt  string   `json:"prompt,omitempty"`
+    Accepts []string `json:"accepts,omitempty"`
+    Multi   bool     `json:"multi,omitempty"`
+}
+```
+
 <a name="BeginProgressArgs"></a>
 ## type BeginProgressArgs
 
@@ -21878,9 +21915,10 @@ BodyPhysicalPropertiesArgs is the request of \[MethodBodyPhysicalProperties\]: t
 
 ```go
 type BodyPhysicalPropertiesArgs struct {
-    BodyIndex   int     `json:"bodyIndex"`
-    DensityGCm3 float64 `json:"densityGCm3,omitempty"`
-    Accuracy    string  `json:"accuracy,omitempty"`
+    BodyIndex        int     `json:"bodyIndex"`
+    DensityGCm3      float64 `json:"densityGCm3,omitempty"`
+    Accuracy         string  `json:"accuracy,omitempty"`
+    ShellThicknessCm float64 `json:"shellThicknessCm,omitempty"`
 }
 ```
 
@@ -22225,6 +22263,47 @@ type BrepSilhouetteArgs struct {
 }
 ```
 
+<a name="BrepSplitFacesArgs"></a>
+## type BrepSplitFacesArgs
+
+BrepSplitFacesArgs is the request of [MethodBrepSplitFaces](<#MethodCommandsList>): split faces of Target using 2D UV parameter curves and/or 3D tool bodies.
+
+```go
+type BrepSplitFacesArgs struct {
+    Target                 BrepBodyRef     `json:"target"`
+    FaceKeys               []string        `json:"faceKeys,omitempty"`
+    UVCurves               []BrepUVCurve2D `json:"uvCurves,omitempty"`
+    ToolBodies             []BrepBodyRef   `json:"toolBodies,omitempty"`
+    PreserveAssociativeIDs bool            `json:"preserveAssociativeIds,omitempty"`
+}
+```
+
+<a name="BrepSplitFacesResult"></a>
+## type BrepSplitFacesResult
+
+BrepSplitFacesResult is the response of [MethodBrepSplitFaces](<#MethodCommandsList>): the resulting transient body handle, stats, and reference keys of newly split faces.
+
+```go
+type BrepSplitFacesResult struct {
+    Handle        int           `json:"handle"`
+    Stats         BrepBodyStats `json:"stats"`
+    SplitFaceKeys []string      `json:"splitFaceKeys,omitempty"`
+}
+```
+
+<a name="BrepStitchArgs"></a>
+## type BrepStitchArgs
+
+BrepStitchArgs is the request of [MethodBrepStitch](<#MethodCommandsList>): sew multiple transient or document surface bodies into a single watertight solid or stitched sheet quilt.
+
+```go
+type BrepStitchArgs struct {
+    Sources           []BrepBodyRef `json:"sources"`
+    Tolerance         float64       `json:"tolerance,omitempty"`
+    MaintainAsSurface bool          `json:"maintainAsSurface,omitempty"`
+}
+```
+
 <a name="BrepToDefinitionArgs"></a>
 ## type BrepToDefinitionArgs
 
@@ -22258,6 +22337,18 @@ BrepTransformArgs is the request of [MethodBrepTransform](<#MethodCommandsList>)
 type BrepTransformArgs struct {
     Handle int       `json:"handle"`
     Matrix []float64 `json:"matrix"`
+}
+```
+
+<a name="BrepUVCurve2D"></a>
+## type BrepUVCurve2D
+
+BrepUVCurve2D is a 2D parametric \(u, v\) curve polyline used to split a B\-Rep face while assigning an immutable AssociativeID to the resulting sub\-face.
+
+```go
+type BrepUVCurve2D struct {
+    Points        [][2]float64 `json:"points"`
+    AssociativeID string       `json:"associativeId,omitempty"`
 }
 ```
 
@@ -22431,6 +22522,17 @@ type CameraView struct {
     // and was previously reachable only as the global new-window default — so a client could not
     // tell whether what it captured was foreshortened.
     Projection types.ProjectionTypeEnum `json:"projection,omitempty"`
+}
+```
+
+<a name="CancelPickArgs"></a>
+## type CancelPickArgs
+
+CancelPickArgs is the request of [MethodInteractionCancelPick](<#MethodCommandsList>): cancel an active viewport picking session by PickID.
+
+```go
+type CancelPickArgs struct {
+    PickID string `json:"pickId"`
 }
 ```
 
@@ -22661,6 +22763,18 @@ type ClientOperationEvent struct {
     Document  uint64 `json:"document"`
     SubType   string `json:"subType"`
     Operation string `json:"operation"`
+}
+```
+
+<a name="ClippingPlanesView"></a>
+## type ClippingPlanesView
+
+ClippingPlanesView is the response of [MethodViewGetClippingPlanes](<#MethodCommandsList>) and [MethodViewSetClippingPlanes](<#MethodCommandsList>): up to 6 active live viewport section planes.
+
+```go
+type ClippingPlanesView struct {
+    Planes     []types.SectionPlane `json:"planes,omitempty"`
+    CapVisible bool                 `json:"capVisible,omitempty"`
 }
 ```
 
@@ -25420,13 +25534,16 @@ type ExportDrawingDXFResult struct {
 <a name="ExportRequest"></a>
 ## type ExportRequest
 
-ExportRequest is the request of [MethodDocumentsExport](<#MethodCommandsList>): write the active part's bodies to Path in Format at the given tessellation Resolution \(an [oblikovati.org/api/types.MeshResolution](<https://pkg.go.dev/oblikovati.org/api/types/#MeshResolution>) string; "" ⇒ medium\).
+ExportRequest is the request of [MethodDocumentsExport](<#MethodCommandsList>): write the active \(or specified Document's\) bodies to Path in Format at the given tessellation Resolution \(an [oblikovati.org/api/types.MeshResolution](<https://pkg.go.dev/oblikovati.org/api/types/#MeshResolution>) string; "" ⇒ medium\). BodyKeys scopes export to specific bodies \(empty ⇒ all bodies\); Options carries translator knobs.
 
 ```go
 type ExportRequest struct {
-    Path       string `json:"path"`
-    Format     string `json:"format"`
-    Resolution string `json:"resolution,omitempty"`
+    Path       string            `json:"path"`
+    Format     string            `json:"format"`
+    Resolution string            `json:"resolution,omitempty"`
+    Document   uint64            `json:"document,omitempty"`
+    BodyKeys   []string          `json:"bodyKeys,omitempty"`
+    Options    map[string]string `json:"options,omitempty"`
 }
 ```
 
@@ -28143,10 +28260,24 @@ type MarkingMenuView struct {
 }
 ```
 
+<a name="MassOverride"></a>
+## type MassOverride
+
+MassOverride specifies an explicit mass, centroid, and inertia tensor for a virtual or lumped occurrence during assembly mass\-properties rollup.
+
+```go
+type MassOverride struct {
+    OccurrenceKey string     `json:"occurrenceKey"`
+    MassG         float64    `json:"massG"`
+    CentroidMm    [3]float64 `json:"centroidMm,omitempty"`
+    InertiaGmm2   [6]float64 `json:"inertiaGmm2,omitempty"` // [Ixx, Iyy, Izz, Ixy, Iyz, Izx]
+}
+```
+
 <a name="MassPropertiesArgs"></a>
 ## type MassPropertiesArgs
 
-MassPropertiesArgs is the request of [MethodAnalysisMassProperties](<#MethodCommandsList>): compute the active part's mass properties. DensityGCm3 is the material density in g/cm³ used for the mass \(0 ⇒ 1.0, so the mass equals the volume in cm³\).
+MassPropertiesArgs is the request of [MethodAnalysisMassProperties](<#MethodCommandsList>): compute the active part's or assembly's mass properties. DensityGCm3 is the material density in g/cm³ used for the mass \(0 ⇒ 1.0, so the mass equals the volume in cm³\).
 
 ```go
 type MassPropertiesArgs struct {
@@ -28155,6 +28286,12 @@ type MassPropertiesArgs struct {
     DensityGCm3 float64 `json:"densityGCm3,omitempty"`
     // Accuracy is the tessellation fidelity ("low"/"medium"/"high"; empty ⇒ medium).
     Accuracy string `json:"accuracy,omitempty"`
+    // IncludeAssembly rolls up all non-excluded assembly occurrences when the active document is an assembly.
+    IncludeAssembly bool `json:"includeAssembly,omitempty"`
+    // ShellThicknessCm assigns a uniform wall thickness (cm) for open surface bodies.
+    ShellThicknessCm float64 `json:"shellThicknessCm,omitempty"`
+    // Overrides supplies virtual or lumped point-mass overrides keyed by OccurrenceKey.
+    Overrides []MassOverride `json:"overrides,omitempty"`
 }
 ```
 
@@ -31373,6 +31510,18 @@ type SetClientGraphicsVisibleArgs struct {
 }
 ```
 
+<a name="SetClippingPlanesArgs"></a>
+## type SetClippingPlanesArgs
+
+SetClippingPlanesArgs is the request of [MethodViewSetClippingPlanes](<#MethodCommandsList>): replace the viewport's active live clipping planes \(empty Planes clears all clipping\).
+
+```go
+type SetClippingPlanesArgs struct {
+    Planes     []types.SectionPlane `json:"planes,omitempty"`
+    CapVisible bool                 `json:"capVisible,omitempty"`
+}
+```
+
 <a name="SetColorSchemeArgs"></a>
 ## type SetColorSchemeArgs
 
@@ -34226,6 +34375,28 @@ type ViewportLegendSpec struct {
 }
 ```
 
+<a name="ViewportPickedEvent"></a>
+## type ViewportPickedEvent
+
+ViewportPickedEvent is the push event \(type [EventViewportPicked](<#EventEditCommitted>)\) delivered when the user picks a 3D surface, ClientGraphics node, or point\-cloud region \(or cancels the pick session\).
+
+```go
+type ViewportPickedEvent struct {
+    Type             string     `json:"type"` // always EventViewportPicked
+    PickID           string     `json:"pickId"`
+    Cancelled        bool       `json:"cancelled,omitempty"`
+    Point            [3]float64 `json:"point,omitempty"`
+    Normal           [3]float64 `json:"normal,omitempty"`
+    BodyKey          string     `json:"bodyKey,omitempty"`
+    FaceKey          string     `json:"faceKey,omitempty"`
+    UV               [2]float64 `json:"uv,omitempty"`
+    ClientGraphicsID string     `json:"clientGraphicsId,omitempty"`
+    NodeID           string     `json:"nodeId,omitempty"`
+    PointCloud       string     `json:"pointCloud,omitempty"`
+    PointIndices     []int      `json:"pointIndices,omitempty"`
+}
+```
+
 <a name="WebDialogChangedEvent"></a>
 ## type WebDialogChangedEvent
 
@@ -36372,6 +36543,12 @@ type NonParametricBaseFeature struct {
     OutputType string `json:"outputType,omitempty"`
     // Name is the optional feature display name (defaults to "Base1", "Base2", ...).
     Name string `json:"name,omitempty"`
+    // ClientID identifies the owning add-in (e.g. "org.oblikovati.openvsp") for in-place edits.
+    ClientID string `json:"clientId,omitempty"`
+    // ClientFeatureID is the add-in's immutable component identifier for lineage preservation.
+    ClientFeatureID string `json:"clientFeatureId,omitempty"`
+    // DrivingParameters lists host parameter names that invalidate this procedural base feature.
+    DrivingParameters []string `json:"drivingParameters,omitempty"`
 }
 ```
 
@@ -37412,8 +37589,9 @@ Stitch stitches surface bodies into a quilt \(or solid\) within Tolerance \(Kind
 
 ```go
 type Stitch struct {
-    Tolerance         string `json:"tolerance,omitempty"`
-    MaintainAsSurface bool   `json:"maintainAsSurface,omitempty"`
+    Tolerance         string   `json:"tolerance,omitempty"`
+    MaintainAsSurface bool     `json:"maintainAsSurface,omitempty"`
+    TargetBodyKeys    []string `json:"targetBodyKeys,omitempty"`
 }
 ```
 
@@ -38279,6 +38457,8 @@ This is the out\-of\-runtime path: an add\-in links only the Apache\-2.0 /api mo
   - [func \(i Inspect\) DeviationMap\(args wire.DeviationMapArgs\) \(wire.DeviationMapResult, error\)](<#Inspect.DeviationMap>)
   - [func \(i Inspect\) SetDiagnosticShading\(args wire.DiagnosticShadingArgs\) \(wire.DiagnosticShadingResult, error\)](<#Inspect.SetDiagnosticShading>)
 - [type Interaction](<#Interaction>)
+  - [func \(i Interaction\) BeginPick\(args wire.BeginPickArgs\) \(wire.OKResult, error\)](<#Interaction.BeginPick>)
+  - [func \(i Interaction\) CancelPick\(pickID string\) \(wire.OKResult, error\)](<#Interaction.CancelPick>)
   - [func \(i Interaction\) SetNotice\(message string\) \(wire.OKResult, error\)](<#Interaction.SetNotice>)
   - [func \(i Interaction\) State\(\) \(wire.InteractionState, error\)](<#Interaction.State>)
 - [type InteractionGraphics](<#InteractionGraphics>)
@@ -38700,6 +38880,8 @@ This is the out\-of\-runtime path: an add\-in links only the Apache\-2.0 /api mo
   - [func \(t TransientBRep\) ImprintBodies\(args wire.BrepImprintArgs\) \(wire.BrepImprintResult, error\)](<#TransientBRep.ImprintBodies>)
   - [func \(t TransientBRep\) List\(\) \(wire.BrepListResult, error\)](<#TransientBRep.List>)
   - [func \(t TransientBRep\) OffsetFaces\(args wire.BrepOffsetFacesArgs\) \(wire.BrepHandleResult, error\)](<#TransientBRep.OffsetFaces>)
+  - [func \(t TransientBRep\) SplitFaces\(args wire.BrepSplitFacesArgs\) \(wire.BrepSplitFacesResult, error\)](<#TransientBRep.SplitFaces>)
+  - [func \(t TransientBRep\) Stitch\(args wire.BrepStitchArgs\) \(wire.BrepHandleResult, error\)](<#TransientBRep.Stitch>)
   - [func \(t TransientBRep\) ToDefinition\(args wire.BrepToDefinitionArgs\) \(wire.BrepToDefinitionResult, error\)](<#TransientBRep.ToDefinition>)
   - [func \(t TransientBRep\) Transform\(handle int, matrix \[\]float64\) \(wire.BrepHandleResult, error\)](<#TransientBRep.Transform>)
 - [type TransientObjects](<#TransientObjects>)
@@ -38742,11 +38924,13 @@ This is the out\-of\-runtime path: an add\-in links only the Apache\-2.0 /api mo
   - [func \(v View\) Capture\(a wire.CaptureViewportArgs\) \(wire.CaptureViewportResult, error\)](<#View.Capture>)
   - [func \(v View\) CaptureWindow\(a wire.CaptureWindowArgs\) \(wire.CaptureWindowResult, error\)](<#View.CaptureWindow>)
   - [func \(v View\) Click\(a wire.ClickViewportArgs\) \(wire.ClickViewportResult, error\)](<#View.Click>)
+  - [func \(v View\) ClippingPlanes\(\) \(wire.ClippingPlanesView, error\)](<#View.ClippingPlanes>)
   - [func \(v View\) DisplayMode\(\) \(wire.DisplayModeView, error\)](<#View.DisplayMode>)
   - [func \(v View\) ListDisplayModes\(\) \(wire.ListDisplayModesResult, error\)](<#View.ListDisplayModes>)
   - [func \(v View\) PressKey\(a wire.PressKeyArgs\) \(wire.PressKeyResult, error\)](<#View.PressKey>)
   - [func \(v View\) Scroll\(a wire.ScrollViewportArgs\) \(wire.ScrollViewportResult, error\)](<#View.Scroll>)
   - [func \(v View\) SetCamera\(a wire.SetCameraArgs\) \(wire.CameraView, error\)](<#View.SetCamera>)
+  - [func \(v View\) SetClippingPlanes\(a wire.SetClippingPlanesArgs\) \(wire.ClippingPlanesView, error\)](<#View.SetClippingPlanes>)
   - [func \(v View\) SetDisplayMode\(mode types.DisplayModeEnum\) \(wire.DisplayModeView, error\)](<#View.SetDisplayMode>)
   - [func \(v View\) SetMeshColors\(a wire.SetMeshColorsArgs\) \(wire.MeshColorsResult, error\)](<#View.SetMeshColors>)
   - [func \(v View\) SetNormalDebug\(a wire.SetNormalDebugArgs\) \(wire.NormalDebugResult, error\)](<#View.SetNormalDebug>)
@@ -45216,6 +45400,28 @@ type Interaction struct {
 }
 ```
 
+<a name="Interaction.BeginPick"></a>
+### func \(Interaction\) BeginPick
+
+```go
+func (i Interaction) BeginPick(args wire.BeginPickArgs) (wire.OKResult, error)
+```
+
+BeginPick starts an asynchronous 3D viewport picking session for surfaces \(returning UV\), ClientGraphics nodes, or point\-cloud points. Results arrive via EventViewportPicked.
+
+mcp:tool interaction\_begin\_pick mcp:summary Starts an async 3D viewport picking session \(surfaces with UV, graphics nodes, or point clouds\).
+
+<a name="Interaction.CancelPick"></a>
+### func \(Interaction\) CancelPick
+
+```go
+func (i Interaction) CancelPick(pickID string) (wire.OKResult, error)
+```
+
+CancelPick cancels an active viewport picking session by its PickID.
+
+mcp:tool interaction\_cancel\_pick mcp:summary Cancels an active 3D viewport picking session by pickId.
+
 <a name="Interaction.SetNotice"></a>
 ### func \(Interaction\) SetNotice
 
@@ -49687,6 +49893,28 @@ OffsetFaces offsets the named faces of source by distance along their surface no
 
 mcp:tool brep\_offset\_faces mcp:summary Offsets the named faces of a body by a distance along their normals; the offset faces come back on a new transient body.
 
+<a name="TransientBRep.SplitFaces"></a>
+### func \(TransientBRep\) SplitFaces
+
+```go
+func (t TransientBRep) SplitFaces(args wire.BrepSplitFacesArgs) (wire.BrepSplitFacesResult, error)
+```
+
+SplitFaces splits faces on a target body using 2D UV parameter curves and/or 3D tool bodies while optionally preserving AssociativeID lineage on the split faces.
+
+mcp:tool brep\_split\_faces mcp:summary Splits faces on a target body using 2D UV curves or 3D tool bodies with lineage preservation.
+
+<a name="TransientBRep.Stitch"></a>
+### func \(TransientBRep\) Stitch
+
+```go
+func (t TransientBRep) Stitch(args wire.BrepStitchArgs) (wire.BrepHandleResult, error)
+```
+
+Stitch sews transient or document surface bodies into a single watertight solid or stitched sheet quilt within the requested tolerance.
+
+mcp:tool brep\_stitch mcp:summary Sews transient or document surface bodies into a watertight solid or sheet quilt.
+
 <a name="TransientBRep.ToDefinition"></a>
 ### func \(TransientBRep\) ToDefinition
 
@@ -50196,6 +50424,17 @@ client.View().Click(wire.ClickViewportArgs{Point: &types.Point{X: 11, Y: 4}})
 
 mcp:tool viewport\_click mcp:input clickViewportArg mcp:summary Click in the 3D viewport like a user, driving the ACTIVE command \(start it first with execute\_command\) or making a selection. Give point \[x,y,z\] in model space \(easiest — the host projects it\) or x/y in viewport pixels. Returns the pixel clicked and the command still running \("" once it finished\). Use this to exercise interactive behaviour — constraint inference, previews, multi\-click chains — that creating geometry directly cannot reach.
 
+<a name="View.ClippingPlanes"></a>
+### func \(View\) ClippingPlanes
+
+```go
+func (v View) ClippingPlanes() (wire.ClippingPlanesView, error)
+```
+
+ClippingPlanes returns the viewport's currently active live clipping planes.
+
+mcp:tool get\_clipping\_planes mcp:summary Read the viewport's active live clipping planes \(up to 6 section planes\) and cap visibility.
+
 <a name="View.DisplayMode"></a>
 ### func \(View\) DisplayMode
 
@@ -50267,6 +50506,17 @@ client.View().SetCamera(wire.SetCameraArgs{Eye: e, Target: t, Up: u, FOV: f})
 ```
 
 mcp:tool set\_camera mcp:summary Move a document's active\-view camera to a look\-at frame \(eye, target, up in model units; fov radians\); document 0 = active. Returns the resulting camera. mcp:input setCameraArg
+
+<a name="View.SetClippingPlanes"></a>
+### func \(View\) SetClippingPlanes
+
+```go
+func (v View) SetClippingPlanes(a wire.SetClippingPlanesArgs) (wire.ClippingPlanesView, error)
+```
+
+SetClippingPlanes replaces the viewport's active live clipping planes \(empty clears all\).
+
+mcp:tool set\_clipping\_planes mcp:summary Replace the viewport's active live clipping planes \(up to 6 section planes\) and cap visibility.
 
 <a name="View.SetDisplayMode"></a>
 ### func \(View\) SetDisplayMode
