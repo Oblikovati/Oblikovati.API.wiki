@@ -68,6 +68,8 @@ Types here are pure data — no dependency on the implementation, no methods tha
 - [type AttachmentKind](<#AttachmentKind>)
   - [func ParseAttachmentKind\(s string\) \(AttachmentKind, bool\)](<#ParseAttachmentKind>)
   - [func \(k AttachmentKind\) String\(\) string](<#AttachmentKind.String>)
+- [type AutomationEffect](<#AutomationEffect>)
+  - [func \(e AutomationEffect\) Valid\(\) bool](<#AutomationEffect.Valid>)
 - [type AvailableUpdateInfo](<#AvailableUpdateInfo>)
 - [type BOMStructure](<#BOMStructure>)
 - [type BOMViewKind](<#BOMViewKind>)
@@ -1651,6 +1653,44 @@ func (k AttachmentKind) String() string
 ```
 
 String returns the attachment kind's wire spelling.
+
+<a name="AutomationEffect"></a>
+## type AutomationEffect
+
+AutomationEffect tells what an automation method of an add\-in can do to the documents, the files, and the state of the add\-in. A client uses it to decide if it must ask the user before the call.
+
+```go
+type AutomationEffect string
+```
+
+<a name="AutomationEffectUnspecified"></a>
+
+```go
+const (
+    // AutomationEffectUnspecified means that the add-in did not declare the effect. A client must
+    // then use the rules for [AutomationDestructive].
+    AutomationEffectUnspecified AutomationEffect = ""
+    // AutomationReadOnly means that the method changes nothing.
+    AutomationReadOnly AutomationEffect = "readOnly"
+    // AutomationAdditive means that the method only adds, and keeps all that exists.
+    AutomationAdditive AutomationEffect = "additive"
+    // AutomationDestructive means that the method can change or delete what exists.
+    AutomationDestructive AutomationEffect = "destructive"
+)
+```
+
+<a name="AutomationEffect.Valid"></a>
+### func \(AutomationEffect\) Valid
+
+```go
+func (e AutomationEffect) Valid() bool
+```
+
+Valid reports whether e is a declared effect or unspecified.
+
+```
+ok := types.AutomationReadOnly.Valid() // true
+```
 
 <a name="AvailableUpdateInfo"></a>
 ## type AvailableUpdateInfo
@@ -13292,7 +13332,7 @@ Package contract's sketch interfaces are the in\-process Go view of a 2D sketch 
 <a name="AddInAutomation"></a>
 ## type AddInAutomation
 
-AddInAutomation is the in\-process contract for an add\-in's automation surface — the ApplicationAddIn.Automation equivalent. An add\-in that wants to be callable by other add\-ins implements it \(a shared\-library add\-in via the optional ObkAddInAutomation export, a first\-party in\-process add\-in directly\); the host routes addins.callAutomation to it. Method and the byte payloads are the target's own contract — the host passes them through opaquely.
+AddInAutomation is the in\-process contract for an add\-in's automation surface — the ApplicationAddIn.Automation equivalent. An add\-in that wants to be callable by other add\-ins implements it \(a shared\-library add\-in via the optional ObkAddInAutomation export, a first\-party in\-process add\-in directly\); the host routes addins.callAutomation to it. Method and the byte payloads are the target's own contract — the host passes them through opaquely. The one reserved method is [oblikovati.org/api/wire.AutomationDescribe](<https://pkg.go.dev/oblikovati.org/api/wire/#AutomationDescribe>), which lists the methods of the add\-in.
 
 An automation handler runs on the host's session goroutine: it must return promptly and must NOT make synchronous host calls \(they would wait on the very dispatcher this call is occupying\).
 
@@ -16806,6 +16846,7 @@ Every type here is plain data with stable JSON tags — no behavior, no dependen
 - [type AddInInfo](<#AddInInfo>)
 - [type AddInManifest](<#AddInManifest>)
 - [type AddInRefArgs](<#AddInRefArgs>)
+- [type AddInsChangedEvent](<#AddInsChangedEvent>)
 - [type AddInsertArgs](<#AddInsertArgs>)
 - [type AddJointArgs](<#AddJointArgs>)
 - [type AddLightArgs](<#AddLightArgs>)
@@ -16888,6 +16929,10 @@ Every type here is plain data with stable JSON tags — no behavior, no dependen
 - [type AttributeMatch](<#AttributeMatch>)
 - [type AttributeResult](<#AttributeResult>)
 - [type AutoDimensionResult](<#AutoDimensionResult>)
+- [type AutomationDescription](<#AutomationDescription>)
+  - [func \(d AutomationDescription\) Validate\(\) error](<#AutomationDescription.Validate>)
+- [type AutomationMethodInfo](<#AutomationMethodInfo>)
+  - [func \(m AutomationMethodInfo\) Validate\(\) error](<#AutomationMethodInfo.Validate>)
 - [type BOMExportArgs](<#BOMExportArgs>)
 - [type BOMExportResult](<#BOMExportResult>)
 - [type BOMRowInfo](<#BOMRowInfo>)
@@ -19095,6 +19140,9 @@ const (
     // EventClientOperation tells a subtype's owner its flavored document needs
     // servicing (see [ClientOperationEvent], M05-F15 Oblikovati#665).
     EventClientOperation = "client.operation"
+    // EventAddInsChanged reports that an add-in started or stopped
+    // (see [AddInsChangedEvent], Oblikovati.API#333).
+    EventAddInsChanged = "addins.changed"
 
     // Transaction lifecycle events (see [TransactionEventPayload], M04-F05
     // Oblikovati#613): every move of a document's transaction stream.
@@ -19266,6 +19314,12 @@ const (
     // optional Stitch) feature for the active symmetric modeling configuration.
     MethodSymmetryRealize = "symmetry.realize"
 )
+```
+
+<a name="AutomationDescribe"></a>AutomationDescribe is the reserved automation method that lists the other methods of an add\-in. It is the Method of [CallAddInAutomationArgs](<#CallAddInAutomationArgs>), not a method of the host. It has no arguments, and the result is an [AutomationDescription](<#AutomationDescription>). An add\-in that does not have it refuses it as each unknown method; a client must then continue without a description.
+
+```go
+const AutomationDescribe = "automation.describe"
 ```
 
 <a name="MethodBodyEdgeEvaluate"></a>MethodBodyEdgeEvaluate batch\-evaluates one edge's 3D curve \(points, tangents, second derivatives, curvature, or closest\-point projection\) in database units \(cm\).
@@ -20144,6 +20198,19 @@ AddInRefArgs names the add\-in a registry method targets — the request of [Met
 ```go
 type AddInRefArgs struct {
     ID string `json:"id"`
+}
+```
+
+<a name="AddInsChangedEvent"></a>
+## type AddInsChangedEvent
+
+AddInsChangedEvent is the [EventAddInsChanged](<#EventEditCommitted>) push payload: the add\-in ID started \(Activated true\) or stopped. The host sends it when the change is complete, so the automation of a started add\-in can be called. A receiver must not call the host before its notification returns.
+
+```go
+type AddInsChangedEvent struct {
+    Type      string `json:"type"` // always EventAddInsChanged
+    ID        string `json:"id"`
+    Activated bool   `json:"activated"`
 }
 ```
 
@@ -21474,6 +21541,57 @@ type AutoDimensionResult struct {
     Added int `json:"added"`
     DOF   int `json:"dof"`
 }
+```
+
+<a name="AutomationDescription"></a>
+## type AutomationDescription
+
+AutomationDescription is the result of [AutomationDescribe](<#AutomationDescribe>): the automation methods that a client can call now, without [AutomationDescribe](<#AutomationDescribe>) itself. The add\-in must answer from its own memory and without a host call, because the call has the limits of each automation call.
+
+```go
+type AutomationDescription struct {
+    Methods []AutomationMethodInfo `json:"methods"`
+}
+```
+
+<a name="AutomationDescription.Validate"></a>
+### func \(AutomationDescription\) Validate
+
+```go
+func (d AutomationDescription) Validate() error
+```
+
+Validate refuses a description with an invalid method or with two methods of the same name. Use it in the tests of an add\-in. A client that must keep the good methods checks each one instead.
+
+```
+err := wire.AutomationDescription{Methods: methods}.Validate()
+```
+
+<a name="AutomationMethodInfo"></a>
+## type AutomationMethodInfo
+
+AutomationMethodInfo describes one automation method. Name is the exact Method for [CallAddInAutomationArgs](<#CallAddInAutomationArgs>); start it with the name of the add\-in \("tfstudio.create\_design"\), because a client can show the methods of many add\-ins together. Summary tells a person or an LLM what the method does and what it returns, with the units. Schema is the JSON Schema of Args with the type "object"; absent ⇒ the add\-in does not tell which arguments the method has. Effect tells what the method can change; absent ⇒ a client must expect the worst.
+
+```go
+type AutomationMethodInfo struct {
+    Name    string                 `json:"name"`
+    Summary string                 `json:"summary"`
+    Schema  json.RawMessage        `json:"schema,omitempty"`
+    Effect  types.AutomationEffect `json:"effect,omitempty"`
+}
+```
+
+<a name="AutomationMethodInfo.Validate"></a>
+### func \(AutomationMethodInfo\) Validate
+
+```go
+func (m AutomationMethodInfo) Validate() error
+```
+
+Validate refuses a method without a name or a summary, the reserved name, a schema that is not for a JSON object, and an unknown effect.
+
+```
+err := wire.AutomationMethodInfo{Name: "calc.add", Summary: "Adds two numbers."}.Validate()
 ```
 
 <a name="BOMExportArgs"></a>
@@ -38089,6 +38207,7 @@ This is the out\-of\-runtime path: an add\-in links only the Apache\-2.0 /api mo
   - [func \(a AddIns\) Activate\(id string\) \(wire.OKResult, error\)](<#AddIns.Activate>)
   - [func \(a AddIns\) CallAutomation\(id, method string, args json.RawMessage\) \(json.RawMessage, error\)](<#AddIns.CallAutomation>)
   - [func \(a AddIns\) Deactivate\(id string\) \(wire.OKResult, error\)](<#AddIns.Deactivate>)
+  - [func \(a AddIns\) DescribeAutomation\(id string\) \(wire.AutomationDescription, error\)](<#AddIns.DescribeAutomation>)
   - [func \(a AddIns\) Get\(id string\) \(wire.AddInInfo, error\)](<#AddIns.Get>)
   - [func \(a AddIns\) List\(\) \(wire.ListAddInsResult, error\)](<#AddIns.List>)
   - [func \(a AddIns\) SetLoadBehavior\(id string, b types.AddInLoadBehavior\) \(wire.OKResult, error\)](<#AddIns.SetLoadBehavior>)
@@ -39466,7 +39585,7 @@ CallAutomation invokes a method on another add\-in's automation surface \(Applic
 out, _ := client.AddIns().CallAutomation("com.example.solver", "solve", json.RawMessage(`{"n":3}`))
 ```
 
-mcp:tool addins\_call\_automation mcp:summary Invokes a method on another add\-in's automation surface \(ApplicationAddIn.Automation\) and returns its opaque JSON reply.
+mcp:tool addins\_call\_automation mcp:summary Call an automation method of another add\-in \(id from addins\_list, with hasAutomation true\) and return its JSON reply. Call the method "automation.describe" without args first: it lists the methods of the add\-in with a summary and a JSON Schema of the args. An add\-in without it returns an error.
 
 <a name="AddIns.Deactivate"></a>
 ### func \(AddIns\) Deactivate
@@ -39478,6 +39597,19 @@ func (a AddIns) Deactivate(id string) (wire.OKResult, error)
 Deactivate runs the add\-in's shutdown \(a no\-op if it is not active\).
 
 mcp:tool addins\_deactivate mcp:summary Runs the add\-in's shutdown \(a no\-op if it is not active\).
+
+<a name="AddIns.DescribeAutomation"></a>
+### func \(AddIns\) DescribeAutomation
+
+```go
+func (a AddIns) DescribeAutomation(id string) (wire.AutomationDescription, error)
+```
+
+DescribeAutomation returns the automation methods that an add\-in offers, for [AddIns.CallAutomation](<#AddIns.CallAutomation>). It fails for an add\-in that has no \[wire.AutomationDescribe\]. The add\-in made the reply, so check each method with \[wire.AutomationMethodInfo.Validate\] before you use it.
+
+```
+offered, err := client.AddIns().DescribeAutomation("com.example.solver")
+```
 
 <a name="AddIns.Get"></a>
 ### func \(AddIns\) Get
