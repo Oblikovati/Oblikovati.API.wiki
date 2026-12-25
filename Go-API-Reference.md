@@ -8500,7 +8500,9 @@ const (
     PanelCallout PanelControlKind = 17
     // PanelReadout is a read-only 40/60 row displaying a live derived metric and Unit.
     PanelReadout PanelControlKind = 18
-    // PanelPlot is a host-rendered 2D scientific chart (line/scatter/step/bar/errorBand).
+    // PanelPlot is a host-rendered 2D scientific chart (line/scatter/step/bar/errorBand). Clicking a
+    // point that has a key pushes a [PanelValueChangedEvent] with Value = that key; a click on an
+    // empty area or on a point without a key pushes no event.
     PanelPlot PanelControlKind = 19
     // PanelCanvas2D is a 2D colormapped scalar grid or dual-theme SVG parametric schematic.
     PanelCanvas2D PanelControlKind = 20
@@ -17044,6 +17046,7 @@ Every type here is plain data with stable JSON tags — no behavior, no dependen
 - [type ConvexityEdgesResult](<#ConvexityEdgesResult>)
 - [type CopyComponentsArgs](<#CopyComponentsArgs>)
 - [type CopyPartDesignViewArgs](<#CopyPartDesignViewArgs>)
+- [type CopySheetArgs](<#CopySheetArgs>)
 - [type CopySketchArgs](<#CopySketchArgs>)
 - [type CopySketchResult](<#CopySketchResult>)
 - [type CreaseFreeformEdgesArgs](<#CreaseFreeformEdgesArgs>)
@@ -17068,6 +17071,7 @@ Every type here is plain data with stable JSON tags — no behavior, no dependen
 - [type CreateWorkPointArgs](<#CreateWorkPointArgs>)
 - [type CreateWorkPointResult](<#CreateWorkPointResult>)
 - [type CustomPropertyFormatInfo](<#CustomPropertyFormatInfo>)
+- [type CustomTableSource](<#CustomTableSource>)
 - [type DSDOFInfo](<#DSDOFInfo>)
 - [type DSJointInfo](<#DSJointInfo>)
 - [type DSJointResult](<#DSJointResult>)
@@ -17097,6 +17101,7 @@ Every type here is plain data with stable JSON tags — no behavior, no dependen
 - [type DeleteSketchDimensionArgs](<#DeleteSketchDimensionArgs>)
 - [type DeleteSketchDimensionResult](<#DeleteSketchDimensionResult>)
 - [type DeleteViewArgs](<#DeleteViewArgs>)
+- [type DeleteViewBreakArgs](<#DeleteViewBreakArgs>)
 - [type DeleteViewportLegendArgs](<#DeleteViewportLegendArgs>)
 - [type DeleteWorkFeatureArgs](<#DeleteWorkFeatureArgs>)
 - [type DeleteWorkFeatureResult](<#DeleteWorkFeatureResult>)
@@ -17143,6 +17148,7 @@ Every type here is plain data with stable JSON tags — no behavior, no dependen
 - [type DrawingSketchInfo](<#DrawingSketchInfo>)
 - [type DrawingSketchResult](<#DrawingSketchResult>)
 - [type DrawingViewInfo](<#DrawingViewInfo>)
+- [type DriveCollision](<#DriveCollision>)
 - [type DriveDimensionArgs](<#DriveDimensionArgs>)
 - [type DriveFrame](<#DriveFrame>)
 - [type DriveJointArgs](<#DriveJointArgs>)
@@ -17158,6 +17164,8 @@ Every type here is plain data with stable JSON tags — no behavior, no dependen
 - [type EditCommittedEvent](<#EditCommittedEvent>)
 - [type EditFeatureArgs](<#EditFeatureArgs>)
 - [type EditHelixArgs](<#EditHelixArgs>)
+- [type EditInPlaceArgs](<#EditInPlaceArgs>)
+- [type EditSheetArgs](<#EditSheetArgs>)
 - [type EditSketch3DResult](<#EditSketch3DResult>)
 - [type EditSketchResult](<#EditSketchResult>)
 - [type EditTextArgs](<#EditTextArgs>)
@@ -17277,6 +17285,8 @@ Every type here is plain data with stable JSON tags — no behavior, no dependen
 - [type ImportRequest](<#ImportRequest>)
 - [type ImportResponse](<#ImportResponse>)
 - [type ImportStyleLibraryArgs](<#ImportStyleLibraryArgs>)
+- [type InPlaceEditLevel](<#InPlaceEditLevel>)
+- [type InPlaceEditState](<#InPlaceEditState>)
 - [type IncludeSketch2DArgs](<#IncludeSketch2DArgs>)
 - [type IncludeSketch3DArgs](<#IncludeSketch3DArgs>)
 - [type IncludeSketch3DResult](<#IncludeSketch3DResult>)
@@ -17517,6 +17527,7 @@ Every type here is plain data with stable JSON tags — no behavior, no dependen
 - [type PlotAxisSpec](<#PlotAxisSpec>)
 - [type PlotReferenceLine](<#PlotReferenceLine>)
 - [type PlotSeriesSpec](<#PlotSeriesSpec>)
+  - [func \(s PlotSeriesSpec\) Validate\(\) error](<#PlotSeriesSpec.Validate>)
 - [type PointCloudCropArgs](<#PointCloudCropArgs>)
 - [type PointCloudCropInfo](<#PointCloudCropInfo>)
 - [type PointCloudInfo](<#PointCloudInfo>)
@@ -17629,6 +17640,7 @@ Every type here is plain data with stable JSON tags — no behavior, no dependen
 - [type SetColorSchemeArgs](<#SetColorSchemeArgs>)
 - [type SetCommandStateArgs](<#SetCommandStateArgs>)
 - [type SetConstraintLimitsArgs](<#SetConstraintLimitsArgs>)
+- [type SetConstraintValueArgs](<#SetConstraintValueArgs>)
 - [type SetContextMenuArgs](<#SetContextMenuArgs>)
 - [type SetDimensionInspectionArgs](<#SetDimensionInspectionArgs>)
 - [type SetDimensionTextStyleArgs](<#SetDimensionTextStyleArgs>)
@@ -18346,6 +18358,11 @@ const (
     MethodDrawingSetSheetRevision    = "drawing.setSheetRevision"
     MethodDrawingDefineSheetFormat   = "drawing.defineSheetFormat"
     MethodDrawingAddSheetUsingFormat = "drawing.addSheetUsingFormat"
+    // Sheet editing (Oblikovati#4427): copy a sheet, paste it in the active drawing, and change the
+    // name or the paper of a sheet.
+    MethodDrawingCopySheet  = "drawing.copySheet"
+    MethodDrawingPasteSheet = "drawing.pasteSheet"
+    MethodDrawingEditSheet  = "drawing.editSheet"
     // Drawing sheet DXF export (M14-F05 PBI-145, Oblikovati#392): write the active sheet —
     // its views' visible/hidden edges, border and title block — to a DXF file, on named layers.
     MethodDrawingExportDXF = "drawing.exportDXF"
@@ -18367,6 +18384,7 @@ const (
     MethodDrawingViewsAddSection   = "drawingViews.addSection"
     MethodDrawingViewsAddDetail    = "drawingViews.addDetail"
     MethodDrawingViewsAddBreak     = "drawingViews.addBreak"
+    MethodDrawingViewsDeleteBreak  = "drawingViews.deleteBreak" // Oblikovati#4427
     MethodDrawingViewsAddSlice     = "drawingViews.addSlice"
     MethodDrawingViewsAddBreakout  = "drawingViews.addBreakout"
     MethodDrawingViewsAddDraft     = "drawingViews.addDraft"
@@ -18483,6 +18501,13 @@ const (
     MethodAssemblyPatternElementReposition = "assembly.patternElementReposition"
     MethodAssemblyPatternDelete            = "assembly.patternDelete"
 
+    // Edit in place (Oblikovati#4438): edit a component in its assembly, on one or more levels, and
+    // return to the assembly around it.
+    MethodAssemblyEditInPlace    = "assembly.editInPlace"
+    MethodAssemblyReturnToParent = "assembly.returnToParent"
+    MethodAssemblyReturnToTop    = "assembly.returnToTop"
+    MethodAssemblyInPlaceState   = "assembly.inPlaceState"
+
     // Assembly editing options (#1981): read/write the assembly-modeling option set.
     MethodAssemblyOptionsGet = "assembly.optionsGet"
     MethodAssemblyOptionsSet = "assembly.optionsSet"
@@ -18532,6 +18557,7 @@ const (
     MethodAssemblyConstraintsAddCustom             = "assemblyConstraints.addCustom"
     MethodAssemblyConstraintsDelete                = "assemblyConstraints.delete"
     MethodAssemblyConstraintsSetLimits             = "assemblyConstraints.setLimits"
+    MethodAssemblyConstraintsSetValue              = "assemblyConstraints.setValue"
     MethodAssemblyConstraintsSolve                 = "assemblyConstraints.solve"
     MethodAssemblyConstraintsHealth                = "assemblyConstraints.health"
 
@@ -19345,23 +19371,27 @@ type AddAngleArgs struct {
 <a name="AddAngularDimensionArgs"></a>
 ## type AddAngularDimensionArgs
 
-AddAngularDimensionArgs is the request of [MethodDrawingDimensionsAddAngular](<#MethodCommandsList>): an angular dimension on ViewName between the two straight model edges nearest the pick points \(sheet mm\). The measured angle re\-derives when the model changes.
+AddAngularDimensionArgs is the request of [MethodDrawingDimensionsAddAngular](<#MethodCommandsList>): an angular dimension on ViewName between the two straight model edges nearest the pick points \(sheet mm\). The measured angle re\-derives when the model changes. EdgeKey1 and EdgeKey2 optionally name the edges. TextXMM and TextYMM put the centre of the text, and thus the arc, at a sheet point; set both, or neither for the automatic position.
 
 ```go
 type AddAngularDimensionArgs struct {
-    Name     string  `json:"name,omitempty"`
-    ViewName string  `json:"viewName"`
-    X1       float64 `json:"x1"`
-    Y1       float64 `json:"y1"`
-    X2       float64 `json:"x2"`
-    Y2       float64 `json:"y2"`
+    Name     string   `json:"name,omitempty"`
+    ViewName string   `json:"viewName"`
+    X1       float64  `json:"x1"`
+    Y1       float64  `json:"y1"`
+    X2       float64  `json:"x2"`
+    Y2       float64  `json:"y2"`
+    EdgeKey1 string   `json:"edgeKey1,omitempty"`
+    EdgeKey2 string   `json:"edgeKey2,omitempty"`
+    TextXMM  *float64 `json:"textXmm,omitempty"`
+    TextYMM  *float64 `json:"textYmm,omitempty"`
 }
 ```
 
 <a name="AddArcLengthDimensionArgs"></a>
 ## type AddArcLengthDimensionArgs
 
-AddArcLengthDimensionArgs is the request of [MethodDrawingDimensionsAddArcLength](<#MethodCommandsList>): an arc\-length dimension on ViewName, attached to the circular/arc model edge nearest the pick point \(sheet mm\). It measures the edge's swept length \(a full circle's circumference\) with the dimension line following the arc; the value re\-measures when the model changes.
+AddArcLengthDimensionArgs is the request of [MethodDrawingDimensionsAddArcLength](<#MethodCommandsList>): an arc\-length dimension on ViewName, attached to the circular/arc model edge nearest the pick point \(sheet mm\). It measures the edge's swept length \(a full circle's circumference\) with the dimension line following the arc; the value re\-measures when the model changes. EdgeKey optionally names the edge.
 
 ```go
 type AddArcLengthDimensionArgs struct {
@@ -19369,6 +19399,7 @@ type AddArcLengthDimensionArgs struct {
     ViewName string  `json:"viewName"`
     PickXMM  float64 `json:"pickXmm"`
     PickYMM  float64 `json:"pickYmm"`
+    EdgeKey  string  `json:"edgeKey,omitempty"`
 }
 ```
 
@@ -19557,7 +19588,7 @@ type AddBendNoteArgs struct {
 <a name="AddBreakViewArgs"></a>
 ## type AddBreakViewArgs
 
-AddBreakViewArgs is the request of [MethodDrawingViewsAddBreak](<#MethodCommandsList>): a compressed view of the parent with a band removed. Orientation is "horizontal" \(remove a vertical band\) or "vertical"; GapStartMM/GapEndMM bound the removed band along that axis on the parent \(sheet millimetres\). The view is placed at \(CenterXMM, CenterYMM\).
+AddBreakViewArgs is the request of [MethodDrawingViewsAddBreak](<#MethodCommandsList>): a compressed view of the parent with a band removed. Orientation is "horizontal" \(remove a vertical band\) or "vertical"; GapStartMM/GapEndMM bound the removed band along that axis on the parent \(sheet millimetres\). The view is placed at \(CenterXMM, CenterYMM\). The view in the result has the name of the break in its BreakNames.
 
 ```go
 type AddBreakViewArgs struct {
@@ -19714,13 +19745,17 @@ type AddCustomArgs struct {
 
 AddCustomTableArgs is the request of [MethodDrawingAnnotationsAddCustomTable](<#MethodCommandsList>): a general\-purpose table at \(XMM, YMM\) on the sheet \(its top\-left corner\) with the given column Headers and Rows \(each row's cells align to the headers\). The table is user\-supplied content, persisted verbatim.
 
+Title is the text above the headers \("" ⇒ no title\). Source links the table to a file: the headers and rows then come from the file, and the host refuses a request that also has Headers or Rows.
+
 ```go
 type AddCustomTableArgs struct {
-    Name    string     `json:"name,omitempty"`
-    XMM     float64    `json:"xmm"`
-    YMM     float64    `json:"ymm"`
-    Headers []string   `json:"headers"`
-    Rows    [][]string `json:"rows,omitempty"`
+    Name    string             `json:"name,omitempty"`
+    XMM     float64            `json:"xmm"`
+    YMM     float64            `json:"ymm"`
+    Headers []string           `json:"headers"`
+    Rows    [][]string         `json:"rows,omitempty"`
+    Title   string             `json:"title,omitempty"`
+    Source  *CustomTableSource `json:"source,omitempty"`
 }
 ```
 
@@ -19846,13 +19881,15 @@ type AddDimensionResult struct {
 <a name="AddDimensionSetArgs"></a>
 ## type AddDimensionSetArgs
 
-AddDimensionSetArgs is the request of [MethodDrawingDimensionsAddBaseline](<#MethodCommandsList>) / [MethodDrawingDimensionsAddChain](<#MethodCommandsList>): a set of linear dimensions on ViewName from a list of pick points \(each \[x,y\] sheet mm, snapped to the nearest projected model vertex\). A baseline set measures from the first point to each of the others \(stacked\); a chain set measures between consecutive points \(in a line\). Type selects the measured component \(aligned/horizontal/vertical\).
+AddDimensionSetArgs is the request of [MethodDrawingDimensionsAddBaseline](<#MethodCommandsList>) / [MethodDrawingDimensionsAddChain](<#MethodCommandsList>): a set of linear dimensions on ViewName from a list of pick points \(each \[x,y\] sheet mm, snapped to the nearest projected model vertex\). A baseline set measures from the first point to each of the others \(stacked\); a chain set measures between consecutive points \(in a line\). Type selects the measured component \(aligned/horizontal/vertical\). EdgeKeys optionally names the model edge of each point \("" ⇒ the nearest\). OffsetMM is the signed distance \(sheet mm\) from the first point to the first dimension line, as for a linear dimension; a baseline set stacks its other lines from there. 0 ⇒ the host selects the distance.
 
 ```go
 type AddDimensionSetArgs struct {
     ViewName string      `json:"viewName"`
     Type     string      `json:"type,omitempty"`
     Points   [][]float64 `json:"points"`
+    EdgeKeys []string    `json:"edgeKeys,omitempty"`
+    OffsetMM float64     `json:"offsetMm,omitempty"`
 }
 ```
 
@@ -20153,7 +20190,7 @@ type AddLightArgs struct {
 <a name="AddLinearDimensionArgs"></a>
 ## type AddLinearDimensionArgs
 
-AddLinearDimensionArgs is the request of [MethodDrawingDimensionsAddLinear](<#MethodCommandsList>): a linear dimension on ViewName between two pick points \(sheet millimetres\). Each pick is snapped to the nearest projected model vertex, so the dimension re\-measures when the model changes. Type selects the measured component \(aligned = true distance, default; horizontal/vertical = the view\-X/Y component\). OffsetMM stands the dimension line off the measured points \(signed, sheet mm\).
+AddLinearDimensionArgs is the request of [MethodDrawingDimensionsAddLinear](<#MethodCommandsList>): a linear dimension on ViewName between two pick points \(sheet millimetres\). Each pick is snapped to the nearest projected model vertex, so the dimension re\-measures when the model changes. Type selects the measured component \(aligned = true distance, default; horizontal/vertical = the view\-X/Y component\). OffsetMM stands the dimension line off the measured points \(signed, sheet mm\). EdgeKey1 and EdgeKey2 optionally name the model edges of the two points.
 
 ```go
 type AddLinearDimensionArgs struct {
@@ -20165,6 +20202,8 @@ type AddLinearDimensionArgs struct {
     X2       float64 `json:"x2"`
     Y2       float64 `json:"y2"`
     OffsetMM float64 `json:"offsetMm,omitempty"`
+    EdgeKey1 string  `json:"edgeKey1,omitempty"`
+    EdgeKey2 string  `json:"edgeKey2,omitempty"`
 }
 ```
 
@@ -20185,14 +20224,16 @@ type AddMateArgs struct {
 <a name="AddOrdinateDimensionsArgs"></a>
 ## type AddOrdinateDimensionsArgs
 
-AddOrdinateDimensionsArgs is the request of [MethodDrawingDimensionsAddOrdinate](<#MethodCommandsList>): an ordinate dimension for each point in Points, each measuring that point's offset from the common Datum \(\[x,y\] sheet mm\) along Axis. Datum and every point are snapped to the nearest projected model vertex, so the values stay associative. Axis is "horizontal" \(the view\-X offset\) or "vertical" \(the view\-Y offset\). Each ordinate is drawn as a leader to its value with no dimension line.
+AddOrdinateDimensionsArgs is the request of [MethodDrawingDimensionsAddOrdinate](<#MethodCommandsList>): an ordinate dimension for each point in Points, each measuring that point's offset from the common Datum \(\[x,y\] sheet mm\) along Axis. Datum and every point are snapped to the nearest projected model vertex, so the values stay associative. Axis is "horizontal" \(the view\-X offset\) or "vertical" \(the view\-Y offset\). Each ordinate is drawn as a leader to its value with no dimension line. DatumEdgeKey and EdgeKeys optionally name the model edges of Datum and of each point.
 
 ```go
 type AddOrdinateDimensionsArgs struct {
-    ViewName string      `json:"viewName"`
-    Axis     string      `json:"axis,omitempty"` // horizontal (default) | vertical
-    Datum    []float64   `json:"datum"`          // [x,y] sheet mm — the common origin
-    Points   [][]float64 `json:"points"`         // each [x,y] sheet mm
+    ViewName     string      `json:"viewName"`
+    Axis         string      `json:"axis,omitempty"` // horizontal (default) | vertical
+    Datum        []float64   `json:"datum"`          // [x,y] sheet mm — the common origin
+    Points       [][]float64 `json:"points"`         // each [x,y] sheet mm
+    DatumEdgeKey string      `json:"datumEdgeKey,omitempty"`
+    EdgeKeys     []string    `json:"edgeKeys,omitempty"` // one for each point ("" ⇒ the nearest)
 }
 ```
 
@@ -20269,15 +20310,18 @@ type AddProxyCutFeatureArgs struct {
 <a name="AddRadialDimensionArgs"></a>
 ## type AddRadialDimensionArgs
 
-AddRadialDimensionArgs is the request of [MethodDrawingDimensionsAddRadial](<#MethodCommandsList>): a radius or diameter dimension on ViewName, attached to the circular model edge nearest the pick point \(sheet mm\). Type is "radius" or "diameter". The dimension re\-measures when the model changes.
+AddRadialDimensionArgs is the request of [MethodDrawingDimensionsAddRadial](<#MethodCommandsList>): a radius or diameter dimension on ViewName, attached to the circular model edge nearest the pick point \(sheet mm\). Type is "radius" or "diameter". The dimension re\-measures when the model changes. EdgeKey optionally names the edge. TextXMM and TextYMM put the centre of the text at a sheet point; set both, or neither for the automatic position.
 
 ```go
 type AddRadialDimensionArgs struct {
-    Name     string  `json:"name,omitempty"`
-    ViewName string  `json:"viewName"`
-    Type     string  `json:"type,omitempty"` // radius (default) | diameter
-    PickXMM  float64 `json:"pickXmm"`
-    PickYMM  float64 `json:"pickYmm"`
+    Name     string   `json:"name,omitempty"`
+    ViewName string   `json:"viewName"`
+    Type     string   `json:"type,omitempty"` // radius (default) | diameter
+    PickXMM  float64  `json:"pickXmm"`
+    PickYMM  float64  `json:"pickYmm"`
+    EdgeKey  string   `json:"edgeKey,omitempty"`
+    TextXMM  *float64 `json:"textXmm,omitempty"`
+    TextYMM  *float64 `json:"textYmm,omitempty"`
 }
 ```
 
@@ -20370,6 +20414,8 @@ AddSectionViewArgs is the request of [MethodDrawingViewsAddSection](<#MethodComm
 
 The retained material is tunable \(\#1982\): FullDepth \(the default\) keeps everything behind the plane, or FullDepth=false limits it to a slab SectionDepthMM deep so only geometry within that distance of the plane participates. Reverse keeps the opposite half. SectionType selects a partial cut \(none/quarter/half/threeQuarter; "" ⇒ none, a plain full cut\).
 
+Points gives a stepped section line of two or more \[x,y\] points on the parent \(sheet mm\). When it is present, it replaces \(X1,Y1\)\-\(X2,Y2\). The line cuts along the direction of its first segment; each other segment is parallel to that direction \(a cut\) or at a right angle to it \(a step\). The host refuses other lines, because the view could not show them flat.
+
 ```go
 type AddSectionViewArgs struct {
     Name           string  `json:"name,omitempty"`
@@ -20384,6 +20430,8 @@ type AddSectionViewArgs struct {
     SectionDepthMM float64 `json:"sectionDepthMm,omitempty"`
     Reverse        bool    `json:"reverse,omitempty"`
     SectionType    string  `json:"sectionType,omitempty"`
+
+    Points [][2]float64 `json:"points,omitempty"`
 }
 ```
 
@@ -22509,14 +22557,16 @@ CameraView is the JSON shape of the viewport's camera as a look\-at frame: the e
 
 The look\-at form is the host\-native representation \(lossless round\-trip with the renderer's camera\). A collaboration add\-in that wants a position\+orientation form \(e.g. for slerp during presenter\-follow, see the oblikovati\-meeting ADR\-0003\) derives the rotation from eye→target and up on its own side.
 
+Eye and Target are in centimetres, the database unit, whatever the length unit of the document is: a point that is 100 mm from the origin has the coordinate 10. Up is a direction and has no unit.
+
 Eye and Target are positions, Up a direction — the M01\-F05 geometry value types, whose \[x, y, z\] JSON form is identical to the \[3\]float64 encoding this type used before they existed.
 
 ```go
 type CameraView struct {
-    Eye    types.Point  `json:"eye"`
-    Target types.Point  `json:"target"`
+    Eye    types.Point  `json:"eye"`    // cm
+    Target types.Point  `json:"target"` // cm
     Up     types.Vector `json:"up"`
-    FOV    float64      `json:"fov"`
+    FOV    float64      `json:"fov"` // vertical field of view, radians
     // Projection is how the view projects: orthographic (parallel), perspective, or perspective
     // with orthographic view-cube faces. It is a property of the VIEW, not of the look-at frame,
     // and was previously reachable only as the global new-window default — so a client could not
@@ -23491,9 +23541,15 @@ type ConvexityEdgesResult struct {
 
 CopyComponentsArgs is the request of [MethodAssemblyCopy](<#MethodCommandsList>): add an independent copy of each Source occurrence \(by session id\) — same component and placement, a new instance.
 
+NameSuffix goes after the name of the source and before its instance number: "Bolt:1" with "\_CPY" gives "Bolt\_CPY:1". If that name is in use, the copy gets the next free instance number. "" ⇒ the host names the copy as the next instance of the source.
+
+CopyRelationships also copies the constraints and joints whose components are all in Sources, and attaches them to the copies. A relationship to a component outside Sources is not copied, because it would hold the copy at the position of its source.
+
 ```go
 type CopyComponentsArgs struct {
-    Sources []uint64 `json:"sources"`
+    Sources           []uint64 `json:"sources"`
+    NameSuffix        string   `json:"nameSuffix,omitempty"`
+    CopyRelationships bool     `json:"copyRelationships,omitempty"`
 }
 ```
 
@@ -23506,6 +23562,17 @@ CopyPartDesignViewArgs copies all authored settings of SourceID into a new, inac
 type CopyPartDesignViewArgs struct {
     SourceID uint64 `json:"sourceId"`
     Name     string `json:"name,omitempty"`
+}
+```
+
+<a name="CopySheetArgs"></a>
+## type CopySheetArgs
+
+CopySheetArgs is the request of [MethodDrawingCopySheet](<#MethodCommandsList>): keep a copy of a sheet of the active drawing, with its views and annotations, for [MethodDrawingPasteSheet](<#MethodCommandsList>). Sheet names the source \("" ⇒ active\). The drawing does not change, and a later copy replaces this one.
+
+```go
+type CopySheetArgs struct {
+    Sheet string `json:"sheet,omitempty"`
 }
 ```
 
@@ -23913,6 +23980,18 @@ type CustomPropertyFormatInfo struct {
 }
 ```
 
+<a name="CustomTableSource"></a>
+## type CustomTableSource
+
+CustomTableSource is the CSV file that a custom table is linked to, by its Path on the host. FirstRowHeaders uses the first row of the file as the column headers; false ⇒ the headers are empty and each row of the file is a data row.
+
+```go
+type CustomTableSource struct {
+    Path            string `json:"path"`
+    FirstRowHeaders bool   `json:"firstRowHeaders,omitempty"`
+}
+```
+
 <a name="DSDOFInfo"></a>
 ## type DSDOFInfo
 
@@ -24255,6 +24334,18 @@ DeleteViewArgs is the request of [MethodDrawingViewsDelete](<#MethodCommandsList
 ```go
 type DeleteViewArgs struct {
     Name string `json:"name"`
+}
+```
+
+<a name="DeleteViewBreakArgs"></a>
+## type DeleteViewBreakArgs
+
+DeleteViewBreakArgs is the request of [MethodDrawingViewsDeleteBreak](<#MethodCommandsList>): remove the break named Break from View, which then shows the removed band again. Break is one of the view's BreakNames.
+
+```go
+type DeleteViewBreakArgs struct {
+    View  string `json:"view"`
+    Break string `json:"break"`
 }
 ```
 
@@ -24928,6 +25019,10 @@ type DrawingDimensionInfo struct {
     // RetrievedFrom names that source parameter — the model↔drawing association (#1991).
     Retrieved     bool   `json:"retrieved,omitempty"`
     RetrievedFrom string `json:"retrievedFrom,omitempty"`
+    // EdgeLost reports that the model does not have an edge of this dimension now, and EdgeLostCause
+    // tells why. The dimension then keeps its last value and position, and does not follow the model.
+    EdgeLost      bool   `json:"edgeLost,omitempty"`
+    EdgeLostCause string `json:"edgeLostCause,omitempty"`
 }
 ```
 
@@ -25001,6 +25096,24 @@ type DrawingViewInfo struct {
     AlignedTo     string  `json:"alignedTo,omitempty"`
     Alignment     string  `json:"alignment,omitempty"`
     Justification string  `json:"justification,omitempty"`
+    // Letter identifies a section or a detail view ("A") on its parent and in its caption; empty for
+    // the other view types.
+    Letter string `json:"letter,omitempty"`
+    // BreakNames are the breaks that shorten this view, in creation order. [MethodDrawingViewsDeleteBreak]
+    // takes one of these names.
+    BreakNames []string `json:"breakNames,omitempty"`
+}
+```
+
+<a name="DriveCollision"></a>
+## type DriveCollision
+
+DriveCollision names the two components that have a common volume, by occurrence session id. The pair has no order. Contact without a common volume is not a collision.
+
+```go
+type DriveCollision struct {
+    OccurrenceA uint64 `json:"occurrenceA"`
+    OccurrenceB uint64 `json:"occurrenceB"`
 }
 ```
 
@@ -25025,13 +25138,14 @@ type DriveDimensionArgs struct {
 <a name="DriveFrame"></a>
 ## type DriveFrame
 
-DriveFrame is one step of a drive: the driven value and the occurrence placements the assembly solved to there. Collided marks the frame at which interference was detected.
+DriveFrame is one step of a drive: the driven value and the occurrence placements the assembly solved to there. Collided marks the frame at which interference was detected, and Collision names the first pair of components found there \(nil ⇒ no collision, or a host that does not report the pair\).
 
 ```go
 type DriveFrame struct {
     Value      float64          `json:"value"`
     Placements []DrivePlacement `json:"placements"`
     Collided   bool             `json:"collided,omitempty"`
+    Collision  *DriveCollision  `json:"collision,omitempty"`
 }
 ```
 
@@ -25062,13 +25176,14 @@ type DrivePlacement struct {
 <a name="DriveResult"></a>
 ## type DriveResult
 
-DriveResult is the response of a drive preview: the frames in play order, and — when collision detection halted the sweep — the flag and the index of the last \(collided\) frame.
+DriveResult is the response of a drive preview: the frames in play order, and — when collision detection halted the sweep — the flag, the index of the last \(collided\) frame, and the Collision that halted it \(the same pair as on that frame\).
 
 ```go
 type DriveResult struct {
-    Frames             []DriveFrame `json:"frames"`
-    StoppedByCollision bool         `json:"stoppedByCollision,omitempty"`
-    StoppedAtStep      int          `json:"stoppedAtStep,omitempty"`
+    Frames             []DriveFrame    `json:"frames"`
+    StoppedByCollision bool            `json:"stoppedByCollision,omitempty"`
+    StoppedAtStep      int             `json:"stoppedAtStep,omitempty"`
+    Collision          *DriveCollision `json:"collision,omitempty"`
 }
 ```
 
@@ -25215,6 +25330,33 @@ type EditHelixArgs struct {
     Rows  []HelixShapeRow    `json:"rows,omitempty"`
     Start *HelixEndCondition `json:"start,omitempty"`
     End   *HelixEndCondition `json:"end,omitempty"`
+}
+```
+
+<a name="EditInPlaceArgs"></a>
+## type EditInPlaceArgs
+
+EditInPlaceArgs is the request of [MethodAssemblyEditInPlace](<#MethodCommandsList>): edit the component at Path. Path has the occurrence session id at each level, from the active assembly down to the component, so \[4\] edits a component of the active assembly and \[4,9\] a component of its subassembly 4. When a subassembly is edited in place already, Path starts there and adds levels. The host refuses an empty Path, a suppressed or virtual component, and a component that is not a loaded part or assembly.
+
+```go
+type EditInPlaceArgs struct {
+    Path []uint64 `json:"path"`
+}
+```
+
+<a name="EditSheetArgs"></a>
+## type EditSheetArgs
+
+EditSheetArgs is the request of [MethodDrawingEditSheet](<#MethodCommandsList>): change any subset of the name and the paper of a sheet. Sheet names the target \("" ⇒ active\). Each pointer field is applied only when present. Name must be unique in the drawing. Size and Orientation are types.SheetSize and types.SheetOrientation spellings. WidthMM and HeightMM apply only to the size "custom".
+
+```go
+type EditSheetArgs struct {
+    Sheet       string   `json:"sheet,omitempty"`
+    Name        *string  `json:"name,omitempty"`
+    Size        *string  `json:"size,omitempty"`
+    Orientation *string  `json:"orientation,omitempty"`
+    WidthMM     *float64 `json:"widthMm,omitempty"`
+    HeightMM    *float64 `json:"heightMm,omitempty"`
 }
 ```
 
@@ -26886,6 +27028,31 @@ ImportStyleLibraryArgs is the request of [MethodStylesImportLibrary](<#MethodCom
 ```go
 type ImportStyleLibraryArgs struct {
     Path string `json:"path"`
+}
+```
+
+<a name="InPlaceEditLevel"></a>
+## type InPlaceEditLevel
+
+InPlaceEditLevel is one step from the top assembly to the edited component: the document id of the Assembly that contains the component, the component's Occurrence session id and Name there, and the Document id of the component itself.
+
+```go
+type InPlaceEditLevel struct {
+    Assembly   uint64 `json:"assembly"`
+    Occurrence uint64 `json:"occurrence"`
+    Name       string `json:"name"`
+    Document   uint64 `json:"document"`
+}
+```
+
+<a name="InPlaceEditState"></a>
+## type InPlaceEditState
+
+InPlaceEditState is the reply of the edit\-in\-place methods: the Levels from the top assembly to the edited component, which is the last one. Levels is empty when the active document is not edited in place. [MethodAssemblyReturnToParent](<#MethodCommandsList>) needs one level or more, and [MethodAssemblyReturnToTop](<#MethodCommandsList>) needs two or more, because the parent of the first level is the top.
+
+```go
+type InPlaceEditState struct {
+    Levels []InPlaceEditLevel `json:"levels"`
 }
 ```
 
@@ -29387,7 +29554,7 @@ type PanelControlSpec struct {
     ID        string                 `json:"id,omitempty"`
     Text      string                 `json:"text,omitempty"`
     CommandID string                 `json:"commandId,omitempty"`
-    Value     string                 `json:"value,omitempty"`   // current value of an editable control
+    Value     string                 `json:"value,omitempty"`   // current value of an editable control; tree/table/plot: the selected node ID, row key, or point key
     Options   []string               `json:"options,omitempty"` // choices for dropdown/comboBox
     Min       float64                `json:"min,omitempty"`     // slider/valueEditor lower bound
     Max       float64                `json:"max,omitempty"`     // slider/valueEditor upper bound
@@ -29449,7 +29616,7 @@ type PanelFooterSpec struct {
 <a name="PanelPlotSpec"></a>
 ## type PanelPlotSpec
 
-PanelPlotSpec declares a host\-rendered 2D scientific chart \(\[types.PanelPlot\]\) for solver convergence histories, frequency responses, RF waveforms, B\-H curves, and sweeps.
+PanelPlotSpec declares a host\-rendered 2D scientific chart \(\[types.PanelPlot\]\) for solver convergence histories, frequency responses, RF waveforms, B\-H curves, and sweeps. The Value of the plot control is the key of the selected point \("" ⇒ no selection\); see [PlotSeriesSpec](<#PlotSeriesSpec>) for the keys.
 
 ```go
 type PanelPlotSpec struct {
@@ -29493,7 +29660,7 @@ type PanelReferencesChangedEvent struct {
 <a name="PanelValueChangedEvent"></a>
 ## type PanelValueChangedEvent
 
-PanelValueChangedEvent is the push event \(type [EventPanelValueChanged](<#EventEditCommitted>)\) fired when the user edits an editable control of an add\-in dockable window \(M05\-F03\). It carries the owning window's id, the control's id, and the control's new Value — the add\-in updates its model from it \(and may re\-Set the window to refresh derived labels\). This is the editable\- panel counterpart of CommandStartedEvent \(which still observes button clicks\).
+PanelValueChangedEvent is the push event \(type [EventPanelValueChanged](<#EventEditCommitted>)\) fired when the user edits an editable control of an add\-in dockable window \(M05\-F03\). It carries the owning window's id, the control's id, and the control's new Value — the add\-in updates its model from it \(and may re\-Set the window to refresh derived labels\). This is the editable\- panel counterpart of CommandStartedEvent \(which still observes button clicks\). A click on a tree node, a table row, or a plot point pushes it too, with Value = the node's ID, the row's Key, or the point's key. A value that the add\-in sets itself pushes no event.
 
 ```go
 type PanelValueChangedEvent struct {
@@ -30107,6 +30274,8 @@ type PlotReferenceLine struct {
 
 PlotSeriesSpec is one 2D data series inside a [PanelPlotSpec](<#PanelPlotSpec>). YLow and YHigh supply the lower and upper bounds when Kind is \[types.PlotSeriesErrorBand\] \(e.g. UQ confidence bands\).
 
+Keys makes the points selectable \(Oblikovati/Oblikovati\#4412\). It has one stable identifier for each point of X, or it is empty. A click on a point with a key pushes a [PanelValueChangedEvent](<#PanelValueChangedEvent>) whose Value is that key, as for a table row. A point with an empty key, or a series without Keys, is not selectable. The same key in two series names the same item, and the host shows both points as selected. The host refuses a series that [PlotSeriesSpec.Validate](<#PlotSeriesSpec.Validate>) refuses.
+
 ```go
 type PlotSeriesSpec struct {
     ID    string               `json:"id"`
@@ -30116,7 +30285,21 @@ type PlotSeriesSpec struct {
     Y     []float64            `json:"y,omitempty"`
     YLow  []float64            `json:"yLow,omitempty"`
     YHigh []float64            `json:"yHigh,omitempty"`
+    Keys  []string             `json:"keys,omitempty"`
 }
+```
+
+<a name="PlotSeriesSpec.Validate"></a>
+### func \(PlotSeriesSpec\) Validate
+
+```go
+func (s PlotSeriesSpec) Validate() error
+```
+
+Validate refuses a number of Keys that is different from the number of points, because the host could not tell which key a point has. For example, check a series before you show its panel:
+
+```
+err := wire.PlotSeriesSpec{ID: "s", X: []float64{1, 2}, Keys: []string{"a"}}.Validate() // refused
 ```
 
 <a name="PointCloudCropArgs"></a>
@@ -31449,10 +31632,10 @@ SetCameraArgs is the request of [MethodViewSetCamera](<#MethodCommandsList>): th
 type SetCameraArgs struct {
     Document uint64 `json:"document,omitempty"` // 0 ⇒ active document; applies to that document's active view
 
-    Eye    types.Point  `json:"eye"`
-    Target types.Point  `json:"target"`
+    Eye    types.Point  `json:"eye"`    // cm, also when the document shows another unit
+    Target types.Point  `json:"target"` // cm, also when the document shows another unit
     Up     types.Vector `json:"up"`
-    FOV    float64      `json:"fov"`
+    FOV    float64      `json:"fov"` // vertical field of view, radians
     // Projection changes how the view projects. Omit (0) to leave it as it is — a caller moving
     // the camera should not have to restate the projection to keep it.
     Projection types.ProjectionTypeEnum `json:"projection,omitempty"`
@@ -31556,6 +31739,18 @@ SetConstraintLimitsArgs is the request of [MethodAssemblyConstraintsSetLimits](<
 type SetConstraintLimitsArgs struct {
     ID     uint64           `json:"id"`
     Limits ConstraintLimits `json:"limits"`
+}
+```
+
+<a name="SetConstraintValueArgs"></a>
+## type SetConstraintValueArgs
+
+SetConstraintValueArgs is the request of [MethodAssemblyConstraintsSetValue](<#MethodCommandsList>): change the driven Value of the constraint with id ID and re\-solve. The constraint keeps its id, name, geometry, and limits, so references to it stay valid. Value has the unit of the kind: an offset or a distance per revolution in cm, an angle in radians, or a ratio. The host refuses a constraint kind that has no driven value. Value is always sent, because 0 is a usual target.
+
+```go
+type SetConstraintValueArgs struct {
+    ID    uint64  `json:"id"`
+    Value float64 `json:"value"`
 }
 ```
 
@@ -32697,7 +32892,7 @@ type SheetMetalStyleResult struct {
 <a name="SheetResult"></a>
 ## type SheetResult
 
-SheetResult is the response of [MethodDrawingAddSheet](<#MethodCommandsList>) / [MethodDrawingSetActiveSheet](<#MethodCommandsList>): the affected sheet.
+SheetResult is the response of the methods for one sheet, such as [MethodDrawingAddSheet](<#MethodCommandsList>), [MethodDrawingSetActiveSheet](<#MethodCommandsList>), and [MethodDrawingEditSheet](<#MethodCommandsList>): the affected sheet. [MethodDrawingCopySheet](<#MethodCommandsList>) gives the source sheet, and [MethodDrawingPasteSheet](<#MethodCommandsList>) the new sheet.
 
 ```go
 type SheetResult struct {
@@ -37922,11 +38117,14 @@ This is the out\-of\-runtime path: an add\-in links only the Apache\-2.0 /api mo
   - [func \(a Assembly\) BOMExport\(args wire.BOMExportArgs\) \(wire.BOMExportResult, error\)](<#Assembly.BOMExport>)
   - [func \(a Assembly\) BOMView\(view types.BOMViewKind\) \(wire.BOMViewResult, error\)](<#Assembly.BOMView>)
   - [func \(a Assembly\) Copy\(sources ...uint64\) \(wire.NewOccurrencesResult, error\)](<#Assembly.Copy>)
+  - [func \(a Assembly\) CopyComponents\(args wire.CopyComponentsArgs\) \(wire.NewOccurrencesResult, error\)](<#Assembly.CopyComponents>)
   - [func \(a Assembly\) DeriveBreakLink\(id uint64\) \(wire.FeatureDetailResult, error\)](<#Assembly.DeriveBreakLink>)
   - [func \(a Assembly\) DeriveCreate\(source uint64\) \(wire.FeatureDetailResult, error\)](<#Assembly.DeriveCreate>)
   - [func \(a Assembly\) DeriveStatus\(id uint64\) \(wire.DeriveStatusResult, error\)](<#Assembly.DeriveStatus>)
   - [func \(a Assembly\) DeriveUpdate\(id uint64\) \(wire.DeriveStatusResult, error\)](<#Assembly.DeriveUpdate>)
+  - [func \(a Assembly\) EditInPlace\(path ...uint64\) \(wire.InPlaceEditState, error\)](<#Assembly.EditInPlace>)
   - [func \(a Assembly\) Ground\(id uint64, grounded bool\) \(wire.OccurrenceResult, error\)](<#Assembly.Ground>)
+  - [func \(a Assembly\) InPlaceState\(\) \(wire.InPlaceEditState, error\)](<#Assembly.InPlaceState>)
   - [func \(a Assembly\) Mirror\(args wire.MirrorComponentsArgs\) \(wire.NewOccurrencesResult, error\)](<#Assembly.Mirror>)
   - [func \(a Assembly\) MirrorIntoPart\(args wire.MirrorIntoPartArgs\) \(wire.NewOccurrencesResult, error\)](<#Assembly.MirrorIntoPart>)
   - [func \(a Assembly\) Occurrences\(\) \(wire.OccurrencesResult, error\)](<#Assembly.Occurrences>)
@@ -37942,6 +38140,8 @@ This is the out\-of\-runtime path: an add\-in links only the Apache\-2.0 /api mo
   - [func \(a Assembly\) PlaceByDefinitionBatch\(args wire.PlaceByDefinitionBatchArgs\) \(wire.PlaceByDefinitionBatchResult, error\)](<#Assembly.PlaceByDefinitionBatch>)
   - [func \(a Assembly\) Remove\(id uint64\) \(wire.OccurrencesResult, error\)](<#Assembly.Remove>)
   - [func \(a Assembly\) Replace\(id, document uint64\) \(wire.OccurrenceResult, error\)](<#Assembly.Replace>)
+  - [func \(a Assembly\) ReturnToParent\(\) \(wire.InPlaceEditState, error\)](<#Assembly.ReturnToParent>)
+  - [func \(a Assembly\) ReturnToTop\(\) \(wire.InPlaceEditState, error\)](<#Assembly.ReturnToTop>)
   - [func \(a Assembly\) SetBOMStructure\(args wire.SetBOMStructureArgs\) \(wire.SetBOMStructureResult, error\)](<#Assembly.SetBOMStructure>)
   - [func \(a Assembly\) SetFlexible\(id uint64, flexible bool\) \(wire.OccurrenceResult, error\)](<#Assembly.SetFlexible>)
   - [func \(a Assembly\) SetFlexibleChild\(args wire.SetFlexibleChildArgs\) \(wire.OccurrenceResult, error\)](<#Assembly.SetFlexibleChild>)
@@ -37968,6 +38168,7 @@ This is the out\-of\-runtime path: an add\-in links only the Apache\-2.0 /api mo
   - [func \(a AssemblyConstraints\) Health\(\) \(wire.AssemblyHealthResult, error\)](<#AssemblyConstraints.Health>)
   - [func \(a AssemblyConstraints\) List\(\) \(wire.ConstraintsResult, error\)](<#AssemblyConstraints.List>)
   - [func \(a AssemblyConstraints\) SetLimits\(args wire.SetConstraintLimitsArgs\) \(wire.ConstraintResult, error\)](<#AssemblyConstraints.SetLimits>)
+  - [func \(a AssemblyConstraints\) SetValue\(id uint64, value float64\) \(wire.ConstraintResult, error\)](<#AssemblyConstraints.SetValue>)
   - [func \(a AssemblyConstraints\) Snap\(args wire.SnapConstraintArgs\) \(wire.ConstraintResult, error\)](<#AssemblyConstraints.Snap>)
   - [func \(a AssemblyConstraints\) Solve\(\) \(wire.AssemblyHealthResult, error\)](<#AssemblyConstraints.Solve>)
 - [type AssemblyDrive](<#AssemblyDrive>)
@@ -38289,9 +38490,12 @@ This is the out\-of\-runtime path: an add\-in links only the Apache\-2.0 /api mo
   - [func \(d Drawing\) AddDefaultBorder\(args wire.AddDefaultBorderArgs\) \(wire.SheetResult, error\)](<#Drawing.AddDefaultBorder>)
   - [func \(d Drawing\) AddSheet\(args wire.AddSheetArgs\) \(wire.SheetResult, error\)](<#Drawing.AddSheet>)
   - [func \(d Drawing\) AddSheetUsingFormat\(args wire.AddSheetUsingFormatArgs\) \(wire.SheetResult, error\)](<#Drawing.AddSheetUsingFormat>)
+  - [func \(d Drawing\) CopySheet\(args wire.CopySheetArgs\) \(wire.SheetResult, error\)](<#Drawing.CopySheet>)
   - [func \(d Drawing\) DefineSheetFormat\(args wire.DefineSheetFormatArgs\) \(wire.ListSheetsResult, error\)](<#Drawing.DefineSheetFormat>)
+  - [func \(d Drawing\) EditSheet\(args wire.EditSheetArgs\) \(wire.SheetResult, error\)](<#Drawing.EditSheet>)
   - [func \(d Drawing\) ExportDXF\(args wire.ExportDrawingDXFArgs\) \(wire.ExportDrawingDXFResult, error\)](<#Drawing.ExportDXF>)
   - [func \(d Drawing\) ListSheets\(\) \(wire.ListSheetsResult, error\)](<#Drawing.ListSheets>)
+  - [func \(d Drawing\) PasteSheet\(\) \(wire.SheetResult, error\)](<#Drawing.PasteSheet>)
   - [func \(d Drawing\) RemoveSheet\(args wire.RemoveSheetArgs\) \(wire.ListSheetsResult, error\)](<#Drawing.RemoveSheet>)
   - [func \(d Drawing\) SetActiveSheet\(args wire.SetActiveSheetArgs\) \(wire.SheetResult, error\)](<#Drawing.SetActiveSheet>)
   - [func \(d Drawing\) SetModelReference\(args wire.SetModelReferenceArgs\) \(wire.SetModelReferenceResult, error\)](<#Drawing.SetModelReference>)
@@ -38356,6 +38560,7 @@ This is the out\-of\-runtime path: an add\-in links only the Apache\-2.0 /api mo
   - [func \(d DrawingViews\) Align\(args wire.AlignViewArgs\) \(wire.ListDrawingViewsResult, error\)](<#DrawingViews.Align>)
   - [func \(d DrawingViews\) Curves\(args wire.ViewCurvesArgs\) \(wire.ViewCurvesResult, error\)](<#DrawingViews.Curves>)
   - [func \(d DrawingViews\) Delete\(args wire.DeleteViewArgs\) \(wire.ListDrawingViewsResult, error\)](<#DrawingViews.Delete>)
+  - [func \(d DrawingViews\) DeleteBreak\(args wire.DeleteViewBreakArgs\) \(wire.ViewResult, error\)](<#DrawingViews.DeleteBreak>)
   - [func \(d DrawingViews\) List\(\) \(wire.ListDrawingViewsResult, error\)](<#DrawingViews.List>)
   - [func \(d DrawingViews\) RemoveCrop\(args wire.RemoveViewCropArgs\) \(wire.ListDrawingViewsResult, error\)](<#DrawingViews.RemoveCrop>)
   - [func \(d DrawingViews\) Rotate\(args wire.RotateViewArgs\) \(wire.ListDrawingViewsResult, error\)](<#DrawingViews.Rotate>)
@@ -39587,9 +39792,18 @@ mcp:tool assembly\_bom\_view mcp:summary Reads the given view of the active asse
 func (a Assembly) Copy(sources ...uint64) (wire.NewOccurrencesResult, error)
 ```
 
-Copy adds an independent copy of each source occurrence, e.g. Copy\(id1, id2\).
+Copy adds an independent copy of each source occurrence, e.g. Copy\(id1, id2\). Use [Assembly.CopyComponents](<#Assembly.CopyComponents>) to name the copies or to copy their relationships.
 
-mcp:tool assembly\_copy mcp:summary Adds an independent copy of each source occurrence, e.g.
+<a name="Assembly.CopyComponents"></a>
+### func \(Assembly\) CopyComponents
+
+```go
+func (a Assembly) CopyComponents(args wire.CopyComponentsArgs) (wire.NewOccurrencesResult, error)
+```
+
+CopyComponents adds an independent copy of each source occurrence with the given options, e.g. CopyComponents\(wire.CopyComponentsArgs\{Sources: ids, NameSuffix: "\_CPY", CopyRelationships: true\}\).
+
+mcp:tool assembly\_copy mcp:summary Add an independent copy of each source occurrence \(sources: occurrence ids\). Optional nameSuffix goes into the copy's name before its instance number; copyRelationships also copies the constraints and joints between the copied components.
 
 <a name="Assembly.DeriveBreakLink"></a>
 ### func \(Assembly\) DeriveBreakLink
@@ -39635,6 +39849,17 @@ DeriveUpdate re\-syncs the derive feature with the given id to its source's curr
 
 mcp:tool assembly\_derive\_update mcp:summary Re\-syncs the derive feature with the given id to its source's current revision, clearing its out\-of\-date state, e.g.
 
+<a name="Assembly.EditInPlace"></a>
+### func \(Assembly\) EditInPlace
+
+```go
+func (a Assembly) EditInPlace(path ...uint64) (wire.InPlaceEditState, error)
+```
+
+EditInPlace edits the component at the end of a path of occurrence ids, from the active assembly down, e.g. EditInPlace\(armID\) or, for a component of that subassembly, EditInPlace\(armID, pinID\).
+
+mcp:tool edit\_component\_in\_place mcp:summary Edit a component in its assembly: path is the occurrence id at each level, from the active assembly down to the component. The component becomes the active document and the other components stay visible. Returns the levels from the top assembly to the edited component.
+
 <a name="Assembly.Ground"></a>
 ### func \(Assembly\) Ground
 
@@ -39645,6 +39870,17 @@ func (a Assembly) Ground(id uint64, grounded bool) (wire.OccurrenceResult, error
 Ground fixes or releases the occurrence in space, e.g. Ground\(id, true\).
 
 mcp:tool ground\_occurrence mcp:summary Fix \(grounded:true\) or release \(grounded:false\) an occurrence \(id\) in the assembly's space.
+
+<a name="Assembly.InPlaceState"></a>
+### func \(Assembly\) InPlaceState
+
+```go
+func (a Assembly) InPlaceState() (wire.InPlaceEditState, error)
+```
+
+InPlaceState returns the levels of the current edit in place, e.g. InPlaceState\(\). It has no levels when the active document is not edited in place.
+
+mcp:tool get\_in\_place\_edit\_state mcp:summary Read the current edit in place: the levels \(assembly, occurrence, name, document\) from the top assembly to the edited component; empty when the active document is not edited in place.
 
 <a name="Assembly.Mirror"></a>
 ### func \(Assembly\) Mirror
@@ -39810,6 +40046,28 @@ func (a Assembly) Replace(id, document uint64) (wire.OccurrenceResult, error)
 Replace swaps the occurrence's component for the one held by the open document \(by id\), keeping the occurrence's id/name/transform/state, e.g. Replace\(occID, docID\).
 
 mcp:tool replace\_occurrence mcp:summary Swap the component of an occurrence \(id\) for the one held by an open document \(document: its id\), keeping the occurrence's id, name, transform, and state — the replace\-component operation.
+
+<a name="Assembly.ReturnToParent"></a>
+### func \(Assembly\) ReturnToParent
+
+```go
+func (a Assembly) ReturnToParent() (wire.InPlaceEditState, error)
+```
+
+ReturnToParent goes from the component that is edited in place to the assembly that contains it, e.g. ReturnToParent\(\).
+
+mcp:tool return\_to\_parent\_assembly mcp:summary Go from the component that is edited in place to the assembly that contains it. Refused when no component is edited in place. Returns the remaining levels.
+
+<a name="Assembly.ReturnToTop"></a>
+### func \(Assembly\) ReturnToTop
+
+```go
+func (a Assembly) ReturnToTop() (wire.InPlaceEditState, error)
+```
+
+ReturnToTop goes from a component that is edited in place two or more levels down to the assembly where the edit started, e.g. ReturnToTop\(\).
+
+mcp:tool return\_to\_top\_assembly mcp:summary Go from a component that is edited in place two or more levels down to the assembly where the edit started; use return\_to\_parent\_assembly for one level. Returns the remaining levels \(none\).
 
 <a name="Assembly.SetBOMStructure"></a>
 ### func \(Assembly\) SetBOMStructure
@@ -40097,6 +40355,17 @@ SetLimits sets \(or clears\) the driven\-value limits of a constraint, e.g. SetL
 
 mcp:tool set\_constraint\_limits mcp:summary Set or clear a constraint's driven\-value limits \(min/max/resting\). Each bound is optional via its has\* flag. Returns the updated constraint.
 
+<a name="AssemblyConstraints.SetValue"></a>
+### func \(AssemblyConstraints\) SetValue
+
+```go
+func (a AssemblyConstraints) SetValue(id uint64, value float64) (wire.ConstraintResult, error)
+```
+
+SetValue changes the driven value \(offset, angle, or ratio\) of a constraint, which keeps its id, and re\-solves the assembly, e.g. SetValue\(id, 2.5\).
+
+mcp:tool set\_constraint\_value mcp:summary Change the driven value of an assembly constraint \(id\) and re\-solve: an offset or distance in cm, an angle in radians, or a ratio, depending on its kind. The constraint keeps its id, name, geometry, and limits. Returns the updated constraint.
+
 <a name="AssemblyConstraints.Snap"></a>
 ### func \(AssemblyConstraints\) Snap
 
@@ -40139,7 +40408,7 @@ func (a AssemblyDrive) Preview(args wire.DriveJointArgs) (wire.DriveResult, erro
 
 Preview drives a joint through the given settings and returns the resulting frames, e.g. Preview\(wire.DriveJointArgs\{Joint: id, Settings: wire.DriveSettingsDTO\{Start: 0, End: math.Pi, Step: math.Pi / 18\}\}\).
 
-mcp:tool drive\_joint mcp:summary Drive a joint's variable through a range \(settings: start, end, step in radians for angular / cm for linear; optional variable angular|linear, repetitionCount, repetitionStartEndStart ping\-pong, collisionDetection\). Re\-solves each step; returns the frames \(driven value \+ occurrence transforms\), halting at the first interfering frame when collision detection is on.
+mcp:tool drive\_joint mcp:summary Drive a joint's variable through a range \(settings: start, end, step in radians for angular / cm for linear; optional variable angular|linear, repetitionCount, repetitionStartEndStart ping\-pong, collisionDetection\). Re\-solves each step; returns the frames \(driven value \+ occurrence transforms\), halting at the first interfering frame when collision detection is on; collision then names the two components \(occurrenceA, occurrenceB\).
 
 <a name="AssemblyFeatures"></a>
 ## type AssemblyFeatures
@@ -43532,6 +43801,17 @@ AddSheetUsingFormat adds a sheet stamped from a registered format \(\#1989\).
 
 mcp:tool drawing\_add\_sheet\_using\_format mcp:summary Add a sheet stamped from a registered sheet format \(its size, zoned border and title\-block corner\).
 
+<a name="Drawing.CopySheet"></a>
+### func \(Drawing\) CopySheet
+
+```go
+func (d Drawing) CopySheet(args wire.CopySheetArgs) (wire.SheetResult, error)
+```
+
+CopySheet keeps a copy of a sheet \(blank ⇒ active\) for PasteSheet, and returns the source sheet, e.g. CopySheet\(wire.CopySheetArgs\{Sheet: "Sheet:1"\}\).
+
+mcp:tool drawing\_copy\_sheet mcp:summary Copy a sheet of the active drawing \(blank sheet ⇒ active\) with its views and annotations, ready for drawing\_paste\_sheet. The drawing does not change.
+
 <a name="Drawing.DefineSheetFormat"></a>
 ### func \(Drawing\) DefineSheetFormat
 
@@ -43542,6 +43822,17 @@ func (d Drawing) DefineSheetFormat(args wire.DefineSheetFormatArgs) (wire.ListSh
 DefineSheetFormat registers a reusable sheet format \(size \+ zoned border \+ title\-block corner\) \(\#1989\).
 
 mcp:tool drawing\_define\_sheet\_format mcp:summary Register a reusable sheet format \(name, size, orientation, zoned border, title\-block corner\) for addSheetUsingFormat.
+
+<a name="Drawing.EditSheet"></a>
+### func \(Drawing\) EditSheet
+
+```go
+func (d Drawing) EditSheet(args wire.EditSheetArgs) (wire.SheetResult, error)
+```
+
+EditSheet changes the name or the paper of a sheet \(blank ⇒ active\) and keeps its content, e.g. EditSheet\(wire.EditSheetArgs\{Sheet: "Sheet:1", Name: &name\}\).
+
+mcp:tool drawing\_edit\_sheet mcp:summary Change any subset of the name, size \(a0..a4|ansiA..ansiE|custom\), orientation \(portrait|landscape\), and, for size custom, widthMm/heightMm of a sheet \(blank sheet ⇒ active\). Unset fields do not change.
 
 <a name="Drawing.ExportDXF"></a>
 ### func \(Drawing\) ExportDXF
@@ -43564,6 +43855,17 @@ func (d Drawing) ListSheets() (wire.ListSheetsResult, error)
 ListSheets returns the active drawing's sheets \(the active one flagged\) and its primary referenced model, if set.
 
 mcp:tool drawing\_list\_sheets mcp:summary List the active drawing document's sheets \(name, size, orientation, width/height in mm, border/title\-block presence; the active sheet is flagged\) and the primary referenced model.
+
+<a name="Drawing.PasteSheet"></a>
+### func \(Drawing\) PasteSheet
+
+```go
+func (d Drawing) PasteSheet() (wire.SheetResult, error)
+```
+
+PasteSheet adds the sheet that CopySheet kept to the active drawing, which can be a different drawing. The host gives the new sheet a unique name, and the active sheet does not change.
+
+mcp:tool drawing\_paste\_sheet mcp:summary Add the sheet from drawing\_copy\_sheet to the active drawing, which can be a different drawing. The new sheet gets a unique name and does not become active. Returns the new sheet.
 
 <a name="Drawing.RemoveSheet"></a>
 ### func \(Drawing\) RemoveSheet
@@ -43717,7 +44019,7 @@ func (d DrawingAnnotations) AddCustomTable(args wire.AddCustomTableArgs) (wire.A
 
 AddCustomTable adds a general\-purpose table \(arbitrary headers \+ rows\) at a sheet point.
 
-mcp:tool drawing\_add\_custom\_table mcp:summary Add a general\-purpose table at a sheet point \(xmm/ymm = top\-left\) with the given column headers and rows \(each row's cells align to the headers\). The rowCount in the result is the data\-row count.
+mcp:tool drawing\_add\_custom\_table mcp:summary Add a general\-purpose table at a sheet point \(xmm/ymm = top\-left\) with the given column headers and rows \(each row's cells align to the headers\) and an optional title. To link the table to a CSV file, give source \{path, firstRowHeaders\} in place of headers and rows. The rowCount in the result is the data\-row count.
 
 <a name="DrawingAnnotations.AddDatumFeature"></a>
 ### func \(DrawingAnnotations\) AddDatumFeature
@@ -43871,7 +44173,7 @@ func (d DrawingDimensions) AddAngular(args wire.AddAngularDimensionArgs) (wire.D
 
 AddAngular adds an angular dimension between the two straight edges nearest two pick points.
 
-mcp:tool drawing\_add\_angular\_dimension mcp:summary Add an angular dimension on a drawing view between the two straight model edges nearest the pick points \(x1,y1,x2,y2 sheet mm\). The measured angle \(degrees\) is reported in valueDeg and updates with the model.
+mcp:tool drawing\_add\_angular\_dimension mcp:summary Add an angular dimension on a drawing view between the two straight model edges nearest the pick points \(x1,y1,x2,y2 sheet mm\). Optional edgeKey1/edgeKey2 \(edgeKey from drawing\_view\_curves\) name the model edges. Optional textXmm/textYmm \(both\) place the text. The measured angle \(degrees\) is reported in valueDeg and updates with the model.
 
 <a name="DrawingDimensions.AddArcLength"></a>
 ### func \(DrawingDimensions\) AddArcLength
@@ -43882,7 +44184,7 @@ func (d DrawingDimensions) AddArcLength(args wire.AddArcLengthDimensionArgs) (wi
 
 AddArcLength adds an arc\-length dimension on the circular/arc edge nearest a pick point.
 
-mcp:tool drawing\_add\_arc\_length\_dimension mcp:summary Add an arc\-length dimension on a drawing view, attached to the circular/arc model edge nearest the pick point \(pickXmm/pickYmm sheet mm\). It measures the edge's swept length \(a full circle's circumference\) with the dimension line following the arc. The value is the true model size and updates with the model.
+mcp:tool drawing\_add\_arc\_length\_dimension mcp:summary Add an arc\-length dimension on a drawing view, attached to the circular/arc model edge nearest the pick point \(pickXmm/pickYmm sheet mm\). It measures the edge's swept length \(a full circle's circumference\) with the dimension line following the arc. Optional edgeKey names the model edge. The value is the true model size and updates with the model.
 
 <a name="DrawingDimensions.AddBaseline"></a>
 ### func \(DrawingDimensions\) AddBaseline
@@ -43893,7 +44195,7 @@ func (d DrawingDimensions) AddBaseline(args wire.AddDimensionSetArgs) (wire.Dime
 
 AddBaseline adds a baseline set: linear dimensions from the first pick point to each of the others, stacked.
 
-mcp:tool drawing\_add\_baseline\_dimensions mcp:summary Add a baseline dimension set on a drawing view: linear dimensions from the first pick point to each of the other points \(each \[x,y\] sheet mm, snapped to model vertices\), stacked. type = aligned|horizontal|vertical. The values update with the model.
+mcp:tool drawing\_add\_baseline\_dimensions mcp:summary Add a baseline dimension set on a drawing view: linear dimensions from the first pick point to each of the other points \(each \[x,y\] sheet mm, snapped to model vertices\), stacked. type = aligned|horizontal|vertical. Optional edgeKeys names the model edge of each point; optional offsetMm stands the first line off the first point. The values update with the model.
 
 <a name="DrawingDimensions.AddChain"></a>
 ### func \(DrawingDimensions\) AddChain
@@ -43904,7 +44206,7 @@ func (d DrawingDimensions) AddChain(args wire.AddDimensionSetArgs) (wire.Dimensi
 
 AddChain adds a chain set: linear dimensions between consecutive pick points, in a line.
 
-mcp:tool drawing\_add\_chain\_dimensions mcp:summary Add a chain dimension set on a drawing view: linear dimensions between consecutive pick points \(each \[x,y\] sheet mm, snapped to model vertices\), running in a line. type = aligned|horizontal|vertical. The values update with the model.
+mcp:tool drawing\_add\_chain\_dimensions mcp:summary Add a chain dimension set on a drawing view: linear dimensions between consecutive pick points \(each \[x,y\] sheet mm, snapped to model vertices\), running in a line. type = aligned|horizontal|vertical. Optional edgeKeys names the model edge of each point; optional offsetMm stands the line off the first point. The values update with the model.
 
 <a name="DrawingDimensions.AddLinear"></a>
 ### func \(DrawingDimensions\) AddLinear
@@ -43915,7 +44217,7 @@ func (d DrawingDimensions) AddLinear(args wire.AddLinearDimensionArgs) (wire.Dim
 
 AddLinear adds a linear dimension on a view between two pick points.
 
-mcp:tool drawing\_add\_linear\_dimension mcp:summary Add a linear dimension on a drawing view between two pick points \(x1,y1,x2,y2 in sheet mm, each snapped to the nearest projected model vertex\). type = aligned \(true distance, default\) | horizontal | vertical; offsetMm stands the dimension line off the points. The measured value is the true model size and updates with the model.
+mcp:tool drawing\_add\_linear\_dimension mcp:summary Add a linear dimension on a drawing view between two pick points \(x1,y1,x2,y2 in sheet mm, each snapped to the nearest projected model vertex\). type = aligned \(true distance, default\) | horizontal | vertical; offsetMm stands the dimension line off the points. Optional edgeKey1/edgeKey2 \(edgeKey from drawing\_view\_curves\) name the model edges. The measured value is the true model size and updates with the model.
 
 <a name="DrawingDimensions.AddOrdinate"></a>
 ### func \(DrawingDimensions\) AddOrdinate
@@ -43926,7 +44228,7 @@ func (d DrawingDimensions) AddOrdinate(args wire.AddOrdinateDimensionsArgs) (wir
 
 AddOrdinate adds an ordinate set: one leader\-to\-value dimension per point, each measuring that point's offset from a common datum along one axis.
 
-mcp:tool drawing\_add\_ordinate\_dimensions mcp:summary Add an ordinate dimension set on a drawing view: one dimension per point measuring its offset from a common datum \(\[x,y\] sheet mm, snapped to model vertices\) along axis = horizontal \(view\-X, default\) | vertical \(view\-Y\). Each is drawn as a leader to its value with no dimension line; the values update with the model.
+mcp:tool drawing\_add\_ordinate\_dimensions mcp:summary Add an ordinate dimension set on a drawing view: one dimension per point measuring its offset from a common datum \(\[x,y\] sheet mm, snapped to model vertices\) along axis = horizontal \(view\-X, default\) | vertical \(view\-Y\). Each is drawn as a leader to its value with no dimension line. Optional datumEdgeKey and edgeKeys \(one for each point\) name the model edges. The values update with the model.
 
 <a name="DrawingDimensions.AddRadial"></a>
 ### func \(DrawingDimensions\) AddRadial
@@ -43937,7 +44239,7 @@ func (d DrawingDimensions) AddRadial(args wire.AddRadialDimensionArgs) (wire.Dim
 
 AddRadial adds a radius or diameter dimension on the circular edge nearest a pick point.
 
-mcp:tool drawing\_add\_radial\_dimension mcp:summary Add a radius or diameter dimension on a drawing view, attached to the circular model edge nearest the pick point \(pickXmm/pickYmm sheet mm\). type = radius \(default\) | diameter. The value is the true model size and updates with the model.
+mcp:tool drawing\_add\_radial\_dimension mcp:summary Add a radius or diameter dimension on a drawing view, attached to the circular model edge nearest the pick point \(pickXmm/pickYmm sheet mm\). type = radius \(default\) | diameter. Optional edgeKey names the model edge; optional textXmm/textYmm \(both\) place the text. The value is the true model size and updates with the model.
 
 <a name="DrawingDimensions.Delete"></a>
 ### func \(DrawingDimensions\) Delete
@@ -43959,7 +44261,7 @@ func (d DrawingDimensions) List() (wire.ListDrawingDimensionsResult, error)
 
 List returns the active sheet's dimensions.
 
-mcp:tool drawing\_list\_dimensions mcp:summary List the active sheet's drawing dimensions \(name, type = aligned|horizontal|vertical, the view, measured value in mm, displayed text, curve count\).
+mcp:tool drawing\_list\_dimensions mcp:summary List the active sheet's drawing dimensions \(name, type = aligned|horizontal|vertical, the view, measured value in mm, displayed text, curve count\). edgeLost with edgeLostCause reports a dimension whose model edge does not exist now; its value is then the last known one.
 
 <a name="DrawingDimensions.ListRetrievable"></a>
 ### func \(DrawingDimensions\) ListRetrievable
@@ -44225,7 +44527,7 @@ func (d DrawingViews) AddSection(args wire.AddSectionViewArgs) (wire.ViewResult,
 
 AddSection adds a section view cutting the parent's model along a section line.
 
-mcp:tool drawing\_add\_section\_view mcp:summary Add a section view off a parent view: the model is cut by the plane through the section line \(x1,y1\)\-\(x2,y2\) drawn on the parent \(sheet mm\), the near half removed, the cut outline drawn bold and the exposed faces hatched; placed at centerXmm/centerYmm.
+mcp:tool drawing\_add\_section\_view mcp:summary Add a section view off a parent view: the model is cut by the plane through the section line \(x1,y1\)\-\(x2,y2\) drawn on the parent \(sheet mm\), the near half removed, the cut outline drawn bold and the exposed faces hatched; placed at centerXmm/centerYmm. For a stepped section, give points \(\[x,y\] sheet mm; segments parallel or at a right angle to the first\) in place of x1..y2.
 
 <a name="DrawingViews.AddSlice"></a>
 ### func \(DrawingViews\) AddSlice
@@ -44271,6 +44573,17 @@ Delete removes the named view \(and any views projected from it\).
 
 mcp:tool drawing\_delete\_view mcp:summary Delete a drawing view by name \(deleting a base view also removes views projected from it\).
 
+<a name="DrawingViews.DeleteBreak"></a>
+### func \(DrawingViews\) DeleteBreak
+
+```go
+func (d DrawingViews) DeleteBreak(args wire.DeleteViewBreakArgs) (wire.ViewResult, error)
+```
+
+DeleteBreak removes one break of a view, which then shows its full length again. The names are in the BreakNames of the view, e.g. DeleteBreak\(wire.DeleteViewBreakArgs\{View: "VIEW1", Break: "Break1"\}\).
+
+mcp:tool drawing\_delete\_view\_break mcp:summary Delete a break of a drawing view \(view name, break name from the view's breakNames\); the view shows the removed band again. Returns the view.
+
 <a name="DrawingViews.List"></a>
 ### func \(DrawingViews\) List
 
@@ -44280,7 +44593,7 @@ func (d DrawingViews) List() (wire.ListDrawingViewsResult, error)
 
 List returns the active sheet's views.
 
-mcp:tool drawing\_list\_views mcp:summary List the active sheet's drawing views \(name, base/projected, orientation, scale, style, sheet centre, and visible/hidden curve counts\).
+mcp:tool drawing\_list\_views mcp:summary List the active sheet's drawing views \(name, base/projected, orientation, scale, style, sheet centre, visible/hidden curve counts, the letter of a section or detail, and breakNames\).
 
 <a name="DrawingViews.RemoveCrop"></a>
 ### func \(DrawingViews\) RemoveCrop
@@ -50372,7 +50685,7 @@ cam, _ := client.View().Camera()
 // follow a presenter: lerp eye/target toward cam, then SetCamera.
 ```
 
-mcp:tool get\_camera mcp:summary Read a document's active\-view camera as a look\-at frame \(eye, target, up, fov\); document 0 = active.
+mcp:tool get\_camera mcp:summary Read a document's active\-view camera as a look\-at frame \(eye and target in cm, up, fov in radians\); document 0 = active.
 
 <a name="View.Capture"></a>
 ### func \(View\) Capture
@@ -50499,13 +50812,13 @@ mcp:tool viewport\_scroll mcp:input scrollViewportArg mcp:summary Scroll the mou
 func (v View) SetCamera(a wire.SetCameraArgs) (wire.CameraView, error)
 ```
 
-SetCamera moves the viewport camera to the given look\-at frame and returns the resulting camera \(the host may normalize Up or clamp FOV\).
+SetCamera moves the viewport camera to the given look\-at frame and returns the resulting camera \(the host may normalize Up or clamp FOV\). Eye and Target are in centimetres.
 
 ```
 client.View().SetCamera(wire.SetCameraArgs{Eye: e, Target: t, Up: u, FOV: f})
 ```
 
-mcp:tool set\_camera mcp:summary Move a document's active\-view camera to a look\-at frame \(eye, target, up in model units; fov radians\); document 0 = active. Returns the resulting camera. mcp:input setCameraArg
+mcp:tool set\_camera mcp:summary Move a document's active\-view camera to a look\-at frame \(eye and target in cm, whatever the document unit is; up is a direction; fov in radians\); document 0 = active. Returns the resulting camera. mcp:input setCameraArg
 
 <a name="View.SetClippingPlanes"></a>
 ### func \(View\) SetClippingPlanes
